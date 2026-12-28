@@ -1,0 +1,18 @@
+Let programs in a terminal write to the clipboard.
+
+They use the sequence OSC 52 for that, for example vim over SSH. VS Code passed on a name for the clipboard that its
+service for browsers does not know, so the text went nowhere.
+
+diff --git a/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts b/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts
+index 53ae597..c7e3684 100644
+--- a/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts
++++ b/src/vs/workbench/contrib/terminal/browser/xterm/xtermTerminal.ts
+@@ -349,7 +349,7 @@ export class XtermTerminal extends Disposable implements IXtermTerminal, IDetach
+ 					return _clipboardService.readText(type === 'p' ? 'selection' : 'clipboard');
+ 				},
+ 				async writeText(type: string, text: string): Promise<void> {
+-					return _clipboardService.writeText(text, type === 'p' ? 'selection' : 'clipboard');
++					return _clipboardService.writeText(text, type === 'p' ? 'selection' : undefined);
+ 				}
+ 			});
+ 			this.raw.loadAddon(this._clipboardAddon);

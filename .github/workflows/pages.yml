@@ -1,0 +1,115 @@
+name: Publish Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        type: string
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download the prebuilt site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release download --repo "$GITHUB_REPOSITORY" --pattern cauldron-pages.tar.gz -- "$TAG"
+
+      - name: Unpack static files
+        run: |
+          mkdir site
+          tar -xzf cauldron-pages.tar.gz -C site --no-same-owner --no-same-permissions
+          cd site
+          # The Pages uploader follows links. Never let it read outside the archive.
+          unexpected=$(find . ! -type d ! -type f -print -quit)
+          if [ -n "$unexpected" ]; then
+            echo "The site contains a link or special file." >&2
+            exit 1
+          fi
+          test -f .nojekyll || { echo "Missing .nojekyll" >&2; exit 1; }
+          for file in index.html everything.html everything-download.js cauldron-isolate.js \
+                      machine/babayaga.wasm machine/bridge-client.wasm machine/kernel-thread.js machine/packs-service.js \
+                      editor/open-editor.js cauldron-extension.zip; do
+            test -f "$file" || { echo "Missing $file" >&2; exit 1; }
+            test -s "$file" || { echo "Empty $file" >&2; exit 1; }
+          done
+          grep -Fq '<meta name="cauldron-host" content="static">' index.html || {
+            echo "Missing static host marker" >&2
+            exit 1
+          }
+          # Retries can use a previously uploaded archive. Verify it without a checkout or running site code.
+          python3 -I - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          from zipfile import ZipFile
+          bridge = Path('bridge')
+          targets = {'macos': 'pkg', 'windows-x64': 'exe', 'linux-x64': 'tar.gz', 'linux-arm64': 'tar.gz'}
+          names = {target: f'cauldron-bridge-{target}.{suffix}' for target, suffix in targets.items()}
+          expected = sorted([*names.values(), 'installers.json'])
+          if not bridge.is_dir() or sorted(p.name for p in bridge.iterdir()) != expected:
+              raise SystemExit('Missing or unexpected Bridge installer files')
+          files = {}
+          for target, name in names.items():
+              path = bridge / name
+              if not 0 < path.stat().st_size <= 32 * 1024 * 1024:
+                  raise SystemExit(f'Invalid Bridge file size for {name}')
+              data = path.read_bytes()
+              files[target] = {'bytes': len(data), 'sha256': sha256(data).hexdigest()}
+          manifest = bridge / 'installers.json'
+          if manifest.stat().st_size > 16384 or json.loads(manifest.read_bytes()) != {'version': 1, 'files': files}:
+              raise SystemExit('Mismatched Bridge installer manifest')
+          client = 'machine/bridge-client.wasm'
+          with ZipFile('cauldron-extension.zip') as archive:
+              contents = archive.namelist()
+              def entry(name):
+                  if contents.count(name) != 1 or not 0 < archive.getinfo(name).file_size <= 32 * 1024 * 1024:
+                      raise SystemExit(f'Invalid extension ZIP entry: {name}')
+                  return archive.read(name)
+              try:
+                  chrome = json.loads(entry('manifest.json'))
+                  if (chrome['manifest_version'] != 3 or not chrome['name'].strip() or not chrome['version'].strip()
+                          or chrome['background']['service_worker'] != 'background.js'
+                          or chrome['side_panel']['default_path'] != 'sidepanel.html'):
+                      raise ValueError()
+              except (ValueError, KeyError, TypeError, AttributeError):
+                  raise SystemExit('Expected a Manifest V3 manifest.json in extension ZIP')
+              for name in ('background.js', 'sidepanel.html', 'offscreen.html', 'editor.html', 'editor/open-editor.js',
+                           'machine/kernel-thread.js', 'machine/babayaga.wasm'):
+                  entry(name)
+              entries = sorted(n for n in contents if n.startswith('bridge/') or n == client)
+              if entries != [*('bridge/' + n for n in expected), client]:
+                  raise SystemExit('Missing or unexpected Bridge files in extension ZIP')
+              for name in entries:
+                  path = Path(name)
+                  if archive.getinfo(name).file_size != path.stat().st_size or entry(name) != path.read_bytes():
+                      raise SystemExit(f'Mismatched Bridge file in extension ZIP: {name}')
+          PY
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          include-hidden-files: true
+
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

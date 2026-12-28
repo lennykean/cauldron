@@ -1,0 +1,130 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== strace: 54 ms (1ec717)
+hello
+--- stderr
+execve("/bin/echo", ["echo", "hello"], 0xN /* 3 vars */) = 0
+write(1, "hello\n", 6)                  = 6
+exit_group(0)                           = ?
++++ exited with 0 +++
+
+=== strace-children: 0 ms (b5262e)
+one
+3
++++ exited with 0 +++
++++ exited with 0 +++
++++ exited with 1 +++
++++ exited with 3 +++
+exit_group(0)                     = ?
+exit_group(0)                     = ?
+exit_group(1)                     = ?
+exit_group(3)                     = ?
+--- stderr
+ls: /nothing: No such file or directory
+
+=== strace-attach: 1100 ms (a62c1d)
+many
+--- stderr
+strace: Process N attached
+strace: Process N detached
+Terminated
+
+=== gdb: 140 ms (1eaffd)
+Breakpoint 1 at 0x9ec: file /src/points.c, line 10.
+[New LWP N]
+[Switching to LWP N]
+
+Thread 2 "points" hit Breakpoint 1, add (p=0xN, n=0) at /src/points.c:10
+10	    int sum = p->x + p->y;
+#0  add (p=0xN, n=0) at /src/points.c:10
+#1  0xN in work (arg=0xN) at /src/points.c:19
+#2  0xN in start (p=0xN) at src/thread/pthread_create.c:207
+#3  0xN in __clone () at src/thread/aarch64/clone.s:29
+Backtrace stopped: previous frame identical to this frame (corrupt stack?)
+$1 = {x = 1, y = 2}
+11	    sum += n;
+0xN in work (arg=0xN) at /src/points.c:19
+19	        *total = add(&p, *total);
+Value returned is $2 = 3
+  Id   Target Id         Frame 
+  1    LWP N "points" __syscall_cp_asm () at src/thread/aarch64/syscall_cp.s:28
+* 2    LWP N "points" 0xN in work (arg=0xN) at /src/points.c:19
+Catchpoint 2 (syscall 'writev' [66])
+[LWP N exited]
+[Switching to process N]
+
+Thread 1 "points" hit Catchpoint 2 (call to syscall writev), __stdio_write (f=0xN <__stdout_FILE>, buf=<optimized out>, len=1) at ./arch/aarch64/syscall_arch.h:38
+total 9
+[Inferior 1 (process N) exited normally]
+--- stderr
+warning: 38	./arch/aarch64/syscall_arch.h: No such file or directory
+
+=== gdb-attach: 230 ms (ef487f)
+$1 = 1
+[Inferior 1 (process N) detached]
+
+=== lldb: 160 ms (a5466b)
+(lldb) settings set target.disable-aslr false
+(lldb) target create "points"
+Current executable set to '/usr/bin/points' (aarch64).
+(lldb) breakpoint set -n add
+Breakpoint 1: where = points`add + 12 at points.c:10:16, address = 0xN
+(lldb) run
+Process N launched: '/usr/bin/points' (aarch64)
+Process N stopped
+* thread #2, name = 'points', stop reason = breakpoint 1.1
+      frame #0: 0xN points`add(p=0xN, n=0) at points.c:10:16
+   7   	struct point { int x, y; };
+   8   	
+   9   	static int add(struct point *p, int n) {
+-> 10  	    int sum = p->x + p->y;
+    	               ^
+   11  	    sum += n;
+   12  	    return sum;
+   13  	}
+(lldb) bt
+* thread #2, name = 'points', stop reason = breakpoint 1.1
+  * frame #0: 0xN points`add(p=0xN, n=0) at points.c:10:16
+    frame #1: 0xN points`work(arg=0xN) at points.c:19:18
+    frame #2: 0xN ld-musl-aarch64.so.1`start(p=0xN) at pthread_create.c:207:2
+    frame #3: 0xN ld-musl-aarch64.so.1`__clone at clone.s:29
+    frame #4: 0xN ld-musl-aarch64.so.1`__clone at clone.s:29
+(lldb) frame variable
+(point *) p = 0xN
+(int) n = 0
+(int) sum = 0
+(lldb) next
+Process N stopped
+* thread #2, name = 'points', stop reason = step over
+      frame #0: 0xN points`add(p=0xN, n=0) at points.c:11:9
+   8   	
+   9   	static int add(struct point *p, int n) {
+   10  	    int sum = p->x + p->y;
+-> 11  	    sum += n;
+    	        ^
+   12  	    return sum;
+   13  	}
+   14
+(lldb) finish
+Process N stopped
+* thread #2, name = 'points', stop reason = step out
+Return value: (int) $0 = 3
+
+      frame #0: 0xN points`work(arg=0xN) at points.c:19:18
+   16  	    struct point p = {1, 2};
+   17  	    int *total = arg;
+   18  	    for (int i = 0; i < 3; i++)
+-> 19  	        *total = add(&p, *total);
+    	                 ^
+   20  	    return NULL;
+   21  	}
+   22
+(lldb) breakpoint disable 1
+1 breakpoints disabled.
+(lldb) continue
+total 9\r
+Process N resuming
+Process N exited with status = 0 (0xN)
+

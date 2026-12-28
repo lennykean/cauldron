@@ -1,0 +1,26 @@
+.name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.name strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--strong);
+  font-weight: 600;
+}
+
+.official {
+  color: var(--faint);
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}

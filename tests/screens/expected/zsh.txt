@@ -1,0 +1,275 @@
+=== start
+|/ #
+(cursor 1:5)
+=== type "autoload -U compinit; compinit -u; clear\r"
+|/ #
+(cursor 1:5)
+=== type "cd /usr/sh"
+|/ # cd /usr/sh
+(cursor 1:15)
+=== type "\t"
+|/ # cd /usr/share/
+(cursor 1:19)
+ 1:18-18 bold
+=== type "\r"
+|/ # cd /usr/share
+|/usr/share #
+(cursor 2:14)
+=== type "ls /etc/ho"
+|/ # cd /usr/share
+|/usr/share # ls /etc/ho
+(cursor 2:24)
+=== type "\t"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+(cursor 2:26)
+=== type "\t"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|hostname  hosts
+(cursor 2:26, bells 1)
+=== type "\u0003"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share #
+(cursor 3:14, bells 1)
+=== type "echo one two\u0017three\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share #
+(cursor 5:14, bells 1)
+=== type "\u0012one"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|bck-i-search: one_
+(cursor 5:19, bells 1)
+ 5:19-21 underline
+=== type "\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share #
+(cursor 7:14, bells 1)
+=== type "printf 'no end of line'\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share #
+(cursor 9:14, bells 1)
+ 8:15-15 bold inverse
+=== type "sleep 1000\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+(cursor 10:1, bells 1)
+ 8:15-15 bold inverse
+=== type "\u001a"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+|^Z
+|zsh: suspended  sleep 1000
+|/usr/share #
+(cursor 12:14, bells 1)
+ 8:15-15 bold inverse
+=== type "fg\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+|^Z
+|zsh: suspended  sleep 1000
+|/usr/share # fg
+|[1]  + continued  sleep 1000
+(cursor 14:1, bells 1)
+ 8:15-15 bold inverse
+=== type "\u0003"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+|^Z
+|zsh: suspended  sleep 1000
+|/usr/share # fg
+|[1]  + continued  sleep 1000
+|^C
+|/usr/share #
+(cursor 15:14, bells 1)
+ 8:15-15 bold inverse
+=== type "for i in 1 2; do\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+|^Z
+|zsh: suspended  sleep 1000
+|/usr/share # fg
+|[1]  + continued  sleep 1000
+|^C
+|/usr/share # for i in 1 2; do
+|for>
+(cursor 16:6, bells 1)
+ 8:15-15 bold inverse
+=== type "echo $i; done\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+|^Z
+|zsh: suspended  sleep 1000
+|/usr/share # fg
+|[1]  + continued  sleep 1000
+|^C
+|/usr/share # for i in 1 2; do
+|for> echo $i; done
+|1
+|2
+|/usr/share #
+(cursor 19:14, bells 1)
+ 8:15-15 bold inverse
+=== type "vared -c x\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+|^Z
+|zsh: suspended  sleep 1000
+|/usr/share # fg
+|[1]  + continued  sleep 1000
+|^C
+|/usr/share # for i in 1 2; do
+|for> echo $i; done
+|1
+|2
+|/usr/share # vared -c x
+(cursor 20:1, bells 1)
+ 8:15-15 bold inverse
+=== type "text\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+|^Z
+|zsh: suspended  sleep 1000
+|/usr/share # fg
+|[1]  + continued  sleep 1000
+|^C
+|/usr/share # for i in 1 2; do
+|for> echo $i; done
+|1
+|2
+|/usr/share # vared -c x
+|text
+|/usr/share #
+(cursor 21:14, bells 1)
+ 8:15-15 bold inverse
+=== type "print -P '%F{green}ok%f' $x\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+|^Z
+|zsh: suspended  sleep 1000
+|/usr/share # fg
+|[1]  + continued  sleep 1000
+|^C
+|/usr/share # for i in 1 2; do
+|for> echo $i; done
+|1
+|2
+|/usr/share # vared -c x
+|text
+|/usr/share # print -P '%F{green}ok%f' $x
+|ok text
+|/usr/share #
+(cursor 23:14, bells 1)
+ 8:15-15 bold inverse
+ 22:1-2 color 2
+=== type "exit 4\r"
+|/ # cd /usr/share
+|/usr/share # ls /etc/host
+|/usr/share # echo one three
+|one three
+|/usr/share # echo one three
+|one three
+|/usr/share # printf 'no end of line'
+|no end of line#
+|/usr/share # sleep 1000
+|^Z
+|zsh: suspended  sleep 1000
+|/usr/share # fg
+|[1]  + continued  sleep 1000
+|^C
+|/usr/share # for i in 1 2; do
+|for> echo $i; done
+|1
+|2
+|/usr/share # vared -c x
+|text
+|/usr/share # print -P '%F{green}ok%f' $x
+|ok text
+|/usr/share # exit 4
+(cursor 24:1, bells 1)
+ 8:15-15 bold inverse
+ 22:1-2 color 2
+(ended with 4)

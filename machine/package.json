@@ -1,0 +1,39 @@
+{
+  "name": "machine",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#platform": {
+      "node": "./src/platform-node.ts",
+      "default": "./src/platform-browser.ts"
+    },
+    "#images-host": {
+      "node": "./src/images/host-node.ts",
+      "default": "./src/images/host-browser.ts"
+    },
+    "#stores": {
+      "node": "./src/stores-node.ts",
+      "default": "./src/stores-browser.ts"
+    },
+    "#packs": {
+      "node": "./src/packs-node.ts",
+      "default": "./src/packs-browser.ts"
+    }
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "typecheck": "tsc -p .",
+    "test": "npm run typecheck && node --test \"test/*.test.ts\"",
+    "test:chromium": "node test/chromium/run.ts && node test/chromium/bridge.ts && node test/chromium/closing.ts 1"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "ws": "^8.23.4"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.5.0"
+  }
+}

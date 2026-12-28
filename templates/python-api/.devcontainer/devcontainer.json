@@ -1,0 +1,24 @@
+// The environment to work in: Python and a database. See https://containers.dev
+{
+  "name": "Python API",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": { "version": "os-provided" }
+  },
+
+  "postCreateCommand": "uv sync && uv run alembic upgrade head",
+  "postAttachCommand": { "uvicorn": "uv run uvicorn app.main:app --reload --host 0.0.0.0" },
+
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "API", "onAutoForward": "openPreview" },
+    "8001": { "label": "API with the debugger", "onAutoForward": "openPreview" }
+  },
+
+  "customizations": {
+    "codespaces": { "openFiles": ["app/tasks.py"] },
+    "vscode": { "extensions": ["ms-python.python", "charliermarsh.ruff"] }
+  }
+}

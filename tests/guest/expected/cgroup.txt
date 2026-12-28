@@ -1,0 +1,57 @@
+[mounts]
+/proc/mounts is self/mounts, /etc/mtab is /proc/mounts
+/: overlay writable
+/proc: proc writable
+/proc/sys: proc read only
+/dev: tmpfs writable
+/dev/pts: devpts writable
+/dev/shm: tmpfs writable
+/dev/mqueue: mqueue writable
+/sys: sysfs read only
+/sys/fs/cgroup: cgroup2 read only
+/etc/hosts: a file, writable
+/etc/hostname: a file, writable
+/etc/resolv.conf: a file, writable
+[mountinfo]
+/: root /, type overlay, the device that stat says 1
+/proc: root /, type proc, the device that stat says 1
+/dev/shm: root /, type tmpfs, the device that stat says 1
+/sys/fs/cgroup: root /, type cgroup2, the device that stat says 1
+[container_id]
+/etc/resolv.conf: 64 digits, and then /resolv.conf
+/etc/hostname: 64 digits, and then /hostname
+/etc/hosts: 64 digits, and then /hosts
+[own_group]
+0::/
+type domain
+cpu 1, memory 1, pids 1
+this process is in it: 1
+[memory]
+memory.max is max or enough to work with: 1
+memory.current has what this program uses: 1, and is less than the limit: 1
+memory.high max
+memory.swap.max is a limit: 1
+memory.swap.current 0
+memory.stat: inactive_file 1, anon has what this program uses: 1
+oom_kill 0
+[files_in_memory]
+a file of 10 MB counts: 1
+and not when it is gone: 1
+[cpu]
+cpu.max: 2 fields, max or a number: 1, of 100000
+cpu.weight 100
+cpu.stat: 1 1
+cpuset.cpus.effective is a list: 1
+[pids]
+pids.max is a limit: 1
+pids.current: 1
+[cannot_change_it]
+open("/sys/fs/cgroup/memory.max", O_WRONLY) = EROFS
+mkdir("/sys/fs/cgroup/new", 0755) = EROFS
+[no_version_1]
+access("/sys/fs/cgroup/memory/memory.limit_in_bytes", F_OK) = ENOENT
+access("/sys/fs/cgroup/cpu/cpu.cfs_quota_us", F_OK) = ENOENT
+[marks]
+access("/.dockerenv", F_OK) = 0
+size 0
+container=not set

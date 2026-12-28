@@ -1,0 +1,244 @@
+$ git branch topic
+$ git switch topic
+Switched to branch 'topic'
+$ git switch main
+Switched to branch 'main'
+$ git merge topic -m Merge topic
+Merge made by the 'ort' strategy.
+ topic | 2 ++
+ 1 file changed, 2 insertions(+)
+ create mode 100644 topic
+$ git log --graph --oneline --all
+*   d398096 Merge topic
+|\  
+| * ad5f75a topic-2
+| * 88da44b topic-1
+* | 8b5c512 main-1
+|/  
+* 1e414c7 base
+$ git log --first-parent --format=%h %s %p
+d398096 Merge topic 8b5c512 ad5f75a
+8b5c512 main-1 1e414c7
+1e414c7 base 
+$ git branch -vv
+* main  d398096 Merge topic
+  topic ad5f75a topic-2
+$ git branch --merged
+* main
+  topic
+$ git branch -d topic
+Deleted branch topic (was ad5f75a).
+$ git switch -c conflict HEAD~1
+Switched to a new branch 'conflict'
+$ git switch main
+Switched to branch 'main'
+$ git merge conflict
+Auto-merging base
+CONFLICT (content): Merge conflict in base
+Automatic merge failed; fix conflicts and then commit the result.
+=> 1
+$ git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   base
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git diff
+diff --cc base
+index 950b81b,b19a1e9..0000000
+--- a/base
++++ b/base
+@@@ -1,1 -1,1 +1,5 @@@
+++<<<<<<< HEAD
+ +theirs
+++=======
++ ours
+++>>>>>>> conflict
+$ git ls-files -u
+100644 df967b96a579e45a18b8251732d16804b2e56a55 1	base
+100644 950b81b7eee953d050aa05a641f8e056c85dd1bd 2	base
+100644 b19a1e93bec1317dc6097229e12afaffbfa74dc2 3	base
+$ git checkout --ours base
+Updated 1 path from the index
+$ git merge --abort
+$ git merge -X theirs conflict -m Take theirs
+Auto-merging base
+Merge made by the 'ort' strategy.
+ base | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ cat base
+ours
+$ git log --oneline --graph
+*   b3f211d Take theirs
+|\  
+| * 080f76d ours
+* | 89299af theirs
+* |   d398096 Merge topic
+|\ \  
+| |/  
+|/|   
+| * ad5f75a topic-2
+| * 88da44b topic-1
+* | 8b5c512 main-1
+|/  
+* 1e414c7 base
+$ git tag v1
+$ git tag -a v2 -m Version 2
+$ git tag -l -n1
+v1              Take theirs
+v2              Version 2
+$ git show v2 --stat
+tag v2
+Tagger: C O Mitter <committer@example.com>
+Date:   Thu Apr 7 15:20:13 2005 -0700
+
+Version 2
+
+commit b3f211d3aa33025c8428a3f83d446aa071fb8303
+Merge: 89299af 080f76d
+Author: A U Thor <author@example.com>
+Date:   Thu Apr 7 15:19:13 2005 -0700
+
+    Take theirs
+
+ base | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git describe
+v2
+$ git for-each-ref
+080f76dcd23437bc2b613680d1725edd39ee6291 commit	refs/heads/conflict
+b3f211d3aa33025c8428a3f83d446aa071fb8303 commit	refs/heads/main
+b3f211d3aa33025c8428a3f83d446aa071fb8303 commit	refs/tags/v1
+7cee6d53e07fd712ccf0429d83400eef6340063b tag	refs/tags/v2
+$ git for-each-ref --format=%(refname:short) %(objecttype) %(upstream) --sort=-refname
+v2 tag 
+v1 commit 
+main commit 
+conflict commit 
+$ git switch --detach v1
+HEAD is now at b3f211d Take theirs
+$ git status
+HEAD detached at v1
+nothing to commit, working tree clean
+$ git switch -
+Switched to branch 'main'
+$ git cherry-pick conflict~0 --strategy-option theirs
+On branch main
+The previous cherry-pick is now empty, possibly due to conflict resolution.
+If you wish to commit it anyway, use:
+
+    git commit --allow-empty
+
+Otherwise, please use 'git cherry-pick --skip'
+You are currently cherry-picking commit 080f76d.
+  (all conflicts fixed: run "git cherry-pick --continue")
+  (use "git cherry-pick --skip" to skip this patch)
+  (use "git cherry-pick --abort" to cancel the cherry-pick operation)
+
+nothing to commit, working tree clean
+=> 1
+$ git revert --no-edit HEAD~1
+Auto-merging base
+CONFLICT (content): Merge conflict in base
+error: could not revert 89299af... theirs
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+=> 1
+$ git cherry-pick --abort
+$ git reset -q --hard main
+fatal: ambiguous argument 'main': both revision and filename
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+=> 128
+$ git merge-base main conflict
+080f76dcd23437bc2b613680d1725edd39ee6291
+$ git rev-list --count main
+fatal: ambiguous argument 'main': both revision and filename
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+=> 128
+$ git rev-list --left-right --count main...conflict
+5	0
+$ git diff main...conflict
+$ git show-branch
+! [conflict] ours
+ * [main] Take theirs
+--
+ - [main] Take theirs
++* [conflict] ours
+$ git branch -m conflict clash
+$ git branch -D clash
+Deleted branch clash (was 080f76d).
+$ git worktree add ../other -b other
+Preparing worktree (new branch 'other')
+HEAD is now at b3f211d Take theirs
+$ git worktree list
+/work/project b3f211d [main]
+/work/other   b3f211d [other]
+$ git status -sb
+## other
+$ git worktree remove ../other
+$ git worktree list --porcelain
+worktree /work/project
+HEAD b3f211d3aa33025c8428a3f83d446aa071fb8303
+branch refs/heads/main
+
+$ git log --oneline other -3
+98b02da in-worktree
+b3f211d Take theirs
+89299af theirs
+$ git bisect start main main~3
+Bisecting: 2 revisions left to test after this (roughly 2 steps)
+[d398096611015d84603cd19831b34a28a6e1abf8] Merge topic
+$ git bisect run sh -c grep -q theirs base && exit 1 || exit 0
+running 'sh' '-c' 'grep -q theirs base && exit 1 || exit 0'
+Bisecting: 1 revision left to test after this (roughly 1 step)
+[080f76dcd23437bc2b613680d1725edd39ee6291] ours
+running 'sh' '-c' 'grep -q theirs base && exit 1 || exit 0'
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[89299afdb8243dfc393f01c9cf357f32ab59aabb] theirs
+running 'sh' '-c' 'grep -q theirs base && exit 1 || exit 0'
+89299afdb8243dfc393f01c9cf357f32ab59aabb is the first 'bad' commit
+commit 89299afdb8243dfc393f01c9cf357f32ab59aabb
+Author: A U Thor <author@example.com>
+Date:   Thu Apr 7 15:19:13 2005 -0700
+
+    theirs
+
+ base | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+bisect found first 'bad' commit
+$ git bisect reset
+Previous HEAD position was 89299af theirs
+Switched to branch 'main'
+$ git name-rev HEAD~2
+HEAD~2 tags/v1~2
+$ git symbolic-ref HEAD
+refs/heads/main
+$ git update-ref refs/heads/new HEAD~1
+$ git show-ref
+b3f211d3aa33025c8428a3f83d446aa071fb8303 refs/heads/main
+89299afdb8243dfc393f01c9cf357f32ab59aabb refs/heads/new
+98b02da2977de339cdfcc4d5c22563b5f8f764a2 refs/heads/other
+b3f211d3aa33025c8428a3f83d446aa071fb8303 refs/tags/v1
+7cee6d53e07fd712ccf0429d83400eef6340063b refs/tags/v2
+$ git pack-refs --all
+$ git for-each-ref --count=3
+b3f211d3aa33025c8428a3f83d446aa071fb8303 commit	refs/heads/main
+89299afdb8243dfc393f01c9cf357f32ab59aabb commit	refs/heads/new
+98b02da2977de339cdfcc4d5c22563b5f8f764a2 commit	refs/heads/other
+$ git branch --list n*
+  new
+$ git switch -c main
+fatal: a branch named 'main' already exists
+=> 128

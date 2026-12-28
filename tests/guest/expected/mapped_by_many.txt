@@ -1,0 +1,8 @@
+[threads]
+wrong: 0, and at the end: 0
+[threads_in_shm]
+wrong: 0, and at the end: 0
+[processes]
+wrong: 0, and at the end: 0
+[processes_in_shm]
+wrong: 0, and at the end: 0

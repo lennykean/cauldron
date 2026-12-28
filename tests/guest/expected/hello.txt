@@ -1,0 +1,36 @@
+[output]
+hello from the guest
+[data]
+initialized 42, zeroed 0, in the thread 7, constructor ran: yes
+[auxiliary_values]
+page size 4096
+user 0 0, group 0 0, secure 0
+clock ticks 100
+random bytes: yes
+file name: yes
+program headers: yes, 56 bytes each
+entry: yes
+platform aarch64
+[stack]
+environment above the stack: 1
+aligned: 1
+used 256 pages of it
+[exec_arguments]
+4 arguments
+  <one>
+  <>
+  <with space>
+  <ä
+>
+4 variables
+  <A=1>
+  <EMPTY=>
+  <NOTHING>
+  <A=2>
+exit 5
+[system_name]
+uname(&name) = 0
+Linux, aarch64
+[exit_code]
+exit 44
+killed by SIGABRT

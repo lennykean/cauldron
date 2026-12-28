@@ -1,0 +1,10 @@
+[package]
+name = "wci-native-host"
+description = "Stores on an ordinary computer, for tests"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+wci-files = { workspace = true, features = ["std"] }
+wci-images.workspace = true

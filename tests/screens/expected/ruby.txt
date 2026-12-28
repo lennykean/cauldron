@@ -1,0 +1,222 @@
+=== start
+|irb(main):001>
+(cursor 1:16)
+=== type "1 + 1\r"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002>
+(cursor 3:16)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+=== type "def f(x)\r"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002* def f(x)
+|irb(main):003*
+(cursor 4:18)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+ 3:16-18 color 2
+ 3:20-20 bold color 4
+=== type "x * 2\r"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002* def f(x)
+|irb(main):003*   x * 2
+|irb(main):004*
+(cursor 5:18)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+ 3:16-18 color 2
+ 3:20-20 bold color 4
+ 4:22-22 bold color 4
+=== type "end\r"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002* def f(x)
+|irb(main):003*   x * 2
+|irb(main):004>   end
+|=> :f
+|irb(main):005>
+(cursor 7:16)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+ 3:16-18 color 2
+ 3:20-20 bold color 4
+ 4:22-22 bold color 4
+ 5:18-20 color 2
+ 6:4-5 color 3
+=== type "f 21\r"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002* def f(x)
+|irb(main):003*   x * 2
+|irb(main):004>   end
+|=> :f
+|irb(main):005> f 21
+|=> 42
+|irb(main):006>
+(cursor 9:16)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+ 3:16-18 color 2
+ 3:20-20 bold color 4
+ 4:22-22 bold color 4
+ 5:18-20 color 2
+ 6:4-5 color 3
+ 7:18-19 bold color 4
+ 8:4-5 bold color 4
+=== type "\u001b[A\r"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002* def f(x)
+|irb(main):003*   x * 2
+|irb(main):004>   end
+|=> :f
+|irb(main):005> f 21
+|=> 42
+|irb(main):006> f 21
+|=> 42
+|irb(main):007>
+(cursor 11:16)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+ 3:16-18 color 2
+ 3:20-20 bold color 4
+ 4:22-22 bold color 4
+ 5:18-20 color 2
+ 6:4-5 color 3
+ 7:18-19 bold color 4
+ 8:4-5 bold color 4
+ 9:18-19 bold color 4
+ 10:4-5 bold color 4
+=== type "\"text\".upc"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002* def f(x)
+|irb(main):003*   x * 2
+|irb(main):004>   end
+|=> :f
+|irb(main):005> f 21
+|=> 42
+|irb(main):006> f 21
+|=> 42
+|irb(main):007> "text".upc
+(cursor 11:26)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+ 3:16-18 color 2
+ 3:20-20 bold color 4
+ 4:22-22 bold color 4
+ 5:18-20 color 2
+ 6:4-5 color 3
+ 7:18-19 bold color 4
+ 8:4-5 bold color 4
+ 9:18-19 bold color 4
+ 10:4-5 bold color 4
+ 11:16-16 bold color 1
+ 11:17-20 color 1
+ 11:21-21 bold color 1
+=== type "\t"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002* def f(x)
+|irb(main):003*   x * 2
+|irb(main):004>   end
+|=> :f
+|irb(main):005> f 21
+|=> 42
+|irb(main):006> f 21
+|=> 42
+|irb(main):007> "text".upcase
+(cursor 11:29)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+ 3:16-18 color 2
+ 3:20-20 bold color 4
+ 4:22-22 bold color 4
+ 5:18-20 color 2
+ 6:4-5 color 3
+ 7:18-19 bold color 4
+ 8:4-5 bold color 4
+ 9:18-19 bold color 4
+ 10:4-5 bold color 4
+ 11:16-16 bold color 1
+ 11:17-20 color 1
+ 11:21-21 bold color 1
+=== type "\r"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002* def f(x)
+|irb(main):003*   x * 2
+|irb(main):004>   end
+|=> :f
+|irb(main):005> f 21
+|=> 42
+|irb(main):006> f 21
+|=> 42
+|irb(main):007> "text".upcase
+|=> "TEXT"
+|irb(main):008>
+(cursor 13:16)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+ 3:16-18 color 2
+ 3:20-20 bold color 4
+ 4:22-22 bold color 4
+ 5:18-20 color 2
+ 6:4-5 color 3
+ 7:18-19 bold color 4
+ 8:4-5 bold color 4
+ 9:18-19 bold color 4
+ 10:4-5 bold color 4
+ 11:16-16 bold color 1
+ 11:17-20 color 1
+ 11:21-21 bold color 1
+ 12:4-4 bold color 1
+ 12:5-8 color 1
+ 12:9-9 bold color 1
+=== type "exit\r"
+|irb(main):001> 1 + 1
+|=> 2
+|irb(main):002* def f(x)
+|irb(main):003*   x * 2
+|irb(main):004>   end
+|=> :f
+|irb(main):005> f 21
+|=> 42
+|irb(main):006> f 21
+|=> 42
+|irb(main):007> "text".upcase
+|=> "TEXT"
+|irb(main):008> exit
+(cursor 14:1)
+ 1:16-16 bold color 4
+ 1:20-20 bold color 4
+ 2:4-4 bold color 4
+ 3:16-18 color 2
+ 3:20-20 bold color 4
+ 4:22-22 bold color 4
+ 5:18-20 color 2
+ 6:4-5 color 3
+ 7:18-19 bold color 4
+ 8:4-5 bold color 4
+ 9:18-19 bold color 4
+ 10:4-5 bold color 4
+ 11:16-16 bold color 1
+ 11:17-20 color 1
+ 11:21-21 bold color 1
+ 12:4-4 bold color 1
+ 12:5-8 color 1
+ 12:9-9 bold color 1
+ 13:16-19 bold
+(ended with 0)

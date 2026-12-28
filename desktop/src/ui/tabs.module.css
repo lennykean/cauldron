@@ -1,0 +1,39 @@
+.tabs {
+  display: flex;
+  gap: 4px;
+  height: 35px;
+  align-items: stretch;
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  color: var(--vscode-panelTitle-inactiveForeground, var(--soft));
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+  outline-offset: -3px;
+}
+
+.tab:hover,
+.tab[aria-selected='true'] {
+  color: var(--vscode-panelTitle-activeForeground, var(--strong));
+}
+
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 1px;
+  background: var(--vscode-panelTitle-activeBorder, var(--strong));
+}
+
+.count {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}

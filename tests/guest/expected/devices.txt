@@ -1,0 +1,69 @@
+[null]
+write(fd, large, sizeof large) = 100000
+read(fd, text, 1) = 0
+lseek(fd, 100, SEEK_SET) = 0
+ftruncate(fd, 0) = EINVAL
+fsync(fd) = EINVAL
+opens("/dev/null", O_WRONLY | O_CREAT | O_TRUNC) = 0
+opens("/dev/null", O_WRONLY | O_APPEND) = 0
+[zero]
+read(fd, large, sizeof large) = 100000
+all are zero: 1
+write(fd, large, sizeof large) = 100000
+mapped, all are zero: 1
+[full]
+write(fd, "x", 1) = ENOSPC
+read(fd, text, 4) = 4
+....
+[random]
+/dev/urandom: 5000 5000
+another one each time: 1, all kinds of numbers: 1
+/dev/random: 5000 5000
+another one each time: 1, all kinds of numbers: 1
+write(fd, "more chance", 11) = 11
+getentropy(bytes, 256) = 0
+getentropy(bytes, 257) = EIO
+[kinds]
+null: 20666, number 1:3, size 0
+zero: 20666, number 1:5, size 0
+full: 20666, number 1:7, size 0
+random: 20666, number 1:8, size 0
+urandom: 20666, number 1:9, size 0
+tty: 20666, number 5:0, size 0
+[list]
+core fd full mqueue null ptmx pts random shm stderr stdin stdout tty urandom zero
+[no_terminal]
+access("/dev/tty", F_OK) = 0
+open("/dev/tty", O_RDWR) = ENXIO
+access("/dev/console", F_OK) = ENOENT
+stdin is a terminal: 0 ENOTTY
+stdout is a terminal: 0 ENOTTY
+tcgetpgrp(1) = ENOTTY
+[new_terminals]
+/dev/ptmx is a link to pts/ptmx
+/dev/pts: 40755
+isatty(fd) = 1
+[not_a_terminal]
+ioctl(file, TIOCGWINSZ, &size) = ENOTTY
+ioctl(null, TIOCGWINSZ, &size) = ENOTTY
+ioctl(folder, TIOCGWINSZ, &size) = ENOTTY
+ioctl(ends[0], TIOCGWINSZ, &size) = ENOTTY
+tcgetattr(file, &settings) = ENOTTY
+tcsetattr(null, TCSANOW, &settings) = ENOTTY
+tcgetattr(999, &settings) = EBADF
+[ioctl_on_files]
+ioctl(fd, FIONREAD, &left) = 0
+left 7
+ioctl(fd, FIONBIO, &on) = 0
+O_NONBLOCK: 1
+ioctl(fd, FIONBIO, &off) = 0
+O_NONBLOCK: 0
+ioctl(fd, FIOCLEX) = 0
+fcntl(fd, F_GETFD) = 1
+ioctl(fd, FIONCLEX) = 0
+fcntl(fd, F_GETFD) = 0
+ioctl(fd, 0x12345678, &on) = ENOTTY
+ioctl(fd, BLKGETSIZE64, &size) = ENOTTY
+ioctl(999, FIONREAD, &left) = EBADF
+ioctl(fd, FIONREAD, (void *)-4096L) = EFAULT
+a copy without copying works or does nothing: 1

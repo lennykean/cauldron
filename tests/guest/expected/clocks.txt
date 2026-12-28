@@ -1,0 +1,120 @@
+[which_clocks]
+REALTIME: in nanoseconds
+MONOTONIC: in nanoseconds
+BOOTTIME: in nanoseconds
+MONOTONIC_RAW: in nanoseconds
+TAI: in nanoseconds
+PROCESS_CPUTIME_ID: in nanoseconds
+THREAD_CPUTIME_ID: in nanoseconds
+REALTIME_COARSE: in milliseconds
+MONOTONIC_COARSE: in milliseconds
+number 10: EINVAL
+number 1000: EINVAL
+clock_getres(1000, NULL) = EINVAL
+[they_fit_together]
+after 2024: 1, before 2100: 1
+gettimeofday: 1
+time: 1
+BOOTTIME is not less than MONOTONIC: 1
+REALTIME_COARSE: not early 1, not a second late 1
+MONOTONIC_COARSE: not early 1, not a second late 1
+[uptime]
+two numbers: 1
+/proc/uptime is BOOTTIME: 1
+sysinfo too: 1
+[not_just_started]
+MONOTONIC is more than a minute: 1
+BOOTTIME: 1
+/proc/uptime: 1
+[never_back]
+went back: 0 times
+went back: 0 times
+went back: 0 times
+went back: 0 times
+went back: 0 times
+went back: 0 times
+[the_same_for_all_threads]
+too early: 0 times
+[times_of_files]
+not before the clock: 1, not after it: 1
+with utimensat: 1, 1
+[setting_the_clock]
+clock_settime(CLOCK_REALTIME, &now) = EPERM
+settimeofday(&day, NULL) = EPERM
+adjtimex can be read: 1
+adjtimex(&about) = EPERM
+[sleep_for]
+nanosleep(&(struct timespec){0, 30 * MILLISECOND}, NULL) = 0
+waited long enough
+clock_nanosleep(clocks[i], 0, &(struct timespec){0, 30 * MILLISECOND}, NULL) = 0
+waited long enough
+clock_nanosleep(clocks[i], 0, &(struct timespec){0, 30 * MILLISECOND}, NULL) = 0
+waited long enough
+clock_nanosleep(clocks[i], 0, &(struct timespec){0, 30 * MILLISECOND}, NULL) = 0
+waited long enough
+nanosleep(&(struct timespec){0, 0}, NULL) = 0
+nanosleep(&(struct timespec){0, 1}, NULL) = 0
+usleep(30000) = 0
+waited long enough
+[sleep_until]
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &moment, NULL) = 0
+waited long enough
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &moment, NULL) = 0
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &(struct timespec){0, 0}, NULL) = 0
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &moment, NULL) = 0
+waited long enough
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &moment, NULL) = 0
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &(struct timespec){0, 0}, NULL) = 0
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &moment, NULL) = 0
+waited long enough
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &moment, NULL) = 0
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &(struct timespec){0, 0}, NULL) = 0
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &moment, NULL) = 0
+waited long enough
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &moment, NULL) = 0
+clock_nanosleep(clocks[i], TIMER_ABSTIME, &(struct timespec){0, 0}, NULL) = 0
+[sleep_errors]
+nanosleep(&time, NULL) = EINVAL
+EINVAL
+nanosleep(&time, NULL) = EINVAL
+nanosleep(&time, NULL) = EINVAL
+EINVAL
+the time of a thread: EINVAL
+MONOTONIC_RAW: EOPNOTSUPP
+REALTIME_COARSE: EOPNOTSUPP
+number 1000: EINVAL
+[interrupted]
+nanosleep: EINTR
+at most 100 s are left: 1, more than 50 s: 1
+nanosleep: EINTR
+at most 100 s are left: 1, more than 50 s: 1
+until a moment: EINTR, and what is left is not written: 1
+sleep: more than 50 s are left: 1
+[sleep_the_rest]
+waited long enough, not more interruptions than signals: 1
+[signals_that_do_not_wake]
+nanosleep(&(struct timespec){0, 50 * MILLISECOND}, NULL) = 0
+ignored: waited long enough
+nanosleep(&(struct timespec){0, 50 * MILLISECOND}, NULL) = 0
+blocked: waited long enough, handled 0
+it is waiting: 1
+handled 1
+[forever]
+nanosleep: EINTR, more than 100 years are left: 1
+until the end of time: EINTR
+the date: EINTR
+poll(NULL, 0, INT_MAX) = EINTR
+epoll_wait(epoll, &found, 1, INT_MAX) = EINTR
+select(0, NULL, NULL, NULL, &(struct timeval){INT_MAX, 999999}) = EINTR
+ppoll(NULL, 0, &most, NULL) = EINTR
+sem_timedwait(&semaphore, &most) = EINTR
+[stopped_and_continued]
+nanosleep: 0, waited long enough
+clock_nanosleep: 0, waited long enough
+poll with a time: 0, waited long enough
+poll: 1
+select: 1
+read: 1
+[stopped_and_interrupted]
+epoll_wait: EINTR
+rt_sigtimedwait: EINTR

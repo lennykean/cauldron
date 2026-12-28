@@ -1,0 +1,120 @@
+[meminfo]
+MemTotal: 1 kB
+MemFree: 1 kB
+MemAvailable: 1 kB
+Buffers: 1 kB
+Cached: 1 kB
+SwapTotal: 1 kB
+SwapFree: 1 kB
+Shmem: 1 kB
+Hugepagesize: 1 kB
+available is less than all: 1
+sysinfo says the same: 1
+sysconf says the same: 1
+[cpus]
+cpuinfo and stat agree: 1
+sysconf says the same: 1
+and /sys too: 1
+this program can use some of them: 1
+[stat]
+10 times
+ctxt: 1
+btime: 1
+the PC started then: 1
+processes: 1
+procs_running: 1
+procs_blocked: 1
+[uptime]
+2 numbers
+the clock agrees: 1
+sysinfo agrees: 1
+[loadavg]
+6 numbers
+running 1, all 1
+getloadavg(same, 3) = 3
+[names]
+ostype Linux
+osrelease agrees: 1
+version agrees: 1
+hostname agrees: 1
+/proc/version starts with "Linux version" and the release: 1
+[random_ids]
+uuid 1 1, always new: 1
+boot_id 1, always the same: 1
+[settings]
+kernel/pid_max: 1
+kernel/threads-max: 1
+kernel/ngroups_max: 1
+kernel/cap_last_cap: 1
+kernel/random/entropy_avail: 1
+kernel/randomize_va_space: 1
+kernel/perf_event_paranoid: 1
+vm/overcommit_memory: 1
+vm/max_map_count: 1
+vm/swappiness: 1
+vm/nr_hugepages: 1
+fs/file-max: 1
+fs/nr_open: 1
+fs/pipe-max-size: 1
+fs/inotify/max_user_watches: 1
+fs/inotify/max_user_instances: 1
+fs/aio-max-nr: 1
+[network_settings]
+net/core/somaxconn 4096
+net/ipv4/ip_local_port_range 32768\x0960999
+net/ipv4/ip_unprivileged_port_start 0
+net/ipv4/ping_group_range 0\x092147483647
+net/ipv4/tcp_keepalive_time 7200
+net/ipv4/tcp_fin_timeout 60
+[ipc_settings]
+kernel/shmmax 18446744073692774399
+kernel/shmall 18446744073692774399
+kernel/shmmni 4096
+kernel/sem 32000\x091024000000\x09500\x0932000
+kernel/msgmax 8192
+kernel/msgmnb 16384
+kernel/msgmni 32000
+fs/mqueue/msg_max 10
+fs/mqueue/msgsize_max 8192
+[cannot_change_settings]
+open("/proc/sys/net/core/somaxconn", O_WRONLY) = EROFS
+open("/proc/sys/vm/overcommit_memory", O_RDWR) = EROFS
+open("/sys/kernel/mm/transparent_hugepage/enabled", O_WRONLY) = EROFS
+[read_in_pieces]
+/proc/version: size 0, a file 1, the same in pieces 1
+/proc/filesystems: size 0, a file 1, the same in pieces 1
+/proc/self/limits: size 0, a file 1, the same in pieces 1
+/proc/sys/kernel/osrelease: size 0, a file 1, the same in pieces 1
+[filesystems]
+tmpfs: 1
+proc: 1
+overlay: 1
+devpts: 1
+cgroup2: 1
+[network_files]
+/proc/net is self/net
+tcp: 0
+tcp6: 0
+udp: 0
+udp6: 0
+unix: 0
+route: 0
+dev: 0
+if_inet6: 0
+dev has lo: 1
+[huge_pages]
+one of always, madvise and never: 1
+size of a huge page: 1
+[other_files]
+/proc/cmdline: 0
+/proc/devices: 0
+/proc/diskstats: 0
+/proc/partitions: 0
+/proc/swaps: 0
+/proc/vmstat: 0
+/sys/devices/system/cpu/possible: 0
+/sys/devices/system/cpu/present: 0
+/sys/devices/system/node/online: 0
+/sys/devices/system/clocksource/clocksource0/current_clocksource: 0
+/sys/class/net/lo/mtu: 0
+/sys/block: 0

@@ -1,0 +1,72 @@
+=== start
+|
+|Loading DB routines from perl5db.pl version
+|Editor support available.
+|
+|Enter h or 'h h' for help, or 'man perldebug' for more help.
+|
+|main::(-e:1):   1
+|  DB<1>
+(cursor 8:9)
+ 8:1-8 underline
+=== type "p 1 + 1\r"
+|
+|Loading DB routines from perl5db.pl version
+|Editor support available.
+|
+|Enter h or 'h h' for help, or 'man perldebug' for more help.
+|
+|main::(-e:1):   1
+|  DB<1> p 1 + 1
+|2
+|  DB<2>
+(cursor 10:9)
+ 8:1-8 underline
+ 8:9-15 bold
+ 10:1-8 underline
+=== type "x [1, {a => 2}]\r"
+|
+|Loading DB routines from perl5db.pl version
+|Editor support available.
+|
+|Enter h or 'h h' for help, or 'man perldebug' for more help.
+|
+|main::(-e:1):   1
+|  DB<1> p 1 + 1
+|2
+|  DB<2> x [1, {a => 2}]
+|0  ARRAY(ADDRESS)
+|   0  1
+|   1  HASH(ADDRESS)
+|      'a' => 2
+|  DB<3>
+(cursor 15:9)
+ 8:1-8 underline
+ 8:9-15 bold
+ 10:1-8 underline
+ 10:9-23 bold
+ 15:1-8 underline
+=== type "q\r"
+|
+|Loading DB routines from perl5db.pl version
+|Editor support available.
+|
+|Enter h or 'h h' for help, or 'man perldebug' for more help.
+|
+|main::(-e:1):   1
+|  DB<1> p 1 + 1
+|2
+|  DB<2> x [1, {a => 2}]
+|0  ARRAY(ADDRESS)
+|   0  1
+|   1  HASH(ADDRESS)
+|      'a' => 2
+|  DB<3> q
+(cursor 16:1)
+ 8:1-8 underline
+ 8:9-15 bold
+ 10:1-8 underline
+ 10:9-23 bold
+ 15:1-8 underline
+ 15:9-9 bold
+(ended with 0)

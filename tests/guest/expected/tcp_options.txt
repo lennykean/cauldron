@@ -1,0 +1,167 @@
+[kinds]
+TCP: type 1, domain 2, protocol 6, listens 0, error 0
+TCP in IPv6: type 1, domain 10, protocol 6, listens 0, error 0
+UDP: type 2, domain 2, protocol 17, listens 0, error 0
+UDP in IPv6: type 2, domain 10, protocol 17, listens 0, error 0
+listener: listens 1
+set_option(fd, SOL_SOCKET, SO_TYPE, SOCK_DGRAM) = ENOPROTOOPT
+[unknown_kinds]
+socket(AF_INET, SOCK_STREAM, 200) = EPROTONOSUPPORT
+socket(AF_INET, SOCK_STREAM, IPPROTO_UDP) = EPROTONOSUPPORT
+socket(AF_INET, SOCK_DGRAM, IPPROTO_TCP) = EPROTONOSUPPORT
+socket(AF_INET, 77, 0) = EINVAL
+socket(200, SOCK_STREAM, 0) = EAFNOSUPPORT
+[defaults]
+SO_REUSEADDR = 0
+SO_REUSEPORT = 0
+SO_KEEPALIVE = 0
+SO_BROADCAST = 0
+SO_OOBINLINE = 0
+SO_PRIORITY = 0
+SO_RCVLOWAT = 1
+SO_TIMESTAMP = 0
+TCP_NODELAY = 0
+TCP_CORK = 0
+TCP_KEEPIDLE = 7200
+TCP_KEEPINTVL = 75
+TCP_KEEPCNT = 9
+TCP_SYNCNT = 6
+TCP_LINGER2 = 60
+TCP_USER_TIMEOUT = 0
+TCP_QUICKACK = 1
+TCP_NOTSENT_LOWAT = 0
+TCP_DEFER_ACCEPT = 0
+TCP_FASTOPEN = 0
+IP_TOS = 0
+IP_TTL = 64
+IP_MTU_DISCOVER = 1
+IP_BIND_ADDRESS_NO_PORT = 0
+[read_back]
+SO_REUSEADDR = 1
+SO_REUSEPORT = 1
+SO_KEEPALIVE = 1
+SO_BROADCAST = 1
+SO_OOBINLINE = 1
+SO_PRIORITY = 6
+SO_RCVLOWAT = 100
+SO_TIMESTAMP = 1
+TCP_NODELAY = 1
+TCP_CORK = 1
+TCP_KEEPIDLE = 60
+TCP_KEEPINTVL = 15
+TCP_KEEPCNT = 4
+TCP_SYNCNT = 3
+TCP_LINGER2 = 10
+TCP_USER_TIMEOUT = 30000
+TCP_QUICKACK = 0
+TCP_NOTSENT_LOWAT = 16384
+TCP_DEFER_ACCEPT = 1
+TCP_FASTOPEN = 5
+IP_TOS = 16
+IP_TTL = 5
+IP_MTU_DISCOVER = 2
+IP_BIND_ADDRESS_NO_PORT = 1
+[switches]
+SO_REUSEADDR: on 1, off 0
+SO_KEEPALIVE: on 1, off 0
+TCP_NODELAY: on 1, off 0
+TCP_CORK: on 1, off 0
+[ipv6_options]
+IPV6_V6ONLY: 0, set = 0, then 1
+IPV6_TCLASS: 0, set = 0, then 16
+IPV6_UNICAST_HOPS: 64, set = 0, then 5
+TCP_NODELAY: 0, set = 0, then 1
+IP_TOS: 0, set = 0, then 16
+set_option(fd, IPPROTO_IPV6, IPV6_V6ONLY, 1) = ENOPROTOOPT
+[buffers]
+at first: SO_RCVBUF 131072, SO_SNDBUF 16384
+set_option(fd, SOL_SOCKET, SO_RCVBUF, 50000) = 0
+option(fd, SOL_SOCKET, SO_RCVBUF) = 100000
+set_option(fd, SOL_SOCKET, SO_SNDBUF, 50000) = 0
+option(fd, SOL_SOCKET, SO_SNDBUF) = 100000
+set_option(fd, SOL_SOCKET, SO_RCVBUF, 100 << 20) = 0
+option(fd, SOL_SOCKET, SO_RCVBUF) = 425984
+set_option(fd, SOL_SOCKET, SO_SNDBUF, 100 << 20) = 0
+option(fd, SOL_SOCKET, SO_SNDBUF) = 425984
+set_option(fd, SOL_SOCKET, SO_RCVBUFFORCE, 1 << 20) = EPERM
+[linger]
+on 0, 0 seconds, 8 bytes
+setsockopt(fd, SOL_SOCKET, SO_LINGER, &value, sizeof value) = 0
+on 1, 30 seconds
+setsockopt(fd, SOL_SOCKET, SO_LINGER, &value, 4) = EINVAL
+[time_limits]
+SO_RCVTIMEO: 0 s 0 us, 16 bytes
+SO_RCVTIMEO: 2 s 500000 us
+too many microseconds: EDOM
+too short: EINVAL
+SO_SNDTIMEO: 0 s 0 us, 16 bytes
+SO_SNDTIMEO: 2 s 500000 us
+too many microseconds: EDOM
+too short: EINVAL
+[wrong_options]
+set_option(fd, SOL_SOCKET, 9999, 1) = ENOPROTOOPT
+option(fd, SOL_SOCKET, 9999) = ENOPROTOOPT
+set_option(fd, IPPROTO_TCP, 9999, 1) = ENOPROTOOPT
+option(fd, IPPROTO_TCP, 9999) = ENOPROTOOPT
+set_option(fd, 9999, 1, 1) = ENOPROTOOPT
+setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, &value, 1) = EINVAL
+setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &value, 0) = EINVAL
+setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, (void *)(1LL << 40), sizeof value) = EFAULT
+set_option(fd, IPPROTO_TCP, TCP_KEEPIDLE, 0) = EINVAL
+set_option(fd, IPPROTO_TCP, TCP_KEEPCNT, 128) = EINVAL
+set_option(fd, IPPROTO_TCP, TCP_USER_TIMEOUT, -1) = EINVAL
+set_option(fd, IPPROTO_IP, IP_TTL, 256) = EINVAL
+getsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, room, &size) = 0
+4 bytes
+getsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, room, &size) = EINVAL
+set_option(fd, SOL_SOCKET, SO_KEEPALIVE, 1) = EBADF
+set_option(file, SOL_SOCKET, SO_KEEPALIVE, 1) = ENOTSOCK
+option(file, SOL_SOCKET, SO_ERROR) = ENOTSOCK
+[inherited]
+SO_REUSEADDR = 1
+SO_KEEPALIVE = 1
+TCP_NODELAY = 1
+TCP_KEEPIDLE = 33
+TCP_USER_TIMEOUT = 5000
+SO_RCVBUF = 80000
+SO_LINGER = 1, 3
+SO_ACCEPTCONN = 0
+[low_water_mark]
+5 bytes: OUT
+5 more: IN|OUT
+read "1234567890"
+[cork]
+recv(c.server, text, 12, MSG_WAITALL) = 12
+header, body
+recv(c.server, text, 10, MSG_WAITALL) = 10
+more, done
+[congestion_control]
+getsockopt(fd, IPPROTO_TCP, TCP_CONGESTION, name, &size) = 0
+cubic
+setsockopt(fd, IPPROTO_TCP, TCP_CONGESTION, "nonsense", 8) = ENOENT
+[ioctls]
+ioctl(c.client, FIONBIO, &on) = 0
+nonblocking: 1, EAGAIN
+ioctl(c.client, FIONBIO, &off) = 0
+nonblocking: 0
+ioctl(c.client, FIOCLEX) = 0
+close on exec: 1
+ioctl(c.client, FIONCLEX) = 0
+close on exec: 0
+ioctl(c.server, FIONREAD, &count) = 0
+5 bytes to read
+0 bytes on their way
+isatty(c.client) = 0
+ioctl(c.client, TIOCGWINSZ, &window) = ENOTTY
+[as_a_file]
+fstat(c.client, &about) = 0
+a socket: 1, permissions 777, size 0, links 1, owner 0
+its name is socket:[NUMBER]: 1
+open(path, O_RDWR) = ENXIO
+lseek(c.client, 0, SEEK_CUR) = ESPIPE
+pread(c.client, &byte, 1, 0) = ESPIPE
+ftruncate(c.client, 0) = EINVAL
+fsync(c.client) = EINVAL
+nonblocking: 1
+OUT
+IN|OUT|RDHUP

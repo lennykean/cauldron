@@ -1,0 +1,10 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== page: 530 ms (856d0e)
+    <title>Privacy Policy - AspNetCoreRazorApp</title>
+    <title>Privacy Policy - AspNetCoreRazorApp</title>
+    <title>Privacy Policy - AspNetCoreRazorApp</title>
+0
+

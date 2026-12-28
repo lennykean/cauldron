@@ -1,0 +1,93 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 640px);
+  align-content: start;
+  gap: 20px;
+  height: 100%;
+  overflow: auto;
+  padding: 28px 24px;
+}
+
+.page > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 16px;
+}
+
+.page > header > [role="alertdialog"] {
+  grid-column: 1 / -1;
+}
+
+/* A reason can be long, and the engine does not write it for narrow places. */
+.page > header p {
+  grid-column: 1 / -1;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 10px;
+  min-height: 30px;
+  box-shadow: inset 0 -1px var(--line);
+}
+
+.steps li > .build {
+  grid-column: 2 / -1;
+  padding-bottom: 6px;
+  overflow: hidden;
+  color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steps li > svg {
+  justify-self: center;
+}
+
+.steps li > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.steps li > [aria-hidden],
+.steps small,
+.steps output {
+  color: var(--soft);
+}
+
+.steps small {
+  font-size: inherit;
+}
+
+.steps output {
+  font-variant-numeric: tabular-nums;
+}
+
+/* On the line below the row. */
+.steps progress {
+  appearance: none;
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 2px;
+  border: 0;
+  background: none;
+}
+
+.steps progress::-webkit-progress-bar {
+  background: none;
+}
+
+.steps progress::-webkit-progress-value {
+  background: var(--reply);
+  transition: inline-size 200ms linear;
+}

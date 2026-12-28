@@ -1,0 +1,15 @@
+.rows > div {
+  display: grid;
+  grid-template-columns: minmax(90px, var(--label-width, 200px)) minmax(0, 1fr);
+  gap: 16px;
+  padding: 1px 0;
+}
+
+.rows dt {
+  overflow-wrap: anywhere;
+  color: var(--soft);
+}
+
+.rows dd {
+  overflow-wrap: anywhere;
+}

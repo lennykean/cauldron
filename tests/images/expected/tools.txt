@@ -1,0 +1,28 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== versions: 270 ms (5d41c0)
+GNU bash, version 5.3.9(1)-release (aarch64-alpine-linux-musl)
+curl 8.24.0 (aarch64-alpine-linux-musl) libcurl/8.24.0 OpenSSL/3.5.10 zlib/1.4 brotli/1.2.1 zstd/1.6.0 c-ares/1.34.9 libidn2/2.3.8 libpsl/0.21.5 nghttp2/1.71.0
+jq-1.8.2
+Lua 5.4.9  Copyright (C) 1994-2026 Lua.org, PUC-Rio
+OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)
+3.54.1 2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76 (64-bit)
+tmux 3.8a
+VIM - Vi IMproved 9.2 (2026 Feb 14, compiled Dec 19 2026 01:11:59)
+OpenSSH_10.6p2, OpenSSL 3.5.10 1 Dec 2026
+
+=== jq: 60 ms (d24f21)
+{"names":["Ann","Cy"],"total":71.5,"first":{"name":"Ann","age":30}}
+1,2,3
+2-4-6
+5
+--- stderr
+jq: parse error: Unfinished JSON term at EOF at line 2, column 0
+
+=== curl-tls: 2340 ms (fe9eb3)
+over TLS
+60
+200 0 https
+

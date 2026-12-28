@@ -1,0 +1,129 @@
+[eventfd_counter]
+non-blocking 0, close on exec 0
+IN|OUT
+read 3
+OUT
+added 5
+added 7
+IN|OUT
+read 12
+non-blocking 1, close on exec 1
+read: EAGAIN
+eventfd(0, 0x100000) = EINVAL
+[eventfd_semaphore]
+read 1
+read 1
+read: EAGAIN
+added 1
+read 1
+[eventfd_limits]
+add 18446744073709551615: EINVAL
+added 18446744073709551614
+IN
+add 1: EAGAIN
+added 0
+read 18446744073709551614
+added 0
+OUT
+write(fd, values, 4) = EINVAL
+read(fd, values, 4) = EINVAL
+write(fd, values, 16) = 8
+read(fd, values, 16) = 8
+[eventfd_waits]
+adding
+read 4
+reading
+added 10
+exit 0
+read 10
+[timer_once]
+not set: nothing
+set_timer(fd, 100000, 0) = 0
+set: nothing
+set_timer(fd, 30, 0) = 0
+read 1
+waited long enough
+read: EAGAIN
+timerfd_gettime(fd, &left) = 0
+left: 0 0, interval: 0 0
+[timer_with_poll]
+poll before it is set: 0
+poll: 1, IN, waited long enough
+epoll: 1, IN
+epoll, once more: 0
+epoll after setting it again: 1, IN
+read 1
+nothing
+[timer_interval]
+after four times: waited long enough
+nobody read for 60 ms: at least 2
+interval: 20 ms, left: at most that
+[timer_changed]
+before: 0, interval 0
+before: more than 90: 1, interval 7
+stopped: nothing
+read: EAGAIN
+only an interval does not start it: nothing
+[timer_at_a_time]
+read 1
+waited long enough
+read 1
+missed: at least 10
+read 1
+waited long enough
+read 1
+missed: at least 10
+[timer_errors]
+non-blocking 1, close on exec 1
+timerfd_settime(fd, 0, &time, NULL) = EINVAL
+timerfd_settime(fd, 0, &time, NULL) = EINVAL
+timerfd_settime(fd, 0x100, &time, NULL) = EINVAL
+timerfd_settime(0, 0, &time, NULL) = EINVAL
+timerfd_create(1000, 0) = EINVAL
+timerfd_create(CLOCK_MONOTONIC, 1) = EINVAL
+write(fd, "12345678", 8) = EINVAL
+read(fd, &value, 4) = EINVAL
+timerfd_settime(fd, TFD_TIMER_ABSTIME | TFD_TIMER_CANCEL_ON_SET, &time, NULL) = 0
+nothing
+set_timer(fd, 1, 0) = 0
+read 1
+[signalfd_reads]
+non-blocking 1, close on exec 1
+size of a message: 128
+nothing
+read: EAGAIN
+IN
+SIGUSR1, SI_USER, from this process: 1, user 0, value 0, status 0
+nothing
+SIGUSR2, SI_TKILL, from this process: 1, user 0, value 0, status 0
+read: EAGAIN
+SIGUSR1, SI_QUEUE, from this process: 1, user 0, value 10, status 0
+[signalfd_queue]
+SIGUSR1, SI_TKILL, from this process: 1, user 0, value 0, status 0
+SIGRTMIN+1, SI_QUEUE, from this process: 1, user 0, value 11, status 0
+SIGRTMIN+1, SI_QUEUE, from this process: 1, user 0, value 12, status 0
+SIGRTMIN+2, SI_QUEUE, from this process: 1, user 0, value 20, status 0
+read: EAGAIN
+[signalfd_several_at_once]
+3 messages:
+  SIGHUP
+  SIGUSR1
+  SIGUSR2
+read(fd, info, sizeof *info - 1) = EINVAL
+[signalfd_changed]
+signalfd(fd, &other, 0) == fd = 1
+nothing
+read: EAGAIN
+SIGUSR2, SI_TKILL, from this process: 1, user 0, value 0, status 0
+SIGUSR1 is waiting: 1
+sigtimedwait: SIGUSR1
+signalfd(0, &other, 0) = EINVAL
+[signalfd_children]
+epoll: 1, IN
+SIGCHLD, CLD_EXITED, from this process: 0, user 0, value 0, status 3
+exit 3
+SIGCHLD, CLD_KILLED, from this process: 0, user 0, value 0, status 9
+killed by SIGKILL
+[signalfd_waits]
+SIGTERM, SI_USER, from this process: 0, user 0, value 0, status 0
+exit 0

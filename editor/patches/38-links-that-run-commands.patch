@@ -1,0 +1,199 @@
+A link in a text runs a command with arguments only after the check for installed extensions.
+
+VS Code runs such links in many places, whoever has written the text: messages, trees, settings, walkthroughs, and
+errors of a debugger. The rule is in editor/overlay/src/vs/code/browser/installedExtensions/wall.ts.
+
+diff --git a/src/vs/editor/browser/services/openerService.ts b/src/vs/editor/browser/services/openerService.ts
+index f07d5c3..c5f6b04 100644
+--- a/src/vs/editor/browser/services/openerService.ts
++++ b/src/vs/editor/browser/services/openerService.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { allowsAll, ofLink } from '../../../code/browser/installedExtensions/wall.js';
+ import * as dom from '../../../base/browser/dom.js';
+ import { mainWindow } from '../../../base/browser/window.js';
+ import { CancellationToken } from '../../../base/common/cancellation.js';
+@@ -46,7 +47,7 @@ class CommandOpener implements IOpener {
+ 
+ 		if (Array.isArray(options.allowCommands)) {
+ 			// Only allow specific commands
+-			if (!options.allowCommands.includes(target.path)) {
++			if (!options.allowCommands.includes(target.path) && !allowsAll(options.allowCommands)) {
+ 				// Suppress other openers by returning TRUE
+ 				return true;
+ 			}
+@@ -67,7 +68,8 @@ class CommandOpener implements IOpener {
+ 		if (!Array.isArray(args)) {
+ 			args = [args];
+ 		}
+-		await this._commandService.executeCommand(target.path, ...args);
++		const [id, all] = ofLink(target.path, args, options);
++		await this._commandService.executeCommand(id, ...all);
+ 		return true;
+ 	}
+ }
+diff --git a/src/vs/platform/opener/common/opener.ts b/src/vs/platform/opener/common/opener.ts
+index 64bf3a9..9a68ec7 100644
+--- a/src/vs/platform/opener/common/opener.ts
++++ b/src/vs/platform/opener/common/opener.ts
+@@ -45,6 +45,11 @@ export type OpenInternalOptions = {
+ 	 * If this is an array, then only the commands included in the array can be run.
+ 	 */
+ 	readonly allowCommands?: boolean | readonly string[];
++
++	/**
++	 * The installed extension whose page says that somebody has clicked on the link. Its scripts could say that too.
++	 */
++	readonly byPageOf?: string;
+ };
+ 
+ export type OpenExternalOptions = {
+diff --git a/src/vs/workbench/api/browser/mainThreadLanguageFeatures.ts b/src/vs/workbench/api/browser/mainThreadLanguageFeatures.ts
+index 41dac25..9bce12b 100644
+--- a/src/vs/workbench/api/browser/mainThreadLanguageFeatures.ts
++++ b/src/vs/workbench/api/browser/mainThreadLanguageFeatures.ts
+@@ -97,6 +97,9 @@ export class MainThreadLanguageFeatures extends Disposable implements MainThread
+ 		}
+ 	}
+ 
++	/** Only the wall around installed extensions listens to this. */
++	$isFrom(): void { }
++
+ 	$unregister(handle: number): void {
+ 		this._registrations.deleteAndDispose(handle);
+ 	}
+diff --git a/src/vs/workbench/api/browser/mainThreadWebviews.ts b/src/vs/workbench/api/browser/mainThreadWebviews.ts
+index b8a7f5e..4cae18a 100644
+--- a/src/vs/workbench/api/browser/mainThreadWebviews.ts
++++ b/src/vs/workbench/api/browser/mainThreadWebviews.ts
+@@ -97,12 +97,13 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
+ 	private onDidClickLink(handle: extHostProtocol.WebviewHandle, link: string): void {
+ 		const webview = this.getWebview(handle);
+ 		if (this.isSupportedLink(webview, URI.parse(link))) {
+-			const page = webview.extension?.location && isInstalled({ extensionLocation: URI.revive(webview.extension.location) }) && pageBehind(URI.parse(link));
++			const byPageOf = webview.extension?.location && isInstalled({ extensionLocation: URI.revive(webview.extension.location) }) ? webview.extension.id.value : undefined;
++			const page = byPageOf !== undefined && pageBehind(URI.parse(link));
+ 			if (page) {
+ 				void pagesOf(this._instantiationService).open(page, { isLink: true });
+ 				return;
+ 			}
+-			this._openerService.open(link, { fromUserGesture: true, allowContributedOpeners: true, allowCommands: Array.isArray(webview.contentOptions.enableCommandUris) || webview.contentOptions.enableCommandUris === true, fromWorkspace: true });
++			this._openerService.open(link, { fromUserGesture: true, allowContributedOpeners: true, allowCommands: Array.isArray(webview.contentOptions.enableCommandUris) || webview.contentOptions.enableCommandUris === true, byPageOf, fromWorkspace: true });
+ 		}
+ 	}
+ 
+diff --git a/src/vs/workbench/api/common/extHost.protocol.ts b/src/vs/workbench/api/common/extHost.protocol.ts
+index ef125da..b45ce5a 100644
+--- a/src/vs/workbench/api/common/extHost.protocol.ts
++++ b/src/vs/workbench/api/common/extHost.protocol.ts
+@@ -558,6 +558,8 @@ export interface IInlineCompletionChangeHintDto {
+ }
+ 
+ export interface MainThreadLanguageFeaturesShape extends IDisposable {
++	/** For Cauldron, which names the extension when it refuses something in a text of one. */
++	$isFrom(handle: number, extension: string): void;
+ 	$unregister(handle: number): void;
+ 	$registerDocumentSymbolProvider(handle: number, selector: IDocumentFilterDto[], label: string): void;
+ 	$registerStructuralDiffProvider(handle: number, selector: IDocumentFilterDto[]): void;
+diff --git a/src/vs/workbench/api/common/extHostLanguageFeatures.ts b/src/vs/workbench/api/common/extHostLanguageFeatures.ts
+index eb5b01d..e9c9e32 100644
+--- a/src/vs/workbench/api/common/extHostLanguageFeatures.ts
++++ b/src/vs/workbench/api/common/extHostLanguageFeatures.ts
+@@ -2298,6 +2298,7 @@ export class ExtHostLanguageFeatures extends CoreDisposable implements extHostPr
+ 	private _addNewAdapter(adapter: Adapter, extension: IExtensionDescription): number {
+ 		const handle = this._nextHandle();
+ 		this._adapter.set(handle, new AdapterData(adapter, extension));
++		this._proxy.$isFrom(handle, extension.identifier.value);
+ 		return handle;
+ 	}
+ 
+diff --git a/src/vs/workbench/browser/parts/views/viewPane.ts b/src/vs/workbench/browser/parts/views/viewPane.ts
+index fe90ba6..d06c9a1 100644
+--- a/src/vs/workbench/browser/parts/views/viewPane.ts
++++ b/src/vs/workbench/browser/parts/views/viewPane.ts
+@@ -236,7 +236,9 @@ class ViewWelcomeController {
+ 		}
+ 
+ 		let buttonsCount = 0;
+-		for (const { content, precondition, renderSecondaryButtons } of contents) {
++		for (const { content, precondition, renderSecondaryButtons, isOurs } of contents) {
++			// A text of ours names its command. See `ofLink`.
++			const opener = (href: string) => void this.openerService.open(href, { allowCommands: isOurs ? [URI.parse(href).path] : true });
+ 			const lines = content.split('\n');
+ 
+ 			for (let line of lines) {
+@@ -254,7 +256,7 @@ class ViewWelcomeController {
+ 					const button = new Button(buttonContainer, { title: node.title, supportIcons: true, secondary: !!(renderSecondaryButtons && buttonsCount > 0), ...defaultButtonStyles, });
+ 					button.label = node.label;
+ 					button.onDidClick(_ => {
+-						this.openerService.open(node.href, { allowCommands: true });
++						opener(node.href);
+ 					}, null, this.renderDisposables);
+ 					this.renderDisposables.add(button);
+ 					buttonsCount++;
+@@ -274,7 +276,7 @@ class ViewWelcomeController {
+ 						if (typeof node === 'string') {
+ 							append(p, ...renderLabelWithIcons(node));
+ 						} else {
+-							const link = this.renderDisposables.add(this.instantiationService.createInstance(Link, p, node, {}));
++							const link = this.renderDisposables.add(this.instantiationService.createInstance(Link, p, node, { opener }));
+ 
+ 							if (precondition && node.href.startsWith('command:')) {
+ 								const updateEnablement = () => link.enabled = this.contextKeyService.contextMatchesRules(precondition);
+diff --git a/src/vs/workbench/common/views.ts b/src/vs/workbench/common/views.ts
+index 72f44de..c949524 100644
+--- a/src/vs/workbench/common/views.ts
++++ b/src/vs/workbench/common/views.ts
+@@ -394,6 +394,8 @@ export enum ViewContentGroups {
+ 
+ export interface IViewContentDescriptor {
+ 	readonly content: string;
++	/** The text comes with Cauldron, and not from an installed extension. */
++	readonly isOurs?: boolean;
+ 	/**
+ 	 * Whether to render all but the first button as secondary
+ 	 * if there are buttons in the `content` property.
+diff --git a/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts b/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
+index 6b22927..5498a94 100644
+--- a/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
++++ b/src/vs/workbench/contrib/welcomeGettingStarted/browser/gettingStarted.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { ofLink } from '../../../../code/browser/installedExtensions/wall.js';
+ import { $, Dimension, addDisposableListener, append, clearNode, getActiveElement, isAncestorOfActiveElement, isHTMLElement, reset } from '../../../../base/browser/dom.js';
+ import { renderFormattedText } from '../../../../base/browser/formattedTextRenderer.js';
+ import { status } from '../../../../base/browser/ui/aria/aria.js';
+@@ -1550,7 +1551,8 @@ export class GettingStartedPage extends EditorPane {
+ 				}
+ 			}
+ 
+-			this.commandService.executeCommand(commandURI.path, ...args).then(result => {
++			const [id, all] = ofLink(commandURI.path, args);
++			this.commandService.executeCommand(id, ...all).then(result => {
+ 				const toOpen = (result as { openFolder?: URI })?.openFolder;
+ 				if (toOpen) {
+ 					if (!URI.isUri(toOpen)) {
+diff --git a/src/vs/workbench/contrib/welcomeViews/common/viewsWelcomeContribution.ts b/src/vs/workbench/contrib/welcomeViews/common/viewsWelcomeContribution.ts
+index e861a2e..8c6cbd2 100644
+--- a/src/vs/workbench/contrib/welcomeViews/common/viewsWelcomeContribution.ts
++++ b/src/vs/workbench/contrib/welcomeViews/common/viewsWelcomeContribution.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { isInstalled } from '../../../../code/browser/installedExtensions/wall.js';
+ import * as nls from '../../../../nls.js';
+ import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
+ import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
+@@ -47,6 +48,7 @@ export class ViewsWelcomeContribution extends Disposable implements IWorkbenchCo
+ 
+ 					viewContentMap.set(welcome, {
+ 						content: welcome.contents,
++						isOurs: !isInstalled(contribution.description),
+ 						when: ContextKeyExpr.deserialize(welcome.when),
+ 						precondition,
+ 						group,

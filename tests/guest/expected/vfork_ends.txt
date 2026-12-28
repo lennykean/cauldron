@@ -1,0 +1,18 @@
+[killed_while_it_waits]
+killed by SIGKILL, and the parent goes on: 1
+killed by SIGTERM, and the parent goes on: 1
+[killed_in_a_computation]
+killed by SIGKILL, and the parent goes on: 1
+killed by SIGTERM, and the parent goes on: 1
+[killed_below_another_one]
+grandchild: killed by SIGKILL
+child: exit 4
+[makes_a_mistake]
+killed by SIGSEGV
+[stopped]
+stopped by SIGSTOP
+continued
+killed by SIGKILL
+[never_interrupted]
+killed by SIGKILL
+failed: 0, signals have arrived: 1

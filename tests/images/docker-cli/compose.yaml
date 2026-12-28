@@ -1,0 +1,21 @@
+name: shop
+services:
+  web:
+    image: nginx:${NGINX_VERSION:-alpine}
+    ports: ["8080:80", "127.0.0.1:8443:443/tcp"]
+    depends_on:
+      # Only there with its profile.
+      db: { condition: service_healthy, required: false }
+    environment:
+      GREETING: hello ${NAME}
+      EMPTY:
+    volumes: ["./site:/usr/share/nginx/html:ro", "cache:/var/cache"]
+    deploy: { replicas: 2, resources: { limits: { memory: 64M } } }
+  db:
+    extends: { file: base.yaml, service: base }
+    image: postgres:17-alpine
+    healthcheck: { test: ["CMD", "pg_isready"], interval: 5s }
+    secrets: [password]
+    profiles: [full]
+volumes: { cache: }
+secrets: { password: { environment: NAME } }

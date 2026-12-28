@@ -1,0 +1,30 @@
+# docker events.
+
+$ since=$(date +%s)
+$ docker network create $n-net > /dev/null
+$ docker volume create $n-data > /dev/null
+$ docker run --name $n-one --network $n-net -v $n-data:/data --label color=red alpine sh -c 'exit 3'
+[3]
+$ docker run --rm --name $n-two alpine true
+$ docker rm $n-one > /dev/null
+$ docker volume rm $n-data > /dev/null
+$ docker network rm $n-net > /dev/null
+$ sleep 1; until=$(date +%s)
+$ docker events --since $since --until $until --filter container=$n-one --format '{{.Type}} {{.Action}} {{.Actor.Attributes.name}} {{.Actor.Attributes.exitCode}}'
+  container create one <no value>
+  container attach one <no value>
+  container start one <no value>
+  container die one 3
+  container destroy one <no value>
+$ docker events --since $since --until $until --filter label=color=red --filter event=die --format '{{.Actor.Attributes.image}} {{.Actor.Attributes.color}}'
+  alpine red
+$ docker events --since $since --until $until --filter type=network --filter network=$n-net --format '{{.Action}} {{.Actor.Attributes.name}} {{.Actor.Attributes.type}}'
+  create net bridge
+  connect net bridge
+  disconnect net bridge
+  destroy net bridge
+$ docker events --since $since --until $until --filter type=volume --filter volume=$n-data --format '{{.Action}} {{.Actor.Attributes.driver}} {{.Actor.Attributes.destination}}'
+  create local <no value>
+  mount local /data
+  unmount local <no value>
+  destroy local <no value>

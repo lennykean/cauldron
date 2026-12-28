@@ -1,0 +1,100 @@
+[truncate]
+ftruncate(fd, 4) = 0
+lseek(fd, 0, SEEK_CUR) = 10
+read(fd, text, 1) = 0
+ftruncate(fd, 8) = 0
+pread(fd, text, sizeof text, 0) = 8
+0123....
+write(fd, "x", 1) = 1
+pread(fd, text, sizeof text, 0) = 11
+0123......x
+truncate("file", 2) = 0
+01
+ftruncate(fd, 0) = 0
+size 0
+[truncate_errors]
+ftruncate(reader, 0) = EINVAL
+ftruncate(folder, 0) = EINVAL
+ftruncate(ends[1], 0) = EINVAL
+ftruncate(999, 0) = EBADF
+truncate("file", -1) = EINVAL
+truncate("none", 0) = ENOENT
+truncate(".", 0) = EISDIR
+truncate("file/x", 0) = ENOTDIR
+abc
+truncate("link", 1) = 0
+a
+[grow_after_cut]
+pread(fd, data, sizeof data, 0) = 80001
+5000 a, 1 b, 75000 zero
+[seek_data]
+lseek(fd, 0, SEEK_DATA) = ENXIO
+lseek(fd, 0, SEEK_HOLE) = ENXIO
+lseek(fd, 0, SEEK_DATA) = 0
+lseek(fd, 5000, SEEK_DATA) = 5000
+lseek(fd, 0, SEEK_CUR) = 5000
+lseek(fd, 0, SEEK_HOLE) = 10000
+lseek(fd, 0, SEEK_CUR) = 10000
+lseek(fd, 10000, SEEK_DATA) = ENXIO
+lseek(fd, 10000, SEEK_HOLE) = ENXIO
+lseek(fd, -1, SEEK_DATA) = ENXIO
+[holes]
+lseek(fd, 0, SEEK_DATA) = 1048576
+lseek(fd, 0, SEEK_HOLE) = 0
+lseek(fd, 1 << 20, SEEK_HOLE) = 1052672
+lseek(fd, 2 << 20, SEEK_DATA) = ENXIO
+size 4194304, uses less: 1
+pread(fd, page, 4, (1 << 20) - 2) = 4
+..xx
+[allocate]
+posix_fallocate: 0
+size 100000
+pread(fd, text, 6, 0) = 6
+abc...
+a part of it: 0
+size 100000
+nothing: EINVAL
+negative: EINVAL
+fallocate(fd, FALLOC_FL_KEEP_SIZE, 0, 200000) = 0
+size 100000, reserved more: 1
+only open for reading: EBADF
+[allocate_modes]
+fallocate(fd, FALLOC_FL_PUNCH_HOLE | FALLOC_FL_KEEP_SIZE, 100, 5000) = 0
+fallocate(fd, FALLOC_FL_ZERO_RANGE, 12000, 1000) = EOPNOTSUPP
+lseek(fd, 0, SEEK_END) = 12288
+fallocate(fd, FALLOC_FL_PUNCH_HOLE, 0, 10) = EOPNOTSUPP
+5000 zero, xx.. ..xx
+[sync]
+fsync(fd) = 0
+fdatasync(fd) = 0
+fsync(folder) = 0
+sync_file_range(fd, 0, 0, SYNC_FILE_RANGE_WRITE) = 0
+syncfs(fd) = 0
+fsync(ends[1]) = EINVAL
+fdatasync(ends[1]) = EINVAL
+fsync(999) = EBADF
+write(fd, "x", 1) = 1
+[advice]
+sequential: 0
+random: 0
+will need: 0
+don't need: 0
+unknown: EINVAL
+a pipe: ESPIPE
+abc
+[large_file]
+size 10000000
+lseek(fd, 0, SEEK_SET) = 0
+read 10000000, wrong 0
+[random_changes]
+size 300000, right: 1
+[beyond_4_gb]
+pwrite(fd, "far away", 8, far) = 8
+size 5368709128
+lseek(fd, -4, SEEK_END) = 5368709124
+read(fd, text, 8) = 4
+read away
+pread(fd, text, 5, 0) = 5
+read start
+ftruncate(fd, far + 3) = 0
+lseek(fd, 0, SEEK_END) = 5368709123

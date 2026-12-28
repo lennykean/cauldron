@@ -1,0 +1,52 @@
+# Images: names, history, archives. Pulling and pushing have tests of their own in images/.
+
+$ docker pull -q alpine
+  docker.io/library/alpine:latest
+$ docker tag alpine $n-image:1
+$ docker tag $n-image:1 $n-image:2
+$ docker images --format '{{.Repository}}:{{.Tag}}' $n-image | sort
+  image:1
+  image:2
+$ docker images -q $n-image | sort -u | wc -l | tr -d ' '
+  1
+$ docker images --filter reference="$n-*:1" --format '{{.Repository}} {{.Tag}} {{.CreatedSince}}'
+  image 1 <time> ago
+$ docker image inspect --format '{{range .RepoTags}}{{println .}}{{end}}' $n-image:1 | grep $n
+  image:1
+  image:2
+$ docker image inspect --format '{{.Architecture}} {{.Os}} {{.Config.Cmd}} {{len .RootFS.Layers}}' $n-image:1
+  arm64 linux [/bin/sh] 1
+$ docker history --no-trunc --format '{{.CreatedBy}}' $n-image:1
+  CMD ["/bin/sh"]
+  ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit
+$ docker save $n-image:1 -o saved.tar; tar -tf saved.tar | grep -cE '^(manifest.json|index.json|oci-layout)$'
+  3
+$ docker rmi $n-image:1
+  Untagged: image:1
+$ docker rmi $n-image:1
+  Error response from daemon: No such image: image:1
+[1]
+$ docker load -i saved.tar
+  Loaded image: image:1
+$ docker run --rm $n-image:1 echo loaded
+  loaded
+$ docker save $n-image:1 $n-image:2 | docker load
+  Loaded image: image:1
+  Loaded image: image:2
+$ docker run --name $n-user $n-image:1 true
+$ docker rmi $n-image:1 2>&1 | sed 's/ - container.*//' | grep -v moby-dangling
+  Untagged: image:1
+$ docker tag $n-image:1 Not/Valid
+  error parsing reference: "Not/Valid" is not a valid repository/tag: invalid reference format: repository name (Valid) must be lowercase
+[1]
+$ docker tag $n-nothing $n-image:3
+  Error response from daemon: No such image: nothing:latest
+[1]
+$ docker inspect $n-image:4
+  []
+  error: no such object: image:4
+[1]
+$ docker pull $n-does-not-exist 2>&1 | tail -1 | sed 's/, repository does not exist.*//'
+  Error response from daemon: pull access denied for does-not-exist
+$ docker pull alpine:no-such-version 2>&1 | grep -c 'not found'
+  1

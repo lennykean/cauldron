@@ -1,0 +1,6 @@
+[variables]
+0, then 17920
+[heap_grows]
+16 MB more
+[many_small_blocks]
+0 are wrong

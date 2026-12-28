@@ -1,0 +1,228 @@
+.scroller {
+  position: relative;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  container-type: inline-size;
+}
+
+.content {
+  position: relative;
+  user-select: none;
+  cursor: default;
+  touch-action: pan-y;
+}
+
+/* The canvases are its neighbors, and do not get in the way of the pointer. */
+.content > canvas {
+  pointer-events: none;
+}
+
+.slider {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  outline: none;
+}
+
+.content ol {
+  position: absolute;
+  inset: 0 0 0 auto;
+  /* One more branch needs room. */
+  transition: left 220ms var(--ease);
+}
+
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding-right: 16px;
+  white-space: nowrap;
+  transform: translateY(var(--shift, 0));
+}
+
+.row > *,
+.now strong {
+  transition: color 160ms, opacity 160ms;
+}
+
+.row > svg,
+.row > span[aria-hidden] {
+  flex: none;
+  width: 14px;
+  color: var(--soft);
+}
+
+.new,
+.now {
+  transform: none;
+}
+
+/* The others make room for it first. */
+.new {
+  animation: appear 260ms 140ms var(--ease) backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.words {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.row time {
+  flex: none;
+  margin-left: auto;
+  color: var(--faint);
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+
+/* As wide as the label on the line. */
+.row .covered {
+  width: 60px;
+}
+
+.now strong {
+  color: var(--strong);
+  font-weight: 600;
+}
+
+/* The line shows where the keyboard is, unless it is here. */
+.slider:focus-visible ~ ol .now:not(.off) strong {
+  outline: 1px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 1px;
+}
+
+.name .words {
+  color: var(--strong);
+  font-weight: 600;
+}
+
+.left .words {
+  color: var(--faint);
+}
+
+/* It would come undone, or it is on another branch. People still want to read it. */
+.off .words,
+.off strong {
+  color: var(--faint);
+}
+
+.off > svg,
+.off > span[aria-hidden] {
+  opacity: 0.5;
+}
+
+.mark,
+.day {
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.day .words {
+  font-weight: 600;
+  color: var(--soft);
+}
+
+/* Everything above this line would come undone. */
+.horizon {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  height: 1px;
+  margin-top: -0.5px;
+  background: var(--focus);
+  pointer-events: none;
+  transform: translateY(var(--shift, 0));
+}
+
+.horizon time {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  height: 18px;
+  padding: 0 8px;
+  border-radius: var(--round);
+  background: var(--ground);
+  box-shadow: inset 0 0 0 1px var(--focus);
+  color: var(--strong);
+  font-size: var(--small);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.older {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  height: 40px;
+  color: var(--text);
+  line-height: 20px;
+  cursor: pointer;
+}
+
+.older span:last-child {
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.older:hover span:first-child {
+  text-decoration: underline;
+}
+
+.first {
+  position: absolute;
+  color: var(--faint);
+  font-size: var(--small);
+  transform: translateY(-50%);
+}
+
+.field {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 5px;
+  margin-left: -6px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground, var(--strong));
+  box-shadow: inset 0 0 0 1px var(--focus);
+  outline: none;
+}
+
+@container (max-width: 400px) {
+  .row:not(.now) .detail {
+    display: none;
+  }
+
+  .words {
+    flex: 1 1 0;
+  }
+
+  .row {
+    padding-right: 12px;
+  }
+}

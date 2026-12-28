@@ -1,0 +1,504 @@
+=== start
+|root@test:/#
+(cursor 1:14)
+=== type "cd /usr/sh"
+|root@test:/# cd /usr/sh
+(cursor 1:24)
+=== type "\t"
+|root@test:/# cd /usr/share/
+(cursor 1:28)
+=== type "\t\t"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/
+(cursor 11:28, bells 1)
+=== type "\u0003"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/#
+(cursor 12:14, bells 1)
+=== type "ls /etc/ho\t\t"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/host
+(cursor 12:26, bells 3)
+=== type "s\r"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/#
+(cursor 14:14, bells 3)
+=== type "echo one two three\u0017four\u0001\u001bf -e\r"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/#
+(cursor 16:14, bells 3)
+=== type "\u0012one"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|(reverse-i-search)`one': echo -e one two four
+(cursor 16:34, bells 3)
+ 16:34-36 inverse
+=== type "\r"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/#
+(cursor 18:14, bells 3)
+=== type "echo long long long long long long long long long long long long long long long long long long long long "
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+(cursor 19:39, bells 3)
+=== type "\u0001\u000b\u0019\r"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/#
+(cursor 22:14, bells 3)
+=== type "for i in 1 2; do\r"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|>
+(cursor 23:3, bells 3)
+=== type "echo $i\r"
+|root@test:/# cd /usr/share/
+|apt/             doc/             lintian/         polkit-1/
+|base-files/      doc-base/        locale/          tabset/
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|>
+(cursor 24:3, bells 3)
+=== type "done\r"
+|base-passwd/     dpkg/            man/             terminfo/
+|bash-completion/ fish/            menu/            util-linux/
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/#
+(cursor 24:14, bells 3)
+=== type "false || echo \"exit code $?\"\r"
+|bug/             gcc/             misc/            zoneinfo/
+|common-licenses/ gdb/             pam/             zsh/
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/#
+(cursor 24:14, bells 3)
+=== type "echo $COLUMNS $LINES $TERM $0\r"
+|debconf/         info/            pam-configs/
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/# echo $COLUMNS $LINES $TERM $0
+|80 24 xterm-256color bash
+|root@test:/#
+(cursor 24:14, bells 3)
+=== type "read -s -p 'Password: ' secret\r"
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/# echo $COLUMNS $LINES $TERM $0
+|80 24 xterm-256color bash
+|root@test:/# read -s -p 'Password: ' secret
+|Password:
+(cursor 24:11, bells 3)
+=== type "hidden\r"
+|debianutils/     keyrings/        perl5/
+|dict/            libc-bin/        pixmaps/
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/# echo $COLUMNS $LINES $TERM $0
+|80 24 xterm-256color bash
+|root@test:/# read -s -p 'Password: ' secret
+|Password: root@test:/#
+(cursor 24:24, bells 3)
+=== type "echo \"$secret\"\r"
+|root@test:/# cd /usr/share/^C
+|root@test:/# ls /etc/hosts
+|/etc/hosts
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/# echo $COLUMNS $LINES $TERM $0
+|80 24 xterm-256color bash
+|root@test:/# read -s -p 'Password: ' secret
+|Password: root@test:/# echo "$secret"
+|hidden
+|root@test:/#
+(cursor 24:14, bells 3)
+=== type "sleep 1000 & jobs\r"
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/# echo $COLUMNS $LINES $TERM $0
+|80 24 xterm-256color bash
+|root@test:/# read -s -p 'Password: ' secret
+|Password: root@test:/# echo "$secret"
+|hidden
+|root@test:/# sleep 1000 & jobs
+|[1] N
+|[1]+  Running                 sleep 1000 &
+|root@test:/#
+(cursor 24:14, bells 3)
+=== type "%1\r"
+|root@test:/# echo -e one two four
+|one two four
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/# echo $COLUMNS $LINES $TERM $0
+|80 24 xterm-256color bash
+|root@test:/# read -s -p 'Password: ' secret
+|Password: root@test:/# echo "$secret"
+|hidden
+|root@test:/# sleep 1000 & jobs
+|[1] N
+|[1]+  Running                 sleep 1000 &
+|root@test:/# %1
+|sleep 1000
+(cursor 24:1, bells 3)
+=== type "\u001a"
+|root@test:/# echo long long long long long long long long long long long long lo
+|ng long long long long long long long
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/# echo $COLUMNS $LINES $TERM $0
+|80 24 xterm-256color bash
+|root@test:/# read -s -p 'Password: ' secret
+|Password: root@test:/# echo "$secret"
+|hidden
+|root@test:/# sleep 1000 & jobs
+|[1] N
+|[1]+  Running                 sleep 1000 &
+|root@test:/# %1
+|sleep 1000
+|
+|[1]+  Stopped                 sleep 1000
+|root@test:/#
+(cursor 24:14, bells 3)
+=== type "kill %1; sleep 0.5\r"
+|long long long long long long long long long long long long long long long long
+|long long long long
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/# echo $COLUMNS $LINES $TERM $0
+|80 24 xterm-256color bash
+|root@test:/# read -s -p 'Password: ' secret
+|Password: root@test:/# echo "$secret"
+|hidden
+|root@test:/# sleep 1000 & jobs
+|[1] N
+|[1]+  Running                 sleep 1000 &
+|root@test:/# %1
+|sleep 1000
+|
+|[1]+  Stopped                 sleep 1000
+|root@test:/# kill %1; sleep 0.5
+|[1]+  Terminated              sleep 1000
+|root@test:/#
+(cursor 24:14, bells 3)
+=== type "\u0004"
+|root@test:/# for i in 1 2; do
+|> echo $i
+|> done
+|1
+|2
+|root@test:/# false || echo "exit code $?"
+|exit code 1
+|root@test:/# echo $COLUMNS $LINES $TERM $0
+|80 24 xterm-256color bash
+|root@test:/# read -s -p 'Password: ' secret
+|Password: root@test:/# echo "$secret"
+|hidden
+|root@test:/# sleep 1000 & jobs
+|[1] N
+|[1]+  Running                 sleep 1000 &
+|root@test:/# %1
+|sleep 1000
+|
+|[1]+  Stopped                 sleep 1000
+|root@test:/# kill %1; sleep 0.5
+|[1]+  Terminated              sleep 1000
+|root@test:/#
+|exit
+(cursor 24:1, bells 3)
+(ended with 0)

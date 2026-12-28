@@ -1,0 +1,29 @@
+--- a/blink/syscall.c	2026-12-22 18:11:11.373053900 -0800
++++ b/blink/syscall.c	2026-12-22 18:10:42.918497800 -0800
+@@ -357,6 +357,11 @@
+ 
+ _Noreturn void SysExitGroup(struct Machine *m, int rc) {
+   THR_LOGF("pid=%d tid=%d SysExitGroup", m->system->pid, m->tid);
++#if defined(__EMSCRIPTEN__) && defined(NDEBUG)
++  // the browser discards the memory and all other threads of this process.
++  // stopping the threads ourselves would hang, since they can't be signaled
++  exit(rc);
++#endif
+   ClearChildTid(m);
+   if (m->system->isfork) {
+ #ifndef NDEBUG
+--- a/blink/blink.c	2026-12-22 16:57:08.986334300 -0800
++++ b/blink/blink.c	2026-12-22 18:14:25.852908500 -0800
+@@ -395,9 +395,10 @@
+ }
+ 
+ #if defined(__EMSCRIPTEN__)
++#include <emscripten.h>
+ void exit(int status) {
+-  // main is called multiple times - don't perform cleanup
+-  _exit(status);
++  // unlike _exit(), this also works when main runs on a secondary thread
++  emscripten_force_exit(status);
+ }
+ #endif
+ 

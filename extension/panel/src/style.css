@@ -1,0 +1,652 @@
+/* The colors of VS Code's themes "Light Modern" and "Dark Modern". The borders of fields are
+   stronger, so that they are easier to see, and so is the red in the light theme. */
+:root {
+  color-scheme: light dark;
+  --background: light-dark(#f8f8f8, #181818);
+  --background-editor: light-dark(#ffffff, #1f1f1f);
+  --background-hover: light-dark(#ececec, #2a2d2e);
+  --text: light-dark(#3b3b3b, #cccccc);
+  --text-muted: light-dark(#616161, #9d9d9d);
+  --border: light-dark(#e5e5e5, #2b2b2b);
+  --field: light-dark(#ffffff, #313131);
+  --field-border: light-dark(#8f8f8f, #757575);
+  --button: light-dark(#005fb8, #0078d4);
+  --button-hover: light-dark(#0258a8, #026ec1);
+  --button-secondary: light-dark(#e5e5e5, #313131);
+  --button-secondary-hover: light-dark(#cccccc, #3c3c3c);
+  --focus: light-dark(#005fb8, #0078d4);
+  --link: light-dark(#005fb8, #4daafc);
+  --error: light-dark(#a1260d, #f88070);
+  --running: light-dark(#388a34, #73c991);
+  --font: 'Segoe WPC', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-code: Consolas, Menlo, 'Courier New', monospace;
+  /* Shared SuspendedOverlay workbench widget tokens for independent panel Light/Dark surfaces. */
+  --vscode-editorWidget-background: light-dark(#f3f3f3, #202020);
+  --vscode-editorWidget-foreground: var(--text);
+  --vscode-editorWidget-border: light-dark(#c8c8c8, #454545);
+  --vscode-editor-background: var(--background-editor);
+  --vscode-foreground: var(--text);
+  --vscode-button-background: var(--button);
+  --vscode-button-hoverBackground: var(--button-hover);
+  --vscode-button-foreground: #ffffff;
+  --vscode-focusBorder: var(--focus);
+  --vscode-errorForeground: var(--error);
+  --vscode-font-family: var(--font);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--text);
+  font: 13px/1.4 var(--font);
+  /* Messages can have long paths. */
+  overflow-wrap: break-word;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+}
+
+:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 1px;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* For screen readers only */
+.hidden,
+dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Parts of the page */
+
+.env-bar {
+  flex: none;
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.env-bar[data-suspended='true'] {
+  pointer-events: none;
+  user-select: none;
+
+  .env-action {
+    filter: grayscale(1);
+    opacity: 0.45;
+  }
+}
+
+.env-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pot-glyph {
+  flex: none;
+  display: block;
+}
+
+.env-label {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.button.env-action {
+  height: 28px;
+  padding: 0 10px;
+  line-height: 26px;
+}
+
+.banner-alert {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--error);
+  font-size: 12px;
+  line-height: 16px;
+
+  span:not(.icon) {
+    flex: 1;
+  }
+}
+
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.section {
+  flex: none;
+  padding: 0 12px 12px;
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+}
+
+h2 {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 28px;
+  text-transform: uppercase;
+}
+
+.connect {
+  padding-top: 12px;
+
+  p,
+  form {
+    margin-top: 8px;
+  }
+
+  .button {
+    margin-top: 8px;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: 6px;
+}
+
+/* Something that has happened. It goes away with its button. */
+.news {
+  align-items: start;
+  padding-block: 8px;
+  margin: 0;
+
+  span:not(.icon) {
+    flex: 1;
+  }
+}
+
+.problem {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.connecting {
+  padding-top: 12px;
+  color: var(--text-muted);
+}
+
+/* --- Fields and buttons */
+
+label {
+  display: block;
+  margin: 8px 0 2px;
+}
+
+input,
+textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--field-border);
+  border-radius: 2px;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  line-height: 20px;
+  resize: vertical;
+
+  &::placeholder {
+    color: light-dark(#6b6b6b, #a0a0a0);
+  }
+
+  &:focus-visible {
+    outline-offset: -1px;
+    border-color: var(--focus);
+  }
+}
+
+.button {
+  padding: 4px 12px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: var(--button);
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--button-hover);
+  }
+
+  &:focus-visible {
+    outline-offset: 2px;
+  }
+
+  &.secondary {
+    background: var(--button-secondary);
+    color: var(--text);
+  }
+
+  &.secondary:hover {
+    background: var(--button-secondary-hover);
+  }
+
+}
+
+[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.icon-button {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: light-dark(#0000001a, #ffffff1f);
+  }
+}
+
+.message {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+
+  .icon {
+    margin-top: 1px;
+  }
+}
+
+.error {
+  color: var(--error);
+}
+
+.empty {
+  color: var(--text-muted);
+}
+
+/* --- Run */
+
+.run {
+  display: flex;
+  gap: 6px;
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin-top: 8px;
+  appearance: none;
+
+  &::-webkit-progress-bar {
+    background: var(--border);
+  }
+
+  &::-webkit-progress-value {
+    background: var(--button);
+    transition: width 0.2s;
+  }
+}
+
+.pull p {
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+details {
+  margin-top: 6px;
+}
+
+summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: -4px;
+  padding-right: 4px;
+  cursor: pointer;
+  user-select: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  details[open] & .icon {
+    rotate: 90deg;
+  }
+}
+
+.options {
+  padding: 0 0 4px 12px;
+}
+
+/* --- Containers */
+
+/* Takes the space that is left. With the logs open, it only takes what it needs. */
+.containers {
+  flex: 1 1 0;
+  min-height: 130px;
+  padding-inline: 0;
+  overflow: auto;
+
+  &:has(+ .logs) {
+    flex: 0 1 auto;
+    max-height: 50%;
+  }
+
+  & > h2 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-inline: 12px;
+    background: var(--background);
+  }
+
+  .empty {
+    padding-inline: 12px;
+  }
+}
+
+.count {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: light-dark(#cccccc, #616161);
+  color: light-dark(#3b3b3b, #f8f8f8);
+  font-weight: 400;
+  line-height: 18px;
+  text-align: center;
+}
+
+li {
+  display: flex;
+  gap: 6px;
+  padding: 5px 8px 5px 12px;
+  list-style: none;
+
+  &:hover {
+    background: var(--background-hover);
+  }
+
+  &:focus-visible {
+    outline-offset: -1px;
+  }
+
+  & > .icon {
+    margin-top: 1px;
+  }
+}
+
+.running {
+  color: var(--running);
+}
+
+.not-running {
+  color: var(--text-muted);
+}
+
+.details {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    overflow: hidden;
+    font-size: inherit;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+dl,
+.ports {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.image {
+  flex-basis: 100%;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-self: start;
+}
+
+/* --- Logs */
+
+.logs {
+  flex: 1 1 0;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 8px 2px 12px;
+  }
+
+  h2 {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .message {
+    padding: 0 12px 8px;
+  }
+}
+
+.of,
+.state {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.state {
+  color: var(--text-muted);
+}
+
+.lines {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 12px;
+  overflow: auto;
+  background: var(--background-editor);
+  font: 12px/1.45 var(--font-code);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+
+  &:focus-visible {
+    outline-offset: -1px;
+  }
+}
+
+/* --- Stop and Remove */
+
+dialog:not(.cauldron-suspended-overlay) {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  margin: auto;
+  padding: 14px;
+  border: 1px solid light-dark(#cecece, #454545);
+  border-radius: 6px;
+  background: light-dark(#ffffff, #202020);
+  color: var(--text);
+  box-shadow: 0 0 8px 2px light-dark(#00000029, #0000005c);
+
+  &::backdrop {
+    background: #0000004d;
+  }
+
+  h2 {
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-transform: none;
+  }
+
+  p {
+    margin: 6px 0 14px;
+  }
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+}
+
+@media (max-width: 310px) {
+  .env-bar { padding-inline: 8px; gap: 4px; }
+  .env-status { gap: 4px; }
+  .button.env-action { padding-inline: 6px; }
+}
+
+@media (max-width: 265px) {
+  .env-bar { height: auto; min-height: 44px; flex-wrap: wrap; padding-block: 6px; }
+}
+
+/* --- cauldron-bridge and editor */
+
+footer {
+  flex: none;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.bridge {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+
+  p {
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+}
+
+.switch {
+  flex: none;
+  width: 32px;
+  height: 18px;
+  padding: 2px;
+  border: 1px solid var(--field-border);
+  border-radius: 9px;
+  background: var(--field);
+
+  &::before {
+    content: '';
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background: var(--field-border);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.editor {
+  display: grid;
+  place-items: center;
+  background: var(--background-editor);
+
+  main {
+    display: block;
+    flex: none;
+    text-align: center;
+  }
+
+  h1 {
+    margin-bottom: 8px;
+    font-size: 20px;
+    font-weight: 400;
+  }
+
+  p {
+    color: var(--text-muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

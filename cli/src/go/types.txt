@@ -1,0 +1,708 @@
+# Written by scripts/go-types.ts. A type, and then its fields: the name in Go, the name in JSON
+# if it is another one, `?` if an empty value is left out of JSON, and the type. The fields
+# between `@NAME` and `@` are those of a structure that is embedded.
+
+container.InspectResponse
+  ID=Id string
+  Created string
+  Path string
+  Args []string
+  State *container.State
+  Image string
+  ResolvConfPath string
+  HostnamePath string
+  HostsPath string
+  LogPath string
+  Name string
+  RestartCount int
+  Driver string
+  Platform string
+  MountLabel string
+  ProcessLabel string
+  AppArmorProfile string
+  ExecIDs []string
+  HostConfig *container.HostConfig
+  GraphDriver? *storage.DriverData
+  Storage? *storage.Storage
+  SizeRw? *int
+  SizeRootFs? *int
+  Mounts []container.MountPoint
+  Config *container.Config
+  NetworkSettings *container.NetworkSettings
+  ImageManifestDescriptor? *ocispec.Descriptor
+
+container.State
+  Status string
+  Running bool
+  Paused bool
+  Restarting bool
+  OOMKilled bool
+  Dead bool
+  Pid int
+  ExitCode int
+  Error string
+  StartedAt string
+  FinishedAt string
+  Health? *container.Health
+
+container.Health
+  Status string
+  FailingStreak int
+  Log []*container.HealthcheckResult
+
+container.HealthcheckResult
+  Start time
+  End time
+  ExitCode int
+  Output string
+
+container.HostConfig
+  Binds []string
+  ContainerIDFile string
+  LogConfig container.LogConfig
+  NetworkMode string
+  PortBindings map[port][]network.PortBinding
+  RestartPolicy container.RestartPolicy
+  AutoRemove bool
+  VolumeDriver string
+  VolumesFrom []string
+  ConsoleSize []int
+  Annotations? map[string]string
+  CapAdd []string
+  CapDrop []string
+  CgroupnsMode string
+  DNS=Dns []addr
+  DNSOptions=DnsOptions []string
+  DNSSearch=DnsSearch []string
+  ExtraHosts []string
+  GroupAdd []string
+  IpcMode string
+  Cgroup string
+  Links []string
+  OomScoreAdj int
+  PidMode string
+  Privileged bool
+  PublishAllPorts bool
+  ReadonlyRootfs bool
+  SecurityOpt []string
+  StorageOpt? map[string]string
+  Tmpfs? map[string]string
+  UTSMode string
+  UsernsMode string
+  ShmSize int
+  Sysctls? map[string]string
+  Runtime? string
+  Isolation string
+  @Resources
+  CPUShares=CpuShares int
+  Memory int
+  NanoCPUs=NanoCpus int
+  CgroupParent string
+  BlkioWeight int
+  BlkioWeightDevice []*blkiodev.WeightDevice
+  BlkioDeviceReadBps []*blkiodev.ThrottleDevice
+  BlkioDeviceWriteBps []*blkiodev.ThrottleDevice
+  BlkioDeviceReadIOps []*blkiodev.ThrottleDevice
+  BlkioDeviceWriteIOps []*blkiodev.ThrottleDevice
+  CPUPeriod=CpuPeriod int
+  CPUQuota=CpuQuota int
+  CPURealtimePeriod=CpuRealtimePeriod int
+  CPURealtimeRuntime=CpuRealtimeRuntime int
+  CpusetCpus string
+  CpusetMems string
+  Devices []container.DeviceMapping
+  DeviceCgroupRules []string
+  DeviceRequests []container.DeviceRequest
+  MemoryReservation int
+  MemorySwap int
+  MemorySwappiness *int
+  OomKillDisable *bool
+  PidsLimit *int
+  Ulimits []*units.Ulimit
+  CPUCount=CpuCount int
+  CPUPercent=CpuPercent int
+  IOMaximumIOps int
+  IOMaximumBandwidth int
+  @
+  Mounts? []mount.Mount
+  MaskedPaths []string
+  ReadonlyPaths []string
+  Init? *bool
+
+container.LogConfig
+  Type string
+  Config map[string]string
+
+network.PortBinding
+  HostIP=HostIp addr
+  HostPort string
+
+container.RestartPolicy
+  Name string
+  MaximumRetryCount int
+
+container.Resources
+  CPUShares=CpuShares int
+  Memory int
+  NanoCPUs=NanoCpus int
+  CgroupParent string
+  BlkioWeight int
+  BlkioWeightDevice []*blkiodev.WeightDevice
+  BlkioDeviceReadBps []*blkiodev.ThrottleDevice
+  BlkioDeviceWriteBps []*blkiodev.ThrottleDevice
+  BlkioDeviceReadIOps []*blkiodev.ThrottleDevice
+  BlkioDeviceWriteIOps []*blkiodev.ThrottleDevice
+  CPUPeriod=CpuPeriod int
+  CPUQuota=CpuQuota int
+  CPURealtimePeriod=CpuRealtimePeriod int
+  CPURealtimeRuntime=CpuRealtimeRuntime int
+  CpusetCpus string
+  CpusetMems string
+  Devices []container.DeviceMapping
+  DeviceCgroupRules []string
+  DeviceRequests []container.DeviceRequest
+  MemoryReservation int
+  MemorySwap int
+  MemorySwappiness *int
+  OomKillDisable *bool
+  PidsLimit *int
+  Ulimits []*units.Ulimit
+  CPUCount=CpuCount int
+  CPUPercent=CpuPercent int
+  IOMaximumIOps int
+  IOMaximumBandwidth int
+
+blkiodev.WeightDevice
+  Path string
+  Weight int
+
+blkiodev.ThrottleDevice
+  Path string
+  Rate int
+
+container.DeviceMapping
+  PathOnHost string
+  PathInContainer string
+  CgroupPermissions string
+
+container.DeviceRequest
+  Driver string
+  Count int
+  DeviceIDs []string
+  Capabilities [][]string
+  Options map[string]string
+
+units.Ulimit
+  Name string
+  Hard int
+  Soft int
+
+mount.Mount
+  Type? string
+  Source? string
+  Target? string
+  ReadOnly? bool
+  Consistency? string
+  BindOptions? *mount.BindOptions
+  VolumeOptions? *mount.VolumeOptions
+  ImageOptions? *mount.ImageOptions
+  TmpfsOptions? *mount.TmpfsOptions
+  ClusterOptions? *mount.ClusterOptions
+
+mount.BindOptions
+  Propagation? string
+  NonRecursive? bool
+  CreateMountpoint? bool
+  ReadOnlyNonRecursive? bool
+  ReadOnlyForceRecursive? bool
+
+mount.VolumeOptions
+  NoCopy? bool
+  Labels? map[string]string
+  Subpath? string
+  DriverConfig? *mount.Driver
+
+mount.Driver
+  Name? string
+  Options? map[string]string
+
+mount.ImageOptions
+  Subpath? string
+
+mount.TmpfsOptions
+  SizeBytes? int
+  Mode? int
+  Options? [][]string
+
+mount.ClusterOptions
+
+storage.DriverData
+  Data map[string]string
+  Name string
+
+storage.Storage
+  RootFS? *storage.RootFSStorage
+
+storage.RootFSStorage
+  Snapshot? *storage.RootFSStorageSnapshot
+
+storage.RootFSStorageSnapshot
+  Name? string
+
+container.MountPoint
+  Type? string
+  Name? string
+  Source string
+  Destination string
+  Driver? string
+  Mode string
+  RW bool
+  Propagation string
+
+container.Config
+  Hostname string
+  Domainname string
+  User string
+  AttachStdin bool
+  AttachStdout bool
+  AttachStderr bool
+  ExposedPorts? map[port]struct{}
+  Tty bool
+  OpenStdin bool
+  StdinOnce bool
+  Env []string
+  Cmd []string
+  Healthcheck? *dockerspec.HealthcheckConfig
+  ArgsEscaped? bool
+  Image string
+  Volumes map[string]struct{}
+  WorkingDir string
+  Entrypoint []string
+  NetworkDisabled? bool
+  OnBuild? []string
+  Labels map[string]string
+  StopSignal? string
+  StopTimeout? *int
+  Shell? []string
+
+dockerspec.HealthcheckConfig
+  Test? []string
+  Interval? duration
+  Timeout? duration
+  StartPeriod? duration
+  StartInterval? duration
+  Retries? int
+
+container.NetworkSettings
+  SandboxID string
+  SandboxKey string
+  Ports map[port][]network.PortBinding
+  Networks map[string]*network.EndpointSettings
+
+network.EndpointSettings
+  IPAMConfig *network.EndpointIPAMConfig
+  Links []string
+  Aliases []string
+  DriverOpts map[string]string
+  GwPriority int
+  NetworkID string
+  EndpointID string
+  Gateway addr
+  IPAddress addr
+  MacAddress text
+  IPPrefixLen int
+  IPv6Gateway addr
+  GlobalIPv6Address addr
+  GlobalIPv6PrefixLen int
+  DNSNames []string
+
+network.EndpointIPAMConfig
+  IPv4Address? addr
+  IPv6Address? addr
+  LinkLocalIPs? []addr
+
+ocispec.Descriptor
+  MediaType=mediaType string
+  Digest=digest string
+  Size=size int
+  URLs=urls? []string
+  Annotations=annotations? map[string]string
+  Data=data? []int
+  Platform=platform? *ocispec.Platform
+  ArtifactType=artifactType? string
+
+ocispec.Platform
+  Architecture=architecture string
+  OS=os string
+  OSVersion=os.version? string
+  OSFeatures=os.features? []string
+  Variant=variant? string
+
+image.InspectResponse
+  ID=Id string
+  RepoTags []string
+  RepoDigests []string
+  Comment? string
+  Created? string
+  Author? string
+  Config *dockerspec.DockerOCIImageConfig
+  Architecture string
+  Variant? string
+  Os string
+  OsVersion? string
+  Size int
+  GraphDriver? *storage.DriverData
+  RootFS image.RootFS
+  Metadata image.Metadata
+  Descriptor? *ocispec.Descriptor
+  Manifests? []any
+  Identity? *image.Identity
+
+dockerspec.DockerOCIImageConfig
+  @ImageConfig
+  User? string
+  ExposedPorts? map[string]struct{}
+  Env? []string
+  Entrypoint? []string
+  Cmd? []string
+  Volumes? map[string]struct{}
+  WorkingDir? string
+  Labels? map[string]string
+  StopSignal? string
+  ArgsEscaped? bool
+  @
+  @DockerOCIImageConfigExt
+  Healthcheck? *dockerspec.HealthcheckConfig
+  OnBuild? []string
+  Shell? []string
+  @
+
+ocispec.ImageConfig
+  User? string
+  ExposedPorts? map[string]struct{}
+  Env? []string
+  Entrypoint? []string
+  Cmd? []string
+  Volumes? map[string]struct{}
+  WorkingDir? string
+  Labels? map[string]string
+  StopSignal? string
+  ArgsEscaped? bool
+
+dockerspec.DockerOCIImageConfigExt
+  Healthcheck? *dockerspec.HealthcheckConfig
+  OnBuild? []string
+  Shell? []string
+
+image.RootFS
+  Type? string
+  Layers? []string
+
+image.Metadata
+  LastTagTime? time
+
+image.Identity
+  Signature? []image.SignatureIdentity
+  Pull? []image.PullIdentity
+  Build? []image.BuildIdentity
+
+image.SignatureIdentity
+  Name? string
+  Timestamps? []image.SignatureTimestamp
+  KnownSigner? string
+  DockerReference? string
+  Signer? *image.SignerIdentity
+  SignatureType? string
+  Error? string
+  Warnings? []string
+
+image.SignatureTimestamp
+  Type string
+  URI string
+  Timestamp time
+
+image.SignerIdentity
+  CertificateIssuer string
+  SubjectAlternativeName string
+  Issuer? string
+  BuildSignerURI? string
+  BuildSignerDigest? string
+  RunnerEnvironment? string
+  SourceRepositoryURI? string
+  SourceRepositoryDigest? string
+  SourceRepositoryRef? string
+  SourceRepositoryIdentifier? string
+  SourceRepositoryOwnerURI? string
+  SourceRepositoryOwnerIdentifier? string
+  BuildConfigURI? string
+  BuildConfigDigest? string
+  BuildTrigger? string
+  RunInvocationURI? string
+  SourceRepositoryVisibilityAtSigning? string
+
+image.PullIdentity
+  Repository? string
+
+image.BuildIdentity
+  Ref? string
+  CreatedAt? time
+
+network.Inspect
+  @Network
+  Name string
+  ID=Id string
+  Created time
+  Scope string
+  Driver string
+  EnableIPv4 bool
+  EnableIPv6 bool
+  IPAM network.IPAM
+  Internal bool
+  Attachable bool
+  Ingress bool
+  ConfigFrom network.ConfigReference
+  ConfigOnly bool
+  Options map[string]string
+  Labels map[string]string
+  Peers? []network.PeerInfo
+  @
+  Containers map[string]network.EndpointResource
+  Services? map[string]any
+  Status? *network.Status
+
+network.Network
+  Name string
+  ID=Id string
+  Created time
+  Scope string
+  Driver string
+  EnableIPv4 bool
+  EnableIPv6 bool
+  IPAM network.IPAM
+  Internal bool
+  Attachable bool
+  Ingress bool
+  ConfigFrom network.ConfigReference
+  ConfigOnly bool
+  Options map[string]string
+  Labels map[string]string
+  Peers? []network.PeerInfo
+
+network.IPAM
+  Driver string
+  Options map[string]string
+  Config []network.IPAMConfig
+
+network.IPAMConfig
+  Subnet? prefix
+  IPRange? prefix
+  Gateway? addr
+  AuxAddress=AuxiliaryAddresses? map[string]addr
+
+network.ConfigReference
+  Network string
+
+network.PeerInfo
+  Name string
+  IP addr
+
+network.EndpointResource
+  Name string
+  EndpointID string
+  MacAddress text
+  IPv4Address prefix
+  IPv6Address prefix
+
+network.Status
+  IPAM network.IPAMStatus
+
+network.IPAMStatus
+  Subnets? map[prefix]network.SubnetStatus
+
+network.SubnetStatus
+  IPsInUse int
+  DynamicIPsAvailable int
+
+volume.Volume
+  ClusterVolume? *any
+  CreatedAt? string
+  Driver string
+  Labels map[string]string
+  Mountpoint string
+  Name string
+  Options map[string]string
+  Scope string
+  Status? map[string]any
+  UsageData? *volume.UsageData
+
+volume.UsageData
+  RefCount int
+  Size int
+
+system.Info
+  ID string
+  Containers int
+  ContainersRunning int
+  ContainersPaused int
+  ContainersStopped int
+  Images int
+  Driver string
+  DriverStatus [][]string
+  SystemStatus? [][]string
+  Plugins system.PluginsInfo
+  MemoryLimit bool
+  SwapLimit bool
+  CPUCfsPeriod=CpuCfsPeriod bool
+  CPUCfsQuota=CpuCfsQuota bool
+  CPUShares bool
+  CPUSet bool
+  PidsLimit bool
+  IPv4Forwarding bool
+  Debug bool
+  NFd int
+  OomKillDisable bool
+  NGoroutines int
+  SystemTime string
+  LoggingDriver string
+  CgroupDriver string
+  CgroupVersion? string
+  NEventsListener int
+  KernelVersion string
+  OperatingSystem string
+  OSVersion string
+  OSType string
+  Architecture string
+  IndexServerAddress string
+  RegistryConfig *registry.ServiceConfig
+  NCPU int
+  MemTotal int
+  GenericResources []swarm.GenericResource
+  DockerRootDir string
+  HTTPProxy=HttpProxy string
+  HTTPSProxy=HttpsProxy string
+  NoProxy string
+  Name string
+  Labels []string
+  ExperimentalBuild bool
+  ServerVersion string
+  Runtimes map[string]system.RuntimeWithStatus
+  DefaultRuntime string
+  Swarm swarm.Info
+  LiveRestoreEnabled bool
+  Isolation string
+  InitBinary string
+  ContainerdCommit system.Commit
+  RuncCommit system.Commit
+  InitCommit system.Commit
+  SecurityOptions []string
+  ProductLicense? string
+  DefaultAddressPools? []system.NetworkAddressPool
+  FirewallBackend? *system.FirewallInfo
+  CDISpecDirs []string
+  DiscoveredDevices? []system.DeviceInfo
+  NRI? *system.NRIInfo
+  Containerd? *system.ContainerdInfo
+  Warnings []string
+
+system.PluginsInfo
+  Volume []string
+  Network []string
+  Authorization []string
+  Log []string
+
+registry.ServiceConfig
+  InsecureRegistryCIDRs []prefix
+  IndexConfigs map[string]*registry.IndexInfo
+  Mirrors []string
+
+registry.IndexInfo
+  Name string
+  Mirrors []string
+  Secure bool
+  Official bool
+
+swarm.GenericResource
+  NamedResourceSpec? *swarm.NamedGenericResource
+  DiscreteResourceSpec? *swarm.DiscreteGenericResource
+
+swarm.NamedGenericResource
+  Kind? string
+  Value? string
+
+swarm.DiscreteGenericResource
+  Kind? string
+  Value? int
+
+system.RuntimeWithStatus
+  @Runtime
+  Path=path? string
+  Args=runtimeArgs? []string
+  Type=runtimeType? string
+  Options=options? map[string]any
+  @
+  Status=status? map[string]string
+
+system.Runtime
+  Path=path? string
+  Args=runtimeArgs? []string
+  Type=runtimeType? string
+  Options=options? map[string]any
+
+swarm.Info
+  NodeID string
+  NodeAddr string
+  LocalNodeState string
+  ControlAvailable bool
+  Error string
+  RemoteManagers []swarm.Peer
+  Nodes? int
+  Managers? int
+  Cluster? *any
+  Warnings? []string
+
+swarm.Peer
+  NodeID string
+  Addr string
+
+system.Commit
+  ID string
+
+system.NetworkAddressPool
+  Base prefix
+  Size int
+
+system.FirewallInfo
+  Driver string
+  Info? [][]string
+
+system.DeviceInfo
+  Source string
+  ID string
+
+system.NRIInfo
+  Info? [][]string
+
+system.ContainerdInfo
+  Address? string
+  Namespaces system.ContainerdNamespaces
+
+system.ContainerdNamespaces
+  Containers string
+  Plugins string
+
+system.ComponentVersion
+  Name string
+  Version string
+  Details? map[string]string
+
+events.Message
+  Type string
+  Action string
+  Actor events.Actor
+  Scope=scope? string
+  Time=time? int
+  TimeNano=timeNano? int
+
+events.Actor
+  ID string
+  Attributes map[string]string

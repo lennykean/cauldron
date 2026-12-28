@@ -1,0 +1,24 @@
+[to_a_busy_thread]
+handled 60, in the right thread 60
+[to_a_waiting_thread]
+handled: 1
+in the right thread: 1
+[to_the_process]
+handled: 1
+in the other thread: 1
+the mask was inherited: 1
+handled 1
+handled 2
+[own_signal_stacks]
+4 threads began without one, handled 8, 8 on the own stack
+[cancel]
+cleaned up after a call
+cancelled: 1
+cleaned up after computing
+cancelled: 1
+[fault_in_a_thread]
+SIGSEGV for 0xbfff0000, in the thread that caused it: 1
+returned 7
+killed by SIGSEGV
+[calls_under_fire]
+wrong: 0, some were handled: 1

@@ -1,0 +1,11 @@
+[package]
+name = "linux"
+description = "What a Linux program needs around the CPU: loader, memory map, signals, threads"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+arm64.workspace = true
+guest.workspace = true
+x64.workspace = true

@@ -1,0 +1,7 @@
+apache asciidoc asm awk bash bzl c clojure cmake conf config cpp crontab cs csh css csv cucumber cuda dart desktop diff
+dockerfile dosbatch dosini dtd editorconfig elixir elm env erlang eruby fish fstab git gitattributes gitcommit gitconfig
+gitignore gitrebase gleam glsl go graphql group haml handlebars haskell hcl html htmlangular htmldjango java
+javascript javascriptreact jinja jq json json5 jsonc julia just kotlin less liquid lisp log lua make man markdown meson
+mysql nasm nginx ninja nix objc ocaml passwd perl php plsql proto ps1 pyrex python r readline rego requirements resolv
+rst ruby rust sass scala scheme screen scss sed sh solidity sql sqloracle sshconfig sshdconfig sudoers svelte svg swift
+systemd tcsh terraform tex tf tmux toml tsv typescript typescriptreact udevrules vim vue wat xml yaml zig zsh

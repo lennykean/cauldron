@@ -1,0 +1,57 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable",
+      "DOM.AsyncIterable"
+    ],
+    "types": [
+      "node",
+      "chrome"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    // For what comes from desktop/src, which does not have these packages in its own folder.
+    "paths": {
+      "@cauldron/api-client": ["./api-client/src/index.ts"],
+      "@cauldron/shared": ["./shared/src/index.ts"]
+    }
+  },
+  "include": [
+    "agents",
+    "container-tools",
+    "debugging",
+    "extension-packs",
+    "from-desktop",
+    "shared",
+    "api-client",
+    "debugging",
+    "dev-proxy",
+    "git",
+    "js-debug",
+    "logins",
+    "node-api",
+    "node-worker",
+    "sync-files",
+    "test-support",
+    "typescript",
+    "scripts"
+  ],
+  "exclude": [
+    // They have the engine in them, which needs other settings. The check of editor/ includes them.
+    "container-tools/test/*-engine.test.ts",
+    // Consists of VS Code's own sources, which have other settings too.
+    "git/test/vscode.ts"
+  ]
+}

@@ -1,0 +1,71 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 40 ms (afaf69)
+postgres (PostgreSQL) 17.12
+psql (PostgreSQL) 17.12
+
+=== entrypoint: 600 ms (4e2216)
+psql (PostgreSQL) 17.12
+
+=== initdb: 14490 ms (68fa4a)
+The files belonging to this database system will be owned by user "postgres".
+This user must also own the server process.
+
+The database cluster will be initialized with locale "en_US.utf8".
+The default database encoding has accordingly been set to "UTF8".
+The default text search configuration will be set to "english".
+
+Data page checksums are disabled.
+
+creating directory /tmp/data ... ok
+creating subdirectories ... ok
+selecting dynamic shared memory implementation ... posix
+selecting default "max_connections" ... 100
+selecting default "shared_buffers" ... 128MB
+selecting default time zone ... UTC
+creating configuration files ... ok
+running bootstrap script ... ok
+performing post-bootstrap initialization ... ok
+syncing data to disk ... ok
+
+Success. You can now start the database server using:
+
+    pg_ctl -D /tmp/data -l logfile start
+
+--- stderr
+sh: line 0: locale: not found
+WARNING:  no usable system locales were found
+
+=== single-user: 18954 ms (0518a5)
+
+PostgreSQL stand-alone backend 17.12
+backend> 	 1: answer	(typeid = 23, len = 4, typmod = -1, byval = t)
+	 2: version	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+	 1: answer = "42"	(typeid = 23, len = 4, typmod = -1, byval = t)
+	 2: version = "PostgreSQL 17.12 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit"	(typeid = 25, len = -1, typmod = -1, byval = f)
+	----
+backend> 
+\ No newline at the end
+--- stderr
+sh: line 0: locale: not found
+WARNING:  no usable system locales were found
+
+=== first-start: 8640 ms (f0d8c9)
+ current_user | current_database | n  
+--------------+------------------+----
+ joe          | shop             | 43
+(1 row)
+
+ ?column? 
+----------
+        1
+(1 row)
+
+server ended with 0
+/usr/local/bin/docker-entrypoint.sh: running /docker-entrypoint-initdb.d/1.sql
+/usr/local/bin/docker-entrypoint.sh: sourcing /docker-entrypoint-initdb.d/2.sh
+PostgreSQL init process complete; ready for start up.
+

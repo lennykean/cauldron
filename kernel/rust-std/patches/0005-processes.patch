@@ -1,0 +1,159 @@
+Start processes with posix_spawn only.
+
+std falls back to `fork` for what posix_spawn cannot do. A program that contains
+`fork` runs more slowly on wosix, all the time, so those cases return an error
+instead. A PATH for the new process and a new session work with posix_spawn too.
+
+--- std/src/sys/process/unix/pidfd.rs
++++ std/src/sys/process/unix/pidfd.rs
+@@ -7,6 +7,21 @@ use crate::sys::{AsInner, FromInner, IntoInner, cvt, cvt_r};
+ #[cfg(test)]
+ mod tests;
+ 
++/// wosix has no file descriptors for processes. The function of the C library would put
++/// all calls that wosix has into the program.
++#[cfg(target_vendor = "wosix")]
++macro_rules! syscall {
++    ($($arg:expr),* $(,)?) => {{
++        $(let _ = $arg;)*
++        *libc::__errno_location() = libc::ENOSYS;
++        -1
++    }};
++}
++#[cfg(not(target_vendor = "wosix"))]
++macro_rules! syscall {
++    ($($arg:expr),* $(,)?) => { libc::syscall($($arg),*) };
++}
++
+ #[derive(Debug)]
+ pub struct PidFd(FileDesc);
+ 
+@@ -18,12 +33,13 @@ impl PidFd {
+     #[cfg(any(test, target_env = "gnu", target_env = "musl"))]
+     pub fn current_process() -> io::Result<PidFd> {
+         let pid = crate::process::id();
+-        let pidfd = cvt(unsafe { libc::syscall(libc::SYS_pidfd_open, pid, 0) })?;
++        let pidfd = cvt(unsafe { syscall!(libc::SYS_pidfd_open, pid, 0) })?;
+         Ok(unsafe { PidFd::from_raw_fd(pidfd as RawFd) })
+     }
+ 
+     #[cfg(any(test, target_env = "gnu", target_env = "musl"))]
+     pub fn pid(&self) -> io::Result<u32> {
++        #[cfg(not(target_vendor = "wosix"))]
+         use crate::sys::weak::weak;
+ 
+         // since kernel 6.13
+@@ -35,9 +51,11 @@ impl PidFd {
+             Ok(_) => {}
+             Err(e) if matches!(e.raw_os_error(), Some(libc::EINVAL | libc::ENOTTY)) => {
+                 // kernel doesn't support that ioctl, try the glibc helper that looks at procfs
++                #[cfg(not(target_vendor = "wosix"))]
+                 weak!(
+                     fn pidfd_getpid(pidfd: RawFd) -> libc::pid_t;
+                 );
++                #[cfg(not(target_vendor = "wosix"))]
+                 if let Some(pidfd_getpid) = pidfd_getpid.get() {
+                     let pid: libc::c_int = cvt(unsafe { pidfd_getpid(self.0.as_raw_fd()) })?;
+                     return Ok(pid as u32);
+@@ -84,7 +102,7 @@ impl PidFd {
+ 
+     pub fn send_signal(&self, signal: i32) -> io::Result<()> {
+         cvt(unsafe {
+-            libc::syscall(
++            syscall!(
+                 libc::SYS_pidfd_send_signal,
+                 self.0.as_raw_fd(),
+                 signal,
+@@ -99,7 +117,7 @@ impl PidFd {
+         // since kernel 6.9
+         // https://lore.kernel.org/all/20240210-chihuahua-hinzog-3945b6abd44a@brauner/
+         cvt(unsafe {
+-            libc::syscall(
++            syscall!(
+                 libc::SYS_pidfd_send_signal,
+                 self.0.as_raw_fd(),
+                 signal,
+--- std/src/sys/process/unix/unix.rs
++++ std/src/sys/process/unix/unix.rs
+@@ -52,6 +52,7 @@ cfg_select! {
+ ////////////////////////////////////////////////////////////////////////////////
+ 
+ impl Command {
++    #[cfg_attr(target_vendor = "wosix", allow(unreachable_code))]
+     pub fn spawn(
+         &mut self,
+         default: Stdio,
+@@ -74,6 +75,14 @@ impl Command {
+             return Ok((ret, ours));
+         }
+ 
++        // A program that calls `fork` runs more slowly on wosix, all the time. Do not turn
++        // every program that starts others into one.
++        #[cfg(target_vendor = "wosix")]
++        return Err(io::const_error!(
++            ErrorKind::Unsupported,
++            "a process on wosix cannot start with another user, other groups, another root or `pre_exec`",
++        ));
++
+         #[cfg(target_os = "linux")]
+         let (input, output) = sys::net::Socket::new_pair(libc::AF_UNIX, libc::SOCK_SEQPACKET)?;
+ 
+@@ -458,7 +467,7 @@ impl Command {
+         stdio: &ChildPipes,
+         envp: Option<&CStringArray>,
+     ) -> io::Result<Option<Process>> {
+-        #[cfg(target_os = "linux")]
++        #[cfg(all(target_os = "linux", not(target_vendor = "wosix")))]
+         use core::sync::atomic::{Atomic, AtomicU8, Ordering};
+ 
+         use crate::mem::MaybeUninit;
+@@ -468,7 +477,7 @@ impl Command {
+ 
+         if self.get_gid().is_some()
+             || self.get_uid().is_some()
+-            || (self.env_saw_path() && !self.program_is_path())
++            || (self.env_saw_path() && !self.program_is_path() && !cfg!(target_vendor = "wosix"))
+             || !self.get_closures().is_empty()
+             || self.get_groups().is_some()
+             || self.get_chroot().is_some()
+@@ -477,6 +486,9 @@ impl Command {
+         }
+ 
+         cfg_select! {
++            // There are no file descriptors for processes. The caller gets none, as on an
++            // old Linux.
++            target_vendor = "wosix" => {}
+             target_os = "linux" => {
+                 use crate::sys::weak::weak;
+ 
+@@ -764,7 +776,7 @@ impl Command {
+ 
+             if self.get_setsid() {
+                 cfg_select! {
+-                    all(target_os = "linux", target_env = "gnu") => {
++                    any(all(target_os = "linux", target_env = "gnu"), target_vendor = "wosix") => {
+                         flags |= libc::POSIX_SPAWN_SETSID as i32;
+                     }
+                     _ => {
+@@ -778,13 +790,20 @@ impl Command {
+             // Make sure we synchronize access to the global `environ` resource
+             let _env_lock = sys::env::env_read_lock();
+             let envp = envp.map(|c| c.as_ptr()).unwrap_or_else(|| *sys::env::environ() as *const _);
++            // `posix_spawnp` looks for the program in the PATH of this process. It has to be the
++            // PATH of the new one.
++            #[cfg(target_vendor = "wosix")]
++            let _environ =
++                crate::mem::DropGuard::new(crate::mem::replace(&mut *sys::env::environ(), envp), |old| {
++                    *sys::env::environ() = old
++                });
+ 
+             #[cfg(not(any(target_os = "nto", target_os = "qnx")))]
+             let spawn_fn = libc::posix_spawnp;
+             #[cfg(any(target_os = "nto", target_os = "qnx"))]
+             let spawn_fn = retrying_libc_posix_spawnp;
+ 
+-            #[cfg(target_os = "linux")]
++            #[cfg(all(target_os = "linux", not(target_vendor = "wosix")))]
+             if self.get_create_pidfd() && PIDFD_SUPPORTED.load(Ordering::Relaxed) == SPAWN {
+                 let mut pidfd: libc::c_int = -1;
+                 let spawn_res = pidfd_spawnp.get().unwrap()(

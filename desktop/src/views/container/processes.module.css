@@ -1,0 +1,66 @@
+.command {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  color: var(--text);
+  user-select: text;
+}
+
+.command span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.command em {
+  margin-left: 1ch;
+  color: var(--faint);
+  font-style: normal;
+}
+
+/* The lines of the tree. Together, those in rows below each other are one line. */
+.command i {
+  position: relative;
+  flex: none;
+  align-self: stretch;
+  width: 16px;
+}
+
+.command [data-on]::before,
+.command [data-to]::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 50% 4px;
+  width: 1px;
+  background: var(--edge);
+}
+
+.command [data-on]::before {
+  bottom: 0;
+}
+
+.command [data-to]::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 8px;
+  height: 1px;
+  background: var(--edge);
+}
+
+.cpu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.cpu i {
+  height: 4px;
+  border-radius: 1px;
+  transition: width var(--calm) var(--ease);
+}
+
+.ports {
+  color: var(--text);
+}

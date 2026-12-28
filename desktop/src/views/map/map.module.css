@@ -1,0 +1,183 @@
+.page {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.view {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+
+.canvas,
+.labels {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.labels {
+  touch-action: none;
+}
+
+.labels[data-moving] {
+  cursor: grabbing;
+}
+
+/* Everything stands at the place that the stage gives it. */
+.labels > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.labels > * > * {
+  position: absolute;
+  white-space: nowrap;
+  font-size: var(--small);
+  line-height: 16px;
+  /* Names can lie on threads. */
+  text-shadow:
+    0 0 3px var(--ground),
+    0 0 3px var(--ground),
+    0 0 6px var(--ground);
+}
+
+/* As large as its pot, so that the pot reacts to the pointer. */
+.labels > .container {
+  width: calc(var(--radius, 0px) * 2);
+  height: calc(var(--radius, 0px) * 2);
+  margin: calc(var(--radius, 0px) * -1);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.container:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 6px;
+}
+
+.name {
+  top: calc(100% + 8px);
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  color: var(--strong);
+  font-weight: 500;
+  transform: translateX(-50%);
+}
+
+.name > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.name small {
+  color: var(--soft);
+  font-size: var(--tiny);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.network > span {
+  bottom: 7px;
+  color: var(--soft);
+  transform: translateX(-50%);
+}
+
+.port > button,
+.host > span {
+  position: absolute;
+  top: -8px;
+  color: var(--text);
+}
+
+.port > button {
+  right: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.host > span {
+  left: 11px;
+  display: grid;
+}
+
+.network,
+.port > button {
+  cursor: pointer;
+}
+
+.network:hover > span,
+.port > button:hover {
+  color: var(--strong);
+}
+
+.network:focus-visible {
+  outline: none;
+}
+
+.network:focus-visible > span,
+.port > button:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.refused {
+  color: var(--bad-text);
+  font-size: var(--tiny);
+  font-weight: 400;
+}
+
+/* The smaller the picture, the less text there is. */
+.labels:not([data-detail='numbers']) :is(.name small, .port span) {
+  display: none;
+}
+
+.labels[data-detail='none'] > :not(:hover, :focus-visible, :focus-within) > * {
+  opacity: 0;
+}
+
+.link {
+  margin-left: 8px;
+  color: var(--link);
+  cursor: pointer;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.header {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  pointer-events: none;
+}
+
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers > * {
+  pointer-events: auto;
+}
+
+.controls {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}

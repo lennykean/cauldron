@@ -1,0 +1,29 @@
+# Only what is not as in names.txt.
+[numbers]
+127.0.0.1 80: 127.0.0.1 port 80
+::1 443: ::1 port 443
+192.0.2.7 (none): 192.0.2.7
+127.1 (none): 127.0.0.1
+localhost (none): EAI_NONAME
+::1 (none): EAI_ADDRFAMILY
+[localhost]
+localhost 80: 127.0.0.1 port 80
+localhost 80: ::1 port 80
+localhost 80: 127.0.0.1 port 80
+ip6-localhost (none): ::1
+localhost (none): 127.0.0.1 (localhost)
+gethostbyname: 127.0.0.1
+[kinds_of_sockets]
+127.0.0.1 53: 127.0.0.1 port 53 type 1 protocol 6, 127.0.0.1 port 53 type 2 protocol 17, 127.0.0.1 port 53 type 3 protocol 0
+[only_what_there_is]
+localhost 80: 127.0.0.1 port 80
+127.0.0.1 80: 127.0.0.1 port 80
+[name_server]
+web.test 80: 10.1.2.3 port 80, 10.1.2.4 port 80
+web.test 80: 2001:db8::5 port 80
+v4.test 80: 10.9.9.9 port 80
+v4.test 80: EAI_NODATA
+alias.test (none): 10.1.2.3 (web.test), 10.1.2.4
+db (none): 10.9.9.9
+missing.test (none): EAI_NONAME
+localhost (none): 127.0.0.1

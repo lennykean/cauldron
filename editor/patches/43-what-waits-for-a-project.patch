@@ -1,0 +1,19 @@
+Say when an installed extension runs, in a window without a project.
+
+VS Code would say "This extension is disabled by the environment", which helps nobody.
+What it says instead is in editor/overlay/src/vs/code/browser/installedExtensions/statuses.ts.
+
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts b/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
+@@ -3015,6 +3015,10 @@
+ 
+ 		// Extension is disabled by environment
+ 		if (this.extension.enablementState === EnablementState.DisabledByEnvironment) {
++			// Without a project, ours says when it runs.
++			if (statusesOf(this.extension).length) {
++				return;
++			}
+ 			this.updateStatus({ message: new MarkdownString(localize('disabled by environment', "This extension is disabled by the environment.")) }, true);
+ 			return;
+ 		}

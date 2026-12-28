@@ -1,0 +1,31 @@
+Let a view decide itself whether it takes a file that somebody drops from outside of the browser.
+
+VS Code takes the pointer away from all views as soon as something is dragged over the window, because its own tabs can
+be dropped on them. A file from the PC comes in over the edge of the window, so the list of containers never saw one.
+A view that does not take it says nothing, and then VS Code opens the file in a tab, as before.
+
+diff --git a/src/vs/workbench/contrib/webview/browser/webviewWindowDragMonitor.ts b/src/vs/workbench/contrib/webview/browser/webviewWindowDragMonitor.ts
+--- a/src/vs/workbench/contrib/webview/browser/webviewWindowDragMonitor.ts
++++ b/src/vs/workbench/contrib/webview/browser/webviewWindowDragMonitor.ts
+@@ -39,6 +39,10 @@
+ 		}));
+ 
+ 		this._register(DOM.addDisposableListener(targetWindow, DOM.EventType.DRAG, (event) => {
++			// A view says that there is a file above it. If it does not want that one, it has said so already.
++			if (!event.isTrusted) {
++				return;
++			}
+ 			if (event.shiftKey) {
+ 				onDragEnd();
+ 			} else {
+@@ -47,6 +51,10 @@
+ 		}));
+ 
+ 		this._register(DOM.addDisposableListener(targetWindow, DOM.EventType.DRAG_OVER, (event) => {
++			// Files from outside of the browser. The view says itself whether it wants them.
++			if (event.dataTransfer?.types.includes('Files')) {
++				return;
++			}
+ 			if (event.shiftKey) {
+ 				onDragEnd();
+ 			} else {

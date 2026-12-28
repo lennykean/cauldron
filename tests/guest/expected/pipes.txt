@@ -1,0 +1,162 @@
+[partial_reads]
+write(pipe.to, "hello", 5) = 5
+read(3) = 3 <hel>
+read(50) = 2 <lo>
+write(pipe.to, "one ", 4) = 4
+write(pipe.to, "two", 3) = 3
+read(50) = 7 <one two>
+write(pipe.to, "", 0) = 0
+read(pipe.from, block, 0) = 0
+[end_of_the_file]
+write(pipe.to, "last", 4) = 4
+close(pipe.to) = 0
+read(50) = 4 <last>
+read(50) = 0 <>
+read(50) = 0 <>
+[end_needs_all_writers_closed]
+with a second writer:
+read(1) = EAGAIN
+without:
+read(1) = 0 <>
+[no_reader]
+ignored:
+write(pipe.to, "x", 1) = EPIPE
+write(pipe.to, "", 0) = 0
+with a handler:
+write(pipe.to, "x", 1) = EPIPE
+signals: 1
+by default:
+killed by SIGPIPE
+[flags]
+status 0 1, descriptor 0 0
+the wrong ends:
+read(pipe.to, block, 1) = EBADF
+write(pipe.from, block, 1) = EBADF
+non-blocking 1 1, close on exec 1 1
+pipe2(ends, O_APPEND) = EINVAL
+[who_shares_nonblocking]
+reader 1, its duplicate 1, writer 0
+read(1) = EAGAIN
+ioctl(copy, FIONBIO, &off) = 0
+reader 0, its duplicate 0, writer 0
+a child changes it: exit 0
+reader 1, its duplicate 1, writer 0
+[not_a_file]
+fstat(pipe.from, &from) = 0
+fstat(pipe.to, &to) = 0
+a pipe: 1, permissions 600, links 1, size 0
+both ends are the same file: 1
+it belongs to this user: 1
+lseek(pipe.from, 0, SEEK_CUR) = ESPIPE
+pread(pipe.from, block, 1, 0) = ESPIPE
+pwrite(pipe.to, block, 1, 0) = ESPIPE
+ftruncate(pipe.to, 0) = EINVAL
+fsync(pipe.to) = EINVAL
+isatty(pipe.from) = 0
+mmap: ENODEV
+[bytes_in_it]
+ioctl(pipe.from, FIONREAD, &bytes) = 0
+0 bytes
+ioctl(pipe.from, FIONREAD, &bytes) = 0
+5100 bytes
+ioctl(pipe.to, FIONREAD, &bytes) = 0
+50 bytes, asked at the other end
+[full]
+fcntl(pipe.from, F_GETPIPE_SZ) = 65536
+read(1) = EAGAIN
+16 writes of 4096 bytes, then EAGAIN
+IN, nothing
+write(pipe.to, "x", 1) = EAGAIN
+after reading a byte: nothing
+after reading 4096 bytes: OUT
+write(pipe.to, block, PAGE) = 4096
+[small_writes_are_whole]
+3996 bytes free
+write(pipe.to, block, PAGE) = EAGAIN
+write(pipe.to, block, PAGE - 99) = EAGAIN
+write(pipe.to, block, PAGE - 100) = 3996
+write(pipe.to, block, 1) = EAGAIN
+[large_writes_are_partial]
+write(pipe.to, block, CAPACITY + 1000) = 65536
+write(pipe.to, block, CAPACITY + 1000) = EAGAIN
+read(pipe.from, block, 3 * PAGE) = 12288
+write(pipe.to, block, 5 * PAGE) = 12288
+read(pipe.from, block, sizeof block) = 65536
+read(pipe.from, block, sizeof block) = EAGAIN
+[resize]
+fcntl(pipe.to, F_SETPIPE_SZ, 1 << 20) = 1048576
+fcntl(pipe.from, F_GETPIPE_SZ) = 1048576
+write(pipe.to, block, sizeof block) = 262144
+fcntl(pipe.to, F_SETPIPE_SZ, PAGE) = EBUSY
+fcntl(pipe.to, F_SETPIPE_SZ, sizeof block + 1) = 524288
+262144 bytes were still there
+fcntl(pipe.to, F_SETPIPE_SZ, 1) = 4096
+write(pipe.to, block, 10000) = 4096
+fcntl(pipe.to, F_SETPIPE_SZ, (1 << 20) + 1) = EPERM
+fcntl(file, F_GETPIPE_SZ) = EBADF
+[packets]
+write(pipe.to, "first", 5) = 5
+write(pipe.to, "second", 6) = 6
+write(pipe.to, "third", 5) = 5
+ioctl(pipe.from, FIONREAD, &bytes) = 0
+16 bytes
+read(50) = 5 <first>
+read(3) = 3 <sec>
+read(50) = 5 <third>
+read(50) = EAGAIN
+write(pipe.to, block, PAGE + 1000) = 5096
+read(pipe.from, block, sizeof block) = 4096
+read(pipe.from, block, sizeof block) = 1000
+[vectors]
+writev(pipe.to, out, 4) = 14
+readv(pipe.from, in, 2) = 14
+<alphab> <etagamma>
+[opened_again_through_proc]
+pipe:[
+write(writer, "through /proc", 13) = 13
+read(50) = 13 <through /proc>
+read(50) = EAGAIN
+write(writer, "through /dev/fd", 15) = 15
+read(50) = 15 <through /dev/fd>
+read(50) = 0 <>
+[reader_waits]
+writing
+read(50) = 7 <wake up>
+closing
+read(50) = 0 <>
+exit 0
+[writer_waits]
+reading
+written: 131082
+read: 196618
+exit 0
+[reader_leaves]
+closing
+write(pipe.to, "x", 1) = EPIPE
+exit 0
+[interrupted]
+read: EINTR, signals: 1
+write: 65536
+write: EINTR
+killed by SIGKILL
+[restarted]
+read(50) = 19 <after three signals>
+killed by SIGKILL
+[large_transfer]
+read 5000000 bytes
+exit 0
+[nonblocking_transfer]
+written 1000000, read 1000000, correct: 1
+[pipeline]
+2000 lines, the last one is 2001000
+exit 0
+exit 0
+exit 7
+[many_writers]
+writer 0: 300 records, exit 0
+writer 1: 300 records, exit 0
+writer 2: 300 records, exit 0
+writer 3: 300 records, exit 0
+writer 4: 300 records, exit 0
+writer 5: 300 records, exit 0
+torn: 0, in the wrong order: 0, left over: 0

@@ -1,0 +1,324 @@
+=== start
+|$
+(cursor 1:3)
+=== type "printf 'int main(void) {\\n    return 0; /* done */\\n}\\n' >/tmp/a.c; vim -c 'syntax on' /tmp/a.c\r"
+|int main(void) {
+|    return 0; /* done */
+|}
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|"/tmp/a.c" 3L, 44B                                            1,1           All
+(cursor 1:1, second screen)
+ 1:1-3 color 2
+ 1:10-13 color 2
+ 2:5-10 color 130
+ 2:12-12 color 1
+ 2:15-24 color 4
+ 4:1-80 color 12
+ 5:1-80 color 12
+ 6:1-80 color 12
+ 7:1-80 color 12
+ 8:1-80 color 12
+ 9:1-80 color 12
+ 10:1-80 color 12
+ 11:1-80 color 12
+ 12:1-80 color 12
+ 13:1-80 color 12
+ 14:1-80 color 12
+ 15:1-80 color 12
+ 16:1-80 color 12
+ 17:1-80 color 12
+ 18:1-80 color 12
+ 19:1-80 color 12
+ 20:1-80 color 12
+ 21:1-80 color 12
+ 22:1-80 color 12
+ 23:1-80 color 12
+=== type "ggVG="
+|int main(void) {
+|        return 0; /* done */
+|}
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|3 lines indented                                              1,1           All
+(cursor 1:1, second screen)
+ 1:1-3 color 2
+ 1:10-13 color 2
+ 2:9-14 color 130
+ 2:16-16 color 1
+ 2:19-28 color 4
+ 4:1-80 color 12
+ 5:1-80 color 12
+ 6:1-80 color 12
+ 7:1-80 color 12
+ 8:1-80 color 12
+ 9:1-80 color 12
+ 10:1-80 color 12
+ 11:1-80 color 12
+ 12:1-80 color 12
+ 13:1-80 color 12
+ 14:1-80 color 12
+ 15:1-80 color 12
+ 16:1-80 color 12
+ 17:1-80 color 12
+ 18:1-80 color 12
+ 19:1-80 color 12
+ 20:1-80 color 12
+ 21:1-80 color 12
+ 22:1-80 color 12
+ 23:1-80 color 12
+=== type ":set list\r"
+|int main(void) {$
+|^Ireturn 0; /* done */$
+|}$
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|:set list                                                     1,1           All
+(cursor 1:1, second screen)
+ 1:1-3 color 2
+ 1:10-13 color 2
+ 1:17-17 color 12
+ 2:1-2 color 4
+ 2:3-8 color 130
+ 2:10-10 color 1
+ 2:13-22 color 4
+ 2:23-23 color 12
+ 3:2-2 color 12
+ 4:1-80 color 12
+ 5:1-80 color 12
+ 6:1-80 color 12
+ 7:1-80 color 12
+ 8:1-80 color 12
+ 9:1-80 color 12
+ 10:1-80 color 12
+ 11:1-80 color 12
+ 12:1-80 color 12
+ 13:1-80 color 12
+ 14:1-80 color 12
+ 15:1-80 color 12
+ 16:1-80 color 12
+ 17:1-80 color 12
+ 18:1-80 color 12
+ 19:1-80 color 12
+ 20:1-80 color 12
+ 21:1-80 color 12
+ 22:1-80 color 12
+ 23:1-80 color 12
+=== type "ifor (;;) {}"
+|for (;;) {}int main(void) {$
+|^Ireturn 0; /* done */$
+|}$
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|-- INSERT --                                                  1,12          All
+(cursor 1:12, second screen)
+ 1:1-3 color 130
+ 1:10-11 on 14
+ 1:12-14 color 2
+ 1:21-24 color 2
+ 1:28-28 color 12
+ 2:1-2 color 4
+ 2:3-8 color 130
+ 2:10-10 color 1
+ 2:13-22 color 4
+ 2:23-23 color 12
+ 3:2-2 color 12
+ 4:1-80 color 12
+ 5:1-80 color 12
+ 6:1-80 color 12
+ 7:1-80 color 12
+ 8:1-80 color 12
+ 9:1-80 color 12
+ 10:1-80 color 12
+ 11:1-80 color 12
+ 12:1-80 color 12
+ 13:1-80 color 12
+ 14:1-80 color 12
+ 15:1-80 color 12
+ 16:1-80 color 12
+ 17:1-80 color 12
+ 18:1-80 color 12
+ 19:1-80 color 12
+ 20:1-80 color 12
+ 21:1-80 color 12
+ 22:1-80 color 12
+ 23:1-80 color 12
+ 24:1-12 bold
+=== type "\u001b"
+|for (;;) {}int main(void) {$
+|^Ireturn 0; /* done */$
+|}$
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|                                                              1,11          All
+(cursor 1:11, second screen)
+ 1:1-3 color 130
+ 1:10-11 on 14
+ 1:12-14 color 2
+ 1:21-24 color 2
+ 1:28-28 color 12
+ 2:1-2 color 4
+ 2:3-8 color 130
+ 2:10-10 color 1
+ 2:13-22 color 4
+ 2:23-23 color 12
+ 3:2-2 color 12
+ 4:1-80 color 12
+ 5:1-80 color 12
+ 6:1-80 color 12
+ 7:1-80 color 12
+ 8:1-80 color 12
+ 9:1-80 color 12
+ 10:1-80 color 12
+ 11:1-80 color 12
+ 12:1-80 color 12
+ 13:1-80 color 12
+ 14:1-80 color 12
+ 15:1-80 color 12
+ 16:1-80 color 12
+ 17:1-80 color 12
+ 18:1-80 color 12
+ 19:1-80 color 12
+ 20:1-80 color 12
+ 21:1-80 color 12
+ 22:1-80 color 12
+ 23:1-80 color 12
+=== type ":help\r"
+|help.txt        For Vim version 9.2.  Last change: 2026 Dec 16
+|
+|                        VIM - main help file
+|                                                                         k
+|      Move around:  Use the cursor keys, or "h" to go left,            h   l
+|                    "j" to go down, "k" to go up, "l" to go right.       j
+|Close this window:  Use ":q<Enter>".
+|   Get out of Vim:  Use ":qa!<Enter>" (careful, all changes are lost!).
+|
+|Jump to a subject:  Position the cursor on a tag (e.g. bars) and hit CTRL-].
+|   With the mouse:  ":set mouse=a" to enable the mouse (in xterm or GUI).
+|                    Double-click the left mouse button on a tag, e.g. bars.
+|        Jump back:  Type CTRL-O.  Repeat to go further back.
+|
+|Get specific help:  It is possible to go directly to whatever you want help
+|                    on, by giving an argument to the :help command.
+|                    Prepend something to specify the context:  help-context
+|
+|                          WHAT                  PREPEND    EXAMPLE
+|                      Normal mode command                  :help x
+|help.txt [Help][RO]                                           1,1            Top
+|for (;;) {}int main(void) {$
+|/tmp/a.c [+]                                                  1,11           Top
+|"help.txt" [readonly] 259L, 9696B
+(cursor 1:1, second screen)
+ 1:1-8 color 1
+ 1:21-36 color 6
+ 3:25-44 color 6
+ 7:28-34 color 5
+ 8:30-36 color 5
+ 10:56-59 color 6
+ 10:70-75 color 5
+ 12:71-74 color 6
+ 13:26-31 color 5
+ 16:54-58 color 6
+ 17:64-75 color 1
+ 19:27-66 color 5
+ 21:1-80 bold inverse
+ 22:1-3 color 130
+ 22:12-14 color 2
+ 22:21-24 color 2
+ 22:28-28 color 12
+ 23:1-80 inverse
+=== type ":qa!\r"
+|$ printf 'int main(void) {\n    return 0; /* done */\n}\n' >/tmp/a.c; vim -c 'sy
+|ntax on' /tmp/a.c
+|$
+(cursor 3:3)

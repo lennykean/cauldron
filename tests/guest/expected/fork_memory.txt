@@ -1,0 +1,77 @@
+[large_memory]
+child: 0 wrong values in 64 MB
+child, after changing half of them: 0
+exit 0
+parent, after changing the other half: 0
+[while_a_thread_writes]
+20 of 20 children had a copy from one moment, which stayed the same
+[with_a_lock]
+10 of 10 children found the table complete
+[while_threads_allocate]
+20 of 20 children could allocate memory
+[from_one_moment]
+4 KB apart: right in 40 of 40 children
+1024 KB apart: right in 40 of 40 children
+16384 KB apart: right in 40 of 40 children
+[at_the_same_time]
+thread 0: 20 of 20 children
+thread 1: 20 of 20 children
+thread 2: 20 of 20 children
+thread 3: 20 of 20 children
+thread 4: 20 of 20 children
+thread 5: 20 of 20 children
+[while_threads_wait]
+100 of 100 children
+was told
+got yes
+slept to the end
+[killed_while_it_forks]
+20 of 20 were killed
+[after_a_large_mapping]
+child: 2 in what nobody has used, 2 in what was wiped
+child: 2 in what was only reserved
+child: 2 in a new one
+grandchild: 4 4
+exit 0
+exit 0
+parent: 2 4
+[reserved_after_1]
+child: 2
+exit 0
+[reserved_after_16]
+child: 2
+exit 0
+[reserved_after_300]
+child: 2
+exit 0
+[thread_after_free]
+a thread of the child: 3
+exit 0
+[private_mapping]
+child: 1, and in a page that nobody has used: 0
+exit 0
+parent: 1 0
+[shared_mapping]
+exit 0
+1 from the parent, 2 from the grandchild, 3 from the child
+two children have added 100000 each: 200000
+a child has unmapped it: 1
+[file_mapping]
+child, private: One two three
+exit 0
+parent, shared: one two THREE
+parent, private, first part: One two
+the file: one two THREE
+[reserved_mapping]
+child: 1 2
+exit 0
+parent: 1 0
+[protection]
+reading what is PROT_NONE: killed by SIGSEGV
+reading what is PROT_READ: exit 0
+writing to it: killed by SIGSEGV
+[wiped_mapping]
+madvise(memory, 4096, MADV_WIPEONFORK) = 0
+child: 0
+exit 0
+parent: 1

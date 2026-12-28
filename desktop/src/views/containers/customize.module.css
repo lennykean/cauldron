@@ -1,0 +1,38 @@
+.area {
+  height: 100%;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+  max-width: 680px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.variables,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.binding {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 4px 12px;
+  padding: 5px 0;
+}
+
+.form [role='alert'] {
+  grid-column: 1 / -1;
+  color: var(--bad-text);
+}
+
+@container (max-width: 480px) {
+  .binding {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

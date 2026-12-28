@@ -1,0 +1,35 @@
+[names]
+0 is /dev/pts/0, /dev/pts/0
+1 is /dev/pts/0, /dev/pts/0
+2 is /dev/pts/0, /dev/pts/0
+device 136:0, rights 620, owner 0, group 5
+open for reading and writing: 1
+[size]
+24 rows, 80 columns, 0 by 0 pixels
+[settings]
+input: ICRNL IXON
+output: OPOST ONLCR
+control: CS8 CREAD
+local: ISIG ICANON ECHO ECHOE ECHOK ECHOCTL ECHOKE IEXTEN
+keys: intr=^C quit=^\ erase=^? kill=^U eof=^D start=^Q stop=^S susp=^Z eol=none reprint=^R discard=^O werase=^W lnext=^V eol2=none min=1 time=0
+speed: 38400
+[session]
+leader: 1
+in the foreground: 1
+/dev/tty: /dev/tty
+in /proc/self/stat: terminal 136:0, the right group 1
+[dev_console]
+device 136:0
+written to /dev/console
+/dev/console
+[environment]
+TERM: xterm
+HOME: /root
+HOSTNAME: test
+LINES: not set
+COLUMNS: not set
+[more_terminals]
+/dev/pts/1
+listed in /dev/pts: 0 1, 1 1, ptmx 1
+[raw_mode_and_back]
+raw: 1, the same as before: 1

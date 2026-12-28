@@ -1,0 +1,71 @@
+# Only for wci: files of the host, which is wci itself. With Docker, they would stay on the PC.
+
+$ docker run --rm -v /srv/$n-files/data:/x alpine sh -c 'echo one > /x/a; ls -ld /x | cut -c 1-10'
+  drwxr-xr-x
+$ docker run --rm -v /srv/$n-files/data:/x:ro alpine sh -c 'cat /x/a; echo two > /x/a'
+  one
+  sh: line 0: can't create /x/a: Read-only file system
+[1]
+$ docker run --rm -v /srv/$n-files/data/a:/etc/motd alpine sh -c 'cat /etc/motd; echo three > /etc/motd'
+  one
+$ docker run --rm --mount type=bind,source=/srv/$n-files/data,target=/x,readonly alpine cat /x/a
+  three
+$ docker run --rm --mount type=bind,source=/srv/$n-files/gone,target=/x alpine true
+  docker: Error response from daemon: invalid mount config for type "bind": bind source path does not exist: /srv/files/gone
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm -v /srv/$n-files/data/a:/etc alpine true
+  docker: Error response from daemon: /etc: not a directory
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm -v /srv/$n-files/data:/etc/motd alpine true
+  docker: Error response from daemon: /etc/motd: not a directory
+  
+  Run 'docker run --help' for more information
+[125]
+
+# One file that a program creates later.
+$ docker run --rm -v /srv/$n-files/later/npmrc:/root/.npmrc:file alpine sh -c 'cat /root/.npmrc; echo token > /root/.npmrc'
+$ docker run --rm -v /srv/$n-files:/x alpine sh -c 'cat /x/later/npmrc; find /x | sort'
+  token
+  /x
+  /x/data
+  /x/data/a
+  /x/later
+  /x/later/npmrc
+
+# These are not volumes.
+$ docker create --name $n-box -v /srv/$n-files/data:/x -v /srv/$n-files/data/a:/file:ro alpine true > /dev/null
+$ docker inspect --format '{{range .Mounts}}{{.Type}} {{.Source}} {{.Destination}} {{.RW}}{{println}}{{end}}' $n-box
+  bind /srv/files/data/a /file false
+  bind /srv/files/data /x true
+$ docker ps --all --filter volume=/srv/$n-files/data --format '{{.Names}} {{.Mounts}}'
+  box /srv/cauldron-…,/srv/cauldron-…
+$ docker volume ls --quiet
+$ docker rm -v $n-box
+  box
+
+# What the host does not have.
+$ docker run --rm -v /proc:/host/proc:ro alpine true
+  docker: Error response from daemon: HostConfig.Binds[0] is not supported: containers cannot have /proc of the host
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm -v /etc/localtime:/etc/localtime:ro alpine ls /etc/localtime
+  WARNING: /etc/localtime is not mounted, because there is no time zone to share. The container keeps the one of its image
+  ls: /etc/localtime: No such file or directory
+[1]
+
+# Its volume is not one that people see.
+$ docker volume inspect .host
+  []
+  Error response from daemon: get .host: no such volume
+[1]
+$ docker volume rm .host
+  Error response from daemon: get .host: no such volume
+[1]
+$ docker volume create .host
+  Error response from daemon: create .host: ".host" is not a valid name for a volume, only [a-zA-Z0-9][a-zA-Z0-9_.-] are allowed, and at least two characters
+[1]

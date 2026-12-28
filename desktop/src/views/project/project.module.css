@@ -1,0 +1,147 @@
+.view {
+  position: relative;
+  height: 100%;
+  overflow: auto;
+}
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 15px 16px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.header > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.header h1 {
+  overflow: hidden;
+  line-height: 30px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headline,
+.working {
+  min-height: 20px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* `acme/shop · main · 147 MB` */
+.headline > * + *::before {
+  content: ' · ';
+}
+
+.working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 3px;
+}
+
+/* How far the files are. It lies on the edge, so that nothing moves when it goes. */
+.progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: linear-gradient(to right, var(--link) calc(var(--part) * 100%), transparent 0);
+}
+
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 6px 12px 6px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--soft);
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* As high as the button that was there. */
+.gap {
+  height: 23px;
+}
+
+.copy details {
+  grid-column: 1 / -1;
+  padding-bottom: 4px;
+}
+
+.copy summary {
+  width: max-content;
+  cursor: pointer;
+}
+
+.copy summary:hover {
+  color: var(--text);
+}
+
+.copy ul {
+  max-height: 160px;
+  margin-top: 4px;
+  overflow: auto;
+}
+
+.copy code {
+  margin-right: 8px;
+  color: var(--text);
+}
+
+/* What was done */
+
+.record {
+  margin: 14px 0 24px;
+  color: var(--soft);
+  /* Its output stands where the output of the rows does. */
+  --lead: 30px;
+}
+
+.record > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 16px 0 13px;
+  color: var(--soft);
+}
+
+.record > button:hover {
+  color: var(--text);
+}
+
+.record > button span {
+  color: var(--faint);
+}
+
+.record ul {
+  max-width: 640px;
+  margin: 4px 16px 10px 40px;
+  font-variant-numeric: tabular-nums;
+}
+
+.record li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 0;
+  line-height: 20px;
+}

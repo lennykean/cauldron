@@ -1,0 +1,320 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 30 ms (032f2f)
+v24.24.0
+
+=== versions: 100 ms (7db83c)
+{
+ "node": "24.24.0",
+ "acorn": "8.19.0",
+ "ada": "4.0.0",
+ "amaro": "1.1.11",
+ "ares": "1.34.9",
+ "brotli": "1.2.1",
+ "cldr": "48.0",
+ "icu": "78.3",
+ "llhttp": "9.5.0",
+ "merve": "1.2.2",
+ "modules": "137",
+ "napi": "10",
+ "nbytes": "0.1.5",
+ "ncrypto": "0.0.1",
+ "nghttp2": "1.71.0",
+ "nghttp3": "",
+ "ngtcp2": "",
+ "openssl": "3.5.10",
+ "simdjson": "5.3.0",
+ "simdutf": "6.4.0",
+ "sqlite": "3.54.1",
+ "tz": "2026e",
+ "undici": "7.30.4",
+ "unicode": "17.0",
+ "uv": "1.52.1",
+ "uvwasi": "0.0.23",
+ "v8": "13.6.233.17-node.66",
+ "zlib": "1.4-02826db",
+ "zstd": "1.6.0"
+}
+
+=== print: 70 ms (11a38f)
+hello
+
+=== print-jitless: 160 ms (d8333e)
+hello
+
+=== script-from-input: 50 ms (afc3a3)
+2
+
+=== exception: exit 1, 100 ms (e697ee)
+--- stderr
+[eval]:1
+throw new TypeError("nobody catches this")
+^
+
+TypeError: nobody catches this
+    at [eval]:1:7
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3
+
+Node.js
+
+=== entrypoint: 203 ms (1711db)
+42
+
+=== process: 80 ms (394db5)
+linux arm64 number [ 'a', 'b c' ] /tmp
+hi /root /usr/local/bin/node node true
+test Linux LE true true true
+root /root /tmp 3 true
+{
+  address: '127.0.0.1',
+  netmask: '255.0.0.0',
+  family: 'IPv4',
+  mac: '00:00:00:00:00:00',
+  internal: true,
+  cidr: '127.0.0.1/8'
+}
+true true true
+true true 22 0
+no newline at the end of thisexit handler: 5
+5
+--- stderr
+
+to standard error
+
+=== events: 550 ms (c9f99e)
+[ 'synchronous', 'next tick', 'promise', 'microtask', 'timeout 20' ]
+true true
+5
+true
+AbortError TimeoutError
+{ map: Map(1) { 1 => 'one' }, bytes: Uint8Array(2) [ 1, 2 ] }
+hello 42
+
+=== files: 2260 ms (74f851)
+[ 'one', 'two', 'three äöü', '' ] 21
+[ 'b', 'b/c', 'b/text', 'link' ] b/text true
+640 2024-02-29T12:00:00.500Z
+7 ONE
+two
+ONE
+false [ 'b', 'link' ]
+ENOENT open ENOENT: no such file or directory
+EEXIST mkdir EEXIST: file already exists
+ENOTEMPTY rmdir ENOTEMPTY: directory not empty
+ENOTDIR scandir ENOTDIR: not a directory
+1225
+7 and more 10 
+ENOENT
+true true
+2583
+
+=== watch: 360 ms (53d659)
+[ 'rename', 'new' ]
+[ 'change', 'file' ]
+AbortError [ 'rename file', 'rename renamed' ]
+size 11 1
+
+=== modules: 150 ms (784258)
+2 counter 42 old.cjs old.cjs
+loaded late /tmp/modules/main.mjs /tmp/modules undefined
+{ "answer": 42 }
+ERR_MODULE_NOT_FOUND
+SyntaxError
+
+=== typescript: 210 ms (036a0d)
+[ 'dog has 4 legs', 'bird has 2 legs' ]
+
+=== jit: 920 ms (8d26b3)
+832040
+1818990208
+499999500007.550
+499999500000 text1 1.5 3n
+1.812028306 -1.000000000
+5193 143499 77
+537781
+446616n [ 1, 2, 3 ] 1. Januar 1970
+
+=== wasm: 370 ms (d82aab)
+-2004260032 -3
+cafe 65536
+RuntimeError divide by zero
+RuntimeError memory access out of bounds
+RuntimeError memory access out of bounds
+0 131072
+
+=== heap: 1260 ms (5af96e)
+200000 1
+19900
+undefined true
+
+=== workers: 2032 ms (eb271c)
+[ true, true, true, true ]
+400000
+[ [ 'ok', 0 ], [ 'ok', 0 ] ]
+{ nested: [ 1970-01-01T00:00:00.000Z, /x/g, 10n ] }
+Float64Array(3) [ 2, 4, 6 ] 0
+[ 3 ]
+RangeError in the worker
+1
+
+=== processes: 1300 ms (7d35c6)
+from a shell
+ a b c
+
+3 null input env
+
+ENOENT
+4 Command failed: exit 4
+{ stdout: '/BIN/SH\n', stderr: '' }
+1
+through cat [ 0, null ]
+[ null, 'SIGTERM' ]
+SIGTERM ETIMEDOUT
+1288895
+[
+  0, 1, 2, 3, 4,
+  5, 6, 7, 8, 9
+]
+ready
+{ squared: 4, connected: true }
+{ squared: 9, connected: true }
+[ 6, null ]
+inherited
+
+=== signals: exit 7, 2340 ms (09d4fc)
+SIGUSR2 12
+ready
+child got SIGTERM
+[ 0, null ]
+[ null, 'SIGKILL' ]
+ESRCH
+unhandled nobody waits for this
+uncaughtException the last one
+
+=== cluster: 3780 ms (b3938d)
+[ 'worker 1', 'worker 2' ]
+[ 0, 0 ]
+
+=== sockets: 340 ms (8e39fa)
+127.0.0.1 true open
+got 2000003 2000003
+true
+over a unix socket
+connect ECONNREFUSED 127.0.0.1:1
+a datagram 127.0.0.1 10
+{ address: '127.0.0.1', family: 4 } true
+
+=== web: 3200 ms (3e2038)
+201 POST { A: 1 }
+chunk 0;chunk 1;chunk 2;chunk 3;chunk 4;
+5000000
+false 404 no /missing
+1
+true
+TimeoutError
+fetch failed ECONNREFUSED
+
+=== crypto: 860 ms (4c12bf)
+982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1
+tYUxKs3TjsE/E7tMujWn 16
+true 5 true
+654aa1c4def22d8f f3e6a6b8e40a4bf6 7e26889189296541 4624b32bf9b627dc 5d91123a4faf0c8e 1f9f8846696c873d b8096833084de7aa 7635aaaa95273a3d
+745731af4484f323968969eda289aeee
+74b3aa3b2f23 secret
+true
+rsa
+372ea08cab33e71c02c651dbc83a474d32c676ea
+TLSv1.3 true secure /path
+DEPTH_ZERO_SELF_SIGNED_CERT
+[ '2.0 /1', '2.0 /2', '2.0 /3' ]
+
+=== sqlite: 470 ms (1c0d2c)
+[Object: null prototype] { journal_mode: 'wal' }
+[Object: null prototype] { count: 1000, id: 1000 }
+[
+  [Object: null prototype] { name: 'person 99' },
+  [Object: null prototype] { name: 'person 199' },
+  [Object: null prototype] { name: 'person 299' }
+]
+
+=== test: 700 ms (2e3520)
+✔ adds N ms
+▶ waits
+  ✔ inside N ms
+✔ waits N ms
+✔ uses a mock N ms
+﹣ is skipped N ms # SKIP
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms N ms
+
+=== npm-version: 3640 ms (dfea5a)
+11.21.3
+11.21.3
+0.37.0
+1.22.22
+
+=== npm-run: 7760 ms (83baa7)
+
+> project@1.2.3 env
+> echo $npm_package_version $npm_lifecycle_event
+
+1.2.3 env
+
+> project@1.2.3 fail
+> exit 4
+
+4
+
+=== npm-install: 9640 ms (5f98ef)
+
+added 1 package in N ms
+1
+
+> project@1.2.3 prestart
+> echo before
+
+before
+
+> project@1.2.3 start
+> node index.js --flag
+
+hello npm [ '--flag' ]
+hello from a command
+project@1.2.3 /tmp/project
+`-- greeting@1.0.0 -> ./greeting
+
+greeting-1.0.0.tgz
+
+=== interactive: 310 ms (d08a44)
+Welcome to Node.js\r
+Type ".help" for more information.\r
+> 6 * 7\r\r
+42\r
+> const x = [1, 2]\r\r
+undefined\r
+> x.map((n) => n * 2)\r\r
+[ 2, 4 ]\r
+> .exit\r\r
+
+=== start: 660 ms (b34502)
+
+=== http-speed: 3320 ms (c7f70f)
+3000 requests
+
+=== npm-start: 1150 ms (3d1c31)
+11.21.3
+

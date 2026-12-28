@@ -1,0 +1,12 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== new-and-run: 3490 ms (29fdf1)
+Hello, World!
+0
+
+=== watch: 10050 ms (a58410)
+^Hello, World!
+^After the change!
+

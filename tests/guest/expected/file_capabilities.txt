@@ -1,0 +1,149 @@
+[all_combinations]
+nothing
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 21, ambient 0, secure 0
+  user with an ambient one: user 1000 1000, group 1000 1000, effective 20, permitted 20, inheritable 21, ambient 20, secure 0
+  root without one of them: user 0 0, group 0 0, effective a80425db, permitted a80425db, inheritable 0, ambient 0, secure 0
+  user without one of them: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root without a special role: user 0 0, group 0 0, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 1000, group 0 0, effective 0, permitted a80425fb, inheritable 0, ambient 0, secure 1
+permitted
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 1000, group 1000 1000, effective 0, permitted 21, inheritable 0, ambient 0, secure 1
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 1000, group 1000 1000, effective 0, permitted 21, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 1000, group 1000 1000, effective 0, permitted 21, inheritable 21, ambient 0, secure 1
+  root without one of them: user 0 0, group 0 0, effective a80425db, permitted a80425db, inheritable 0, ambient 0, secure 0
+  user without one of them: user 1000 1000, group 1000 1000, effective 0, permitted 1, inheritable 0, ambient 0, secure 1
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root without a special role: user 0 0, group 0 0, effective 0, permitted 21, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 1000, group 0 0, effective 0, permitted a80425fb, inheritable 0, ambient 0, secure 1
+permitted and effective
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 1000, group 1000 1000, effective 21, permitted 21, inheritable 0, ambient 0, secure 1
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 1000, group 1000 1000, effective 21, permitted 21, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 1000, group 1000 1000, effective 21, permitted 21, inheritable 21, ambient 0, secure 1
+  root without one of them: EPERM
+  user without one of them: EPERM
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 1
+  root without a special role: user 0 0, group 0 0, effective 21, permitted 21, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 1000, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 1
+inheritable
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 1000, group 1000 1000, effective 0, permitted 21, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 1000, group 1000 1000, effective 0, permitted 21, inheritable 21, ambient 0, secure 1
+  root without one of them: user 0 0, group 0 0, effective a80425db, permitted a80425db, inheritable 0, ambient 0, secure 0
+  user without one of them: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root without a special role: user 0 0, group 0 0, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 1000, group 0 0, effective 0, permitted a80425fb, inheritable 0, ambient 0, secure 1
+inheritable and effective
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 1
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 1000, group 1000 1000, effective 21, permitted 21, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 1000, group 1000 1000, effective 21, permitted 21, inheritable 21, ambient 0, secure 1
+  root without one of them: user 0 0, group 0 0, effective a80425db, permitted a80425db, inheritable 0, ambient 0, secure 0
+  user without one of them: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 1
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 1
+  root without a special role: user 0 0, group 0 0, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 1000, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 1
+none, but effective
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 1
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 21, ambient 0, secure 1
+  root without one of them: user 0 0, group 0 0, effective a80425db, permitted a80425db, inheritable 0, ambient 0, secure 0
+  user without one of them: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 1
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 1
+  root without a special role: user 0 0, group 0 0, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 1000, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 1
+more than the container has
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 1000, group 1000 1000, effective 0, permitted 21, inheritable 0, ambient 0, secure 1
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 1000, group 1000 1000, effective 0, permitted 21, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 1000, group 1000 1000, effective 0, permitted 21, inheritable 21, ambient 0, secure 1
+  root without one of them: user 0 0, group 0 0, effective a80425db, permitted a80425db, inheritable 0, ambient 0, secure 0
+  user without one of them: user 1000 1000, group 1000 1000, effective 0, permitted 1, inheritable 0, ambient 0, secure 1
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root without a special role: user 0 0, group 0 0, effective 0, permitted 21, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 1000, group 0 0, effective 0, permitted a80425fb, inheritable 0, ambient 0, secure 1
+more than the container has, and effective
+  root: EPERM
+  user: EPERM
+  root with inheritable ones: EPERM
+  user with inheritable ones: EPERM
+  user with an ambient one: EPERM
+  root without one of them: EPERM
+  user without one of them: EPERM
+  user without new privileges: EPERM
+  root without a special role: EPERM
+  root as somebody else: EPERM
+set-user-ID
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 0, group 1000 1000, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 1
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 0, group 1000 1000, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 0, group 1000 1000, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 1
+  root without one of them: user 0 0, group 0 0, effective a80425db, permitted a80425db, inheritable 0, ambient 0, secure 0
+  user without one of them: user 1000 0, group 1000 1000, effective a80425db, permitted a80425db, inheritable 0, ambient 0, secure 1
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root without a special role: user 0 0, group 0 0, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+set-user-ID and permitted
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 0, group 1000 1000, effective 0, permitted 21, inheritable 0, ambient 0, secure 1
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 0, group 1000 1000, effective 0, permitted 21, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 0, group 1000 1000, effective 0, permitted 21, inheritable 21, ambient 0, secure 1
+  root without one of them: user 0 0, group 0 0, effective a80425db, permitted a80425db, inheritable 0, ambient 0, secure 0
+  user without one of them: user 1000 0, group 1000 1000, effective 0, permitted 1, inheritable 0, ambient 0, secure 1
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  root without a special role: user 0 0, group 0 0, effective 0, permitted 21, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+set-user-ID, permitted and effective
+  root: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+  user: user 1000 0, group 1000 1000, effective 21, permitted 21, inheritable 0, ambient 0, secure 1
+  root with inheritable ones: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 0
+  user with inheritable ones: user 1000 0, group 1000 1000, effective 21, permitted 21, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 0, group 1000 1000, effective 21, permitted 21, inheritable 21, ambient 0, secure 1
+  root without one of them: EPERM
+  user without one of them: EPERM
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 1
+  root without a special role: user 0 0, group 0 0, effective 21, permitted 21, inheritable 0, ambient 0, secure 0
+  root as somebody else: user 0 0, group 0 0, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 0
+set-group-ID, permitted and effective
+  root: user 0 0, group 0 7, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 1
+  user: user 1000 1000, group 1000 7, effective 21, permitted 21, inheritable 0, ambient 0, secure 1
+  root with inheritable ones: user 0 0, group 0 7, effective a80425fb, permitted a80425fb, inheritable 21, ambient 0, secure 1
+  user with inheritable ones: user 1000 1000, group 1000 7, effective 21, permitted 21, inheritable 21, ambient 0, secure 1
+  user with an ambient one: user 1000 1000, group 1000 7, effective 21, permitted 21, inheritable 21, ambient 0, secure 1
+  root without one of them: EPERM
+  user without one of them: EPERM
+  user without new privileges: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 1
+  root without a special role: user 0 0, group 0 7, effective 21, permitted 21, inheritable 0, ambient 0, secure 1
+  root as somebody else: user 0 1000, group 0 7, effective a80425fb, permitted a80425fb, inheritable 0, ambient 0, secure 1
+[scripts]
+  ./script: user 1000 1000, group 1000 1000, effective 0, permitted 0, inheritable 0, ambient 0, secure 0
+  ./script: user 1000 1000, group 1000 1000, effective 21, permitted 21, inheritable 0, ambient 0, secure 1
+[changes]
+chmod("tool", 0700) = 0
+rename("tool", "other") = 0
+getxattr("other", "security.capability", value, sizeof value) = 20
+chown("other", 1000, -1) = 0
+getxattr("other", "security.capability", value, sizeof value) = ENODATA
+getxattr("other", "security.capability", value, sizeof value) = 20
+getxattr("other", "security.capability", value, sizeof value) = 20
+getxattr("other", "security.capability", value, sizeof value) = ENODATA
+ftruncate(fd, size_of("other")) = 0
+getxattr("other", "security.capability", value, sizeof value) = ENODATA
+truncate("other", size_of("other")) = 0
+getxattr("other", "security.capability", value, sizeof value) = ENODATA

@@ -1,0 +1,46 @@
+# docker exec, top and stats.
+
+$ docker run -d --name $n-web -e FROM=run -w /srv alpine sleep 1000 > /dev/null
+$ docker exec $n-web echo hi
+  hi
+$ docker exec $n-web sh -c 'echo $FROM $PWD; exit 3'
+  run /srv
+[3]
+$ docker exec -e MORE=exec -w /tmp -u nobody $n-web sh -c 'echo $FROM $MORE $PWD; id -un'
+  run exec /tmp
+  nobody
+$ echo piped | docker exec -i $n-web cat
+  piped
+$ docker exec $n-web no-such-program
+  exec: "no-such-program": executable file not found in $PATH
+[127]
+$ docker exec -d $n-web touch /root/from-exec
+$ docker exec $n-web sh -c 'while [ ! -e /root/from-exec ]; do sleep 0.05; done; echo there'
+  there
+$ $TERMINAL '# =>tty\r;# =>exit 4\r' docker exec -it $n-web sh | sed 's/\\e\[6n//g'
+  /srv # tty
+  /dev/pts/0
+  /srv # exit 4
+$ docker top $n-web -o pid,comm | tail -n +2 | wc -l | tr -d ' '
+  1
+$ docker top $n-web -o comm
+  Error response from daemon: Couldn't find PID field in ps output
+[1]
+$ docker stats --no-stream --format '{{.Name}} {{.PIDs}}' $n-web
+  web 1
+$ docker pause $n-web
+  web
+$ docker exec $n-web true
+  Error response from daemon: Container web is paused, unpause the container before exec
+[1]
+$ docker ps --filter name=$n-web --format '{{.State}}'
+  paused
+$ docker unpause $n-web
+  web
+$ docker kill $n-web
+  web
+$ docker exec $n-web true
+  Error response from daemon: container <id> is not running
+[1]
+$ docker inspect --format '{{.State.ExitCode}}' $n-web
+  137

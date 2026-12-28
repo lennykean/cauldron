@@ -1,0 +1,143 @@
+.view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  container-type: inline-size;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 14px 12px 10px 16px;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.name h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  min-height: 20px;
+  color: var(--soft);
+}
+
+.failed {
+  color: var(--bad-text);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: inherit;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--link);
+}
+
+.link span {
+  color: var(--faint);
+}
+
+.refused {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 16px;
+  background: var(--raised);
+  text-wrap: pretty;
+}
+
+.refused > :first-child {
+  align-self: center;
+  color: var(--vscode-editorWarning-foreground, var(--soft));
+}
+
+.wayOut {
+  flex: none;
+  color: var(--link);
+  cursor: pointer;
+}
+
+.wayOut:hover {
+  text-decoration: underline;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px 0 8px;
+  border-bottom: 1px solid var(--vscode-panel-border, var(--line));
+}
+
+.load {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.load output {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cpu {
+  width: 5.2ch;
+  margin-right: 8px;
+}
+
+.memory {
+  min-width: 7.5ch;
+}
+
+.panel {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* The name of the container is worth a line of its own. */
+@container (max-width: 560px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .actions {
+    order: 1;
+    flex-wrap: wrap;
+    margin-left: -8px;
+  }
+}
+
+@container (max-width: 640px) {
+  .load span,
+  .memory {
+    display: none;
+  }
+}

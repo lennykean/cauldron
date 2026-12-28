@@ -1,0 +1,98 @@
+[create]
+mkdir("folder", 0755) = 0
+mkdir("folder", 0755) = EEXIST
+mkdir("folder/inside/", 0755) = 0
+mkdir("file", 0755) = EEXIST
+mkdir("broken", 0755) = EEXIST
+mkdir("none/folder", 0755) = ENOENT
+mkdir("file/folder", 0755) = ENOTDIR
+mkdir("", 0755) = ENOENT
+mkdir("/", 0755) = EEXIST
+mkdir(".", 0755) = EEXIST
+mkdir("..", 0755) = EEXIST
+mkdir("/tmp", 0755) = EEXIST
+broken@ file folder/
+in the folder: inside/
+[remove]
+rmdir("folder") = ENOTEMPTY
+unlink("folder") = EISDIR
+rmdir("file") = ENOTDIR
+rmdir("link") = ENOTDIR
+rmdir("link/") = ENOTDIR
+rmdir("none") = ENOENT
+rmdir("folder/.") = EINVAL
+rmdir("folder/..") = ENOTEMPTY
+rmdir("/") = EBUSY
+rmdir("/proc") = EBUSY
+rmdir("folder/") = 0
+rmdir("folder") = ENOENT
+file link@
+[remove_with_unlinkat]
+unlinkat(folder, "inside", 0) = EISDIR
+unlinkat(folder, "file", AT_REMOVEDIR) = ENOTDIR
+unlinkat(folder, "inside", AT_REMOVEDIR) = 0
+unlinkat(folder, "file", 0) = 0
+unlinkat(folder, "file", 0) = ENOENT
+unlinkat(folder, "file", 0x4000) = EINVAL
+remove("folder") = 0
+remove("file") = 0
+[types]
+file inside/ link@ pipe| socket=
+the same numbers as stat: 7, . and ..: 2
+[small_buffers]
+syscall(SYS_getdents64, folder, buffer, 10) = EINVAL
+0: 22 entries, in more than 5 calls: 1
+syscall(SYS_getdents64, folder, buffer, sizeof buffer) = 0
+lseek(folder, 0, SEEK_SET) = 0
+from the start again: 1
+syscall(SYS_getdents64, folder, buffer, sizeof buffer) = EBADF
+syscall(SYS_getdents64, file, buffer, sizeof buffer) = ENOTDIR
+[positions]
+after the first 100: 202
+the same one again: 1
+all: 302, new: 1, removed: 0
+[remove_while_reading]
+removed 1000
+empty
+rmdir("folder") = 0
+[add_while_reading]
+seen exactly once: 500
+rmdir("folder") = 0
+[many_files]
+seen exactly once: 3000, all sizes together: 10500
+opens("folder/package-03000.json", O_RDONLY) = ENOENT
+rmdir("folder") = 0
+[names]
+  "' * -rf ... A \ \x01\x7f \xc3\xa4 \xff\xfe a a\xcc\x88 two\x0alines
+right contents: 13 of 13
+mknod(memcpy((char[255]){0}, all, 254), S_IFREG | 0600, 0) = 0
+rmdir("folder") = 0
+[long_names]
+mkdir(name, 0755) = 0
+length in the listing: 256
+rmdir(name) = 0
+mkdir(name, 0755) = ENAMETOOLONG
+opens(name, O_RDONLY) = ENAMETOOLONG
+unlink(name) = ENAMETOOLONG
+[deep]
+45 levels, the path has 2344 characters
+far down
+removed 45
+rmdir("deep") = 0
+[created_by_many]
+100 of 100 locks, 500 files
+rmdir("folder") = 0
+[sticky]
+exit 0
+unlink("shared/own") = EPERM
+rename("shared/own", "shared/taken") = EPERM
+unlink("shared/roots") = EPERM
+rename("shared/other", "shared/own") = EPERM
+unlink("shared/other") = 0
+exit 0
+unlink("shared/own") = 0
+exit 0
+roots second
+unlink("shared/second") = 0
+unlink("shared/roots") = 0
+rmdir("shared") = 0

@@ -1,0 +1,49 @@
+[state]
+msgctl(queue, IPC_STAT, &state) = 0
+0 messages, at most 16384 bytes, mode 600, sent 0, received 0, changed just now: 1
+put(queue, 1, "hello", 0) = 0
+1 message, sent by this process: 1, just now: 1
+1 hello
+0 messages, received by this process: 1
+msgctl(queue, IPC_SET, &state) = 0
+at most 100 bytes, mode 640
+msgctl(queue, IPC_STAT, &state) = EINVAL
+[types]
+the first: 3 a
+type 3: 3 d
+the lowest up to 2: 1 b
+the lowest up to 9: 1 f
+any but type 2: 5 e
+type 7: ENOMSG
+1 left: 2 c
+ENOMSG
+put(queue, 0, "zero", 0) = EINVAL
+put(queue, -1, "less", 0) = EINVAL
+[too_long]
+msgrcv(queue, &message, 3, 0, 0) = E2BIG
+msgrcv(queue, &message, 3, 0, MSG_NOERROR) = 3
+hel, 0 left
+msgsnd(queue, &message, 8193, 0) = EINVAL
+msgsnd(queue, &message, 8192, 0) = 0
+msgsnd(queue, &message, 8192, 0) = 0
+msgsnd(queue, &message, 1, IPC_NOWAIT) = EAGAIN
+msgsnd(queue, &message, 0, IPC_NOWAIT) = 0
+[waiting]
+child: 2 yours
+exit 0, 1 left
+2 in it
+msgrcv(queue, &message, 8192, 0, 0) = 8192
+child: 0
+exit 0, 2 in it
+child: EIDRM
+exit 0
+[signals]
+EINTR
+1 signal
+[many]
+wrong: 0, left: 0
+[keys]
+msgget(key, 0600) = ENOENT
+msgget(key, IPC_CREAT | IPC_EXCL | 0600) = EEXIST
+1 from the child
+msgget(key, 0) = ENOENT

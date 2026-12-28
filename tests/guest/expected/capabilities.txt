@@ -1,0 +1,109 @@
+[at_the_start]
+effective a80425fb, permitted a80425fb, inheritable 0
+bounding set a80425fb
+  chown: yes
+  dac_override: yes
+  kill: yes
+  setuid: yes
+  net_bind_service: yes
+  net_admin: no
+  net_raw: yes
+  sys_chroot: yes
+  sys_ptrace: no
+  sys_admin: no
+  sys_nice: no
+  sys_resource: no
+  sys_time: no
+  mknod: yes
+prctl(PR_CAPBSET_READ, 1000) = EINVAL
+prctl(PR_GET_KEEPCAPS) = 0
+prctl(PR_GET_SECUREBITS) = 0
+[versions]
+syscall(SYS_capget, &header, NULL) = 0
+version 20080522
+syscall(SYS_capget, &header, data) = EINVAL
+syscall(SYS_capget, &header, data) = 0
+effective a80425fb
+syscall(SYS_capget, &header, data) = ESRCH
+syscall(SYS_capget, &header, data) = EINVAL
+[setuid_drops_them]
+effective 0, permitted 0, inheritable 0
+bounding set a80425fb
+[seteuid_puts_them_away]
+effective 0, permitted a80425fb, inheritable 0
+effective a80425fb, permitted a80425fb, inheritable 0
+effective 0, permitted a80425fb, inheritable 0
+effective 0, permitted 0, inheritable 0
+[keep]
+prctl(PR_SET_KEEPCAPS, 1) = 0
+prctl(PR_GET_KEEPCAPS) = 1
+effective 0, permitted a80425fb, inheritable 0
+set_capabilities(one) = 0
+effective 400, permitted 400, inheritable 0
+set_capabilities(one) = EPERM
+effective 400, permitted 400, inheritable 0
+prctl(PR_SET_KEEPCAPS, 2) = EINVAL
+[root_without_one]
+chown("file", 1000, 1000) = 0
+set_capabilities(less) = 0
+chown("file", 1001, 1001) = EPERM
+set_capabilities(all) = 0
+chown("file", 1001, 1001) = 0
+set_capabilities(less) = 0
+set_capabilities(all) = EPERM
+chown("file", 0, 0) = EPERM
+chown("own", -1, 1) = 0
+chown("own", -1, 1000) = EPERM
+[root_after_exec]
+set_capabilities((Capabilities){BIT(CAP_SETPCAP), BIT(CAP_SETPCAP), 0}) = 0
+prctl(PR_CAPBSET_DROP, CAP_NET_RAW) = 0
+prctl(PR_CAPBSET_DROP, CAP_MKNOD) = 0
+prctl(PR_CAPBSET_DROP, 1000) = EINVAL
+prctl(PR_CAPBSET_READ, CAP_NET_RAW) = 0
+effective 100, permitted 100, inheritable 0
+effective a00405fb, permitted a00405fb, inheritable 0
+bounding set a00405fb
+ambient net_bind_service: 0
+[ambient]
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, CAP_NET_BIND_SERVICE, 0, 0) = EPERM
+set_capabilities(one) = 0
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, CAP_NET_BIND_SERVICE, 0, 0) = 0
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_IS_SET, CAP_NET_BIND_SERVICE, 0, 0) = 1
+effective 400, permitted 400, inheritable 400
+bounding set a80425fb
+ambient net_bind_service: 1
+[no_new_privileges]
+prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) = 0
+prctl(PR_SET_NO_NEW_PRIVS, 0, 0, 0, 0) = EINVAL
+prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) = 0
+prctl(PR_SET_NO_NEW_PRIVS, 0, 0, 0, 0) = EINVAL
+prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) = 1
+user 1000 1000 1000, group 1000 1000 1000
+effective 0, permitted 0, inheritable 0
+no new privileges 1, secure 0
+[program_with_capabilities]
+setxattr("tool", "security.capability", &rights, sizeof rights, 0) = 0
+user 1000 1000 1000, group 1000 1000 1000
+effective 400, permitted 400, inheritable 0
+no new privileges 0, secure 1
+user 0 0 0, group 0 0 0
+effective a80425fb, permitted a80425fb, inheritable 0
+no new privileges 0, secure 0
+[what_root_may_not_do]
+sethostname("other", 5) = EPERM
+mount("none", "/mnt", "tmpfs", 0, NULL) = EPERM
+umount("/dev/shm") = EPERM
+unshare(CLONE_NEWNS) = EPERM
+unshare(CLONE_NEWUSER) = EPERM
+clock_settime(CLOCK_REALTIME, &now) = EPERM
+setpriority(PRIO_PROCESS, 0, -5) = EACCES
+syscall(SYS_sched_setscheduler, 0, SCHED_FIFO, &first) = EPERM
+setrlimit(RLIMIT_NICE, &(struct rlimit){10, 10}) = EPERM
+ioctl(fd, SIOCSIFFLAGS, &request) = EPERM
+[blocked_by_docker]
+syscall(SYS_syslog, 3, NULL, 0) = EPERM
+syscall(SYS_bpf, 0, NULL, 0) = EPERM
+syscall(SYS_perf_event_open, NULL, 0, -1, -1, 0) = EPERM
+syscall(SYS_io_uring_setup, 8, NULL) = EPERM
+syscall(SYS_keyctl, 0, -3, 0) = EPERM
+syscall(SYS_userfaultfd, 0) = EPERM

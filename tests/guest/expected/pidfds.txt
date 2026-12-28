@@ -1,0 +1,47 @@
+[poll_and_wait]
+close on exec 1, non-blocking 0
+while it runs: nothing
+waitid: not yet
+poll: 1, IN
+waitid: SIGCHLD, exit 7
+waitid: SIGCHLD, exit 7
+waitid: ECHILD
+waitpid: ECHILD
+read(fd, &byte, 1) = EINVAL
+[nonblocking]
+close on exec 1, non-blocking 1
+waitid: EAGAIN
+waitid: SIGCHLD, exit 0
+[signals]
+pidfd_send_signal(fd, 0) = 0
+pidfd_send_signal(fd, 1000) = EINVAL
+pidfd_send_signal(fd, SIGTERM) = 0
+pidfd_send_signal(fd, SIGTERM) = 0
+killed by SIGTERM
+pidfd_send_signal(fd, SIGTERM) = ESRCH
+[event_loop]
+epoll: 1, child 1, IN
+waitid: SIGCHLD, exit 11
+epoll: 1, child 2, IN
+waitid: SIGCHLD, exit 12
+epoll: 1, child 0, IN
+waitid: SIGCHLD, exit 10
+[which_process]
+fdinfo has the right number: 1
+exit 0
+after its end: -1
+[made_by_clone]
+close on exec 1, non-blocking 0
+waitid: SIGCHLD, exit 9
+[errors]
+pidfd_open(0, 0) = EINVAL
+pidfd_open(-1, 0) = EINVAL
+pidfd_open(4000000, 0) = ESRCH
+pidfd_open(getpid(), 1) = EINVAL
+waitid: EINVAL
+waitid: EBADF
+pidfd_send_signal(-1, 0) = EBADF
+pidfd_send_signal(0, 0) = EBADF
+itself: nothing
+pidfd_send_signal(self, 0) = 0
+waitid: ECHILD

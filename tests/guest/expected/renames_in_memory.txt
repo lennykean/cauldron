@@ -1,0 +1,111 @@
+[file]
+rename("file", "moved") = 0
+moved: content, still the same file: 1
+rename("moved", "folder/file") = 0
+folder/, file
+rename("folder/file", "file") = 0
+rename("file", "file") = 0
+file folder/
+[replace_a_file]
+rename("new", "file") = 0
+file: new
+read(fd, text, sizeof text) = 3
+old, it has 0 links
+[replace_while_reading]
+exit 0, something else than the two texts: 0
+[folder]
+rename("folder", "moved") = 0
+content
+opens("folder/inside/file", O_RDONLY) = ENOENT
+rename("moved", "empty") = 0
+empty/, file
+rename("other", "empty") = ENOTEMPTY
+[into_itself]
+rename("folder", "folder/inside") = EINVAL
+rename("folder", "folder/a/b/c") = EINVAL
+rename("folder/a", "folder/a/b") = EINVAL
+rename("folder/a/b", "folder") = ENOTEMPTY
+rename("folder", "folder") = 0
+rename("folder/a/b", "b") = 0
+b/ folder/, empty
+[files_and_folders]
+rename("folder", "file") = ENOTDIR
+rename("file", "folder") = EISDIR
+rename("file", "folder/file/") = ENOTDIR
+rename("file", "new/") = ENOTDIR
+rename("folder", "new/") = 0
+rename("new/", "folder") = 0
+rename("file/", "new") = ENOTDIR
+file folder/
+[errors]
+rename("none", "new") = ENOENT
+rename("none", "file") = ENOENT
+rename("file", "none/file") = ENOENT
+rename("file", "file/x") = ENOTDIR
+rename("file/x", "new") = ENOTDIR
+rename("", "new") = ENOENT
+rename("file", "") = ENOENT
+rename(".", "new") = EBUSY
+rename("folder", ".") = EBUSY
+rename("folder/.", "new") = EBUSY
+rename("folder", "folder/..") = EBUSY
+rename("/proc", "new") = EXDEV
+file folder/
+[two_names_of_one_file]
+rename("file", "second") = 0
+file second
+rename("second", "third") = 0
+file third, 2 links
+[symbolic_links]
+rename("link", "moved") = 0
+file moved@ other, content
+rename("other", "moved") = 0
+file moved, other
+content
+[links_of_folders]
+a 3, b 2
+a 2, b 3
+.. is the new parent: 1
+[do_not_replace]
+renameat2(AT_FDCWD, "file", AT_FDCWD, "other", RENAME_NOREPLACE) = EEXIST
+renameat2(AT_FDCWD, "folder", AT_FDCWD, "empty", RENAME_NOREPLACE) = EEXIST
+renameat2(AT_FDCWD, "file", AT_FDCWD, "new", RENAME_NOREPLACE) = 0
+renameat2(AT_FDCWD, "none", AT_FDCWD, "new", RENAME_NOREPLACE) = ENOENT
+empty/ folder/ new other
+[exchange]
+renameat2(AT_FDCWD, "a", AT_FDCWD, "b", RENAME_EXCHANGE) = 0
+from b
+from a
+renameat2(AT_FDCWD, "a", AT_FDCWD, "folder", RENAME_EXCHANGE) = 0
+a/ b folder, inside
+renameat2(AT_FDCWD, "a", AT_FDCWD, "none", RENAME_EXCHANGE) = ENOENT
+renameat2(AT_FDCWD, "a", AT_FDCWD, "a/inside", RENAME_EXCHANGE) = EINVAL
+renameat2(AT_FDCWD, "a", AT_FDCWD, "b", RENAME_EXCHANGE | RENAME_NOREPLACE) = EINVAL
+renameat2(AT_FDCWD, "a", AT_FDCWD, "b", 0x100) = EINVAL
+[to_another_file_system]
+rename("file", ELSEWHERE "/moved") = EXDEV
+rename("folder", ELSEWHERE "/moved") = EXDEV
+link("file", ELSEWHERE "/moved") = EXDEV
+rename("file", "/proc/moved") = EXDEV
+file folder/
+[link]
+link("file", "folder/second") = 0
+2 links
+link("file", "folder/second") = EEXIST
+link("file", "file") = EEXIST
+link("none", "new") = ENOENT
+link("file", "none/new") = ENOENT
+link("file", "broken") = EEXIST
+link("folder", "new") = EPERM
+link("file/", "new") = ENOTDIR
+link("file", "new/") = ENOENT
+link("symbolic", "of-the-link") = 0
+linkat(AT_FDCWD, "symbolic", AT_FDCWD, "of-the-file", AT_SYMLINK_FOLLOW) = 0
+linkat(AT_FDCWD, "broken", AT_FDCWD, "new", AT_SYMLINK_FOLLOW) = ENOENT
+broken@ file folder/ of-the-file of-the-link@ symbolic@, 3 links
+[with_open_folders]
+renameat(a, "file", b, "moved") = 0
+linkat(b, "moved", a, "second", 0) = 0
+second, moved
+renameat(999, "file", b, "moved") = EBADF
+renameat(a, "second", 999, "moved") = EBADF

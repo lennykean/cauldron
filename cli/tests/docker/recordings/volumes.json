@@ -1,0 +1,1870 @@
+{
+  "client": "Docker version 29.5.0, build 98f1464960",
+  "steps": [
+    {
+      "line": "docker volume create v1",
+      "code": 0,
+      "out": [
+        "v1\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:48:30 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Driver": "local",
+              "Name": "v1"
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:48:30 GMT\r\nContent-Length: 159\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create v1",
+      "code": 0,
+      "out": [
+        "v1\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:48:30 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Driver": "local",
+              "Name": "v1"
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:48:30 GMT\r\nContent-Length: 159\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create --label a=b --label c --label d= v2",
+      "code": 0,
+      "out": [
+        "v2\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:48:30 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Driver": "local",
+              "Labels": {
+                "a": "b",
+                "c": "",
+                "d": ""
+              },
+              "Name": "v2"
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:48:31 GMT\r\nContent-Length: 178\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:31Z\",\"Driver\":\"local\",\"Labels\":{\"a\":\"b\",\"c\":\"\",\"d\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/v2/_data\",\"Name\":\"v2\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create -d local -o type=tmpfs -o device=tmpfs -o o=size=1m,uid=1000 v3",
+      "code": 0,
+      "out": [
+        "v3\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:48:31 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Driver": "local",
+              "DriverOpts": {
+                "device": "tmpfs",
+                "o": "size=1m,uid=1000",
+                "type": "tmpfs"
+              },
+              "Name": "v3"
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:48:32 GMT\r\nContent-Length: 211\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create --driver nope v4",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: create v4: error looking up volume plugin nope: plugin \"nope\" not found\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:48:32 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Driver": "nope",
+              "Name": "v4"
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:48:47 GMT\r\nContent-Length: 88\r\nConnection: close\r\n\r\n{\"message\":\"create v4: error looking up volume plugin nope: plugin \\\"nope\\\" not found\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create -d nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: create eb0cd8df510fc249a50a871c935e02c7aae4f4c822f06eb9bdf25270a432f6f9: error looking up volume plugin nope: plugin \"nope\" not found\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:48:48 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Driver": "nope"
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:03 GMT\r\nContent-Length: 150\r\nConnection: close\r\n\r\n{\"message\":\"create eb0cd8df510fc249a50a871c935e02c7aae4f4c822f06eb9bdf25270a432f6f9: error looking up volume plugin nope: plugin \\\"nope\\\" not found\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create ''",
+      "code": 0,
+      "out": [
+        "8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:03 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Driver": "local"
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:03 GMT\r\nContent-Length: 313\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:49:03Z\",\"Driver\":\"local\",\"Labels\":{\"com.docker.volume.anonymous\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451/_data\",\"Name\":\"8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create 'a b'",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: create a b: \"a b\" includes invalid characters for a local volume name, only \"[a-zA-Z0-9][a-zA-Z0-9_.-]\" are allowed. If you intended to pass a host directory, use absolute path\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:03 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Driver": "local",
+              "Name": "a b"
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 400 Bad Request\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:03 GMT\r\nContent-Length: 195\r\nConnection: close\r\n\r\n{\"message\":\"create a b: \\\"a b\\\" includes invalid characters for a local volume name, only \\\"[a-zA-Z0-9][a-zA-Z0-9_.-]\\\" are allowed. If you intended to pass a host directory, use absolute path\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create --name a b",
+      "code": 1,
+      "out": [],
+      "err": [
+        "conflicting options: cannot specify a volume-name through both --name and as a positional arg\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:03 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create --name named",
+      "code": 0,
+      "out": [
+        "named\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:03 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Driver": "local",
+              "Name": "named"
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:03 GMT\r\nContent-Length: 165\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:49:03Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/named/_data\",\"Name\":\"named\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume create x y",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker volume create' requires at most 1 argument\n",
+        "\n",
+        "Usage:  docker volume create [OPTIONS] [VOLUME]\n",
+        "\n",
+        "Run 'docker volume create --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:03 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls",
+      "code": 0,
+      "out": [
+        "DRIVER    VOLUME NAME\n",
+        "local     8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451\n",
+        "local     named\n",
+        "local     v1\n",
+        "local     v2\n",
+        "local     v3\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:04 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:04 GMT\r\nContent-Length: 1056\r\nConnection: close\r\n\r\n{\"Volumes\":[{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:48:31Z\",\"Driver\":\"local\",\"Labels\":{\"a\":\"b\",\"c\":\"\",\"d\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/v2/_data\",\"Name\":\"v2\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:49:03Z\",\"Driver\":\"local\",\"Labels\":{\"com.docker.volume.anonymous\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451/_data\",\"Name\":\"8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:49:03Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/named/_data\",\"Name\":\"named\",\"Options\":null,\"Scope\":\"local\"}],\"Warnings\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls -q",
+      "code": 0,
+      "out": [
+        "8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451\n",
+        "named\n",
+        "v1\n",
+        "v2\n",
+        "v3\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:04 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:04 GMT\r\nContent-Length: 1056\r\nConnection: close\r\n\r\n{\"Volumes\":[{\"CreatedAt\":\"2026-12-23T22:49:03Z\",\"Driver\":\"local\",\"Labels\":{\"com.docker.volume.anonymous\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451/_data\",\"Name\":\"8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:49:03Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/named/_data\",\"Name\":\"named\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:48:31Z\",\"Driver\":\"local\",\"Labels\":{\"a\":\"b\",\"c\":\"\",\"d\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/v2/_data\",\"Name\":\"v2\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"}],\"Warnings\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls -f name=v1",
+      "code": 0,
+      "out": [
+        "DRIVER    VOLUME NAME\n",
+        "local     v1\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:04 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes",
+            "query": {
+              "filters": [
+                "{\"name\":{\"v1\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:04 GMT\r\nContent-Length: 189\r\nConnection: close\r\n\r\n{\"Volumes\":[{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}],\"Warnings\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume list --filter name=v1 --format json",
+      "code": 0,
+      "out": [
+        "{\"Availability\":\"N/A\",\"Driver\":\"local\",\"Group\":\"N/A\",\"Labels\":\"\",\"Links\":\"N/A\",\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Scope\":\"local\",\"Size\":\"N/A\",\"Status\":\"N/A\"}\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes",
+            "query": {
+              "filters": [
+                "{\"name\":{\"v1\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nContent-Length: 189\r\nConnection: close\r\n\r\n{\"Volumes\":[{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}],\"Warnings\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls --filter label=a --format '{{.Name}}: {{.Labels}} {{.Label \"a\"}} {{.Driver}} {{.Scope}} {{.Mountpoint}}'",
+      "code": 0,
+      "out": [
+        "v2: a=b,c=,d= b local local /var/lib/docker/volumes/v2/_data\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes",
+            "query": {
+              "filters": [
+                "{\"label\":{\"a\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nContent-Length: 208\r\nConnection: close\r\n\r\n{\"Volumes\":[{\"CreatedAt\":\"2026-12-23T22:48:31Z\",\"Driver\":\"local\",\"Labels\":{\"a\":\"b\",\"c\":\"\",\"d\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/v2/_data\",\"Name\":\"v2\",\"Options\":null,\"Scope\":\"local\"}],\"Warnings\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls --filter label=a=b --format 'table {{.Name}}\\t{{.Labels}}'",
+      "code": 0,
+      "out": [
+        "VOLUME NAME   LABELS\n",
+        "v2            a=b,c=,d=\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes",
+            "query": {
+              "filters": [
+                "{\"label\":{\"a=b\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nContent-Length: 208\r\nConnection: close\r\n\r\n{\"Volumes\":[{\"CreatedAt\":\"2026-12-23T22:48:31Z\",\"Driver\":\"local\",\"Labels\":{\"a\":\"b\",\"c\":\"\",\"d\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/v2/_data\",\"Name\":\"v2\",\"Options\":null,\"Scope\":\"local\"}],\"Warnings\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls --filter name=v1 --format 'table {{.Name | upper}}'",
+      "code": 0,
+      "out": [
+        "VOLUME NAME\n",
+        "V1\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes",
+            "query": {
+              "filters": [
+                "{\"name\":{\"v1\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nContent-Length: 189\r\nConnection: close\r\n\r\n{\"Volumes\":[{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}],\"Warnings\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls --filter name=v1 --format '{{json .}}'",
+      "code": 0,
+      "out": [
+        "{\"Availability\":\"N/A\",\"Driver\":\"local\",\"Group\":\"N/A\",\"Labels\":\"\",\"Links\":\"N/A\",\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Scope\":\"local\",\"Size\":\"N/A\",\"Status\":\"N/A\"}\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes",
+            "query": {
+              "filters": [
+                "{\"name\":{\"v1\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nContent-Length: 189\r\nConnection: close\r\n\r\n{\"Volumes\":[{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}],\"Warnings\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls --filter foo=bar",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: invalid filter 'foo'\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:05 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes",
+            "query": {
+              "filters": [
+                "{\"foo\":{\"bar\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 400 Bad Request\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:06 GMT\r\nContent-Length: 35\r\nConnection: close\r\n\r\n{\"message\":\"invalid filter 'foo'\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls --filter foo",
+      "code": 125,
+      "out": [],
+      "err": [
+        "invalid argument \"foo\" for \"-f, --filter\" flag: bad format of filter (expected name=value)\n",
+        "\n",
+        "Usage:  docker volume ls [OPTIONS]\n",
+        "\n",
+        "Run 'docker volume ls --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:06 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls --filter dangling=maybe",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: invalid filter 'dangling=[maybe]'\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:06 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes",
+            "query": {
+              "filters": [
+                "{\"dangling\":{\"maybe\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 400 Bad Request\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:06 GMT\r\nContent-Length: 48\r\nConnection: close\r\n\r\n{\"message\":\"invalid filter 'dangling=[maybe]'\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume ls --cluster",
+      "code": 0,
+      "out": [
+        "VOLUME NAME   GROUP     DRIVER    AVAILABILITY   STATUS\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:07 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:07 GMT\r\nContent-Length: 1056\r\nConnection: close\r\n\r\n{\"Volumes\":[{\"CreatedAt\":\"2026-12-23T22:48:31Z\",\"Driver\":\"local\",\"Labels\":{\"a\":\"b\",\"c\":\"\",\"d\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/v2/_data\",\"Name\":\"v2\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:49:03Z\",\"Driver\":\"local\",\"Labels\":{\"com.docker.volume.anonymous\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451/_data\",\"Name\":\"8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:49:03Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/named/_data\",\"Name\":\"named\",\"Options\":null,\"Scope\":\"local\"},{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}],\"Warnings\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect v1",
+      "code": 0,
+      "out": [
+        "[\n",
+        "    {\n",
+        "        \"CreatedAt\": \"2026-12-23T22:48:30Z\",\n",
+        "        \"Driver\": \"local\",\n",
+        "        \"Labels\": null,\n",
+        "        \"Mountpoint\": \"/var/lib/docker/volumes/v1/_data\",\n",
+        "        \"Name\": \"v1\",\n",
+        "        \"Options\": null,\n",
+        "        \"Scope\": \"local\"\n",
+        "    }\n",
+        "]\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:07 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:07 GMT\r\nContent-Length: 159\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect v1 v2",
+      "code": 0,
+      "out": [
+        "[\n",
+        "    {\n",
+        "        \"CreatedAt\": \"2026-12-23T22:48:30Z\",\n",
+        "        \"Driver\": \"local\",\n",
+        "        \"Labels\": null,\n",
+        "        \"Mountpoint\": \"/var/lib/docker/volumes/v1/_data\",\n",
+        "        \"Name\": \"v1\",\n",
+        "        \"Options\": null,\n",
+        "        \"Scope\": \"local\"\n",
+        "    },\n",
+        "    {\n",
+        "        \"CreatedAt\": \"2026-12-23T22:48:31Z\",\n",
+        "        \"Driver\": \"local\",\n",
+        "        \"Labels\": {\n",
+        "            \"a\": \"b\",\n",
+        "            \"c\": \"\",\n",
+        "            \"d\": \"\"\n",
+        "        },\n",
+        "        \"Mountpoint\": \"/var/lib/docker/volumes/v2/_data\",\n",
+        "        \"Name\": \"v2\",\n",
+        "        \"Options\": null,\n",
+        "        \"Scope\": \"local\"\n",
+        "    }\n",
+        "]\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:07 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:07 GMT\r\nContent-Length: 159\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v2"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:07 GMT\r\nContent-Length: 178\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:31Z\",\"Driver\":\"local\",\"Labels\":{\"a\":\"b\",\"c\":\"\",\"d\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/v2/_data\",\"Name\":\"v2\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect v1 nope v2",
+      "code": 1,
+      "out": [
+        "[\n",
+        "    {\n",
+        "        \"CreatedAt\": \"2026-12-23T22:48:30Z\",\n",
+        "        \"Driver\": \"local\",\n",
+        "        \"Labels\": null,\n",
+        "        \"Mountpoint\": \"/var/lib/docker/volumes/v1/_data\",\n",
+        "        \"Name\": \"v1\",\n",
+        "        \"Options\": null,\n",
+        "        \"Scope\": \"local\"\n",
+        "    },\n",
+        "    {\n",
+        "        \"CreatedAt\": \"2026-12-23T22:48:31Z\",\n",
+        "        \"Driver\": \"local\",\n",
+        "        \"Labels\": {\n",
+        "            \"a\": \"b\",\n",
+        "            \"c\": \"\",\n",
+        "            \"d\": \"\"\n",
+        "        },\n",
+        "        \"Mountpoint\": \"/var/lib/docker/volumes/v2/_data\",\n",
+        "        \"Name\": \"v2\",\n",
+        "        \"Options\": null,\n",
+        "        \"Scope\": \"local\"\n",
+        "    }\n",
+        "]\n"
+      ],
+      "err": [
+        "Error response from daemon: get nope: no such volume\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nContent-Length: 159\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/nope"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nContent-Length: 39\r\nConnection: close\r\n\r\n{\"message\":\"get nope: no such volume\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v2"
+          },
+          "answer": [
+            {
+              "requests": 4,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nContent-Length: 178\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:31Z\",\"Driver\":\"local\",\"Labels\":{\"a\":\"b\",\"c\":\"\",\"d\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/v2/_data\",\"Name\":\"v2\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect nope",
+      "code": 1,
+      "out": [
+        "[]\n"
+      ],
+      "err": [
+        "Error response from daemon: get nope: no such volume\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/nope"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nContent-Length: 39\r\nConnection: close\r\n\r\n{\"message\":\"get nope: no such volume\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect -f '{{.Name}} {{.Driver}} {{.Options}} {{.Labels}}' v1 v3",
+      "code": 0,
+      "out": [
+        "v1 local map[] map[]\n",
+        "v3 local map[device:tmpfs o:size=1m,uid=1000 type:tmpfs] map[]\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nContent-Length: 159\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v3"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nContent-Length: 211\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect -f json v3",
+      "code": 0,
+      "out": [
+        "[{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"}]\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:08 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v3"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:09 GMT\r\nContent-Length: 211\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect -f '{{json .Options}}' v3",
+      "code": 0,
+      "out": [
+        "{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"}\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:09 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v3"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:09 GMT\r\nContent-Length: 211\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect -f '{{.Nope}}' v1",
+      "code": 1,
+      "out": [
+        "\n"
+      ],
+      "err": [
+        "template parsing error: template: :1:2: executing \"\" at <.Nope>: map has no entry for key \"Nope\"\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:09 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:09 GMT\r\nContent-Length: 159\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect -f '{{.Name' v1",
+      "code": 64,
+      "out": [],
+      "err": [
+        "template parsing error: template: :1: unclosed action\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:09 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect -f '{{index .Labels \"a\"}}' v2",
+      "code": 0,
+      "out": [
+        "b\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v2"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nContent-Length: 178\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:31Z\",\"Driver\":\"local\",\"Labels\":{\"a\":\"b\",\"c\":\"\",\"d\":\"\"},\"Mountpoint\":\"/var/lib/docker/volumes/v2/_data\",\"Name\":\"v2\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect -f '{{range $k, $v := .Options}}{{$k}}={{$v}};{{end}}' v3",
+      "code": 0,
+      "out": [
+        "device=tmpfs;o=size=1m,uid=1000;type=tmpfs;\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v3"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nContent-Length: 211\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect -f '{{len .Options}} {{printf \"%-5s|%q\" .Driver .Name}}' v3",
+      "code": 0,
+      "out": [
+        "3 local|\"v3\"\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v3"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nContent-Length: 211\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker inspect --type volume v1 --format '{{.Mountpoint}}'",
+      "code": 0,
+      "out": [
+        "/var/lib/docker/volumes/v1/_data\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nContent-Length: 159\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:30Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v1/_data\",\"Name\":\"v1\",\"Options\":null,\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker inspect v3 --format '{{.Options.type}}'",
+      "code": 0,
+      "out": [
+        "tmpfs\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /containers/v3/json"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nContent-Length: 36\r\nConnection: close\r\n\r\n{\"message\":\"No such container: v3\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /images/v3/json"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nContent-Length: 39\r\nConnection: close\r\n\r\n{\"message\":\"No such image: v3:latest\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/v3"
+          },
+          "answer": [
+            {
+              "requests": 4,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nContent-Length: 35\r\nConnection: close\r\n\r\n{\"message\":\"network v3 not found\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/v3"
+          },
+          "answer": [
+            {
+              "requests": 5,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nContent-Length: 211\r\nConnection: close\r\n\r\n{\"CreatedAt\":\"2026-12-23T22:48:32Z\",\"Driver\":\"local\",\"Labels\":null,\"Mountpoint\":\"/var/lib/docker/volumes/v3/_data\",\"Name\":\"v3\",\"Options\":{\"device\":\"tmpfs\",\"o\":\"size=1m,uid=1000\",\"type\":\"tmpfs\"},\"Scope\":\"local\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume rm nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: get nope: no such volume\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /volumes/nope"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:10 GMT\r\nContent-Length: 39\r\nConnection: close\r\n\r\n{\"message\":\"get nope: no such volume\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume rm -f nope",
+      "code": 0,
+      "out": [
+        "nope\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /volumes/nope",
+            "query": {
+              "force": [
+                "1"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume rm v1 nope v2",
+      "code": 1,
+      "out": [
+        "v1\n",
+        "v2\n"
+      ],
+      "err": [
+        "Error response from daemon: get nope: no such volume\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /volumes/v1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /volumes/nope"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nContent-Length: 39\r\nConnection: close\r\n\r\n{\"message\":\"get nope: no such volume\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /volumes/v2"
+          },
+          "answer": [
+            {
+              "requests": 4,
+              "text": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume remove v3",
+      "code": 0,
+      "out": [
+        "v3\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /volumes/v3"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume rm",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker volume rm' requires at least 1 argument\n",
+        "\n",
+        "Usage:  docker volume rm [OPTIONS] VOLUME [VOLUME...]\n",
+        "\n",
+        "See 'docker volume rm --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume inspect",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker volume inspect' requires at least 1 argument\n",
+        "\n",
+        "Usage:  docker volume inspect [OPTIONS] VOLUME [VOLUME...]\n",
+        "\n",
+        "See 'docker volume inspect --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume prune",
+      "code": 0,
+      "out": [
+        "WARNING! This will remove anonymous local volumes not used by at least one container.\n",
+        "Are you sure you want to continue? [y/N] "
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume prune",
+      "code": 0,
+      "out": [
+        "WARNING! This will remove anonymous local volumes not used by at least one container.\n",
+        "Are you sure you want to continue? [y/N] Deleted Volumes:\n",
+        "8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451\n",
+        "\n",
+        "Total reclaimed space: 0B\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/prune"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nContent-Length: 107\r\nConnection: close\r\n\r\n{\"VolumesDeleted\":[\"8a4373f95efae097042779694ccceba0817d717cf8dadd9e5004522e0b9b0451\"],\"SpaceReclaimed\":0}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume prune -f --filter label=x=y",
+      "code": 0,
+      "out": [
+        "Total reclaimed space: 0B\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/prune",
+            "query": {
+              "filters": [
+                "{\"label\":{\"x=y\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:11 GMT\r\nContent-Length: 41\r\nConnection: close\r\n\r\n{\"VolumesDeleted\":[],\"SpaceReclaimed\":0}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume prune -a",
+      "code": 0,
+      "out": [
+        "WARNING! This will remove all local volumes not used by at least one container.\r\n",
+        "Are you sure you want to continue? [y/N] yes\r\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:12 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume prune --force --all",
+      "code": 0,
+      "out": [
+        "Deleted Volumes:\n",
+        "named\n",
+        "\n",
+        "Total reclaimed space: 0B\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:12 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /volumes/prune",
+            "query": {
+              "filters": [
+                "{\"all\":{\"true\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:12 GMT\r\nContent-Length: 48\r\nConnection: close\r\n\r\n{\"VolumesDeleted\":[\"named\"],\"SpaceReclaimed\":0}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume update x",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: get x: no such volume\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:12 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /volumes/x"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:12 GMT\r\nContent-Length: 36\r\nConnection: close\r\n\r\n{\"message\":\"get x: no such volume\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume foo",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: unknown command: docker volume foo\n",
+        "\n",
+        "Usage:  docker volume COMMAND\n",
+        "\n",
+        "Run 'docker volume --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:12 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker volume",
+      "code": 0,
+      "out": [],
+      "err": [
+        "Usage:  docker volume COMMAND\n",
+        "\n",
+        "Manage volumes\n",
+        "\n",
+        "Commands:\n",
+        "  create      Create a volume\n",
+        "  inspect     Display detailed information on one or more volumes\n",
+        "  ls          List volumes\n",
+        "  prune       Remove unused local volumes\n",
+        "  rm          Remove one or more volumes\n",
+        "\n",
+        "Run 'docker volume COMMAND --help' for more information on a command.\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:12 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

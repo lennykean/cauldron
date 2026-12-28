@@ -1,0 +1,75 @@
+[controlling]
+no session leader: EPERM
+setsid: 1
+a controlling terminal: ENXIO
+tcgetsid(pty.slave) = ENOTTY
+tcgetpgrp(pty.slave) = ENOTTY
+ioctl(pty.slave, TIOCSCTTY, 0) = 0
+a controlling terminal: yes
+the right session: 1
+the right foreground group: 1
+ioctl(pty.slave, TIOCSCTTY, 0) = 0
+"through /dev/tty"
+/dev/tty
+exit 0
+[controlling_by_opening]
+opened with O_NOCTTY: ENXIO
+opened without: yes
+the right session: 1
+tcgetsid(second.slave) = ENOTTY
+ioctl(second.slave, TIOCSCTTY, 0) = EPERM
+ioctl(first.slave, TIOCSCTTY, 0) = EPERM
+a controlling terminal: ENXIO
+exit 0
+exit 0
+[giving_it_up]
+ioctl(pty.slave, TIOCNOTTY) = 0
+a controlling terminal: ENXIO
+exit 0
+the leader still has it: yes
+ioctl(pty.slave, TIOCNOTTY) = 0
+SIGHUP 1, SIGCONT 1
+a controlling terminal: ENXIO
+ioctl(pty.slave, TIOCNOTTY) = ENOTTY
+write(pty.slave, "still open", 10) = 10
+exit 0
+[forkpty]
+| terminals: 1 1 1
+| leader: 1, in the foreground: 1
+| 40 rows, 120 columns
+| a controlling terminal: yes
+exit 3
+[password]
+| Password: 
+| got "secret\n"
+exit 0
+[foreground_group_seen_from_the_window]
+another process of the session: 1
+the right session: 1
+| ready
+exit 0
+[wrong_foreground_groups]
+| tcsetpgrp(0, -5) = EINVAL
+| tcsetpgrp(0, 4000000) = ESRCH
+| tcsetpgrp(0, getpgid(getppid())) = EPERM
+| tcsetpgrp(null, getpgrp()) = ENOTTY
+| tcgetpgrp(null) = ENOTTY
+| tcsetpgrp(pty.slave, getpgrp()) = ENOTTY
+| tcgetpgrp(pty.slave) = ENOTTY
+| still right: 1
+exit 0
+[closed_window]
+SIGHUP 1, SIGCONT 1
+read(0, &byte, 1) = 0
+write(0, "x", 1) = EIO
+a controlling terminal: ENXIO
+exit 0
+by default: killed by SIGHUP
+[closed_window_with_jobs]
+the leader: killed by SIGHUP
+the job in the foreground: SIGHUP 1
+the job in the background: SIGHUP 0
+[jobs_without_their_leader]
+the leader: killed by SIGKILL
+the job in the foreground: SIGHUP 1
+the job in the background: SIGHUP 0

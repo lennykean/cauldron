@@ -1,0 +1,47 @@
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 204B 2.1s done
+#1 DONE 9.7s
+
+#2 [internal] load metadata for docker.io/library/alpine:latest
+#2 DONE 3.0s
+
+#3 [internal] load .dockerignore
+#3 DONE 4.8s
+
+#4 [first 1/4] FROM docker.io/library/alpine:latest@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+#4 resolve docker.io/library/alpine:latest@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e 3.8s done
+#4 CACHED
+
+#5 [first 2/4] WORKDIR /app
+#5 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 40B 1.0s done
+#6 DONE 3.3s
+
+#7 [first 3/4] COPY . .
+#7 DONE 9.1s
+
+#8 [first 4/4] RUN echo one; printf 'two\n\033[32mthree\033[0m\nno end'
+#8 44.34 one
+#8 44.71 two
+#8 44.71 [32mthree[0m
+#8 44.71 no end
+#8 DONE 53.3s
+
+#9 [stage-1 2/3] COPY --from=first /app /app
+#9 DONE 17.3s
+
+#10 [stage-1 3/3] RUN sleep 1.2; echo done
+#10 25.09 done
+#10 DONE 28.8s
+
+#11 exporting to image
+#11 exporting layers 18.5s done
+#11 exporting manifest sha256:a62ab65fba2e673d0fa7c6b1aa388b60b3b6a62c4215917f4ead8b14eb98f83b 1.6s done
+#11 exporting config sha256:f7cbbace08db1b2eca17903903db5e30849085f7838a94cf8565d940b3629f0c 4.4s done
+#11 exporting attestation manifest sha256:d8d9569c2a3d80d73f8ec12660ad62b904b075ff51deb3296516adb716ac6eeb 2.4s done
+#11 exporting manifest list sha256:c08d77c7c1cf8cf72ba9cf49a567736f38592e079ff096321531e3123f460952 1.2s done
+#11 naming to docker.io/library/recorded:simple done
+#11 unpacking to docker.io/library/recorded:simple 4.5s done
+#11 DONE 38.9s

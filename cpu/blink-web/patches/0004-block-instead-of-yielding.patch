@@ -1,0 +1,30 @@
+--- a/blink/syscall.c	2026-12-22 16:57:09.208394500 -0800
++++ b/blink/syscall.c	2026-12-22 17:23:03.456788100 -0800
+@@ -146,14 +146,13 @@
+ }
+ 
+ #ifdef __EMSCRIPTEN__
+-// If this runs on the main thread, the browser is blocked until we return
+-// back to the main loop. Yield regularly when the process waits for some
+-// user input.
++// Emscripten's poll() doesn't wait. Blink runs in a worker, which is allowed to
++// block, so sleep between attempts.
+ 
+ int em_poll(struct pollfd *fds, nfds_t nfds, int timeout) {
+   int ret = VfsPoll(fds, nfds, timeout);
+-  if (ret == 0)
+-    emscripten_sleep(50);
++  if (ret == 0 && timeout)
++    usleep(50000);
+   return ret;
+ }
+ 
+@@ -168,7 +167,7 @@
+   }
+   size_t ret = VfsReadv(fd, iov, iovcnt);
+   if (ret == -1 && errno == EAGAIN)
+-    emscripten_sleep(50);
++    usleep(50000);
+   return ret;
+ }
+ #endif

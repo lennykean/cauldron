@@ -1,0 +1,243 @@
+=== start
+|/ #
+(cursor 1:5)
+=== type "i=1; while [ $i -le 200 ]; do echo \"line $i of the file\"; i=$((i + 1)); done >/tmp/long; printf \"%0100d end\\n\" 5 >>/tmp/long; clear\r"
+|/ #
+(cursor 1:5)
+=== type "less /tmp/long\r"
+|line 1 of the file
+|line 2 of the file
+|line 3 of the file
+|line 4 of the file
+|line 5 of the file
+|line 6 of the file
+|line 7 of the file
+|line 8 of the file
+|line 9 of the file
+|line 10 of the file
+|line 11 of the file
+|line 12 of the file
+|line 13 of the file
+|line 14 of the file
+|line 15 of the file
+|line 16 of the file
+|line 17 of the file
+|line 18 of the file
+|line 19 of the file
+|line 20 of the file
+|line 21 of the file
+|line 22 of the file
+|line 23 of the file
+|/tmp/long
+(cursor 24:10)
+ 24:1-9 inverse
+=== type " "
+|line 24 of the file
+|line 25 of the file
+|line 26 of the file
+|line 27 of the file
+|line 28 of the file
+|line 29 of the file
+|line 30 of the file
+|line 31 of the file
+|line 32 of the file
+|line 33 of the file
+|line 34 of the file
+|line 35 of the file
+|line 36 of the file
+|line 37 of the file
+|line 38 of the file
+|line 39 of the file
+|line 40 of the file
+|line 41 of the file
+|line 42 of the file
+|line 43 of the file
+|line 44 of the file
+|line 45 of the file
+|line 46 of the file
+|:
+(cursor 24:2)
+=== type "/line 70\r"
+|line 70 of the file
+|line 71 of the file
+|line 72 of the file
+|line 73 of the file
+|line 74 of the file
+|line 75 of the file
+|line 76 of the file
+|line 77 of the file
+|line 78 of the file
+|line 79 of the file
+|line 80 of the file
+|line 81 of the file
+|line 82 of the file
+|line 83 of the file
+|line 84 of the file
+|line 85 of the file
+|line 86 of the file
+|line 87 of the file
+|line 88 of the file
+|line 89 of the file
+|line 90 of the file
+|line 91 of the file
+|line 92 of the file
+|:
+(cursor 24:2)
+ 1:1-7 inverse
+=== type "G"
+|line 182 of the file
+|line 183 of the file
+|line 184 of the file
+|line 185 of the file
+|line 186 of the file
+|line 187 of the file
+|line 188 of the file
+|line 189 of the file
+|line 190 of the file
+|line 191 of the file
+|line 192 of the file
+|line 193 of the file
+|line 194 of the file
+|line 195 of the file
+|line 196 of the file
+|line 197 of the file
+|line 198 of the file
+|line 199 of the file
+|line 200 of the file
+|00000000000000000000000000000000000000000000000000000000000000000000000000000000
+|00000000000000000005 end
+|
+|~
+|(END)
+(cursor 24:6)
+ 24:1-5 inverse
+=== type "q"
+|line 182 of the file
+|line 183 of the file
+|line 184 of the file
+|line 185 of the file
+|line 186 of the file
+|line 187 of the file
+|line 188 of the file
+|line 189 of the file
+|line 190 of the file
+|line 191 of the file
+|line 192 of the file
+|line 193 of the file
+|line 194 of the file
+|line 195 of the file
+|line 196 of the file
+|line 197 of the file
+|line 198 of the file
+|line 199 of the file
+|line 200 of the file
+|00000000000000000000000000000000000000000000000000000000000000000000000000000000
+|00000000000000000005 end
+|
+|~
+|/ #
+(cursor 24:5)
+=== type "more /tmp/long\r"
+|line 1 of the file
+|line 2 of the file
+|line 3 of the file
+|line 4 of the file
+|line 5 of the file
+|line 6 of the file
+|line 7 of the file
+|line 8 of the file
+|line 9 of the file
+|line 10 of the file
+|line 11 of the file
+|line 12 of the file
+|line 13 of the file
+|line 14 of the file
+|line 15 of the file
+|line 16 of the file
+|line 17 of the file
+|line 18 of the file
+|line 19 of the file
+|line 20 of the file
+|line 21 of the file
+|line 22 of the file
+|line 23 of the file
+|--More-- (11% of 4197 bytes)
+(cursor 24:29)
+=== type " "
+|line 24 of the file
+|line 25 of the file
+|line 26 of the file
+|line 27 of the file
+|line 28 of the file
+|line 29 of the file
+|line 30 of the file
+|line 31 of the file
+|line 32 of the file
+|line 33 of the file
+|line 34 of the file
+|line 35 of the file
+|line 36 of the file
+|line 37 of the file
+|line 38 of the file
+|line 39 of the file
+|line 40 of the file
+|line 41 of the file
+|line 42 of the file
+|line 43 of the file
+|line 44 of the file
+|line 45 of the file
+|line 46 of the file
+|--More-- (22% of 4197 bytes)
+(cursor 24:29)
+=== type "q"
+|line 24 of the file
+|line 25 of the file
+|line 26 of the file
+|line 27 of the file
+|line 28 of the file
+|line 29 of the file
+|line 30 of the file
+|line 31 of the file
+|line 32 of the file
+|line 33 of the file
+|line 34 of the file
+|line 35 of the file
+|line 36 of the file
+|line 37 of the file
+|line 38 of the file
+|line 39 of the file
+|line 40 of the file
+|line 41 of the file
+|line 42 of the file
+|line 43 of the file
+|line 44 of the file
+|line 45 of the file
+|line 46 of the file
+|/ #
+(cursor 24:5)
+=== type "exit\r"
+|line 25 of the file
+|line 26 of the file
+|line 27 of the file
+|line 28 of the file
+|line 29 of the file
+|line 30 of the file
+|line 31 of the file
+|line 32 of the file
+|line 33 of the file
+|line 34 of the file
+|line 35 of the file
+|line 36 of the file
+|line 37 of the file
+|line 38 of the file
+|line 39 of the file
+|line 40 of the file
+|line 41 of the file
+|line 42 of the file
+|line 43 of the file
+|line 44 of the file
+|line 45 of the file
+|line 46 of the file
+|/ # exit
+(cursor 24:1)
+(ended with 0)

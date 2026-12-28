@@ -1,0 +1,107 @@
+[vfork_exit]
+what the child has written to the memory: <c>
+exit 5
+[vfork_waits]
+the child twice, then the parent: cCp
+exit 0
+[vfork_exec]
+  the new program runs
+  it got x
+exit 6
+[vfork_is_a_process]
+child: another process 1, the right parent 1
+exit 0
+parent: the file is open 1, in its own folder 1, umask 022
+parent: in its own group 1, SIGTERM is blocked 0, the handler is there 1
+[other_threads_go_on]
+child, thread, child, parent: ctxp
+exit 0
+[signal_for_the_parent]
+exit 0
+the handler runs when the child is done: ch
+[error_through_a_pipe]
+/bin/sh: 0 bytes, 0
+exit 3
+/missing/program: 4 bytes, ENOENT
+exit 127
+/tmp: 4 bytes, EACCES
+exit 127
+[error_through_memory]
+/bin/sh: 0, exit 4
+/missing/program: ENOENT, exit 127
+/tmp: EACCES, exit 127
+[spawn_simple]
+hello
+exit 0
+hello from the shell
+exit 3
+killed by SIGKILL
+A is 1, HOME is .
+exit 0
+[spawn_files]
+exit 0
+the input
+an error
+the input
+closed
+closed
+mode 600, the parent's file is still open: 1
+[spawn_dup2_to_itself]
+still open
+exit 0
+the parent will still close it: 1
+[spawn_folder]
+in the other folder
+exit 0
+the parent is where it was: 1
+[spawn_signals]
+without attributes:
+  SIGUSR1: default, blocked 0
+  SIGUSR2: ignored, blocked 0
+  SIGPIPE: ignored, blocked 0
+exit 0
+SIGUSR1 blocked, SIGPIPE back to the default:
+  SIGUSR1: default, blocked 1
+  SIGUSR2: ignored, blocked 0
+  SIGPIPE: default, blocked 0
+exit 0
+in the parent, nothing has changed: 1 1
+[spawn_groups]
+  leads a group 0, leads a session 0, in the group of the parent 1
+exit 0
+a group of its own:
+  leads a group 1, leads a session 0, in the group of the parent 0
+exit 0
+the group of the parent:
+  leads a group 0, leads a session 0, in the group of the parent 1
+exit 0
+a group that does not exist:
+/bin/echo: EPERM, children: ECHILD
+a session of its own:
+  leads a group 1, leads a session 1, in the group of the parent 0
+exit 0
+[spawn_errors]
+missing: ENOENT, children: ECHILD
+text: EACCES, children: ECHILD
+text: ENOEXEC, children: ECHILD
+/tmp: EACCES, children: ECHILD
+closing a file that is not open:
+does not matter
+exit 0
+copying a file that is not open:
+/bin/echo: EBADF, children: ECHILD
+opening a file that cannot be there:
+/bin/echo: ENOTDIR, children: ECHILD
+[spawnp]
+ENOENT
+folder/program x
+exit 0
+[pipeline]
+APPLE
+FIG
+PEAR
+printf: exit 0
+sort: exit 0
+tr: exit 0
+[spawn_from_many_threads]
+4 threads started 10 programs each: 40 are right

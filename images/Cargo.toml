@@ -1,0 +1,32 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+wci-disk = { path = "crates/wci-disk" }
+wci-file-system = { path = "crates/file-system" }
+wci-files = { path = "crates/wci-files", default-features = false }
+wci-images = { path = "crates/wci-images" }
+wci-native-host = { path = "crates/native-host" }
+wci-tar = { path = "crates/wci-tar" }
+wci-testing = { path = "crates/testing" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# The tests that crash at every moment take minutes without this.
+[profile.test]
+opt-level = 1
+
+# For `npm run sabotage`, which builds everything many times.
+[profile.quick]
+inherits = "dev"
+opt-level = 1
+debug = false

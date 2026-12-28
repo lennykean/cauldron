@@ -1,0 +1,8 @@
+# Every shell that people type into reads this, because ENV is its path.
+
+# The folder, and the last command's exit code if it was not 0.
+# The shell does not start a program for this, so the prompt is there at once.
+_space=' '
+PS1='\[\e[1;35m\]cauldron\[\e[0m\] \[\e[1;34m\]\w\[\e[0m\] \[\e[1;31m\]${?#0}${_space:0:$?}\[\e[0m\]\$ '
+
+alias ll='ls -l'

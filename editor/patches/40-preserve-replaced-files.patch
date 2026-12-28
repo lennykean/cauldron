@@ -1,0 +1,57 @@
+Let a provider opt into handling overwrites at registration.
+
+The editor cannot tell whether two paths lead to one file through mounts or links. A
+provider that can check this needs the old name intact. Other providers may rely on
+VS Code removing the destination before their rename or copy.
+
+diff --git a/src/vs/platform/files/common/files.ts b/src/vs/platform/files/common/files.ts
+--- a/src/vs/platform/files/common/files.ts
++++ b/src/vs/platform/files/common/files.ts
+@@ -687,7 +687,10 @@
+ 	/**
+ 	 * Provider supports renaming files without deleting the target first or falling back to copying.
+ 	 */
+-	FileAtomicRename = 1 << 20
++	FileAtomicRename = 1 << 20,
++
++	/** This provider needs the previous entry in place for rename and copy with overwrite. */
++	FileHandlesOverwrite = 1 << 21
+ }
+ 
+ export interface IFileSystemProvider {
+diff --git a/src/vs/workbench/api/common/extHostFileSystem.ts b/src/vs/workbench/api/common/extHostFileSystem.ts
+--- a/src/vs/workbench/api/common/extHostFileSystem.ts
++++ b/src/vs/workbench/api/common/extHostFileSystem.ts
+@@ -129,7 +129,7 @@
+ 		this._linkProviderRegistration?.dispose();
+ 	}
+ 
+-	registerFileSystemProvider(extension: IExtensionDescription, scheme: string, provider: vscode.FileSystemProvider, options: { isCaseSensitive?: boolean; isReadonly?: boolean | vscode.MarkdownString } = {}) {
++	registerFileSystemProvider(extension: IExtensionDescription, scheme: string, provider: vscode.FileSystemProvider, options: { isCaseSensitive?: boolean; isReadonly?: boolean | vscode.MarkdownString; handlesOverwrite?: boolean } = {}) {
+ 
+ 		// validate the given provider is complete
+ 		ExtHostFileSystem._validateFileSystemProvider(provider);
+@@ -150,6 +150,9 @@
+ 		this._fsProvider.set(handle, provider);
+ 
+ 		let capabilities = files.FileSystemProviderCapabilities.FileReadWrite;
++		if (options.handlesOverwrite === true) {
++			capabilities += files.FileSystemProviderCapabilities.FileHandlesOverwrite;
++		}
+ 		if (options.isCaseSensitive) {
+ 			capabilities += files.FileSystemProviderCapabilities.PathCaseSensitive;
+ 		}
+diff --git a/src/vs/platform/files/common/fileService.ts b/src/vs/platform/files/common/fileService.ts
+--- a/src/vs/platform/files/common/fileService.ts
++++ b/src/vs/platform/files/common/fileService.ts
+@@ -847,7 +847,9 @@
+ 		throwIfCancelled(token);
+ 
+ 		// delete as needed (unless target is same resurce with different path case)
+-		if (exists && !isSameResourceWithDifferentPathCase && overwrite && !atomic) {
++		const providerReplaces = isOneProvider && (sourceProvider.capabilities & FileSystemProviderCapabilities.FileHandlesOverwrite)
++			&& (mode === 'move' || hasFileFolderCopyCapability(sourceProvider));
++		if (exists && !isSameResourceWithDifferentPathCase && overwrite && !atomic && !providerReplaces) {
+ 			// Ensure the source exists before deleting the target.
+ 			await sourceProvider.stat(source);
+ 			await this.del(target, { recursive: true });

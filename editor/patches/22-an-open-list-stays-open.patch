@@ -1,0 +1,18 @@
+The list next to the plus sign of the terminal stays open while containers start and stop.
+
+VS Code has the open list inside its button, and makes all buttons of the panel anew with each change of their menu, for
+example when a container starts or when something else gets the focus. So the list closed under the mouse. Now it is in the
+window, as most menus are.
+
+diff --git a/src/vs/workbench/contrib/terminal/browser/terminalView.ts b/src/vs/workbench/contrib/terminal/browser/terminalView.ts
+index b056cbb..0d07205 100644
+--- a/src/vs/workbench/contrib/terminal/browser/terminalView.ts
++++ b/src/vs/workbench/contrib/terminal/browser/terminalView.ts
+@@ -292,6 +292,7 @@ export class TerminalViewPane extends ViewPane {
+ 					const actions = getTerminalActionBarArgs(TerminalLocation.Panel, this._terminalProfileService.availableProfiles, this._getDefaultProfileName(), this._terminalProfileService.contributedProfiles, this._terminalService, this._dropdownMenu, this._disposableStore);
+ 					this._newDropdown.value = this._instantiationService.createInstance(DropdownWithPrimaryActionViewItem, action, actions.dropdownAction, actions.dropdownMenuActions, actions.className, {
+ 						hoverDelegate: options.hoverDelegate,
++						menuAsChild: false,
+ 						getKeyBinding: (action: IAction) => this._keybindingService.lookupKeybinding(action.id, this._contextKeyService)
+ 					});
+ 					this._newDropdown.value?.update(actions.dropdownAction, actions.dropdownMenuActions);

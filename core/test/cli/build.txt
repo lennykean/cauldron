@@ -1,0 +1,87 @@
+# Only for wci: Docker's own classic builder uses other words for the steps. The images are the same.
+# `docker` without its plugin buildx builds like this too.
+
+$ export DOCKER_BUILDKIT=0
+$ cat > Dockerfile <<'END'
+> FROM alpine AS base
+> ARG WHO=world
+> ENV GREETING="hello $WHO"
+> WORKDIR /app
+> COPY . .
+> RUN echo "$GREETING" > greeting && ls -A && echo to stderr >&2
+>
+> FROM base AS test
+> RUN cat one; exit 3
+>
+> FROM alpine
+> COPY --from=base --chown=5:6 /app/greeting /
+> LABEL made.by=us
+> EXPOSE 80
+> CMD ["cat", "/greeting"]
+> END
+$ echo one > one; echo two > two; printf 'two\nDockerfile\n.dockerignore\n' > .dockerignore
+$ docker build -t $n-image . 2> /dev/null
+  Sending build context to Docker daemon  4.096kB
+  Step 1/5 : FROM docker.io/library/alpine:latest@sha256:<id>
+   ---> <id>
+  Step 2/5 : WORKDIR /app
+  Step 3/5 : COPY . .
+  Step 4/5 : RUN echo "hello world" > greeting && ls -A && echo to stderr >&2
+   ---> Running in <id>
+  greeting
+  one
+  \e[91mto stderr
+  \e[0mStep 5/5 : COPY --from=base --chown=5:6 /app/greeting /
+  Successfully built <id>
+  Successfully tagged image:latest
+$ docker run --rm $n-image
+  hello world
+$ docker run --rm $n-image ls -ln /greeting
+  -rw-r--r--  1 5  6  12 <date> /greeting
+$ docker inspect --format '{{json .Config.Cmd}} {{json .Config.ExposedPorts}} {{json .Config.Labels}}' $n-image
+  ["cat","/greeting"] {"80/tcp":{}} {"made.by":"us"}
+$ docker history --format '{{.CreatedBy}} {{.Size}}' $n-image | head -4
+  CMD ["cat" "/greeting"] 0B
+  EXPOSE [80/tcp] 0B
+  LABEL made.by=us 0B
+  COPY --chown=5:6 /app/greeting / # buildkit 2.05kB
+
+# The second time, everything comes from the cache, until an argument or a file changes.
+$ docker build -q -t $n-again . 2> /dev/null > id; docker inspect --format '{{.Id}}' $n-image | cmp - id && echo the same image
+  the same image
+$ docker build -q -t $n-other --build-arg WHO=you . > /dev/null 2>&1; docker run --rm $n-other
+  hello you
+$ docker build -t $n-test --target test . 2>&1 | tail -4
+    10 |
+    11 |  FROM alpine
+  --------------------
+  process "/bin/sh -c cat one; exit 3" did not complete successfully: exit code: 3
+$ docker images --format '{{.Repository}}:{{.Tag}}' --filter reference="$n*" | sort
+  again:latest
+  image:latest
+  other:latest
+
+# From standard input, and with a mistake.
+$ printf 'FROM alpine\nRUN echo from stdin\n' | docker build -q - 2> /dev/null | cut -c 1-7
+  sha256:
+$ printf 'FROM alpine\nRUM echo\n' | docker build - 2>&1 | tail -2
+  --------------------
+  dockerfile parse error on line 2: unknown instruction: RUM (did you mean RUN?)
+$ printf 'FROM alpine\nCOPY missing /\n' > Dockerfile; docker build . 2>&1 | tail -2
+  --------------------
+  failed to calculate checksum: "/missing": not found
+
+# A read-only mount of an image or stage follows absolute links and reports a missing source.
+$ cat > Dockerfile <<'END'
+> FROM alpine AS t
+> RUN mkdir -p /real/in && echo 1 > /real/in/f && ln -s /real /link
+> FROM alpine
+> RUN --mount=from=t,source=/link/in,target=/m cat /m/f > /out
+> CMD ["cat", "/out"]
+> END
+$ docker build -q -t $n-mount . > /dev/null 2>&1; docker run --rm $n-mount
+  1
+$ printf 'FROM alpine\nRUN --mount=from=alpine,source=/no/such,target=/m ls /m\n' > Dockerfile; docker build . 2>&1 | tail -2
+  --------------------
+  failed to calculate checksum: "/no/such": not found
+$ docker rmi $n-image $n-again $n-other $n-mount > /dev/null

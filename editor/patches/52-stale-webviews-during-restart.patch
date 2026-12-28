@@ -1,0 +1,168 @@
+Block clicks and keyboard input on stale extension webviews while extensions restart.
+
+When an extension host stops (after a rebuild, a manual restart, a built-in switch, or a crash),
+open webviews keep showing what the old host wrote until the new host replaces their content, even
+though nothing hears clicks or keys in them. Mark each owned webview stale when MainThreadWebviews
+disposes (inert and blurred at once while keeping window focus, dimmed after 300 ms so quick
+restarts do not flicker) and clear it once the new content swaps onto screen (or after 15 s).
+
+diff --git a/src/vs/workbench/api/browser/mainThreadWebviews.ts b/src/vs/workbench/api/browser/mainThreadWebviews.ts
+--- a/src/vs/workbench/api/browser/mainThreadWebviews.ts
++++ b/src/vs/workbench/api/browser/mainThreadWebviews.ts
+@@ -14,6 +14,7 @@ import { ExtensionIdentifier } from '../../../platform/extensions/common/extensi
+ import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+ import { IOpenerService } from '../../../platform/opener/common/opener.js';
+ import { IProductService } from '../../../platform/product/common/productService.js';
++import { markWebviewStale } from '../../../code/browser/chromeExtension/stale-webviews.js';
+ import { pageBehind, pagesOf } from '../../../code/browser/installedExtensions/pages.js';
+ import { isInstalled } from '../../../code/browser/installedExtensions/wall.js';
+ import { IWebview, WebviewContentOptions, WebviewExtensionDescription } from '../../contrib/webview/browser/webview.js';
+@@ -47,6 +48,14 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
+ 		this._proxy = context.getProxy(extHostProtocol.ExtHostContext.ExtHostWebviews);
+ 	}
+ 
++	public override dispose(): void {
++		for (const webview of this._webviews.values()) {
++			markWebviewStale(webview);
++		}
++		this._webviews.clear();
++		super.dispose();
++	}
++
+ 	public addWebview(handle: extHostProtocol.WebviewHandle, webview: IWebview, options: { serializeBuffersForPostMessage: boolean }): void {
+ 		if (this._webviews.has(handle)) {
+ 			throw new Error('Webview already registered');
+diff --git a/src/vs/workbench/contrib/webview/browser/overlayWebview.ts b/src/vs/workbench/contrib/webview/browser/overlayWebview.ts
+--- a/src/vs/workbench/contrib/webview/browser/overlayWebview.ts
++++ b/src/vs/workbench/contrib/webview/browser/overlayWebview.ts
+@@ -4,6 +4,7 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
+ import { keepFocus } from '../../../../code/browser/chromeExtension/focus.js';
++import { clearWebviewStale, trackWebview, webviewDidLoadContent, webviewElementCleared, webviewWillLoadHtml } from '../../../../code/browser/chromeExtension/stale-webviews.js';
+ import { getWindow, getWindowById } from '../../../../base/browser/dom.js';
+ import { IMouseWheelEvent } from '../../../../base/browser/mouseEvent.js';
+ import { OverlayLayoutElement } from '../../../../base/browser/overlayLayoutElement.js';
+@@ -97,6 +98,8 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
+ 	override dispose() {
+ 		this._isDisposed = true;
+ 
++		clearWebviewStale(this, false);
++
+ 		keepFocus(this._overlayLayout?.root, () => this._overlayLayout?.dispose());
+ 		this._overlayLayout = undefined;
+ 		this._overlayCorners.clear();
+@@ -129,6 +132,7 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
+ 			// Marker used by floating panels (Modern UI) CSS to round the overlay content (and
+ 			// the iframe it directly hosts) to the card's rounded corners. See `floatingPanels.css`.
+ 			this._overlayLayout.content.classList.add('webview-overlay-content');
++			trackWebview(this, this._overlayLayout.content, () => this.focus());
+ 
+ 			// Webviews cannot be reparented in the dom as it will destroy their contents.
+ 			// Mount them to a high level node to avoid this depending on the active container.
+@@ -151,6 +155,7 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
+ 			// since we are moving to a new window, we need to dispose the webview and recreate
+ 			this._webview.clear();
+ 			this._webviewEvents.clear();
++			webviewElementCleared(this);
+ 			this._overlayLayout?.dispose();
+ 			this._overlayLayout = undefined;
+ 			this._overlayCorners.clear();
+@@ -206,6 +211,7 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
+ 		} else {
+ 			this._webview.clear();
+ 			this._webviewEvents.clear();
++			webviewElementCleared(this);
+ 		}
+ 	}
+ 
+@@ -299,6 +305,7 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
+ 			this._webviewEvents.add(webview.onMissingCsp(x => { this._onMissingCsp.fire(x); }));
+ 			this._webviewEvents.add(webview.onDidWheel(x => { this._onDidWheel.fire(x); }));
+ 			this._webviewEvents.add(webview.onFatalError(x => { this._onFatalError.fire(x); }));
++			this._webviewEvents.add(webview.onDidLoadContent(id => webviewDidLoadContent(this, id)));
+ 			this._webviewEvents.add(autorun(reader => {
+ 				this.intrinsicContentSize.set(reader.readObservable(webview.intrinsicContentSize), undefined, undefined);
+ 			}));
+@@ -338,6 +345,7 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
+ 	public setHtml(html: string) {
+ 		this._html = html;
+ 		this._withWebview(webview => webview.setHtml(html));
++		webviewWillLoadHtml(this, this._webview.value?.contentId);
+ 	}
+ 
+ 	public setTitle(title: string) {
+diff --git a/src/vs/workbench/contrib/webview/browser/webview.ts b/src/vs/workbench/contrib/webview/browser/webview.ts
+--- a/src/vs/workbench/contrib/webview/browser/webview.ts
++++ b/src/vs/workbench/contrib/webview/browser/webview.ts
+@@ -315,6 +315,9 @@ export interface IWebviewElement extends IWebview {
+ 	mountTo(parent: HTMLElement, targetWindow: CodeWindow): void;
+ 
+ 	reinitializeAfterDismount(): void;
++
++	readonly contentId: number;
++	readonly onDidLoadContent: Event<number | undefined>;
+ }
+ 
+ /**
+diff --git a/src/vs/workbench/contrib/webview/browser/webviewElement.ts b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+--- a/src/vs/workbench/contrib/webview/browser/webviewElement.ts
++++ b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+@@ -156,6 +156,11 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 
+ 	private readonly _onDidHtmlChange: Emitter<string> = this._register(new Emitter<string>());
+ 	protected readonly onDidHtmlChange = this._onDidHtmlChange.event;
++	private _contentId = 0;
++	public get contentId(): number { return this._contentId; }
++
++	private readonly _onDidLoadContent = this._register(new Emitter<number | undefined>());
++	public readonly onDidLoadContent = this._onDidLoadContent.event;
+ 
+ 	private _messagePort?: MessagePort;
+ 	private _keyEventToken: string | undefined;
+@@ -227,6 +232,10 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 			this._onMessage.fire({ message, transfer });
+ 		}));
+ 
++		this._register(this.on('did-load-content', (data) => {
++			this._onDidLoadContent.fire(data?.contentId);
++		}));
++
+ 		this._register(this.on('did-scroll', ({ scrollYPercentage }) => {
+ 			this._onDidScroll.fire({ scrollYPercentage });
+ 		}));
+@@ -746,6 +755,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 		this._content = newContent;
+ 
+ 		const allowScripts = !!this._content.options.allowScripts;
++		const contentId = ++this._contentId;
+ 		this.perfMark('set-content');
+ 		this._send('content', {
+ 			contents: this._content.html,
+@@ -760,6 +770,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 			state: this._content.state,
+ 			cspSource: webviewGenericCspSource,
+ 			confirmBeforeClose: this._confirmBeforeClose,
++			contentId,
+ 		});
+ 	}
+ 
+diff --git a/src/vs/workbench/contrib/webview/browser/webviewMessages.d.ts b/src/vs/workbench/contrib/webview/browser/webviewMessages.d.ts
+--- a/src/vs/workbench/contrib/webview/browser/webviewMessages.d.ts
++++ b/src/vs/workbench/contrib/webview/browser/webviewMessages.d.ts
+@@ -31,6 +31,7 @@ export type FromWebviewMessage = {
+ 	'did-focus': void;
+ 	'did-blur': void;
+ 	'did-load': void;
++	'did-load-content': { contentId?: number };
+ 	'did-find': { didFind: boolean };
+ 	'do-update-state': string;
+ 	'do-reload': void;
+@@ -61,6 +62,7 @@ interface UpdateContentEvent {
+ 	state: any;
+ 	cspSource: string;
+ 	confirmBeforeClose: string;
++	contentId?: number;
+ }
+ 
+ export type ToWebviewMessage = {

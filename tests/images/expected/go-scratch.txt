@@ -1,0 +1,43 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== entrypoint: 872 ms (f37f3c)
+hello from Go linux arm64 [a b c]
+
+=== hello: 1046 ms (b9e42c)
+hello from Go linux arm64 []
+
+=== panics: exit 2, 1085 ms (c47d94)
+nil pointer: runtime error: invalid memory address or nil pointer dereference
+nil write: runtime error: invalid memory address or nil pointer dereference
+nil function: runtime error: invalid memory address or nil pointer dereference
+nil map: assignment to entry in nil map
+index: runtime error: index out of range [5] with length 3
+division: runtime error: integer divide by zero
+conversion: interface conversion: interface {} is string, not int
+closed channel: send on closed channel
+own error: wrapped: file does not exist
+deep recursion 5000050000
+deferred calls run
+--- stderr
+panic: nobody recovers
+
+goroutine N [running]:
+main.main()
+	./panics.go:57 
+
+=== web: 3041 ms (4cbfcc)
+200 HTTP/1.1 hello world
+404 HTTP/1.1 404 page not found
+{"sum":42}
+true
+true
+200 right answers
+<nil> http: Server closed
+true
+200 HTTP/2.0 hello tls
+[127.0.0.1] <nil>
+true <nil>
+over a unix socket
+

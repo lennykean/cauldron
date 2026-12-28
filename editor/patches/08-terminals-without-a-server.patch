@@ -1,0 +1,231 @@
+Open terminals without VS Code's server.
+
+VS Code only expects programs on its own PC or on its server, and showed an empty panel in a browser. Here, the
+page starts them: see overlay/src/vs/code/browser/chromeExtension/terminals.ts. So extensions and tasks may use
+terminals as on the desktop.
+
+diff --git a/src/vs/workbench/api/common/extHostTask.ts b/src/vs/workbench/api/common/extHostTask.ts
+index 74decec..c1b2ef5 100644
+--- a/src/vs/workbench/api/common/extHostTask.ts
++++ b/src/vs/workbench/api/common/extHostTask.ts
+@@ -24,7 +24,7 @@ import * as Platform from '../../../base/common/platform.js';
+ import { ILogService } from '../../../platform/log/common/log.js';
+ import { IExtHostApiDeprecationService } from './extHostApiDeprecationService.js';
+ import { USER_TASKS_GROUP_KEY } from '../../contrib/tasks/common/tasks.js';
+-import { ErrorNoTelemetry, NotSupportedError } from '../../../base/common/errors.js';
++import { ErrorNoTelemetry } from '../../../base/common/errors.js';
+ import { asArray } from '../../../base/common/arrays.js';
+ import { ITaskProblemMatcherStartedDto, ITaskProblemMatcherEndedDto } from './shared/tasks.js';
+ 
+@@ -849,16 +849,28 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
+ 		super(extHostRpc, initData, workspaceService, editorService, configurationService, extHostTerminalService, logService, deprecationService);
+ 		this.registerTaskSystem(Schemas.vscodeRemote, {
+-			scheme: Schemas.vscodeRemote,
++			// Where the files are that a program names in its errors.
++			scheme: Schemas.file,
+ 			authority: '',
+ 			platform: Platform.PlatformToString(Platform.Platform.Web)
+ 		});
++		// The page can start programs, without a server.
++		this._proxy.$registerSupportedExecutions(true, true, true);
+ 	}
+ 
+ 	public async executeTask(extension: IExtensionDescription, task: vscode.Task): Promise<vscode.TaskExecution> {
+-		if (!task.execution) {
++		const known = task as types.Task;
++		if (!task.execution && known._id === undefined) {
+ 			throw new Error('Tasks to execute must include an execution');
+ 		}
+ 
++		// As on the desktop: nobody has changed the task since `fetchTasks` has returned it.
++		if (known._id !== undefined) {
++			const handle = TaskHandleDTO.from(known, this._workspaceProvider);
++			const execution = await this.getTaskExecution(await this._proxy.$getTaskExecution(handle), task);
++			this._proxy.$executeTask(handle).catch(() => { /* The error here isn't actionable. */ });
++			return execution;
++		}
++
+ 		const dto = TaskDTO.from(task, extension);
+ 		if (dto === undefined) {
+ 			throw new Error('Task is not valid');
+@@ -869,8 +880,6 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
+ 		// task is executed.
+ 		if (CustomExecutionDTO.is(dto.execution)) {
+ 			await this.addCustomExecution(dto, task);
+-		} else {
+-			throw new NotSupportedError();
+ 		}
+ 
+ 		// Always get the task execution first to prevent timing issues when retrieving it later
+@@ -890,14 +899,15 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
+ 				}
+ 
+ 				const taskDTO: tasks.ITaskDTO | undefined = TaskDTO.from(task, handler.extension);
+-				if (taskDTO && CustomExecutionDTO.is(taskDTO.execution)) {
+-					taskDTOs.push(taskDTO);
++				if (!taskDTO) {
++					continue;
++				}
++				taskDTOs.push(taskDTO);
++				if (CustomExecutionDTO.is(taskDTO.execution)) {
+ 					// The ID is calculated on the main thread task side, so, let's call into it here.
+ 					// We need the task id's pre-computed for custom task executions because when OnDidStartTask
+ 					// is invoked, we have to be able to map it back to our data.
+ 					taskIdPromises.push(this.addCustomExecution(taskDTO, task, handler));
+-				} else {
+-					this._logService.warn('Only custom execution tasks supported.');
+ 				}
+ 			}
+ 		}
+@@ -908,24 +918,20 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
+ 	}
+ 
+ 	protected async resolveTaskInternal(resolvedTaskDTO: tasks.ITaskDTO): Promise<tasks.ITaskDTO | undefined> {
+-		if (CustomExecutionDTO.is(resolvedTaskDTO.execution)) {
+-			return resolvedTaskDTO;
+-		} else {
+-			this._logService.warn('Only custom execution tasks supported.');
+-		}
+-		return undefined;
++		return resolvedTaskDTO;
+ 	}
+ 
+ 	public async $resolveVariables(uriComponents: UriComponents, toResolve: { process?: { name: string; cwd?: string; path?: string }; variables: string[] }): Promise<{ process?: string; variables: { [key: string]: string } }> {
+ 		const result = {
+ 			process: <unknown>undefined as string,
+-			variables: Object.create(null)
++			// The main side resolves all that comes back as it was, and only it can ask the person.
++			variables: Object.fromEntries(toResolve.variables.map(variable => [variable, variable]))
+ 		};
+ 		return result;
+ 	}
+ 
+ 	public async $jsonTasksSupported(): Promise<boolean> {
+-		return false;
++		return true;
+ 	}
+ 
+ 	public async $findExecutable(command: string, cwd?: string | undefined, paths?: string[] | undefined): Promise<string | undefined> {
+diff --git a/src/vs/workbench/api/common/extHostTerminalService.ts b/src/vs/workbench/api/common/extHostTerminalService.ts
+index eefa22e..7acd592 100644
+--- a/src/vs/workbench/api/common/extHostTerminalService.ts
++++ b/src/vs/workbench/api/common/extHostTerminalService.ts
+@@ -13,7 +13,6 @@ import { IDisposable, DisposableStore, Disposable, MutableDisposable } from '../
+ import { Disposable as VSCodeDisposable, EnvironmentVariableMutatorType, TerminalExitReason, TerminalCompletionItem } from './extHostTypes.js';
+ import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+ import { localize } from '../../../nls.js';
+-import { NotSupportedError } from '../../../base/common/errors.js';
+ import { serializeEnvironmentDescriptionMap, serializeEnvironmentVariableCollection } from '../../../platform/terminal/common/environmentVariableShared.js';
+ import { CancellationTokenSource } from '../../../base/common/cancellation.js';
+ import { generateUuid } from '../../../base/common/uuid.js';
+@@ -25,7 +24,6 @@ import { Promises } from '../../../base/common/async.js';
+ import { EditorGroupColumn } from '../../services/editor/common/editorGroupColumn.js';
+ import { TerminalCompletionList, TerminalQuickFix, ViewColumn } from './extHostTypeConverters.js';
+ import { IExtHostCommands } from './extHostCommands.js';
+-import { IExtHostInitDataService } from './extHostInitDataService.js';
+ import { MarshalledId } from '../../../base/common/marshallingIds.js';
+ import { ISerializedTerminalInstanceContext } from '../../contrib/terminal/common/terminal.js';
+ import { isWindows } from '../../../base/common/platform.js';
+@@ -1297,28 +1295,18 @@ class ScopedEnvironmentVariableCollection implements IEnvironmentVariableCollect
+ 
+ export class WorkerExtHostTerminalService extends BaseExtHostTerminalService {
+ 
+-	private readonly _hasRemoteAuthority: boolean;
+-
+ 	constructor(
+ 		@IExtHostCommands extHostCommands: IExtHostCommands,
+-		@IExtHostRpcService extHostRpc: IExtHostRpcService,
+-		@IExtHostInitDataService initData: IExtHostInitDataService
++		@IExtHostRpcService extHostRpc: IExtHostRpcService
+ 	) {
+ 		super(false, extHostCommands, extHostRpc);
+-		this._hasRemoteAuthority = !!initData.remote.authority;
+ 	}
+ 
+ 	public createTerminal(name?: string, shellPath?: string, shellArgs?: string[] | string): vscode.Terminal {
+-		if (!this._hasRemoteAuthority) {
+-			throw new NotSupportedError();
+-		}
+ 		return this.createTerminalFromOptions({ name, shellPath, shellArgs });
+ 	}
+ 
+ 	public createTerminalFromOptions(options: vscode.TerminalOptions, internalOptions?: ITerminalInternalOptions): vscode.Terminal {
+-		if (!this._hasRemoteAuthority) {
+-			throw new NotSupportedError();
+-		}
+ 		const terminal = new ExtHostTerminal(this._proxy, generateUuid(), options, options.name);
+ 		this._terminals.push(terminal);
+ 		terminal.create(options, this._serializeParentTerminal(options, internalOptions));
+diff --git a/src/vs/workbench/contrib/tasks/browser/terminalTaskSystem.ts b/src/vs/workbench/contrib/tasks/browser/terminalTaskSystem.ts
+index 8ae5310..5c99015 100644
+--- a/src/vs/workbench/contrib/tasks/browser/terminalTaskSystem.ts
++++ b/src/vs/workbench/contrib/tasks/browser/terminalTaskSystem.ts
+@@ -157,7 +157,9 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
+ 	private static _osShellQuotes: IStringDictionary<IShellQuotingOptions> = {
+ 		'Linux': TerminalTaskSystem._shellQuotes['bash'],
+ 		'Mac': TerminalTaskSystem._shellQuotes['bash'],
+-		'Windows': TerminalTaskSystem._shellQuotes['powershell']
++		'Windows': TerminalTaskSystem._shellQuotes['powershell'],
++		// The programs of the page run in a container. This is for shells that have no name above, such as `sh`.
++		'Web': TerminalTaskSystem._shellQuotes['bash']
+ 	};
+ 
+ 	private _activeTasks: IStringDictionary<IActiveTerminalData>;
+diff --git a/src/vs/workbench/contrib/terminal/browser/terminalInstanceService.ts b/src/vs/workbench/contrib/terminal/browser/terminalInstanceService.ts
+index acb6575..09ed2b8 100644
+--- a/src/vs/workbench/contrib/terminal/browser/terminalInstanceService.ts
++++ b/src/vs/workbench/contrib/terminal/browser/terminalInstanceService.ts
+@@ -14,6 +14,7 @@ import { URI } from '../../../../base/common/uri.js';
+ import { Emitter, Event } from '../../../../base/common/event.js';
+ import { TerminalContextKeys } from '../common/terminalContextKey.js';
+ import { Registry } from '../../../../platform/registry/common/platform.js';
++import { isWeb } from '../../../../base/common/platform.js';
+ import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
+ import { promiseWithResolvers } from '../../../../base/common/async.js';
+ import { hasKey } from '../../../../base/common/types.js';
+@@ -37,7 +38,8 @@ export class TerminalInstanceService extends Disposable implements ITerminalInst
+ 		super();
+ 		this._terminalShellTypeContextKey = TerminalContextKeys.shellType.bindTo(this._contextKeyService);
+ 
+-		for (const remoteAuthority of [undefined, environmentService.remoteAuthority]) {
++		// On a web page without a server, the backend is there from the beginning, or there is none.
++		for (const remoteAuthority of isWeb && !environmentService.remoteAuthority ? [] : [undefined, environmentService.remoteAuthority]) {
+ 			const { promise, resolve } = promiseWithResolvers<void>();
+ 			this._backendRegistration.set(remoteAuthority, { promise, resolve });
+ 		}
+diff --git a/src/vs/workbench/contrib/terminal/browser/terminalProfileResolverService.ts b/src/vs/workbench/contrib/terminal/browser/terminalProfileResolverService.ts
+index 275ab34..4863a51 100644
+--- a/src/vs/workbench/contrib/terminal/browser/terminalProfileResolverService.ts
++++ b/src/vs/workbench/contrib/terminal/browser/terminalProfileResolverService.ts
+@@ -408,7 +408,7 @@ export class BrowserTerminalProfileResolverService extends BaseTerminalProfileRe
+ 			{
+ 				getDefaultSystemShell: async (remoteAuthority, os) => {
+ 					const backend = await terminalInstanceService.getBackend(remoteAuthority);
+-					if (!remoteAuthority || !backend) {
++					if (!backend) {
+ 						// Just return basic values, this is only for serverless web and wouldn't be used
+ 						return os === OperatingSystem.Windows ? 'pwsh' : 'bash';
+ 					}
+@@ -416,7 +416,7 @@ export class BrowserTerminalProfileResolverService extends BaseTerminalProfileRe
+ 				},
+ 				getEnvironment: async (remoteAuthority) => {
+ 					const backend = await terminalInstanceService.getBackend(remoteAuthority);
+-					if (!remoteAuthority || !backend) {
++					if (!backend) {
+ 						return env;
+ 					}
+ 					return backend.getEnvironment();
+diff --git a/src/vs/workbench/contrib/terminal/browser/terminalService.ts b/src/vs/workbench/contrib/terminal/browser/terminalService.ts
+index 6f9c001..09950b7 100644
+--- a/src/vs/workbench/contrib/terminal/browser/terminalService.ts
++++ b/src/vs/workbench/contrib/terminal/browser/terminalService.ts
+@@ -232,7 +232,8 @@ export class TerminalService extends Disposable implements ITerminalService {
+ 		this._handleInstanceContextKeys();
+ 		this._terminalShellTypeContextKey = TerminalContextKeys.shellType.bindTo(this._contextKeyService);
+ 		this._processSupportContextKey = TerminalContextKeys.processSupported.bindTo(this._contextKeyService);
+-		this._processSupportContextKey.set(!isWeb || this._remoteAgentService.getConnection() !== null);
++		// The page can start programs, without a server.
++		this._processSupportContextKey.set(true);
+ 		this._terminalHasBeenCreated = TerminalContextKeys.terminalHasBeenCreated.bindTo(this._contextKeyService);
+ 		this._terminalCountContextKey = TerminalContextKeys.count.bindTo(this._contextKeyService);
+ 

@@ -1,0 +1,555 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== true: 0 ms (d38bd1)
+
+=== false: exit 1, 0 ms (0da4c5)
+
+=== echo: 10 ms (3e880c)
+hello world
+
+=== read-file: 10 ms (89a61d)
+root:x:0:
+daemon:x:1:
+bin:x:2:
+sys:x:3:
+adm:x:4:
+tty:x:5:
+disk:x:6:
+lp:x:7:
+mail:x:8:
+kmem:x:9:
+wheel:x:10:root
+cdrom:x:11:
+dialout:x:18:
+floppy:x:19:
+video:x:28:
+audio:x:29:
+tape:x:32:
+www-data:x:33:
+operator:x:37:
+utmp:x:43:
+plugdev:x:46:
+staff:x:50:
+lock:x:54:
+netdev:x:82:
+users:x:100:
+nobody:x:65534:
+
+=== input: 10 ms (4d9873)
+one
+two
+
+=== uname: 0 ms (4248c5)
+Linux aarch64
+
+=== exit-code: exit 42, 0 ms (2388d9)
+
+=== printf: 0 ms (d9c40c)
+00042 ff text  |
+
+=== arithmetic: 10 ms (ba057c)
+42 1024 1099511627776 -2 31
+
+=== loop: 30 ms (ea934d)
+10000
+
+=== expansion: 0 ms (458097)
+archive tar.gz 14 default set
+3 b c
+[a]
+[b c]
+[d]
+
+=== functions: 0 ms (4846cc)
+42
+3
+
+=== here-document: 10 ms (84411b)
+hello world
+
+=== not-found: 161 ms (056878)
+127
+--- stderr
+sh: line 0: nosuchprogram: not found
+
+=== not-executable: 168 ms (8be6f0)
+126
+126
+--- stderr
+sh: line 0: ./file: Permission denied
+sh: line 0: /etc/passwd: Permission denied
+
+=== environment: 0 ms (7d2aaf)
+EMPTY=
+GREETING=hello world
+HOME=/root
+HOSTNAME=test
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PWD=/
+SHLVL=1
+
+=== substitution: 0 ms (5c1824)
+inner
+lines /
+
+=== pipe: 0 ms (7ec650)
+HELLO
+
+=== pipe-long: 0 ms (b361cf)
+     1	xxx
+     2	xx9
+     3	xx8
+     4	xx6
+     5	xx5
+
+=== pipe-broken: 0 ms (75a1ec)
+y
+y
+y
+0
+
+=== redirection: 242 ms (074b76)
+one
+two
+failed: 1
+err
+three
+
+=== background-wait: 10 ms (dafdf8)
+parent
+child
+done
+3
+
+=== trap: 149 ms (2d0bea)
+got TERM
+after
+bye
+
+=== kill: 10 ms (35c6a6)
+143
+137
+alive
+143
+1
+--- stderr
+Terminated
+Killed
+Terminated
+sh: can't kill pid 12345: No such process
+
+=== stop-continue: 210 ms (fcf732)
+stopped
+0
+
+=== timeout: 1000 ms (2a08c7)
+143
+fast
+0
+--- stderr
+Terminated
+
+=== process-list: 40 ms (0d7aff)
+sleep 100
+sleep 200
+
+=== file-times: 20 ms (f1ed22)
+old 0 2024-02-29 12:34:56.000000000 +0000
+newer
+copy 2024-02-29 12:34:56.000000000 +0000
+
+=== file-modes: 10 ms (e08612)
+640 -rw-r----- file
+750 drwxr-x--- folder
+4755 -rwsr-xr-x file
+2750 drwxr-s--- folder
+1000:2000 755
+
+=== links: exit 1, 40 ms (184b05)
+2 file
+2 hard
+file
+nowhere
+text
+text
+/tmp/file
+text
+--- stderr
+cat: can't open 'broken': No such file or directory
+cat: can't open 'soft': No such file or directory
+
+=== copy-move-remove: 20 ms (bf2b7b)
+to
+to/link
+to/one
+to/z
+to/z/two
+to/z/y
+to/z/y/fifo
+to
+1
+--- stderr
+rmdir: 'to': Directory not empty
+
+=== image-files: 0 ms (481b19)
+-rw-r--r--    1 root     root           306 2026-05-13 02:21:49 +0000 group
+-rw-r--r--    1 root     root           114 2026-05-13 02:21:49 +0000 localtime
+-rw-r--r--    1 root     root           494 2026-05-13 02:21:49 +0000 nsswitch.conf
+-rw-r--r--    1 root     root           340 2026-05-13 02:21:49 +0000 passwd
+-rw-------    1 root     root           136 2026-05-13 02:21:49 +0000 shadow
+
+=== find: 20 ms (85923a)
+a/1.txt
+a/b/2.txt
+1.txt
+2.txt
+3.log
+dir a
+dir a/b
+dir a/b/c
+a/etc
+
+=== xargs: 20 ms (153494)
+1 2 3 4
+5 6 7 8
+9 10
+1
+4
+9
+16
+25
+36
+
+=== tee: 10 ms (432363)
+TexT
+text
+text
+
+=== fifo: 10 ms (4c4399)
+through the pipe
+
+=== text-tools: 30 ms (701712)
+a 10
+a 3
+b 2
+c 1
+c 1
+b 2
+a 3
+a 10
+      2 a
+      1 b
+      1 c
+a 13
+b 2
+c 1
+a 10
+c 1
+last 3
+2
+        4         8        17 data
+b 2a 10c 1a 3
+a 3
+c 1
+a 10
+b 2
+b 2	b 2
+a 10	a 10
+c 1	c 1
+a 3	a 3
+
+=== awk: 10 ms (8bcc20)
+5050 338350 581.6786
+0.000 0.841 0.909 0.141 -0.757 OK ring 4
+
+=== checksums: 130 ms (bfd836)
+dea9193b768319cbb4ff1a137ac03113  data
+9dc4a47b7b3c9a36667a2ce402baf429afb9c17f  data
+b2bc7d3f8b652d2ec96865b68ad8f80e22cca174abe1aed7889e242a747d590f  data
+da6347991e8683a5f043d408b0a494dd189750a501f0cf293ae82cea13a1244ce49a232e1686fdb9fd40c001c5214fca656e776c8041153e787927addd47035a  data
+2052179976 588895 data
+
+=== gzip: 120 ms (b08421)
+c1d4ba52c72ac7bcc71ff2d6c083e684  data
+c1d4ba52c72ac7bcc71ff2d6c083e684  -
+c1d4ba52c72ac7bcc71ff2d6c083e684  -
+1
+--- stderr
+gunzip: invalid magic
+
+=== tar: 40 ms (9c2f38)
+from/
+from/a
+from/link
+from/sub/
+from/sub/b
+same
+600 to/from/a
+a
+
+=== dd: 170 ms (30a523)
+8f4e33f3dc3e414ff94e5fb6905cba8c  zeros
+3456
+01234XY789
+10000
+01234
+
+=== diff-patch: exit 1, 50 ms (92212e)
+--- old
++++ new
+@@ -2,7 +2,7 @@
+ 2
+ 3
+ 4
+-5
++five
+ 6
+ 7
+ 8
+@@ -2,7 +2,7 @@
+ 2
+ 3
+ 4
+-5
++five
+ 6
+ 7
+ 8
+old new differ: byte 9, line 5
+
+=== encodings: 20 ms (f080b3)
+0000000   c   a   f 303 251     001 377
+0000010
+00000000  68 65 6c 6c 6f 0a                                 |hello.|
+00000006
+c29tZSB0ZXh0
+some text
+\ No newline at the end
+
+=== dates: 0 ms (255c22)
+1970-01-01 00:00:00
+1709208000
+2024-07-03 05:46:40 EDT
+
+=== id: 20 ms (feafcd)
+uid=0(root) gid=0(root) groups=0(root),10(wheel)
+uid=65534(nobody) gid=65534(nobody) groups=65534(nobody)
+root
+
+=== user: 30 ms (b08a9a)
+uid=1000 gid=2000 groups=2000
+1000:2000
+--- stderr
+touch: /etc/file: Permission denied
+
+=== add-user: 250 ms (264df2)
+uid=1234(joe) gid=1234(joe) groups=1234(joe)
+joe
+/home/joe
+joe:joe
+--- stderr
+cat: can't open '/etc/shadow': Permission denied
+
+=== hostname: 10 ms (fbcfe5)
+test
+test
+test
+
+=== proc-self: 161 ms (f67ca2)
+Name:	grep
+State:	R (running)
+Uid:	0	0	0	0
+Gid:	0	0	0	0
+Threads:	1
+sh -c grep -E '^(Name|State|Uid|Gid|Threads):' /proc/self/status; tr '\0' ' ' </proc/self/cmdline; echo
+for link in exe cwd root; do readlink /proc/self/$link; done; cat /proc/self/comm 
+/bin/readlink
+/
+/
+cat
+
+=== proc-1: 10 ms (a68038)
+sh
+3
+Linux
+--- stderr
+ls: /proc/self/fd/3: cannot read link: No such file or directory
+
+=== memory: 0 ms (c6a07d)
+sane
+6
+
+=== uptime: 0 ms (06c906)
+ N:N:N up N, load average: N.N, N.N, N.N
+
+=== top: 242 ms (893310)
+Mem: NK used, NK free, NK shrd, NK buff, NK cached
+CPU: N% usr N% sys N% nic N% idle N% io N% irq N% sirq
+Load average: N N N N/N N
+ PID PPID USER STAT RSS %RSS CPU %CPU COMMAND
+root R top
+root S sh
+
+=== mounts: 10 ms (30d763)
+/
+/dev
+/dev/pts
+/dev/shm
+/proc
+/sys
+1
+
+=== df: 10 ms (49c573)
+sane /
+/dev/shm
+
+=== devices: 20 ms (3abd01)
+crw-rw-rw- 1, 7 /dev/full
+crw-rw-rw- 1, 3 /dev/null
+crw-rw-rw- 1, 8 /dev/random
+crw-rw-rw- 5, 0 /dev/tty
+crw-rw-rw- 1, 9 /dev/urandom
+crw-rw-rw- 1, 5 /dev/zero
+/proc/self/fd/0
+/proc/self/fd
+0000000  \0  \0  \0  \0
+0000004
+--- stderr
+sh: write error: No space left on device
+
+=== terminal: 0 ms (b24b05)
+/dev/pts/0\r
+24 80\r
+yes\r
+
+=== no-terminal: 10 ms (0c8798)
+not a tty
+no
+--- stderr
+stty: standard input: Inappropriate ioctl for device
+
+=== terminal-settings: 0 ms (d9a493)
+speed 38400 baud; rows 24; columns 80; line = 0;\r
+intr = ^C; quit = ^\; erase = ^?; kill = ^U; eof = ^D; eol = <undef>;\r
+eol2 = <undef>; swtch = <undef>; start = ^Q; stop = ^S; susp = ^Z; rprnt = ^R;\r
+werase = ^W; lnext = ^V; flush = ^O; min = 1; time = 0;\r
+-parenb -parodd -cmspar cs8 -hupcl -cstopb cread -clocal -crtscts\r
+-ignbrk -brkint -ignpar -parmrk -inpck -istrip -inlcr -igncr icrnl ixon -ixoff\r
+-iuclc -ixany -imaxbel -iutf8\r
+opost -olcuc -ocrnl onlcr -onocr -onlret -ofill -ofdel nl0 cr0 tab0 bs0 vt0 ff0\r
+isig icanon iexten echo echoe echok -echonl -noflsh -xcase -tostop -echoprt\r
+echoctl echoke -flusho -extproc\r
+speed 38400 baud; rows 24; columns 80; line = 0;
+intr = ^C; quit = ^\; erase = ^?; kill = ^U; eof = ^D; eol = <undef>;
+eol2 = <undef>; swtch = <undef>; start = ^Q; stop = ^S; susp = ^Z; rprnt = ^R;
+werase = ^W; lnext = ^V; flush = ^O; min = 1; time = 0;
+-parenb -parodd -cmspar cs8 -hupcl -cstopb cread -clocal -crtscts
+-ignbrk -brkint -ignpar -parmrk -inpck -istrip -inlcr -igncr -icrnl -ixon
+-ixoff -iuclc -ixany -imaxbel -iutf8
+-opost -olcuc -ocrnl onlcr -onocr -onlret -ofill -ofdel nl0 cr0 tab0 bs0 vt0
+ff0
+-isig -icanon iexten -echo echoe echok -echonl -noflsh -xcase -tostop -echoprt
+echoctl echoke -flusho -extproc
+
+=== more: 70 ms (8dcfc3)
+1\r
+2\r
+3\r
+4\r
+5\r
+6\r
+7\r
+8\r
+9\r
+10\r
+11\r
+12\r
+13\r
+14\r
+15\r
+16\r
+17\r
+18\r
+19\r
+20\r
+21\r
+22\r
+23\r
+--More-- \r         \r24\r
+25\r
+26\r
+27\r
+28\r
+29\r
+30\r
+31\r
+32\r
+33\r
+34\r
+35\r
+36\r
+37\r
+38\r
+39\r
+40\r
+41\r
+42\r
+43\r
+44\r
+45\r
+46\r
+--More-- \r         \r
+\ No newline at the end
+
+=== terminal-colors: 10 ms (34904b)
+\e[0;0mfile\e[m    \e[1;34mfolder\e[m  \e[1;36mlink\e[m\r
+file\r
+folder\r
+link\r
+
+=== nc: 610 ms (c6565c)
+hello
+
+=== wget-refused: 130 ms (628faa)
+1
+--- stderr
+Connecting to 127.0.0.1:81 (127.0.0.1:81)
+wget: can't connect to remote host (127.0.0.1): Connection refused
+
+=== ping: 200 ms (ca8adc)
+PING 127.0.0.1 (127.0.0.1): 56 data bytes
+64 bytes from 127.0.0.1: seq=0 ttl=64 time=N ms
+64 bytes from 127.0.0.1: seq=1 ttl=64 time=N ms
+
+--- 127.0.0.1 ping statistics ---
+2 packets transmitted, 2 packets received, 0% packet loss
+round-trip min/avg/max = N ms
+
+=== processes: 990 ms (9328b5)
+200
+
+=== shell-loop: 2410 ms (7e0db6)
+300000
+
+=== many-files: 2170 ms (320fc4)
+1000
+
+=== pipe-data: 900 ms (88ff83)
+104857600
+
+=== httpd: 570 ms (a2df49)
+<h1>hello</h1>
+GET a=1
+1
+--- stderr
+Connecting to 127.0.0.1:8080 (127.0.0.1:8080)
+wget: server returned error: HTTP/1.1 404 Not Found
+
+=== every-program: 890 ms (9e3665)
+410
+-rwxr-xr-x  41
+-rwxr-xr-x  41
+by another name
+

@@ -1,0 +1,90 @@
+=== start
+|$
+(cursor 1:3)
+=== type "sleep 1000 &\r"
+|$ sleep 1000 &
+|$
+(cursor 2:3)
+=== type "clear; ps\r"
+|    PID TTY          TIME CMD
+| N pts/0    TIME sh
+| N pts/0    TIME sleep
+| N pts/0    TIME ps
+|$
+(cursor 5:3)
+=== type "ps -ef\r"
+|    PID TTY          TIME CMD
+| N pts/0    TIME sh
+| N pts/0    TIME sleep
+| N pts/0    TIME ps
+|$ ps -ef
+|UID          PID    PPID  C STIME TTY          TIME CMD
+|root N TIME pts/0    TIME sh
+|root N TIME pts/0    TIME sleep 1000
+|root N TIME pts/0    TIME ps -ef
+|$
+(cursor 10:3)
+=== type "ps aux\r"
+|    PID TTY          TIME CMD
+| N pts/0    TIME sh
+| N pts/0    TIME sleep
+| N pts/0    TIME ps
+|$ ps -ef
+|UID          PID    PPID  C STIME TTY          TIME CMD
+|root N TIME pts/0    TIME sh
+|root N TIME pts/0    TIME sleep 1000
+|root N TIME pts/0    TIME ps -ef
+|$ ps aux
+|USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+|root N pts/0    Ss   TIME   TIME sh
+|root N pts/0    S    TIME   TIME sleep 1000
+|root N pts/0    R+   TIME   TIME ps aux
+|$
+(cursor 15:3)
+=== type "ps -eo pid,ppid,pgid,sid,tty,tpgid,stat,args\r"
+|    PID TTY          TIME CMD
+| N pts/0    TIME sh
+| N pts/0    TIME sleep
+| N pts/0    TIME ps
+|$ ps -ef
+|UID          PID    PPID  C STIME TTY          TIME CMD
+|root N TIME pts/0    TIME sh
+|root N TIME pts/0    TIME sleep 1000
+|root N TIME pts/0    TIME ps -ef
+|$ ps aux
+|USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+|root N pts/0    Ss   TIME   TIME sh
+|root N pts/0    S    TIME   TIME sleep 1000
+|root N pts/0    R+   TIME   TIME ps aux
+|$ ps -eo pid,ppid,pgid,sid,tty,tpgid,stat,args
+|    PID    PPID    PGID     SID TT         TPGID STAT COMMAND
+| N pts/0 N Ss   sh
+| N pts/0 N S    sleep 1000
+| N pts/0 N R+   ps -eo pid,ppid,pgid,sid,t
+|$
+(cursor 20:3)
+=== type "pstree\r"
+|    PID TTY          TIME CMD
+| N pts/0    TIME sh
+| N pts/0    TIME sleep
+| N pts/0    TIME ps
+|$ ps -ef
+|UID          PID    PPID  C STIME TTY          TIME CMD
+|root N TIME pts/0    TIME sh
+|root N TIME pts/0    TIME sleep 1000
+|root N TIME pts/0    TIME ps -ef
+|$ ps aux
+|USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+|root N pts/0    Ss   TIME   TIME sh
+|root N pts/0    S    TIME   TIME sleep 1000
+|root N pts/0    R+   TIME   TIME ps aux
+|$ ps -eo pid,ppid,pgid,sid,tty,tpgid,stat,args
+|    PID    PPID    PGID     SID TT         TPGID STAT COMMAND
+| N pts/0 N Ss   sh
+| N pts/0 N S    sleep 1000
+| N pts/0 N R+   ps -eo pid,ppid,pgid,sid,t
+|$ pstree
+|sh-+-pstree
+|   `-sleep
+|$
+(cursor 23:3)

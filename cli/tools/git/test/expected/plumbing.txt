@@ -1,0 +1,1650 @@
+$ git hash-object -w --stdin
+e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+$ git hash-object hello
+ce013625030ba8dba906f756967f9e9ca394464a
+$ git update-index --add hello
+$ git write-tree
+b4d01e9b0c4a9356736dfddf8830ba9a54f5271c
+$ git commit-tree -m plumbing b4d01e9b0c4a9356736dfddf8830ba9a54f5271c
+cd3e427ce567b742df96e4505b05a3d7fddc4c2a
+$ git update-ref HEAD cd3e427ce567b742df96e4505b05a3d7fddc4c2a
+$ git status -s
+$ git cat-file --batch-check
+blob x missing
+$ git cat-file --batch-check=%(objectname) %(objecttype) %(objectsize) %(rest)
+cd3e427ce567b742df96e4505b05a3d7fddc4c2a commit 172 
+b4d01e9b0c4a9356736dfddf8830ba9a54f5271c tree 33 
+missing missing
+ce013625030ba8dba906f756967f9e9ca394464a blob 6 
+$ git cat-file --batch
+ce013625030ba8dba906f756967f9e9ca394464a blob 6
+hello
+
+cd3e427ce567b742df96e4505b05a3d7fddc4c2a commit 172
+tree b4d01e9b0c4a9356736dfddf8830ba9a54f5271c
+author A U Thor <author@example.com> 1112911993 -0700
+committer C O Mitter <committer@example.com> 1112911993 -0700
+
+plumbing
+
+$ git cat-file --batch-command
+ce013625030ba8dba906f756967f9e9ca394464a blob 6
+hello
+
+cd3e427ce567b742df96e4505b05a3d7fddc4c2a commit 172
+fatal: flush is only for --buffer mode
+=> 128
+$ git count-objects -v
+count: 184
+size: 736
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git log --oneline -3
+74c2c2e Commit 60
+88c9de0 Commit 59
+b4b1469 Commit 58
+$ git rev-list --count HEAD
+61
+$ git repack -adfq
+$ git count-objects -v
+count: 1
+size: 4
+in-pack: 183
+packs: 1
+size-pack: 20
+prune-packable: 0
+garbage: 0
+size-garbage: 0
+$ git verify-pack -v .git/objects/pack/pack-f7586b1e1dd8a19bd945efd2153d20e17332b3e7.idx
+74c2c2e84139848d1a80fe90f4bab825d34adc35 commit 221 157 12
+88c9de0d33dfa01d7a3204794b43b15b4726fca3 commit 221 157 169
+b4b1469cdee1b893e7850ab19984e3dbd328b6c9 commit 221 159 326
+084138e62094f3089ce7283b480a70a6c2a2b9c9 commit 221 160 485
+b3957d516128b70348ab8e796ed1580a397f560d commit 221 158 645
+b0a7821e693915053a994928ea3df47a27c69bab commit 221 159 803
+396ae03557b35f2558c4fa2cf583d730422852ff commit 221 159 962
+582d936d5ced5df1b5d57ff8d5cbe7868d4e6f7a commit 221 159 1121
+7461c550fbe85fa44c20b4417fb09d17871e356d commit 221 159 1280
+4e62bdac1b6f21de30eed5c0b49a8e89f627761a commit 221 158 1439
+7ff2a5da5845826fab6c70649b5e45e1ea54407e commit 221 158 1597
+ea3a4e21f3b6d73bfe7f6efc88d68cc34ed4c9fd commit 221 159 1755
+fcca48739bd198221e01eb1db40fe5816d6c4386 commit 221 159 1914
+0ebcd19ccc69e672105bf2f3ac4cfaccf7704c34 commit 221 159 2073
+469fc8a7607bc11619a8fd4f7283fedd87362039 commit 221 159 2232
+9eaf918250612f183b1f2831b0bcd32781bdda90 commit 221 159 2391
+9524b506850782c7562854749089e4feb679bfb3 commit 221 158 2550
+700900abb7b0f169197e3f72b37a142d56bb123e commit 221 160 2708
+2527623ec3dfc5d81bccd8c622ebc7d78a02626c commit 221 159 2868
+5608d9be091f7e73c853ba58bc16efe2ffa7893a commit 221 159 3027
+12221921a3646d8b690f05a515ea9b83c30020f6 commit 221 158 3186
+9cbcc14131872a28121ffb7159a6539f94742eb7 commit 221 159 3344
+1e7d068338bab6ecda6c329d842133538db36aa2 commit 221 160 3503
+8f8229a6b54a3640803f3d1fd4ba3d225dfa4894 commit 221 159 3663
+3e349a41c92450f4738a2407c37d07b51bcc3fb3 commit 221 160 3822
+b7c91ffc128d87c302762daaba0d3ed2c763aa78 commit 221 159 3982
+881ea5a676625fe7c50d159c9317655540cd2b17 commit 221 157 4141
+b5bb686603826212bbf4d4aaba3717e700332711 commit 221 159 4298
+98cc420a1f1c937e038fa2c5d9bc2f88c1b498f1 commit 221 161 4457
+32059e6fd6185ad19b6c6f1cc83bdb3a7a92ddbb commit 221 158 4618
+f1bc9343c300ae3877cd141a8c172ea5e88550eb commit 221 159 4776
+a828e32cb6fc771b0e708a325657eed390c4d30c commit 221 159 4935
+28efeeda1491de5d3effb1c97e32c725b4ad618a commit 221 158 5094
+c3377f9cb8661675efb6316e466a27e889f0c28e commit 221 159 5252
+3878e32f94519b14a16dcdb77ea5d4da535d501f commit 221 159 5411
+8eaadc0d09ca11a7703f127b26797479153400d9 commit 221 158 5570
+2d16ee3bdbccccb2bdb135e76866d618a9cd2402 commit 221 159 5728
+6598b10b54fd427843e8a3891b65c35499f37733 commit 221 157 5887
+5a6dbe65facf0f5c092072d802d664e50bbf9bef commit 221 158 6044
+1efb6ddad284697219841d9d942433b59f52bc2c commit 221 159 6202
+3357b092c1940c452a4353b8878a686782ccdd6d commit 221 159 6361
+dee0452127839a4f864e1c837df53fabbfc2e61f commit 221 158 6520
+70a9a782a6941fd55756185068bb16b7e282a0c0 commit 221 158 6678
+0e2c3a5715bacf44f5c2624ba3af264f4c05046b commit 221 157 6836
+01a31f6e927756f5e82d24fb9f74634f9955f18e commit 221 157 6993
+36c196b0e79ea61be351a8cd9e5b40026131a4ab commit 221 158 7150
+a49786979fe1d786f2f3bed7851e217ce68d79b8 commit 221 157 7308
+3794c57f4275aa7767fafb22718818ec20fd72ac commit 221 156 7465
+c1b4a9da2bc469eb808117e68706b5429f0c1c0b commit 221 159 7621
+2803677d7c95b2758c7c11aa7a284060b046b2df commit 221 157 7780
+d09758522d060e7725602b0ced457b8834728084 commit 221 157 7937
+790ba607ac372c3c09450f821e56a3ffcd0b1158 commit 220 158 8094
+52e477a9ffff69a0edba5c18f207758f53c62f96 commit 220 158 8252
+e04d2b70c82b2ab5325fe147948a70cfea40d978 commit 220 157 8410
+75661aeaaccc450b3063f4c01efc224fed8418c9 commit 220 160 8567
+d0a89401afd7b75fe267fdce2ebf8d9a6e94ce26 commit 220 157 8727
+c62a66636291ac4262f7685930174ca4339ed6de commit 220 159 8884
+7a4746cc1ddf4899c9f0d6283146b613ba0311ec commit 220 158 9043
+934e34974dded847a5ec2c5f08012d4355db6f0c commit 220 159 9201
+3baf0a66825e4b9d7a19c593935f61bca6756560 commit 220 159 9360
+cd3e427ce567b742df96e4505b05a3d7fddc4c2a commit 172 131 9519
+76c3faf57fe62b0ffeb37fcb6f8702b4a605e38a blob   79 45 9650
+020015bfb1279a8b539a3bc934ec7a813648fb19 blob   88 48 9695
+b892db18e92a9303542d8b4edeb377b8351ed52b blob   88 48 9743
+7a0a08eeffd424555f6ca0e47e85f5aada574b33 blob   89 48 9791
+63c047e11b7d279727abc64d7a7b7e6d7f581170 blob   89 49 9839
+44bb414d82745d7fe7999252cd448d107cb8ee54 blob   79 45 9888
+3aaa0302922224de56331b16a514eb514d8d8309 blob   79 45 9933
+ce013625030ba8dba906f756967f9e9ca394464a blob   6 15 9978
+8ea30371a0187ad351cfdb23d8fc109d81503436 tree   243 219 9993
+b41db3f9de2320348f713f6bcc2c58a0a91311e1 tree   30 45 10212 1 8ea30371a0187ad351cfdb23d8fc109d81503436
+41e637e367c8f3e7ec9c2d08bc43fff6811010b4 blob   4 15 10257 1 63c047e11b7d279727abc64d7a7b7e6d7f581170
+c16193de3f47e7c920c00083c0f1f361e6349dec tree   30 44 10272 2 b41db3f9de2320348f713f6bcc2c58a0a91311e1
+62b056cad39ca166d5084b2e90e034c43bf4e8c8 blob   4 15 10316 1 7a0a08eeffd424555f6ca0e47e85f5aada574b33
+ed3ce5fd8e95f8465aa17b43cffd66dd49e848c9 tree   30 42 10331 3 c16193de3f47e7c920c00083c0f1f361e6349dec
+a610b9ab9b33436553bb0c5c096c6375680cff70 blob   4 15 10373 1 b892db18e92a9303542d8b4edeb377b8351ed52b
+e3f500d2ce22ca2a833ea900bf13b69b0509b469 tree   30 42 10388 4 ed3ce5fd8e95f8465aa17b43cffd66dd49e848c9
+e238253dc5153ccc3b48794b584ddd98e6c461be blob   4 15 10430 1 020015bfb1279a8b539a3bc934ec7a813648fb19
+566ae5d16cd778b52f7d043414b9af6a413a938b tree   38 50 10445 5 e3f500d2ce22ca2a833ea900bf13b69b0509b469
+a46cd8f5793db81dfa0dc954f296029d0a00e683 blob   4 15 10495 1 76c3faf57fe62b0ffeb37fcb6f8702b4a605e38a
+121b626dab9769a78caa07e3b6f7f74ff0aeb169 tree   60 74 10510 6 566ae5d16cd778b52f7d043414b9af6a413a938b
+da6fb480cfb62afdb4fa8c96dc7891fb082c69ce blob   4 15 10584 1 3aaa0302922224de56331b16a514eb514d8d8309
+bbcc34bf768e7a496ebe7b9e260a9c9ca2247ff0 tree   30 42 10599 7 121b626dab9769a78caa07e3b6f7f74ff0aeb169
+dd2aba9a826fc6558987664612e3647ef50659ad blob   4 15 10641 1 44bb414d82745d7fe7999252cd448d107cb8ee54
+e751bc2344f6d4e73079037ff250c6f1731f93f5 tree   30 42 10656 8 bbcc34bf768e7a496ebe7b9e260a9c9ca2247ff0
+85bf561e9394ca53c0a41daf582b7aaf34281bed blob   4 15 10698 1 63c047e11b7d279727abc64d7a7b7e6d7f581170
+e69400dc1166051e7140cda044ebd58acf7b7b60 tree   30 42 10713 9 e751bc2344f6d4e73079037ff250c6f1731f93f5
+dbb6b3af292532769f227cedf511e066da313549 blob   4 15 10755 1 7a0a08eeffd424555f6ca0e47e85f5aada574b33
+71c0b01e7d3c9832c7ad263282ffe65dd9fc89a9 tree   30 42 10770 10 e69400dc1166051e7140cda044ebd58acf7b7b60
+9d7a4998a5a5b4807b6a913e2eac3ee22e26a20c blob   4 15 10812 1 b892db18e92a9303542d8b4edeb377b8351ed52b
+111ad67ed9b3a455b2b3dae7401375b59c2c428f tree   30 42 10827 11 71c0b01e7d3c9832c7ad263282ffe65dd9fc89a9
+98523e298e9c895adb8108b054dde37ecaa16eb7 blob   4 15 10869 1 020015bfb1279a8b539a3bc934ec7a813648fb19
+51a815f0858cd77ba45206e58a22993ec45a595b tree   38 50 10884 12 111ad67ed9b3a455b2b3dae7401375b59c2c428f
+272dce4ccf234a980f911856c1adf05cb4494302 blob   4 15 10934 1 76c3faf57fe62b0ffeb37fcb6f8702b4a605e38a
+9dda1f7be82bc4ad7fad4d45b6b7d1ec63e2e3d3 tree   60 74 10949 13 51a815f0858cd77ba45206e58a22993ec45a595b
+10e7aad050320754d65e6e2e0ddafe5eadd72a2a blob   4 15 11023 1 3aaa0302922224de56331b16a514eb514d8d8309
+7ea4c723521625bf8f3956e1ecd2689aa329c003 tree   30 44 11038 14 9dda1f7be82bc4ad7fad4d45b6b7d1ec63e2e3d3
+62dbc5caa1e15da80f49d97222e3f8625f509d9f blob   4 15 11082 1 44bb414d82745d7fe7999252cd448d107cb8ee54
+3d85126d842a477035accec699b1a3ad4b05f285 tree   30 42 11097 15 7ea4c723521625bf8f3956e1ecd2689aa329c003
+6527f9264d67cace62875d4dafa46b122611c7d1 blob   4 15 11139 1 63c047e11b7d279727abc64d7a7b7e6d7f581170
+c37de61681449826d813e17ab2e44fb268b33641 tree   30 42 11154 16 3d85126d842a477035accec699b1a3ad4b05f285
+a39c779c1d43ca89fb3020bf5a34f73f6a132c1a blob   4 15 11196 1 7a0a08eeffd424555f6ca0e47e85f5aada574b33
+914f44dd074498ea1abfe3a6df4cbe3b46a247c1 tree   30 42 11211 17 c37de61681449826d813e17ab2e44fb268b33641
+43f86a84643bb69fb8f9ab0a662d9560e72fb307 blob   4 15 11253 1 b892db18e92a9303542d8b4edeb377b8351ed52b
+8ddeab925b43ded8794a2b94332bb6497f18e23b tree   30 44 11268 18 914f44dd074498ea1abfe3a6df4cbe3b46a247c1
+c6e3afc3f0b05f95c748768313872e83f28872af blob   4 15 11312 1 020015bfb1279a8b539a3bc934ec7a813648fb19
+ad786f1ab20e87260df6bdc246364076feee6dcf tree   38 52 11327 19 8ddeab925b43ded8794a2b94332bb6497f18e23b
+bc32239396eefdd570f919c9cb96f2039074681d blob   49 35 11379
+4299a0a8d09a02578df1ea7fa4a46a7cb86e0e07 tree   60 74 11414 20 ad786f1ab20e87260df6bdc246364076feee6dcf
+d18756de9f72a1624b06edf013fe45759f370221 blob   49 35 11488
+4cea219a04ccb67e2718cc45b65320f62890790c tree   30 42 11523 21 4299a0a8d09a02578df1ea7fa4a46a7cb86e0e07
+ce2212442c981c9d156264ac147d9c9e75a5e64c blob   49 35 11565
+c47e1ce3f6bf01a6027294af5ce522ce0f52ab44 tree   30 44 11600 22 4cea219a04ccb67e2718cc45b65320f62890790c
+985bc050fbf66fc4c777ede3610fdffe1addca70 blob   49 35 11644
+89936484e7f122fe4dc8340d3dc4fe2930cf8f19 tree   30 42 11679 23 c47e1ce3f6bf01a6027294af5ce522ce0f52ab44
+5aab154af58a1bfa18373fdb06d88eb573199946 blob   49 35 11721
+3ed857ef623e880bd6cc98c4375470b088d5d2b6 tree   30 42 11756 24 89936484e7f122fe4dc8340d3dc4fe2930cf8f19
+2398491a6f6a2233f3d164444430cda63edbd361 blob   48 35 11798
+13f61276540438fec22ce0a8342cc5eb31f97f2d tree   30 42 11833 25 3ed857ef623e880bd6cc98c4375470b088d5d2b6
+e9088adb53764b45d792329bf275ac575f00578c blob   48 34 11875
+3510486b09eb4d5ec373467586f2f139f814b2e7 tree   243 221 11909
+9f9fb54119abfec6574ab4e30ba2ee93951cda48 blob   39 31 12130
+fd5dd670102a1e83fb442d20e441517f84d79313 tree   60 75 12161 1 3510486b09eb4d5ec373467586f2f139f814b2e7
+6bee53691aab5d27d38d964be08969bb7c149fcb blob   39 31 12236
+bef3abf8d43b4c356d2639219d50c7b6d79f146e tree   30 42 12267 2 fd5dd670102a1e83fb442d20e441517f84d79313
+773ff311207edc9bedb260a7ead7178c3f624562 blob   39 31 12309
+48d24addf9612bc77a3faa487d67328b61987359 tree   30 44 12340 3 bef3abf8d43b4c356d2639219d50c7b6d79f146e
+baae5829c8cde95436de07309c64d641a0d70a39 blob   39 31 12384
+748a56219296dae2793c33588860435a5eae57f8 tree   30 44 12415 4 48d24addf9612bc77a3faa487d67328b61987359
+6add5ee1cc5593e32d97c906d430d6b274da5cde blob   39 31 12459
+e2a8bc0671c0f061e8068783238e68a8f11da7c9 tree   30 44 12490 5 748a56219296dae2793c33588860435a5eae57f8
+044f9201d4966dbc2dce52ddf058e0b6922d67b3 blob   38 31 12534
+296c640bc7a84960f3c7cdfc3aee7cf3833c5510 tree   30 42 12565 6 e2a8bc0671c0f061e8068783238e68a8f11da7c9
+293efd1e0dfb56760a63ebc6897e83c59cc6887e blob   38 31 12607
+a76bf8cb689bd76f69a20639dae102d07d46ecbb tree   38 50 12638 7 296c640bc7a84960f3c7cdfc3aee7cf3833c5510
+41325807ec05541d7a5f8bcaf66515ff782e943a blob   29 28 12688
+7268557c174cfb20e802ad6b5d805f8d65bd6570 tree   60 74 12716 8 a76bf8cb689bd76f69a20639dae102d07d46ecbb
+e7e931f51f535ba50c9f704ba4611efb558cad18 blob   29 28 12790
+9421172975d55766f9231f5e4fbd479a1ccc6e69 tree   30 42 12818 9 7268557c174cfb20e802ad6b5d805f8d65bd6570
+4c1ac0459bbdf30c9104090224af4f87c5792d06 blob   29 27 12860
+6c58f66f9243b8a6ddb36bbbf9a3d1836be4128d tree   30 42 12887 10 9421172975d55766f9231f5e4fbd479a1ccc6e69
+ae7c620e3b4d007c65fff54b6c6c602ecf877307 blob   29 27 12929
+d5404016c170d4e3688facb63aeb5439699dd220 tree   30 42 12956 11 6c58f66f9243b8a6ddb36bbbf9a3d1836be4128d
+3e6b2650b7f772b59aac7c8bc829ffcf880d0bd4 blob   29 27 12998
+20dbfee9aa3662299a59e79a57b1a79445fb70fe tree   30 42 13025 12 d5404016c170d4e3688facb63aeb5439699dd220
+aba125b0084b1fe3dd5c285a82a7a525790bc910 blob   28 27 13067
+fba32c737b97b9ac595e0fd14989e237d05903c5 tree   30 44 13094 13 20dbfee9aa3662299a59e79a57b1a79445fb70fe
+92e0e1dccafea98f4de0f6efd1401085f819a50b blob   28 27 13138
+d3514ce1d5e216e8484601a5d2a8ddfa03d06554 tree   38 50 13165 14 fba32c737b97b9ac595e0fd14989e237d05903c5
+82afd57114a4cd8b53d8a251d2a51e1134479da7 blob   19 24 13215
+ee52a57533c0dc8f8aa9258f61072bce26436727 tree   60 74 13239 15 d3514ce1d5e216e8484601a5d2a8ddfa03d06554
+289a7a869fe74e81f39ee9ed4b2fa06d9d0b32b4 blob   19 24 13313
+b1e2b5fa7e91c37e978b0f2f7f4caae9713b4949 tree   30 44 13337 16 ee52a57533c0dc8f8aa9258f61072bce26436727
+efc0bcc2d252ab25c5b59fa4acea819de5288f39 blob   19 24 13381
+dc7ddfc1c3aa5814772885f8ae4ff7462b65a756 tree   30 44 13405 17 b1e2b5fa7e91c37e978b0f2f7f4caae9713b4949
+d9c1e7ded6702e5dbd9a4ac6fa08bea45fc8dfa4 blob   19 24 13449
+317b83f6a58bc954f7417bcb84707cfbbbc23abc tree   30 42 13473 18 dc7ddfc1c3aa5814772885f8ae4ff7462b65a756
+d47ab59fa193167b445267d547cf0bc3319b6c25 blob   19 24 13515
+2cf8d739a67db8c6ae277f20bd27b2c7ffb875ca tree   30 44 13539 19 317b83f6a58bc954f7417bcb84707cfbbbc23abc
+6322afb1fcf52cc9e27341201fe54a0e09f1e5bc blob   18 23 13583
+fea216d712120b3ab116d7710e81a9c6b8dac3c3 tree   30 42 13606 20 2cf8d739a67db8c6ae277f20bd27b2c7ffb875ca
+87461b9cc5a653515ad4963b60f42c000914147c blob   18 23 13648
+8546e7017d130402d4b20c1380570781b790b041 tree   38 50 13671 21 fea216d712120b3ab116d7710e81a9c6b8dac3c3
+15bfea7afbc865b74302eab5c788e7427a179d52 blob   9 18 13721
+17923808c288be7957c239af3e96eff3a689e164 tree   243 222 13739
+1e361edba3e0c77ccb0927d68154cf2e7387e982 blob   9 18 13961
+351590711b6d14e0e43005db8213cd712b839912 tree   30 43 13979 1 17923808c288be7957c239af3e96eff3a689e164
+8f226236df5d0ccc381f3d9a7d902277df77b33a blob   9 18 14022
+0d6c7d3ca862ecd33d5be3d79a3f2df0d3987dce tree   30 42 14040 2 351590711b6d14e0e43005db8213cd712b839912
+054d24eb1cf20f05453c0360eab615cac8707747 blob   9 18 14082
+c735c06ed3b14185daf92d270d021d3349308abb tree   30 42 14100 3 0d6c7d3ca862ecd33d5be3d79a3f2df0d3987dce
+873f6ad37624e8d01e98ea4195ba1e84d3589c83 blob   9 18 14142
+cb74878e4ec6501cff0462442d264faea260b597 tree   30 42 14160 4 c735c06ed3b14185daf92d270d021d3349308abb
+89743935430816863bd326f06c15e9979df93a6f blob   9 18 14202
+76a78e33da9027eecd2243fb517db246465e4e57 tree   30 44 14220 5 cb74878e4ec6501cff0462442d264faea260b597
+92508ea956e4416f2eb2994e2dda03dcdbeb9ed4 blob   9 18 14264
+bc4e353c3d37f4eb700c1ace63bd6bcb74043084 tree   7 17 14282 6 76a78e33da9027eecd2243fb517db246465e4e57
+0396598a5655f266e1424ab40cde1a860626e0a9 tree   9 19 14299 7 bc4e353c3d37f4eb700c1ace63bd6bcb74043084
+ee9a88285747338138060a989770ad896c2d59f1 tree   9 19 14318 7 bc4e353c3d37f4eb700c1ace63bd6bcb74043084
+0d398732bd2d046ba50b465adf546832fcac7dfa tree   8 18 14337 7 bc4e353c3d37f4eb700c1ace63bd6bcb74043084
+778350d45a8d3c6868eb7c7d9e9a002f6d6b9081 tree   7 17 14355 8 0d398732bd2d046ba50b465adf546832fcac7dfa
+f4de07aafbdb808e8c9bfe518c800cd4283efa64 tree   63 71 14372
+b4d01e9b0c4a9356736dfddf8830ba9a54f5271c tree   33 44 14443
+non delta: 109 objects
+chain length = 1: 21 objects
+chain length = 2: 3 objects
+chain length = 3: 3 objects
+chain length = 4: 3 objects
+chain length = 5: 3 objects
+chain length = 6: 3 objects
+chain length = 7: 5 objects
+chain length = 8: 3 objects
+chain length = 9: 2 objects
+chain length = 10: 2 objects
+chain length = 11: 2 objects
+chain length = 12: 2 objects
+chain length = 13: 2 objects
+chain length = 14: 2 objects
+chain length = 15: 2 objects
+chain length = 16: 2 objects
+chain length = 17: 2 objects
+chain length = 18: 2 objects
+chain length = 19: 2 objects
+chain length = 20: 2 objects
+chain length = 21: 2 objects
+chain length = 22: 1 object
+chain length = 23: 1 object
+chain length = 24: 1 object
+chain length = 25: 1 object
+.git/objects/pack/pack-f7586b1e1dd8a19bd945efd2153d20e17332b3e7.pack: ok
+$ git fsck --full
+dangling blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+$ git gc --quiet
+$ git prune
+$ git fsck
+dangling blob e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+$ git commit-graph write --reachable
+$ git commit-graph verify
+$ git multi-pack-index write
+$ git multi-pack-index verify
+$ git log -SCommit 30 --oneline
+f1bc934 Commit 30
+$ git log -GCommit 3[0-3]$ --oneline
+b5bb686 Commit 33
+98cc420 Commit 32
+32059e6 Commit 31
+f1bc934 Commit 30
+$ git log --grep=Commit 5 --format=%s
+Commit 59
+Commit 58
+Commit 57
+Commit 56
+Commit 55
+Commit 54
+Commit 53
+Commit 52
+Commit 51
+Commit 50
+Commit 5
+$ git log --since=2005-04-07T22:30:00 --until=2005-04-07T22:40:00 --format=%cI %s
+2005-04-07T15:39:13-07:00 Commit 26
+2005-04-07T15:38:13-07:00 Commit 25
+2005-04-07T15:37:13-07:00 Commit 24
+2005-04-07T15:36:13-07:00 Commit 23
+2005-04-07T15:35:13-07:00 Commit 22
+2005-04-07T15:34:13-07:00 Commit 21
+2005-04-07T15:33:13-07:00 Commit 20
+2005-04-07T15:32:13-07:00 Commit 19
+2005-04-07T15:31:13-07:00 Commit 18
+2005-04-07T15:30:13-07:00 Commit 17
+$ git log --author=Nobody
+$ git log --stat -2
+commit 74c2c2e84139848d1a80fe90f4bab825d34adc35
+Author: A U Thor <author@example.com>
+Date:   Thu Apr 7 16:13:13 2005 -0700
+
+    Commit 60
+
+ f4 | 1 +
+ 1 file changed, 1 insertion(+)
+
+commit 88c9de0d33dfa01d7a3204794b43b15b4726fca3
+Author: A U Thor <author@example.com>
+Date:   Thu Apr 7 16:12:13 2005 -0700
+
+    Commit 59
+
+ f3 | 1 +
+ 1 file changed, 1 insertion(+)
+$ git log --name-status -2 --format=
+M	f4
+M	f3
+$ git log --raw -2 --abbrev=40
+commit 74c2c2e84139848d1a80fe90f4bab825d34adc35
+Author: A U Thor <author@example.com>
+Date:   Thu Apr 7 16:13:13 2005 -0700
+
+    Commit 60
+
+:100644 100644 41e637e367c8f3e7ec9c2d08bc43fff6811010b4 63c047e11b7d279727abc64d7a7b7e6d7f581170 M	f4
+
+commit 88c9de0d33dfa01d7a3204794b43b15b4726fca3
+Author: A U Thor <author@example.com>
+Date:   Thu Apr 7 16:12:13 2005 -0700
+
+    Commit 59
+
+:100644 100644 62b056cad39ca166d5084b2e90e034c43bf4e8c8 7a0a08eeffd424555f6ca0e47e85f5aada574b33 M	f3
+$ git log -L1,2:f3 -1
+commit d09758522d060e7725602b0ced457b8834728084
+Author: A U Thor <author@example.com>
+Date:   Thu Apr 7 15:23:13 2005 -0700
+
+    Commit 10
+
+diff --git a/f3 b/f3
+index 873f6ad..d47ab59 100644
+--- a/f3
++++ b/f3
+@@ -1,1 +1,2 @@
+ Commit 3
++Commit 10
+$ git log --format=%H|%T|%P|%an|%ae|%ad|%at|%D|%B --date=iso -2
+74c2c2e84139848d1a80fe90f4bab825d34adc35|8ea30371a0187ad351cfdb23d8fc109d81503436|88c9de0d33dfa01d7a3204794b43b15b4726fca3|A U Thor|author@example.com|2005-04-07 16:13:13 -0700|1112915593|HEAD -> main|Commit 60
+
+88c9de0d33dfa01d7a3204794b43b15b4726fca3|b41db3f9de2320348f713f6bcc2c58a0a91311e1|b4b1469cdee1b893e7850ab19984e3dbd328b6c9|A U Thor|author@example.com|2005-04-07 16:12:13 -0700|1112915533||Commit 59
+
+$ git log --date=format:%Y week %V --format=%ad -1
+2005 week 14
+$ git log --date=relative --format=%s -1
+Commit 60
+$ git rev-list --objects HEAD~2..HEAD
+74c2c2e84139848d1a80fe90f4bab825d34adc35
+88c9de0d33dfa01d7a3204794b43b15b4726fca3
+8ea30371a0187ad351cfdb23d8fc109d81503436 
+7a0a08eeffd424555f6ca0e47e85f5aada574b33 f3
+63c047e11b7d279727abc64d7a7b7e6d7f581170 f4
+b41db3f9de2320348f713f6bcc2c58a0a91311e1 
+$ git diff-tree -r --name-status HEAD~3 HEAD
+M	f2
+M	f3
+M	f4
+$ git diff-tree --root --stat HEAD
+74c2c2e84139848d1a80fe90f4bab825d34adc35
+ f4 | 1 +
+ 1 file changed, 1 insertion(+)
+$ git diff --dirstat HEAD~3
+$ git diff --name-only HEAD~10
+f0
+f1
+f2
+f3
+f4
+f5
+f6
+$ git blame -L1,3 f1
+3baf0a6 (A U Thor 2005-04-07 15:14:13 -0700 1) Commit 1
+52e477a (A U Thor 2005-04-07 15:21:13 -0700 2) Commit 8
+36c196b (A U Thor 2005-04-07 15:28:13 -0700 3) Commit 15
+$ git blame --porcelain -L1,1 f1
+3baf0a66825e4b9d7a19c593935f61bca6756560 1 1 1
+author A U Thor
+author-mail <author@example.com>
+author-time 1112912053
+author-tz -0700
+committer C O Mitter
+committer-mail <committer@example.com>
+committer-time 1112912053
+committer-tz -0700
+summary Commit 1
+filename f1
+	Commit 1
+$ git grep -n Commit 1[0-2]
+f3:2:Commit 10
+f4:2:Commit 11
+f5:2:Commit 12
+$ git grep -c Commit
+f0:8
+f1:9
+f2:9
+f3:9
+f4:9
+f5:8
+f6:8
+$ git grep -l --cached Commit 7 HEAD~50 -- f0
+fatal: both --cached and trees are given
+=> 128
+$ git grep -h -P Commit (?=4\d) f1
+Commit 43
+$ git ls-files -s -m -d -o
+100644 76c3faf57fe62b0ffeb37fcb6f8702b4a605e38a 0	f0
+100644 020015bfb1279a8b539a3bc934ec7a813648fb19 0	f1
+100644 b892db18e92a9303542d8b4edeb377b8351ed52b 0	f2
+100644 7a0a08eeffd424555f6ca0e47e85f5aada574b33 0	f3
+100644 63c047e11b7d279727abc64d7a7b7e6d7f581170 0	f4
+100644 44bb414d82745d7fe7999252cd448d107cb8ee54 0	f5
+100644 3aaa0302922224de56331b16a514eb514d8d8309 0	f6
+100644 ce013625030ba8dba906f756967f9e9ca394464a 0	hello
+$ git ls-files --eol
+i/lf    w/lf    attr/                 	f0
+i/lf    w/lf    attr/                 	f1
+i/lf    w/lf    attr/                 	f2
+i/lf    w/lf    attr/                 	f3
+i/lf    w/lf    attr/                 	f4
+i/lf    w/lf    attr/                 	f5
+i/lf    w/lf    attr/                 	f6
+i/lf    w/lf    attr/                 	hello
+$ git read-tree -m HEAD~5 HEAD
+$ git checkout-index -a -f
+$ git update-index --refresh
+$ git update-index --cacheinfo 100755,ce013625030ba8dba906f756967f9e9ca394464a,run
+error: run: cannot add to the index - missing --add option?
+fatal: git update-index: --cacheinfo cannot add run
+=> 128
+$ git diff-index --cached HEAD
+$ git diff-files
+$ git ls-tree HEAD
+100644 blob 76c3faf57fe62b0ffeb37fcb6f8702b4a605e38a	f0
+100644 blob 020015bfb1279a8b539a3bc934ec7a813648fb19	f1
+100644 blob b892db18e92a9303542d8b4edeb377b8351ed52b	f2
+100644 blob 7a0a08eeffd424555f6ca0e47e85f5aada574b33	f3
+100644 blob 63c047e11b7d279727abc64d7a7b7e6d7f581170	f4
+100644 blob 44bb414d82745d7fe7999252cd448d107cb8ee54	f5
+100644 blob 3aaa0302922224de56331b16a514eb514d8d8309	f6
+100644 blob ce013625030ba8dba906f756967f9e9ca394464a	hello
+$ git ls-tree -l --name-only HEAD f1 hello
+error: options '--name-only' and '-l' cannot be used together
+=> 129
+$ git merge-tree HEAD~5 HEAD~1
+b41db3f9de2320348f713f6bcc2c58a0a91311e1
+$ git merge-file -p f1 f2 f3
+<<<<<<< f1
+Commit 1
+Commit 8
+Commit 15
+Commit 22
+Commit 29
+Commit 36
+Commit 43
+Commit 50
+Commit 57
+=======
+Commit 3
+Commit 10
+Commit 17
+Commit 24
+Commit 31
+Commit 38
+Commit 45
+Commit 52
+Commit 59
+>>>>>>> f3
+=> 1
+$ git var GIT_AUTHOR_IDENT
+A U Thor <author@example.com> 1112915593 -0700
+$ git check-ref-format --branch @{-1}
+fatal: '@{-1}' is not a valid branch name
+=> 128
+$ git check-ref-format refs/heads/..bad
+=> 1
+$ git stripspace -s
+text
+$ git column --mode=column --width=60
+$ git patch-id
+18572999429028d0a7f0910398a57df8d26ff244 74c2c2e84139848d1a80fe90f4bab825d34adc35
+$ git interpret-trailers --trailer Signed-off-by: Me <me@example.com> /dev/null
+
+Signed-off-by: Me <me@example.com>
+$ git hash-object -t tree /dev/null
+4b825dc642cb6eb9a060e54bf8d69288fbee4904
+$ git replace HEAD~1 HEAD~2
+$ git log --oneline -3
+74c2c2e Commit 60
+88c9de0 Commit 58
+084138e Commit 57
+$ git replace -d 88c9de0d33dfa01d7a3204794b43b15b4726fca3
+Deleted replace ref '88c9de0d33dfa01d7a3204794b43b15b4726fca3'
+$ git notes add -m A note HEAD
+$ git log -1 --format=%s%n%N
+Commit 60
+A note
+
+$ git notes show
+A note
+$ git rev-parse --verify HEAD^{commit} --quiet
+74c2c2e84139848d1a80fe90f4bab825d34adc35
+$ git rev-parse HEAD^2
+HEAD^2
+fatal: ambiguous argument 'HEAD^2': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+=> 128
+$ git rev-parse --git-path hooks
+.git/hooks
+$ git rev-parse --show-object-format
+sha1
+$ git show-index
+12 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 (6e760029)
+$ git unpack-file HEAD:hello
+.merge_file_RANDOM
+$ git for-each-repo --config=x status
+error: key does not contain a section: x
+fatal: got bad config --config=x
+
+usage: git for-each-repo --config=<config> [--] <arguments>
+
+    --[no-]config <config>
+                          config key storing a list of repository paths
+    --[no-]keep-going     keep going even if command fails in a repository
+
+=> 129
+$ git fast-export --all
+blob
+mark :1
+data 7
+A note
+
+reset refs/notes/commits
+commit refs/notes/commits
+mark :2
+author A U Thor <author@example.com> 1112915593 -0700
+committer C O Mitter <committer@example.com> 1112915593 -0700
+data 31
+Notes added by 'git notes add'
+M 100644 :1 74c2c2e84139848d1a80fe90f4bab825d34adc35
+
+blob
+mark :3
+data 6
+hello
+
+reset refs/heads/main
+commit refs/heads/main
+mark :4
+author A U Thor <author@example.com> 1112911993 -0700
+committer C O Mitter <committer@example.com> 1112911993 -0700
+data 9
+plumbing
+M 100644 :3 hello
+
+blob
+mark :5
+data 9
+Commit 1
+
+commit refs/heads/main
+mark :6
+author A U Thor <author@example.com> 1112912053 -0700
+committer C O Mitter <committer@example.com> 1112912053 -0700
+data 9
+Commit 1
+from :4
+M 100644 :5 f1
+
+blob
+mark :7
+data 9
+Commit 2
+
+commit refs/heads/main
+mark :8
+author A U Thor <author@example.com> 1112912113 -0700
+committer C O Mitter <committer@example.com> 1112912113 -0700
+data 9
+Commit 2
+from :6
+M 100644 :7 f2
+
+blob
+mark :9
+data 9
+Commit 3
+
+commit refs/heads/main
+mark :10
+author A U Thor <author@example.com> 1112912173 -0700
+committer C O Mitter <committer@example.com> 1112912173 -0700
+data 9
+Commit 3
+from :8
+M 100644 :9 f3
+
+blob
+mark :11
+data 9
+Commit 4
+
+commit refs/heads/main
+mark :12
+author A U Thor <author@example.com> 1112912233 -0700
+committer C O Mitter <committer@example.com> 1112912233 -0700
+data 9
+Commit 4
+from :10
+M 100644 :11 f4
+
+blob
+mark :13
+data 9
+Commit 5
+
+commit refs/heads/main
+mark :14
+author A U Thor <author@example.com> 1112912293 -0700
+committer C O Mitter <committer@example.com> 1112912293 -0700
+data 9
+Commit 5
+from :12
+M 100644 :13 f5
+
+blob
+mark :15
+data 9
+Commit 6
+
+commit refs/heads/main
+mark :16
+author A U Thor <author@example.com> 1112912353 -0700
+committer C O Mitter <committer@example.com> 1112912353 -0700
+data 9
+Commit 6
+from :14
+M 100644 :15 f6
+
+blob
+mark :17
+data 9
+Commit 7
+
+commit refs/heads/main
+mark :18
+author A U Thor <author@example.com> 1112912413 -0700
+committer C O Mitter <committer@example.com> 1112912413 -0700
+data 9
+Commit 7
+from :16
+M 100644 :17 f0
+
+blob
+mark :19
+data 18
+Commit 1
+Commit 8
+
+commit refs/heads/main
+mark :20
+author A U Thor <author@example.com> 1112912473 -0700
+committer C O Mitter <committer@example.com> 1112912473 -0700
+data 9
+Commit 8
+from :18
+M 100644 :19 f1
+
+blob
+mark :21
+data 18
+Commit 2
+Commit 9
+
+commit refs/heads/main
+mark :22
+author A U Thor <author@example.com> 1112912533 -0700
+committer C O Mitter <committer@example.com> 1112912533 -0700
+data 9
+Commit 9
+from :20
+M 100644 :21 f2
+
+blob
+mark :23
+data 19
+Commit 3
+Commit 10
+
+commit refs/heads/main
+mark :24
+author A U Thor <author@example.com> 1112912593 -0700
+committer C O Mitter <committer@example.com> 1112912593 -0700
+data 10
+Commit 10
+from :22
+M 100644 :23 f3
+
+blob
+mark :25
+data 19
+Commit 4
+Commit 11
+
+commit refs/heads/main
+mark :26
+author A U Thor <author@example.com> 1112912653 -0700
+committer C O Mitter <committer@example.com> 1112912653 -0700
+data 10
+Commit 11
+from :24
+M 100644 :25 f4
+
+blob
+mark :27
+data 19
+Commit 5
+Commit 12
+
+commit refs/heads/main
+mark :28
+author A U Thor <author@example.com> 1112912713 -0700
+committer C O Mitter <committer@example.com> 1112912713 -0700
+data 10
+Commit 12
+from :26
+M 100644 :27 f5
+
+blob
+mark :29
+data 19
+Commit 6
+Commit 13
+
+commit refs/heads/main
+mark :30
+author A U Thor <author@example.com> 1112912773 -0700
+committer C O Mitter <committer@example.com> 1112912773 -0700
+data 10
+Commit 13
+from :28
+M 100644 :29 f6
+
+blob
+mark :31
+data 19
+Commit 7
+Commit 14
+
+commit refs/heads/main
+mark :32
+author A U Thor <author@example.com> 1112912833 -0700
+committer C O Mitter <committer@example.com> 1112912833 -0700
+data 10
+Commit 14
+from :30
+M 100644 :31 f0
+
+blob
+mark :33
+data 28
+Commit 1
+Commit 8
+Commit 15
+
+commit refs/heads/main
+mark :34
+author A U Thor <author@example.com> 1112912893 -0700
+committer C O Mitter <committer@example.com> 1112912893 -0700
+data 10
+Commit 15
+from :32
+M 100644 :33 f1
+
+blob
+mark :35
+data 28
+Commit 2
+Commit 9
+Commit 16
+
+commit refs/heads/main
+mark :36
+author A U Thor <author@example.com> 1112912953 -0700
+committer C O Mitter <committer@example.com> 1112912953 -0700
+data 10
+Commit 16
+from :34
+M 100644 :35 f2
+
+blob
+mark :37
+data 29
+Commit 3
+Commit 10
+Commit 17
+
+commit refs/heads/main
+mark :38
+author A U Thor <author@example.com> 1112913013 -0700
+committer C O Mitter <committer@example.com> 1112913013 -0700
+data 10
+Commit 17
+from :36
+M 100644 :37 f3
+
+blob
+mark :39
+data 29
+Commit 4
+Commit 11
+Commit 18
+
+commit refs/heads/main
+mark :40
+author A U Thor <author@example.com> 1112913073 -0700
+committer C O Mitter <committer@example.com> 1112913073 -0700
+data 10
+Commit 18
+from :38
+M 100644 :39 f4
+
+blob
+mark :41
+data 29
+Commit 5
+Commit 12
+Commit 19
+
+commit refs/heads/main
+mark :42
+author A U Thor <author@example.com> 1112913133 -0700
+committer C O Mitter <committer@example.com> 1112913133 -0700
+data 10
+Commit 19
+from :40
+M 100644 :41 f5
+
+blob
+mark :43
+data 29
+Commit 6
+Commit 13
+Commit 20
+
+commit refs/heads/main
+mark :44
+author A U Thor <author@example.com> 1112913193 -0700
+committer C O Mitter <committer@example.com> 1112913193 -0700
+data 10
+Commit 20
+from :42
+M 100644 :43 f6
+
+blob
+mark :45
+data 29
+Commit 7
+Commit 14
+Commit 21
+
+commit refs/heads/main
+mark :46
+author A U Thor <author@example.com> 1112913253 -0700
+committer C O Mitter <committer@example.com> 1112913253 -0700
+data 10
+Commit 21
+from :44
+M 100644 :45 f0
+
+blob
+mark :47
+data 38
+Commit 1
+Commit 8
+Commit 15
+Commit 22
+
+commit refs/heads/main
+mark :48
+author A U Thor <author@example.com> 1112913313 -0700
+committer C O Mitter <committer@example.com> 1112913313 -0700
+data 10
+Commit 22
+from :46
+M 100644 :47 f1
+
+blob
+mark :49
+data 38
+Commit 2
+Commit 9
+Commit 16
+Commit 23
+
+commit refs/heads/main
+mark :50
+author A U Thor <author@example.com> 1112913373 -0700
+committer C O Mitter <committer@example.com> 1112913373 -0700
+data 10
+Commit 23
+from :48
+M 100644 :49 f2
+
+blob
+mark :51
+data 39
+Commit 3
+Commit 10
+Commit 17
+Commit 24
+
+commit refs/heads/main
+mark :52
+author A U Thor <author@example.com> 1112913433 -0700
+committer C O Mitter <committer@example.com> 1112913433 -0700
+data 10
+Commit 24
+from :50
+M 100644 :51 f3
+
+blob
+mark :53
+data 39
+Commit 4
+Commit 11
+Commit 18
+Commit 25
+
+commit refs/heads/main
+mark :54
+author A U Thor <author@example.com> 1112913493 -0700
+committer C O Mitter <committer@example.com> 1112913493 -0700
+data 10
+Commit 25
+from :52
+M 100644 :53 f4
+
+blob
+mark :55
+data 39
+Commit 5
+Commit 12
+Commit 19
+Commit 26
+
+commit refs/heads/main
+mark :56
+author A U Thor <author@example.com> 1112913553 -0700
+committer C O Mitter <committer@example.com> 1112913553 -0700
+data 10
+Commit 26
+from :54
+M 100644 :55 f5
+
+blob
+mark :57
+data 39
+Commit 6
+Commit 13
+Commit 20
+Commit 27
+
+commit refs/heads/main
+mark :58
+author A U Thor <author@example.com> 1112913613 -0700
+committer C O Mitter <committer@example.com> 1112913613 -0700
+data 10
+Commit 27
+from :56
+M 100644 :57 f6
+
+blob
+mark :59
+data 39
+Commit 7
+Commit 14
+Commit 21
+Commit 28
+
+commit refs/heads/main
+mark :60
+author A U Thor <author@example.com> 1112913673 -0700
+committer C O Mitter <committer@example.com> 1112913673 -0700
+data 10
+Commit 28
+from :58
+M 100644 :59 f0
+
+blob
+mark :61
+data 48
+Commit 1
+Commit 8
+Commit 15
+Commit 22
+Commit 29
+
+commit refs/heads/main
+mark :62
+author A U Thor <author@example.com> 1112913733 -0700
+committer C O Mitter <committer@example.com> 1112913733 -0700
+data 10
+Commit 29
+from :60
+M 100644 :61 f1
+
+blob
+mark :63
+data 48
+Commit 2
+Commit 9
+Commit 16
+Commit 23
+Commit 30
+
+commit refs/heads/main
+mark :64
+author A U Thor <author@example.com> 1112913793 -0700
+committer C O Mitter <committer@example.com> 1112913793 -0700
+data 10
+Commit 30
+from :62
+M 100644 :63 f2
+
+blob
+mark :65
+data 49
+Commit 3
+Commit 10
+Commit 17
+Commit 24
+Commit 31
+
+commit refs/heads/main
+mark :66
+author A U Thor <author@example.com> 1112913853 -0700
+committer C O Mitter <committer@example.com> 1112913853 -0700
+data 10
+Commit 31
+from :64
+M 100644 :65 f3
+
+blob
+mark :67
+data 49
+Commit 4
+Commit 11
+Commit 18
+Commit 25
+Commit 32
+
+commit refs/heads/main
+mark :68
+author A U Thor <author@example.com> 1112913913 -0700
+committer C O Mitter <committer@example.com> 1112913913 -0700
+data 10
+Commit 32
+from :66
+M 100644 :67 f4
+
+blob
+mark :69
+data 49
+Commit 5
+Commit 12
+Commit 19
+Commit 26
+Commit 33
+
+commit refs/heads/main
+mark :70
+author A U Thor <author@example.com> 1112913973 -0700
+committer C O Mitter <committer@example.com> 1112913973 -0700
+data 10
+Commit 33
+from :68
+M 100644 :69 f5
+
+blob
+mark :71
+data 49
+Commit 6
+Commit 13
+Commit 20
+Commit 27
+Commit 34
+
+commit refs/heads/main
+mark :72
+author A U Thor <author@example.com> 1112914033 -0700
+committer C O Mitter <committer@example.com> 1112914033 -0700
+data 10
+Commit 34
+from :70
+M 100644 :71 f6
+
+blob
+mark :73
+data 49
+Commit 7
+Commit 14
+Commit 21
+Commit 28
+Commit 35
+
+commit refs/heads/main
+mark :74
+author A U Thor <author@example.com> 1112914093 -0700
+committer C O Mitter <committer@example.com> 1112914093 -0700
+data 10
+Commit 35
+from :72
+M 100644 :73 f0
+
+blob
+mark :75
+data 58
+Commit 1
+Commit 8
+Commit 15
+Commit 22
+Commit 29
+Commit 36
+
+commit refs/heads/main
+mark :76
+author A U Thor <author@example.com> 1112914153 -0700
+committer C O Mitter <committer@example.com> 1112914153 -0700
+data 10
+Commit 36
+from :74
+M 100644 :75 f1
+
+blob
+mark :77
+data 58
+Commit 2
+Commit 9
+Commit 16
+Commit 23
+Commit 30
+Commit 37
+
+commit refs/heads/main
+mark :78
+author A U Thor <author@example.com> 1112914213 -0700
+committer C O Mitter <committer@example.com> 1112914213 -0700
+data 10
+Commit 37
+from :76
+M 100644 :77 f2
+
+blob
+mark :79
+data 59
+Commit 3
+Commit 10
+Commit 17
+Commit 24
+Commit 31
+Commit 38
+
+commit refs/heads/main
+mark :80
+author A U Thor <author@example.com> 1112914273 -0700
+committer C O Mitter <committer@example.com> 1112914273 -0700
+data 10
+Commit 38
+from :78
+M 100644 :79 f3
+
+blob
+mark :81
+data 59
+Commit 4
+Commit 11
+Commit 18
+Commit 25
+Commit 32
+Commit 39
+
+commit refs/heads/main
+mark :82
+author A U Thor <author@example.com> 1112914333 -0700
+committer C O Mitter <committer@example.com> 1112914333 -0700
+data 10
+Commit 39
+from :80
+M 100644 :81 f4
+
+blob
+mark :83
+data 59
+Commit 5
+Commit 12
+Commit 19
+Commit 26
+Commit 33
+Commit 40
+
+commit refs/heads/main
+mark :84
+author A U Thor <author@example.com> 1112914393 -0700
+committer C O Mitter <committer@example.com> 1112914393 -0700
+data 10
+Commit 40
+from :82
+M 100644 :83 f5
+
+blob
+mark :85
+data 59
+Commit 6
+Commit 13
+Commit 20
+Commit 27
+Commit 34
+Commit 41
+
+commit refs/heads/main
+mark :86
+author A U Thor <author@example.com> 1112914453 -0700
+committer C O Mitter <committer@example.com> 1112914453 -0700
+data 10
+Commit 41
+from :84
+M 100644 :85 f6
+
+blob
+mark :87
+data 59
+Commit 7
+Commit 14
+Commit 21
+Commit 28
+Commit 35
+Commit 42
+
+commit refs/heads/main
+mark :88
+author A U Thor <author@example.com> 1112914513 -0700
+committer C O Mitter <committer@example.com> 1112914513 -0700
+data 10
+Commit 42
+from :86
+M 100644 :87 f0
+
+blob
+mark :89
+data 68
+Commit 1
+Commit 8
+Commit 15
+Commit 22
+Commit 29
+Commit 36
+Commit 43
+
+commit refs/heads/main
+mark :90
+author A U Thor <author@example.com> 1112914573 -0700
+committer C O Mitter <committer@example.com> 1112914573 -0700
+data 10
+Commit 43
+from :88
+M 100644 :89 f1
+
+blob
+mark :91
+data 68
+Commit 2
+Commit 9
+Commit 16
+Commit 23
+Commit 30
+Commit 37
+Commit 44
+
+commit refs/heads/main
+mark :92
+author A U Thor <author@example.com> 1112914633 -0700
+committer C O Mitter <committer@example.com> 1112914633 -0700
+data 10
+Commit 44
+from :90
+M 100644 :91 f2
+
+blob
+mark :93
+data 69
+Commit 3
+Commit 10
+Commit 17
+Commit 24
+Commit 31
+Commit 38
+Commit 45
+
+commit refs/heads/main
+mark :94
+author A U Thor <author@example.com> 1112914693 -0700
+committer C O Mitter <committer@example.com> 1112914693 -0700
+data 10
+Commit 45
+from :92
+M 100644 :93 f3
+
+blob
+mark :95
+data 69
+Commit 4
+Commit 11
+Commit 18
+Commit 25
+Commit 32
+Commit 39
+Commit 46
+
+commit refs/heads/main
+mark :96
+author A U Thor <author@example.com> 1112914753 -0700
+committer C O Mitter <committer@example.com> 1112914753 -0700
+data 10
+Commit 46
+from :94
+M 100644 :95 f4
+
+blob
+mark :97
+data 69
+Commit 5
+Commit 12
+Commit 19
+Commit 26
+Commit 33
+Commit 40
+Commit 47
+
+commit refs/heads/main
+mark :98
+author A U Thor <author@example.com> 1112914813 -0700
+committer C O Mitter <committer@example.com> 1112914813 -0700
+data 10
+Commit 47
+from :96
+M 100644 :97 f5
+
+blob
+mark :99
+data 69
+Commit 6
+Commit 13
+Commit 20
+Commit 27
+Commit 34
+Commit 41
+Commit 48
+
+commit refs/heads/main
+mark :100
+author A U Thor <author@example.com> 1112914873 -0700
+committer C O Mitter <committer@example.com> 1112914873 -0700
+data 10
+Commit 48
+from :98
+M 100644 :99 f6
+
+blob
+mark :101
+data 69
+Commit 7
+Commit 14
+Commit 21
+Commit 28
+Commit 35
+Commit 42
+Commit 49
+
+commit refs/heads/main
+mark :102
+author A U Thor <author@example.com> 1112914933 -0700
+committer C O Mitter <committer@example.com> 1112914933 -0700
+data 10
+Commit 49
+from :100
+M 100644 :101 f0
+
+blob
+mark :103
+data 78
+Commit 1
+Commit 8
+Commit 15
+Commit 22
+Commit 29
+Commit 36
+Commit 43
+Commit 50
+
+commit refs/heads/main
+mark :104
+author A U Thor <author@example.com> 1112914993 -0700
+committer C O Mitter <committer@example.com> 1112914993 -0700
+data 10
+Commit 50
+from :102
+M 100644 :103 f1
+
+blob
+mark :105
+data 78
+Commit 2
+Commit 9
+Commit 16
+Commit 23
+Commit 30
+Commit 37
+Commit 44
+Commit 51
+
+commit refs/heads/main
+mark :106
+author A U Thor <author@example.com> 1112915053 -0700
+committer C O Mitter <committer@example.com> 1112915053 -0700
+data 10
+Commit 51
+from :104
+M 100644 :105 f2
+
+blob
+mark :107
+data 79
+Commit 3
+Commit 10
+Commit 17
+Commit 24
+Commit 31
+Commit 38
+Commit 45
+Commit 52
+
+commit refs/heads/main
+mark :108
+author A U Thor <author@example.com> 1112915113 -0700
+committer C O Mitter <committer@example.com> 1112915113 -0700
+data 10
+Commit 52
+from :106
+M 100644 :107 f3
+
+blob
+mark :109
+data 79
+Commit 4
+Commit 11
+Commit 18
+Commit 25
+Commit 32
+Commit 39
+Commit 46
+Commit 53
+
+commit refs/heads/main
+mark :110
+author A U Thor <author@example.com> 1112915173 -0700
+committer C O Mitter <committer@example.com> 1112915173 -0700
+data 10
+Commit 53
+from :108
+M 100644 :109 f4
+
+blob
+mark :111
+data 79
+Commit 5
+Commit 12
+Commit 19
+Commit 26
+Commit 33
+Commit 40
+Commit 47
+Commit 54
+
+commit refs/heads/main
+mark :112
+author A U Thor <author@example.com> 1112915233 -0700
+committer C O Mitter <committer@example.com> 1112915233 -0700
+data 10
+Commit 54
+from :110
+M 100644 :111 f5
+
+blob
+mark :113
+data 79
+Commit 6
+Commit 13
+Commit 20
+Commit 27
+Commit 34
+Commit 41
+Commit 48
+Commit 55
+
+commit refs/heads/main
+mark :114
+author A U Thor <author@example.com> 1112915293 -0700
+committer C O Mitter <committer@example.com> 1112915293 -0700
+data 10
+Commit 55
+from :112
+M 100644 :113 f6
+
+blob
+mark :115
+data 79
+Commit 7
+Commit 14
+Commit 21
+Commit 28
+Commit 35
+Commit 42
+Commit 49
+Commit 56
+
+commit refs/heads/main
+mark :116
+author A U Thor <author@example.com> 1112915353 -0700
+committer C O Mitter <committer@example.com> 1112915353 -0700
+data 10
+Commit 56
+from :114
+M 100644 :115 f0
+
+blob
+mark :117
+data 88
+Commit 1
+Commit 8
+Commit 15
+Commit 22
+Commit 29
+Commit 36
+Commit 43
+Commit 50
+Commit 57
+
+commit refs/heads/main
+mark :118
+author A U Thor <author@example.com> 1112915413 -0700
+committer C O Mitter <committer@example.com> 1112915413 -0700
+data 10
+Commit 57
+from :116
+M 100644 :117 f1
+
+blob
+mark :119
+data 88
+Commit 2
+Commit 9
+Commit 16
+Commit 23
+Commit 30
+Commit 37
+Commit 44
+Commit 51
+Commit 58
+
+commit refs/heads/main
+mark :120
+author A U Thor <author@example.com> 1112915473 -0700
+committer C O Mitter <committer@example.com> 1112915473 -0700
+data 10
+Commit 58
+from :118
+M 100644 :119 f2
+
+blob
+mark :121
+data 89
+Commit 3
+Commit 10
+Commit 17
+Commit 24
+Commit 31
+Commit 38
+Commit 45
+Commit 52
+Commit 59
+
+commit refs/heads/main
+mark :122
+author A U Thor <author@example.com> 1112915533 -0700
+committer C O Mitter <committer@example.com> 1112915533 -0700
+data 10
+Commit 59
+from :120
+M 100644 :121 f3
+
+blob
+mark :123
+data 89
+Commit 4
+Commit 11
+Commit 18
+Commit 25
+Commit 32
+Commit 39
+Commit 46
+Commit 53
+Commit 60
+
+commit refs/heads/main
+mark :124
+author A U Thor <author@example.com> 1112915593 -0700
+committer C O Mitter <committer@example.com> 1112915593 -0700
+data 10
+Commit 60
+from :122
+M 100644 :123 f4
+

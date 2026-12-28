@@ -1,0 +1,26 @@
+Make sigsetjmp a macro around setjmp.
+
+On wasm, setjmp is not a function but something that the compiler builds into the
+calling function. It only does that for the name setjmp.
+
+--- a/include/setjmp.h
++++ b/include/setjmp.h
+@@ -39,6 +39,18 @@
+ 
+ #define setjmp setjmp
+ 
++#ifdef __wasm__
++#define _setjmp(buf) setjmp(buf)
++#define _longjmp(buf, value) longjmp(buf, value)
++#if defined(_POSIX_SOURCE) || defined(_POSIX_C_SOURCE) \
++ || defined(_XOPEN_SOURCE) || defined(_GNU_SOURCE) \
++ || defined(_BSD_SOURCE)
++void __sigsetjmp_save(sigjmp_buf, int);
++#define sigsetjmp(buf, save) \
++	(__sigsetjmp_save((buf), (save)), setjmp((buf)))
++#endif
++#endif
++
+ #undef __setjmp_attr
+ 
+ #ifdef __cplusplus

@@ -1,0 +1,111 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 290 ms (f8671b)
+Docker version 29.10.2, build 57d3ebd
+
+=== compose-version: 900 ms (7278de)
+Docker Compose version v5.8.1
+
+=== buildx-version: 12900 ms (30b02f)
+github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+
+=== entrypoint: 1029 ms (a9f89a)
+Docker version 29.10.2, build 57d3ebd
+
+=== help: 420 ms (8c5b84)
+Usage:  docker run [OPTIONS] IMAGE [COMMAND] [ARG...]
+
+Create and run a new container from an image
+
+Aliases:
+  docker container run, docker run
+
+Options:
+      --add-host list                    Add a custom host-to-IP mapping
+                                         (host:ip)
+      --annotation map                   Add an annotation to the
+                                         container (passed through to the
+1
+--- stderr
+unknown help topic: nosuchcommand
+
+=== contexts: 290 ms (1c355e)
+other
+NAME        DESCRIPTION                               DOCKER ENDPOINT               ERROR
+default *   Current DOCKER_HOST based configuration   unix:///var/run/docker.sock   
+other                                                 tcp://127.0.0.1:1             
+other
+other
+{
+	"auths": {},
+	"currentContext": "other"
+}
+\ No newline at the end
+--- stderr
+Successfully created context "other"
+Current context is now "other"
+
+=== no-daemon: 100 ms (fb57da)
+1
+failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory
+--- stderr
+Cannot connect to the Docker daemon at tcp://127.0.0.1:1. Is the docker daemon running?
+
+=== compose-config: 1870 ms (e1a759)
+name: shop
+services:
+  web:
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          memory: "67108864"
+    environment:
+      EMPTY: null
+      GREETING: hello Ann
+    image: nginx:alpine
+    networks:
+      default: null
+    volumes:
+      - type: bind
+        source: /tmp/site
+        target: /usr/share/nginx/html
+        read_only: true
+        bind: {}
+      - type: volume
+        source: cache
+        target: /var/cache
+        volume: {}
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+    ports:
+      - mode: ingress
+        target: 80
+        published: "8080"
+        protocol: tcp
+      - mode: ingress
+        host_ip: 127.0.0.1
+        target: 443
+        published: "8443"
+        protocol: tcp
+networks:
+  default:
+    name: shop_default
+volumes:
+  cache:
+    name: shop_cache
+db
+web
+nginx:alpine
+
+=== compose-invalid: 2130 ms (cf4654)
+1
+--- stderr
+validating /tmp/compose.yaml: services.web.imagee false schema
+
+=== start: 1870 ms (ee0f57)
+

@@ -1,0 +1,105 @@
+=== start
+|$
+(cursor 1:3)
+=== type "top -d 100\r"
+|top
+|Tasks: N total, N running, N sleep, N d-sleep, N stopped, N zombie
+|%Cpu(s): N us, N sy, N ni, N id, N wa, N hi, N si, N st
+|MiB Mem : N total, N free, N used, N buff/cache N
+|MiB Swap: N total, N free, N used N avail Mem
+|
+|    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+|PID root top
+|PID root sh
+(cursor 10:1)
+ 2:7-9 bold
+ 2:16-18 bold
+ 2:27-29 bold
+ 2:36-38 bold
+ 2:47-49 bold
+ 2:58-60 bold
+ 3:9-14 bold
+ 3:18-23 bold
+ 3:27-32 bold
+ 3:36-41 bold
+ 3:45-50 bold
+ 3:54-59 bold
+ 3:63-68 bold
+ 3:72-77 bold
+ 4:10-19 bold
+ 4:26-35 bold
+ 4:41-50 bold
+ 4:56-65 bold
+ 5:10-19 bold
+ 5:26-35 bold
+ 5:41-50 bold
+ 5:56-65 bold
+ 7:1-80 inverse
+=== type "c"
+|top
+|Tasks: N total, N running, N sleep, N d-sleep, N stopped, N zombie
+|%Cpu(s): N us, N sy, N ni, N id, N wa, N hi, N si, N st
+|MiB Mem : N total, N free, N used, N buff/cache N
+|MiB Swap: N total, N free, N used N avail Mem
+|
+|    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+|PID root top -d +
+|PID root sh
+(cursor 10:1)
+ 2:7-9 bold
+ 2:16-18 bold
+ 2:27-29 bold
+ 2:36-38 bold
+ 2:47-49 bold
+ 2:58-60 bold
+ 3:9-14 bold
+ 3:18-23 bold
+ 3:27-32 bold
+ 3:36-41 bold
+ 3:45-50 bold
+ 3:54-59 bold
+ 3:63-68 bold
+ 3:72-77 bold
+ 4:10-19 bold
+ 4:26-35 bold
+ 4:41-50 bold
+ 4:56-65 bold
+ 5:10-19 bold
+ 5:26-35 bold
+ 5:41-50 bold
+ 5:56-65 bold
+ 7:1-80 inverse
+=== type "q"
+|Tasks: N total, N running, N sleep, N d-sleep, N stopped, N zombie
+|%Cpu(s): N us, N sy, N ni, N id, N wa, N hi, N si, N st
+|MiB Mem : N total, N free, N used, N buff/cache N
+|MiB Swap: N total, N free, N used N avail Mem
+|
+|    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+|PID root top -d +
+|PID root sh
+|$
+(cursor 24:3)
+ 1:7-9 bold
+ 1:16-18 bold
+ 1:27-29 bold
+ 1:36-38 bold
+ 1:47-49 bold
+ 1:58-60 bold
+ 2:9-14 bold
+ 2:18-23 bold
+ 2:27-32 bold
+ 2:36-41 bold
+ 2:45-50 bold
+ 2:54-59 bold
+ 2:63-68 bold
+ 2:72-77 bold
+ 3:10-19 bold
+ 3:26-35 bold
+ 3:41-50 bold
+ 3:56-65 bold
+ 4:10-19 bold
+ 4:26-35 bold
+ 4:41-50 bold
+ 4:56-65 bold
+ 6:1-80 inverse

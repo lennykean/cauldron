@@ -1,0 +1,138 @@
+[level_triggered]
+TCP: nothing
+with data: IN
+again: IN
+after reading a part: IN
+after reading everything: nothing
+Unix: nothing
+with data: IN
+again: IN
+after reading a part: IN
+after reading everything: nothing
+[new_data]
+TCP: IN
+again: nothing
+more data, with some left: IN
+after reading a part: nothing
+after reading everything: nothing
+two arrivals: IN
+again: nothing
+Unix: IN
+again: nothing
+more data, with some left: IN
+after reading a part: nothing
+after reading everything: nothing
+two arrivals: IN
+again: nothing
+[both_directions]
+TCP, new: OUT
+again: nothing
+data arrives: IN OUT
+after reading it: nothing
+the other side ends: IN OUT RDHUP
+again: nothing
+Unix, new: OUT
+again: nothing
+data arrives: IN OUT
+after reading it: nothing
+the other side ends: IN OUT RDHUP
+again: nothing
+[the_other_side_reads]
+TCP, new: OUT
+after a send: nothing
+after the other side read it: nothing
+Unix, new: OUT
+after a send: nothing
+after the other side read it: OUT
+[room_again]
+TCP, new: OUT
+full: EAGAIN
+nothing is read: nothing
+everything is read: OUT
+send: 100
+Unix, new: OUT
+full: EAGAIN
+nothing is read: nothing
+everything is read: OUT
+send: 100
+[added_late]
+TCP: IN
+again: nothing
+after changing nothing: IN
+only for OUT: OUT
+data arrives: nothing
+Unix: IN
+again: nothing
+after changing nothing: IN
+only for OUT: OUT
+data arrives: nothing
+[one_shot]
+TCP: IN
+more data: nothing
+the other side closes: nothing
+asked again: IN RDHUP
+Unix: IN
+more data: nothing
+the other side closes: nothing
+asked again: IN RDHUP HUP
+[the_other_side_closes]
+TCP: IN RDHUP
+receive: "last"
+receive: end
+again: nothing
+send: 1
+after sending: IN RDHUP ERR HUP
+Unix: IN RDHUP HUP
+receive: "last"
+receive: end
+again: nothing
+send: EPIPE and SIGPIPE
+after sending: nothing
+[without_asking]
+TCP: nothing
+data arrives: nothing
+the other side ends: nothing
+both sides end: HUP
+Unix: nothing
+data arrives: nothing
+the other side ends: nothing
+both sides end: HUP
+[reset]
+reset: IN OUT RDHUP ERR HUP
+again: nothing
+receive: ECONNRESET
+after reading the error: nothing
+[connecting]
+not connected yet: OUT HUP
+connect(fd, &to.any, size_of(&to)) = EINPROGRESS
+connected: OUT
+again: nothing
+SO_ERROR: 0
+connect(fd, &to.any, size_of(&to)) = EINPROGRESS
+refused: IN OUT RDHUP ERR HUP
+SO_ERROR: ECONNREFUSED
+again: nothing
+[listener]
+new: nothing
+two clients: IN
+after accepting one: nothing
+a third client: IN
+accept(listener, NULL, NULL) = EAGAIN
+after accepting all: nothing
+[accepted_with_data]
+first report: IN OUT
+again: nothing
+[packets]
+new: OUT
+two packets: IN OUT
+receive: "one"
+after reading one: nothing
+a third one: IN OUT
+nobody is there any more: OUT ERR
+receive: ECONNREFUSED
+after reading the error: nothing
+[full_unix_receiver]
+new: OUT
+full: EAGAIN, nothing
+after one was read: OUT
+send: 1

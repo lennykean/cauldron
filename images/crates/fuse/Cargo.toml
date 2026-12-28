@@ -1,0 +1,13 @@
+[package]
+name = "wci-fuse"
+description = "Mounts a volume or a container's files on Linux, for standard file system tests"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+wci-files = { workspace = true, features = ["std"] }
+wci-images.workspace = true
+wci-native-host.workspace = true
+fuser = "0.23"
+libc = "0.2"

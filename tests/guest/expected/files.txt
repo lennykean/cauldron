@@ -1,0 +1,181 @@
+[create]
+opens("file", O_RDONLY) = ENOENT
+opens("file", O_RDONLY | O_CREAT) = 0
+size 0
+opens("file", O_WRONLY | O_CREAT) = 0
+still there: content
+opens("file", O_WRONLY | O_CREAT | O_EXCL) = EEXIST
+opens("new", O_WRONLY | O_CREAT | O_EXCL) = 0
+opens("file", O_WRONLY | O_TRUNC) = 0
+size after O_TRUNC 0
+unlink("file") = 0
+unlink("new") = 0
+opens("file", O_RDONLY) = ENOENT
+[positions]
+write(fd, "0123456789", 10) = 10
+read(fd, text, 10) = 0
+lseek(fd, 0, SEEK_CUR) = 10
+lseek(fd, 2, SEEK_SET) = 2
+read(fd, text, 3) = 3
+read 234
+lseek(fd, -3, SEEK_END) = 7
+read(fd, text, sizeof text) = 3
+read 789
+lseek(fd, -4, SEEK_CUR) = 6
+write(fd, "AB", 2) = 2
+lseek(fd, -11, SEEK_END) = EINVAL
+lseek(fd, 0, 99) = EINVAL
+lseek(fd, 0, SEEK_CUR) = 8
+write(fd, "", 0) = 0
+012345AB89
+[beyond_the_end]
+lseek(fd, 10, SEEK_SET) = 10
+read(fd, text, 1) = 0
+size 3
+write(fd, "x", 1) = 1
+size 11
+pread(fd, text, sizeof text, 0) = 11
+abc.......x
+pread(fd, text, 1, 11) = 0
+pread(fd, text, 1, 1000000) = 0
+[wrong_access]
+write(reader, "x", 1) = EBADF
+write(reader, "", 0) = EBADF
+read(writer, text, 1) = EBADF
+read(reader, text, sizeof text) = 3
+read(reader, text, 1) = EBADF
+write(writer, "x", 1) = EBADF
+lseek(writer, 0, SEEK_SET) = EBADF
+close(writer) = EBADF
+read(-1, text, 1) = EBADF
+[pread_and_pwrite]
+pwrite(fd, "abcdef", 6, 0) = 6
+pwrite(fd, "XY", 2, 2) = 2
+lseek(fd, 0, SEEK_CUR) = 0
+pread(fd, text, 10, 1) = 5
+read bXYef
+lseek(fd, 0, SEEK_CUR) = 0
+pread(fd, text, 1, -1) = EINVAL
+pwrite(fd, "x", 1, -1) = EINVAL
+pread(ends[0], text, 1, 0) = ESPIPE
+pwrite(ends[1], "x", 1, 0) = ESPIPE
+lseek(ends[0], 0, SEEK_CUR) = ESPIPE
+[append]
+one two three 
+lseek(first, 0, SEEK_CUR) = 14
+lseek(second, 0, SEEK_CUR) = 8
+lseek(first, 0, SEEK_SET) = 0
+write(first, "four", 4) = 4
+lseek(first, 0, SEEK_CUR) = 18
+syscall(SYS_pwrite64, first, "!", 1L, 0L) = 1
+one two three four!
+truncate("log", 0) = 0
+write(second, "again", 5) = 5
+again
+[vectors]
+writev(fd, from, 4) = 11
+readv(fd, to, 3) = 11
+on, etwot, hree
+readv(fd, to, 3) = 0
+writev(fd, from, 0) = 0
+writev(fd, from, negative) = EINVAL
+writev(fd, from, too_many) = EINVAL
+pwritev(fd, from + 2, 2, 20) = 8
+preadv(fd, to, 3, 18) = 10
+.., twoth, ree
+preadv(fd, to, 3, -1) = EINVAL
+lseek(fd, 0, SEEK_CUR) = 11
+[vectors_with_flags]
+pwritev2(fd, &from, 1, 0, 0) = 6
+pwritev2(fd, &from, 1, 0, RWF_APPEND) = 6
+abcdefabcdef
+preadv2(fd, &to, 1, -1, 0) = 4
+preadv2(fd, &to, 1, -1, 0) = 4
+read efab
+lseek(fd, 0, SEEK_CUR) = 8
+preadv2(fd, &to, 1, 0, 0x40000000) = EOPNOTSUPP
+pwritev2(fd, &from, 1, 0, RWF_DSYNC) = 6
+[two_openings]
+lseek(second, 0, SEEK_CUR) = 0
+read(second, text, 3) = 3
+lseek(first, 0, SEEK_CUR) = 6
+pread(first, text, 6, 0) = 6
+read abcXYZ
+[unlinked]
+unlink("file") = 0
+opens("file", O_RDONLY) = ENOENT
+write(fd, "here", 4) = 4
+links 0, size 10
+read(other, text, sizeof text) = 10
+read still here
+new
+[open_errors]
+opens("", O_RDONLY) = ENOENT
+opens("none/file", O_WRONLY | O_CREAT) = ENOENT
+opens("file/x", O_RDONLY) = ENOTDIR
+opens("file/", O_RDONLY) = ENOTDIR
+opens("new/", O_WRONLY | O_CREAT) = EISDIR
+opens("folder", O_RDONLY) = 0
+opens("folder", O_WRONLY) = EISDIR
+opens("folder", O_RDWR) = EISDIR
+opens("folder", O_RDONLY | O_CREAT) = EISDIR
+opens("folder", O_RDONLY | O_DIRECTORY) = 0
+opens("file", O_RDONLY | O_DIRECTORY) = ENOTDIR
+read(fd, text, 1) = EISDIR
+write(fd, "x", 1) = EBADF
+[open_links]
+opens("link", O_RDONLY) = ENOENT
+opens("link", O_WRONLY | O_CREAT | O_EXCL) = EEXIST
+opens("link", O_WRONLY | O_CREAT) = 0
+size of the target 0
+opens("link", O_RDONLY | O_NOFOLLOW) = ELOOP
+opens("target", O_RDONLY | O_NOFOLLOW) = 0
+opens("here/target", O_RDONLY | O_NOFOLLOW) = 0
+opens("here", O_RDONLY | O_DIRECTORY) = 0
+opens("here", O_RDONLY | O_DIRECTORY | O_NOFOLLOW) = ENOTDIR
+[path_only]
+read(fd, text, 1) = EBADF
+write(fd, "x", 1) = EBADF
+lseek(fd, 0, SEEK_SET) = EBADF
+ftruncate(fd, 0) = EBADF
+fstat(fd, &st) = 0
+size 3, O_PATH in the flags: 1
+faccessat(folder, "inside", R_OK, 0) = 0
+close(openat(folder, "inside", O_RDONLY)) = 0
+fchdir(folder) = 0
+x
+is a link: 1
+readlinkat(link, "", text, sizeof text) = 4
+[without_name]
+open("/dev/shm", O_TMPFILE | O_RDONLY, 0600) = EINVAL
+write(fd, "hello", 5) = 5
+links 0, mode 100600
+linkat(AT_FDCWD, path, AT_FDCWD, "/dev/shm/named", AT_SYMLINK_FOLLOW) = 0
+hello
+links 1
+linkat(AT_FDCWD, path, AT_FDCWD, "/dev/shm/named", AT_SYMLINK_FOLLOW) = ENOENT
+[direct]
+write(fd, page, sizeof page) = 4096
+pwrite(fd, page, sizeof page, 8192) = 4096
+pread(fd, again, sizeof again, 8192) = 4096
+the same: 1
+pread(fd, again, sizeof again, 12288) = 0
+size 12288, O_DIRECT in the flags: 1
+[bad_pointers]
+write(fd, bad, 1) = EFAULT
+write(fd, NULL, 1) = EFAULT
+read(fd, bad, 1) = EFAULT
+lseek(fd, 0, SEEK_SET) = 0
+read(fd, bad, 1) = EFAULT
+read(fd, NULL, 1) = EFAULT
+lseek(fd, 0, SEEK_CUR) = 0
+writev(fd, (struct iovec *)bad, 1) = EFAULT
+writev(fd, parts + 1, 1) = EFAULT
+open(bad, O_RDONLY) = EFAULT
+open(NULL, O_RDONLY) = EFAULT
+unlink(bad) = EFAULT
+pipe((int *)bad) = EFAULT
+abc
+[running_program]
+opens(self, O_RDONLY) = 0
+opens(self, O_WRONLY) = ETXTBSY

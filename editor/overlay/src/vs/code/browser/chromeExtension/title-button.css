@@ -1,0 +1,40 @@
+.monaco-workbench .part.titlebar .title-button {
+	position: relative;
+	z-index: 2500; /* above the region for dragging the window */
+	order: 3;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	height: 24px;
+	margin-left: 8px;
+	padding: 0 6px 0 8px;
+	border: 0;
+	border-radius: var(--vscode-cornerRadius-medium, 5px);
+	background: none;
+	color: var(--vscode-titleBar-activeForeground);
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+	-webkit-app-region: no-drag;
+}
+
+.monaco-workbench .part.titlebar .title-button:hover {
+	background: var(--vscode-toolbar-hoverBackground);
+}
+
+.monaco-workbench .part.titlebar .title-button:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+}
+
+.monaco-workbench .part.titlebar .title-button > .name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+}
+
+.monaco-workbench .part.titlebar .title-button > .codicon {
+	font-size: 12px;
+	opacity: 0.8;
+}

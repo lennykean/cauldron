@@ -1,0 +1,17 @@
+[package]
+name = "wci-disk"
+description = "The page cache, and the queue of requests to the disk's thread"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# Runs in the kernel, so it has to work without a standard library.
+[features]
+std = ["wci-files/std"]
+
+[dependencies]
+wci-file-system.workspace = true
+wci-files.workspace = true
+
+[dev-dependencies]
+wci-disk = { path = ".", features = ["std"] }

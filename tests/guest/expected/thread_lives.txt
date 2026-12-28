@@ -1,0 +1,35 @@
+[join]
+sum of what they returned: 210
+[one_after_the_other]
+sum of what they returned: 45150
+[variables_of_a_thread]
+right in 8 threads, here 5 own
+[take_turns]
+turns: 800
+[all_at_once]
+counted to 80000
+[detached]
+50 of them ended
+[exit_with_others]
+the first thread calls exit: exit 3
+another one does: exit 4
+killed: killed by SIGKILL
+killed by a signal for one thread: killed by SIGTERM
+[first_thread_ends_first]
+the other thread is still here
+exit 0
+[exec_with_others]
+the new program has 1 thread, and is the same process: 1
+from the first thread: exit 6
+the new program has 1 thread, and is the same process: 1
+from another one: exit 6
+[fork_from_a_thread]
+in the child: own variable 77, first thread: 1
+a new thread returned 42
+child: exit 0
+[fork_while_others_map]
+10 of 10 children had zeros in new memory
+[map_at_the_same_time]
+wrong: 0
+[stack_size]
+used 768 pages of the stack

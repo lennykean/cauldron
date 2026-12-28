@@ -1,0 +1,25 @@
+// The environment to work in: Node.js and a database. See https://containers.dev
+{
+  "name": "Web app",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspace",
+  "remoteUser": "node",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": { "version": "os-provided" }
+  },
+
+  "postCreateCommand": "npm ci && node --run migrate",
+  "postAttachCommand": { "npm run dev": "npm run dev" },
+
+  "forwardPorts": [5173, 3000],
+  "portsAttributes": {
+    "5173": { "label": "Front end", "onAutoForward": "openPreview" },
+    "3000": { "label": "API", "onAutoForward": "silent" },
+    "9229": { "label": "Debugger", "onAutoForward": "ignore" }
+  },
+
+  "customizations": {
+    "codespaces": { "openFiles": ["web/src/App.tsx"] }
+  }
+}

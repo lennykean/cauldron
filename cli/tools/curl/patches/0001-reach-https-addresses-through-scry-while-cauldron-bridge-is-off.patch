@@ -1,0 +1,144 @@
+Reach https addresses through Scry while cauldron-bridge is off
+
+Without cauldron-bridge, only the browser can open connections, and Scry is the way to it.
+It gets a plain request, makes the encrypted one and checks the certificate, see
+docs/networking.md. The program does not notice: it keeps its https address, so that
+passwords, cookies and redirects belong to the real host.
+
+A name that somebody looks up gets an address from 198.18.0.0/15 while the bridge is off,
+and its real one while it is on. So this is decided for each new connection, and without an
+attempt that fails, because that would show the user a message.
+
+--- a/lib/cf-ip-happy.c
++++ b/lib/cf-ip-happy.c
+@@ -372,6 +372,34 @@ static void cf_ip_ballers_prune(struct cf_ip_ballers *bs,
+   }
+ }
+ 
++/*
++ * Without cauldron-bridge, a container has no way of its own to other computers, only Scry,
++ * which fetches through the browser. The name server then answers with an address from
++ * 198.18.0.0/15, which stands for the name. Scry gets the request without TLS and makes the
++ * real one with it, and nothing leaves the browser in between. See http_target().
++ */
++static void go_through_scry(struct Curl_easy *data, struct connectdata *conn,
++                            struct Curl_sockaddr_ex *addr)
++{
++  struct sockaddr_in *in = (struct sockaddr_in *)&addr->curl_sa_addr;
++  struct ssl_filter_config *ssl = &conn->ssl_config;
++
++  if((conn->scheme != &Curl_scheme_https && conn->scheme != &Curl_scheme_http) ||
++     conn->http_proxy.peer || conn->socks_proxy.peer ||
++     addr->family != AF_INET ||
++     (ntohl(in->sin_addr.s_addr) & 0xfffe0000) != 0xc6120000)
++    return;
++  /* The browser would neither check this key nor show this certificate. The connection fails
++   * now, and the user reads that this needs the bridge. */
++  if(ssl->pinned_key || ssl->clientcert || ssl->cert_blob)
++    return;
++  in->sin_addr.s_addr = htonl(0xc6120001);
++  in->sin_port = htons(80);
++  if(!conn->bits.scry)
++    infof(data, "cauldron-bridge is off, so this goes through Scry");
++  conn->bits.scry = TRUE;
++}
++
+ static CURLcode cf_ip_ballers_run(struct cf_ip_ballers *bs,
+                                   struct Curl_cfilter *cf,
+                                   struct Curl_easy *data,
+@@ -501,6 +529,7 @@ evaluate:
+       result = Curl_socket_addr_from_ai(&addr, ai, bs->transport_peer);
+       if(result)
+         goto out;
++      go_through_scry(data, CF_CONN(cf), &addr);
+ 
+       result = cf_ip_attempt_new(&a, data, cf, bs->origin, bs->peer,
+                                  bs->transport_peer, &addr, ai_family,
+--- a/lib/cf-setup.c
++++ b/lib/cf-setup.c
+@@ -264,6 +264,7 @@ static CURLcode cf_setup_add_origin_filters(struct Curl_cfilter *cf,
+     if((ctx->ssl_mode == CURL_CF_SSL_ENABLE ||
+         (ctx->ssl_mode != CURL_CF_SSL_DISABLE &&
+          CF_CONN(cf)->scheme->flags & PROTOPT_SSL)) && /* we want SSL */
++       !CF_CONN(cf)->bits.scry &&
+        !Curl_cfchain_is_ssl(cf->chain)) { /* it is missing */
+ 
+ #ifndef CURL_DISABLE_PROXY
+--- a/lib/connect.c
++++ b/lib/connect.c
+@@ -384,7 +384,8 @@ CURLcode Curl_cfchain_connect(struct Curl_easy *data,
+     if(!result && *done) {
+       /* A final sanity check on connection security */
+       if((data->state.origin->scheme->flags & PROTOPT_SSL) &&
+-         chain->primary && !Curl_conn_is_ssl(data->conn)) {
++         chain->primary && !Curl_conn_is_ssl(data->conn) &&
++         !data->conn->bits.scry) {
+         DEBUGASSERT(0);
+         failf(data, "transfer requires SSL, but not connected via SSL");
+         result = CURLE_FAILED_INIT;
+--- a/lib/http.c
++++ b/lib/http.c
+@@ -1931,6 +1931,11 @@ static CURLcode http_set_aptr_host(struct Curl_easy *data)
+   curlx_safefree(data->req.cookiehost);
+ #endif
+ 
++  if(conn->bits.scry) {
++    data->state.http_host = curlx_strdup("Host: scry");
++    return data->state.http_host ? CURLE_OK : CURLE_OUT_OF_MEMORY;
++  }
++
+   if(Curl_peer_equal(data->state.initial_origin, data->state.origin))
+     ptr = Curl_checkheaders(data, STRCONST("Host"));
+ 
+@@ -2124,6 +2129,13 @@ static CURLcode http_target(struct Curl_easy *data,
+   else
+ #endif
+   {
++    if(conn->bits.scry) {
++      result = curlx_dyn_addf(r, "/%s/%s:%u", conn->scheme->name,
++                              data->state.origin->hostname,
++                              data->state.origin->port);
++      if(result)
++        return result;
++    }
+     result = curlx_dyn_add(r, path);
+     if(result)
+       return result;
+@@ -3250,6 +3262,16 @@ static CURLcode http_header_l(struct Curl_easy *data,
+     char *location = Curl_copy_header_value(hd);
+     if(!location)
+       return CURLE_OUT_OF_MEMORY;
++    /* Scry writes http://scry/https/host/path for https://host/path */
++    if(!strncmp(location, "http://scry/http", 16)) {
++      char *site = strstr(location + 12, "/");
++      char *plain = site ? curl_maprintf("%.*s:/%s", (int)(site - location - 12),
++                                         location + 12, site) : NULL;
++      if(plain) {
++        curlx_free(location);
++        location = plain;
++      }
++    }
+     if(!*location ||
+        (data->req.location && !strcmp(data->req.location, location))) {
+       /* ignore empty header, or exact repeat of a previous one */
+--- a/lib/url.c
++++ b/lib/url.c
+@@ -751,7 +751,7 @@ static bool url_match_ssl_use(struct connectdata *conn,
+ {
+   if(m->needle->scheme->flags & PROTOPT_SSL) {
+     /* We are looking for SSL, if `conn` does not do it, not a match. */
+-    if(!Curl_conn_is_ssl(conn))
++    if(!Curl_conn_is_ssl(conn) && !conn->bits.scry)
+       return FALSE;
+   }
+   else if(Curl_conn_is_ssl(conn)) {
+--- a/lib/urldata.h
++++ b/lib/urldata.h
+@@ -182,6 +182,7 @@ struct ConnectBits {
+   BIT(close); /* if set, we close the connection after this request */
+   BIT(reuse); /* if set, this is a reused connection */
+   BIT(altused); /* this is an alt-svc "redirect" */
++  BIT(scry); /* it leads to Scry, which gets the request without TLS */
+   BIT(do_more); /* this is set TRUE if the ->curl_do_more() function is
+                    supposed to be called, after ->curl_do() */
+   BIT(protoconnstart);/* the protocol layer has STARTED its operation after

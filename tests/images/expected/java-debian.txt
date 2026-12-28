@@ -1,0 +1,55 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 50 ms (cbe3b4)
+openjdk 25.0.5.1 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+
+=== hello: 30 ms (74a9d3)
+hello from Java, a+b
+
+=== interpreted: 40 ms (0295ff)
+hello from Java, 
+
+=== one-collector-thread: 30 ms (a5a3e0)
+hello from Java, 
+
+=== everything: exit 5, 440 ms (c30040)
+Cannot invoke "String.length()" because "<local2>" is null
+StackOverflowError true
+/ by zero
+{25=2, 30=1}
+333833500
+2000
+[one, two] 8
+from a shell 3
+200 you asked for /path?a=1
+10000000
+
+=== properties: 40 ms (8a7e6e)
+    file.encoding = UTF-8
+    java.io.tmpdir = /tmp
+    java.vendor = Eclipse Adoptium
+    os.arch = aarch64
+    os.name = Linux
+    user.name = root
+
+=== large-heap: 442 ms (85fdc0)
+400 MB, wrong: 0
+60 threads, sum: 120000
+
+=== large-files: 80 ms (2d29fc)
+40 mappings, different: 0
+
+=== start: 110 ms (f8ca1a)
+hello from Java, 
+hello from Java, 
+hello from Java, 
+
+=== compute: 170 ms (1e5dc7)
+9227465
+17.388458
+1000 1000
+

@@ -1,0 +1,50 @@
+[ping_pong]
+1000 rounds, the other thread had to wait: 1
+[broadcast]
+all wait: 1
+pthread_cond_broadcast(&condition): 0
+the door is closed, and so they go on waiting: 1
+20 are awake
+[waiting_with_a_limit]
+ETIMEDOUT, it waited long enough: 1
+again, although the time has passed: ETIMEDOUT
+the mutex is locked: EBUSY
+pthread_condattr_setclock(&attributes, CLOCK_MONOTONIC): 0
+ETIMEDOUT, it waited long enough: 1
+again, although the time has passed: ETIMEDOUT
+the mutex is locked: EBUSY
+[producers_and_consumers]
+the sum of all numbers is 4498500
+[readers_and_writers]
+five readers had the lock at the same time
+one reads, another one wants to read: 0
+one reads, another one wants to write: EBUSY
+one writes, another one wants to read: EBUSY
+one writes, another one wants to write: EBUSY
+pthread_rwlock_timedwrlock(&lock, &limit): ETIMEDOUT
+[readers_never_see_half_a_change]
+2000 changes, readers saw 0 halves
+[barriers]
+50 rounds, somebody was too early 0 times, one thread was chosen in 50 rounds
+pthread_barrier_destroy(&barrier): 0
+[semaphores]
+sem_wait(&semaphore) = 0
+sem_trywait(&semaphore) = 0
+sem_trywait(&semaphore) = EAGAIN
+sem_timedwait(&semaphore, &limit) = ETIMEDOUT
+sem_post(&semaphore) = 0
+the value is 1
+sem_timedwait(&semaphore, &limit) = 0
+sem_wait(&done) = 0
+the value is 0
+[semaphore_between_processes]
+200 rounds, exit 0
+[named_semaphores]
+ENOENT
+created: 1
+EEXIST
+sem_wait(mine) = 0
+exit 0
+sem_unlink("/cauldron") = 0
+sem_unlink("/cauldron") = ENOENT
+sem_close(mine) = 0

@@ -1,0 +1,143 @@
+[open]
+ptsname_r(master, name, sizeof name) = 0
+starts with /dev/pts/: 1
+open(name, O_RDWR | O_NOCTTY) = EIO
+grantpt(master) = 0
+unlockpt(master) = 0
+open after unlockpt: yes
+write(slave, "hello", 5) = 5
+"hello"
+[numbers]
+ioctl(first.master, TIOCGPTN, &one) = 0
+ioctl(second.master, TIOCGPTN, &two) = 0
+different: 1
+the number is in the name: 1
+the same number again: 1
+[folder]
+listed: 1, ptmx: 1
+character device: 1, major 136, rights 620, owner 0, group 5
+the minor number is in the name: 1
+master: character device 5:2
+fchown(pty.slave, 1000, 5) = 0
+fchmod(pty.slave, 0600) = 0
+rights 600, owner 1000, group 5
+slave closed, listed: 1
+master closed, listed: 0
+open(name, O_RDWR | O_NOCTTY) = ENOENT
+[names]
+ttyname_r(pty.slave, name, sizeof name) = 0
+ttyname is ptsname: 1
+the same in /proc/self/fd: 1
+the same for a duplicate: 1
+the same after opening it again: 1
+[what_is_a_terminal]
+slave: yes
+master: yes
+/dev/null: ENOTTY
+pipe: ENOTTY
+file: ENOTTY
+closed: EBADF
+ioctl(file, TIOCGWINSZ, &size) = ENOTTY
+lseek(pty.slave, 0, SEEK_CUR) = ESPIPE
+[peer]
+ioctl(master, TIOCGPTPEER, O_RDWR | O_NOCTTY) = EIO
+the same file: 1
+closes on exec: 1
+ttyname is ptsname: 1
+"hello"
+ioctl(slave, TIOCGPTPEER, O_RDWR) = EIO
+[settings]
+input: ICRNL IXON
+output: OPOST ONLCR
+control: CS8 CREAD
+local: ISIG ICANON ECHO ECHOE ECHOK ECHOCTL ECHOKE IEXTEN
+keys: intr=^C quit=^\ erase=^? kill=^U eof=^D start=^Q stop=^S susp=^Z eol=none reprint=^R discard=^O werase=^W lnext=^V eol2=none min=1 time=0
+speed: 38400
+after cfmakeraw, and seen from the master:
+input:
+output: ONLCR
+control: CS8 CREAD
+local: ECHOE ECHOK ECHOCTL ECHOKE
+keys: intr=^C quit=^\ erase=^? kill=^U eof=^D start=^Q stop=^S susp=^Z eol=none reprint=^R discard=^O werase=^W lnext=^V eol2=none min=1 time=0
+speed: 38400
+the slave has ICANON 1, ECHO 1, ISIG 0
+[settings_stay]
+tcsetattr(pty.slave, TCSADRAIN, &settings) = 0
+tcgetattr(pty.slave, &settings) = 0
+ECHO 0, erase 8, eol x
+speed is 115200: 1
+a new one has ECHO 1, erase 127
+tcgetattr(null, &settings) = ENOTTY
+tcsetattr(null, TCSANOW, &settings) = ENOTTY
+[settings_with_speed]
+ioctl(pty.slave, get, &settings) = 0
+ECHO 1, erase 127, speed 38400 38400
+ioctl(pty.slave, set, &settings) = 0
+ECHO 0, erase 127, speed 12345 12345
+[window_size]
+ioctl(pty.slave, TIOCGWINSZ, &size) = 0
+0 rows, 0 columns, 0 by 0 pixels
+ioctl(pty.master, TIOCSWINSZ, &size) = 0
+24 rows, 80 columns, 640 by 480 pixels
+ioctl(pty.slave, TIOCSWINSZ, &size) = 0
+50 rows, 132 columns, 0 by 0 pixels
+[openpty]
+openpty(&pty.master, &pty.slave, name, &settings, &size) = 0
+name right: 1
+ECHO 0, 30 rows, 100 columns
+typed "quiet\n"
+  read "quiet\n"
+  shown ""
+[counts]
+IN|OUT
+ioctl(pty.slave, FIONREAD, &count) = 0
+5 to read
+IN|OUT
+3 to read for the master
+ioctl(pty.slave, TIOCOUTQ, &count) = 0
+0 on their way out
+tcdrain(pty.slave) = 0
+[full]
+full: 1, more than 4096 and less than 100000: 1
+got everything: 1, right: 1
+slave OUT
+[large_output]
+1000000 bytes
+exit 0
+[large_input]
+300000 bytes
+all of it was right: exit 0
+[both_directions]
+sent 200000, received 200000, right: 1
+exit 0
+[slave_closes]
+before anybody opened it: OUT, ""
+one of two closed: IN|OUT, "last words"
+again: OUT, ""
+both closed: IN|OUT|HUP, "bye"
+again: OUT|HUP, EIO
+opened again: IN|OUT, "again"
+[master_closes]
+IN|OUT|ERR|HUP
+read(pty.slave, buffer, sizeof buffer) = 0
+write(pty.slave, "hello", 5) = EIO
+tcgetattr(pty.slave, &settings) = EIO
+ioctl(pty.slave, TIOCGWINSZ, &size) = EIO
+a terminal: EIO
+[waiting_reader_when_master_closes]
+read(pty.slave, buffer, sizeof buffer) = EIO
+exit 0
+[typing_for_the_user]
+ioctl(pty.slave, TIOCSTI, "x") = EIO
+[packet_mode]
+ioctl(pty.master, TIOCPKT, &on) = 0
+"\x00text"
+tcflush(pty.slave, TCIFLUSH) = 0
+IN|PRI|OUT
+"\x01", FLUSHREAD is 1
+tcflow(pty.slave, TCOOFF) = 0
+"\x04", STOP is 4
+tcflow(pty.slave, TCOON) = 0
+"\b", START is 8
+ioctl(pty.master, TIOCPKT, &on) = 0
+"text"

@@ -1,0 +1,12 @@
+# Only what is not as in ptrace.txt.
+[blocked_signals]
+ptrace(PTRACE_GETSIGMASK, child, 8, &set) = 0
+0
+ptrace(PTRACE_SETSIGMASK, child, 8, &set) = 0
+ptrace(PTRACE_GETSIGMASK, child, 8, &set) = 0
+200
+ptrace(PTRACE_GETSIGMASK, child, 16, &set) = EINVAL
+ptrace(PTRACE_SETSIGMASK, child, 4, &set) = EINVAL
+SIGUSR1 is blocked: 1
+it waits: 1
+exit 0

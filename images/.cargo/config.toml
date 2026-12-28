@@ -1,0 +1,3 @@
+# What every browser with shared wasm memory can do. SHA-256 and inflate have code for it.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "target-feature=+simd128,+bulk-memory,+sign-ext,+nontrapping-fptoint"]

@@ -1,0 +1,111 @@
+# What the shell asks when somebody presses Tab. The messages are for nobody.
+@sort
+docker __complete container l 2>/dev/null
+@sort
+docker __complete container "" 2>/dev/null
+@differs
+docker __complete volume "" 2>/dev/null
+@sort
+docker __complete vol 2>/dev/null
+@sort
+docker __completeNoDesc net 2>/dev/null
+docker __complete ps --f 2>/dev/null
+docker __complete ps - 2>/dev/null
+docker __complete ps --all - 2>/dev/null
+docker __completeNoDesc ps --f 2>/dev/null
+docker __complete run --vol 2>/dev/null
+docker __complete run --rm --r 2>/dev/null
+docker __complete container run -it --rm --sec 2>/dev/null
+@differs
+docker __complete run --i 2>/dev/null
+docker __complete create --net 2>/dev/null
+docker __complete exec -it --e 2>/dev/null
+docker __complete image prune - 2>/dev/null
+docker __complete network create --i 2>/dev/null
+docker __complete pull --foo "" 2>/dev/null
+docker __complete -- 2>/dev/null
+docker __complete -D --lo 2>/dev/null
+docker __complete --log-level "" 2>/dev/null
+docker __complete ps --foo "" 2>/dev/null
+docker __complete foo "" 2>/dev/null
+docker __complete ps --help "" 2>/dev/null
+docker __complete ps "" 2>/dev/null
+docker __complete run alpine "" 2>/dev/null
+docker __complete run alpine --r 2>/dev/null
+docker __complete run -it alpine sh -c "" 2>/dev/null
+docker __complete run --pull "" 2>/dev/null
+docker __complete run --pull=a 2>/dev/null
+docker __complete run --env-file "" 2>/dev/null
+docker __complete run --detach-keys "" 2>/dev/null
+docker __complete run --attach "" 2>/dev/null
+docker __complete run -a "" 2>/dev/null
+docker __complete run -ita "" 2>/dev/null
+docker __complete run --userns "" 2>/dev/null
+docker __complete run --cgroupns "" 2>/dev/null
+docker __complete update --restart "" 2>/dev/null
+docker __complete run --name "" 2>/dev/null
+docker __complete volume create --driver "" 2>/dev/null
+docker __complete system df --f 2>/dev/null
+docker __complete
+docker __completeNoDesc
+docker create --name made alpine
+docker run -d --name ended alpine true
+docker run -d --name running alpine sleep 1000
+docker run -d --name held alpine sleep 1000
+docker pause held
+docker network create --label a=b mesh
+docker network connect mesh running
+docker volume create data
+@sort
+docker __complete start "" 2>/dev/null
+@sort
+docker __complete start -a "" 2>/dev/null
+@sort
+docker __complete start made "" 2>/dev/null
+@sort
+docker __complete stop "" 2>/dev/null
+@sort
+docker __complete stop -t 5 "" 2>/dev/null
+@sort
+docker __complete stop --signal=TERM r 2>/dev/null
+@sort
+docker __complete pause "" 2>/dev/null
+docker __complete unpause "" 2>/dev/null
+@sort
+docker __complete rm "" 2>/dev/null
+@sort
+docker __complete rm -f "" 2>/dev/null
+@sort
+docker __complete container inspect "" 2>/dev/null
+@sort
+docker __complete logs "" 2>/dev/null
+@sort
+docker __complete exec -it "" 2>/dev/null
+@sort
+docker __complete run --volumes-from "" 2>/dev/null
+@sort
+docker __complete run "" 2>/dev/null
+@sort
+docker __complete image rm "" 2>/dev/null
+@sort
+docker __complete image rm alpine:latest "" 2>/dev/null
+@sort
+docker __complete pull "" 2>/dev/null
+@sort
+docker __complete run --network "" 2>/dev/null
+@sort
+docker __complete network rm "" 2>/dev/null
+@sort
+docker __complete network connect "" 2>/dev/null
+@sort
+docker __complete network connect mesh "" 2>/dev/null
+@sort
+docker __complete network disconnect mesh "" 2>/dev/null
+@sort
+docker __complete volume rm "" 2>/dev/null
+@sort
+docker __complete inspect --type volume "" 2>/dev/null
+@sort
+docker __complete inspect --type container "" 2>/dev/null
+docker rm -f made ended running held
+docker __complete -H tcp://127.0.0.1:1 rm "" 2>/dev/null

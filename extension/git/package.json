@@ -1,0 +1,19 @@
+{
+  "name": "@cauldron/git",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./build.ts",
+  "dependencies": {
+    "@cauldron/api-client": "file:../api-client"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.150.0",
+    "buffer": "^6.0.3",
+    "events": "^3.3.0",
+    "path-browserify": "^1.0.1",
+    "readable-stream": "^4.8.0",
+    "rolldown": "^1.5.1",
+    "string_decoder": "^1.4.0"
+  }
+}

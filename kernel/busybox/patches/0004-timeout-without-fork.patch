@@ -1,0 +1,17 @@
+Let timeout find its parent when it starts itself again.
+
+Without fork, timeout starts a copy of itself that waits and then kills the program.
+The copy gets the program's number with -p, but behind the duration, where getopt32
+does not look for options. So the copy took it for a program, and nothing ever ended.
+
+--- a/coreutils/timeout.c
++++ b/coreutils/timeout.c
+@@ -111,6 +111,8 @@
+ 	 * making child watch parent results in programs having
+ 	 * unexpected children.	*/
+ 
++	if (re_execed) /* -p is after SECS, where getopt32 does not look */
++		parent = xatoi_positive(argv[optind] + 2);
+ 	if (parent) /* we were re-execed, already grandchild */
+ 		goto grandchild;
+ 

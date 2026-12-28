@@ -1,0 +1,201 @@
+# What only Cauldron can do. See docker.txt for how this file works.
+#
+# The names have a hyphen. Docker's own commands have none, and its client does not take a plugin
+# with one: plugins have to match ^[a-z][a-z0-9]*$. So these names will never mean something else.
+# Only `open` has none, because people type it all day. It is not there if the command is called
+# `docker`, so nobody loses anything if Docker gets a command with this name.
+
+== open
+not as docker
+usage [OPTIONS] PROJECT|REPOSITORY|IMAGE|LANGUAGES [COMMAND] [ARG...]
+args 1..
+flags before arguments
+Open a shell in a project
+
+It takes the name of a project, a Git repository (an address, or owner/name for
+GitHub), or an image. If there is a project from it, that one is opened, and
+started if it does not run. If not, this makes a new one, with everything that
+its files say it needs.
+
+For an empty project with a name: --name shop python+node, or any other languages
+with a plus between them, or an image such as python:3.13.
+
+With a command, that runs instead of the shell, as the same user.
+
+  --branch string  Take this branch of the repository
+  --configuration string  Take what a new project needs from this file
+  --name string  What a new project is called (default: like the repository or the image)
+  --service string  Which service of a Compose file to work in
+
+== bridge-off
+usage
+args 0
+Disconnect containers from cauldron-bridge
+
+After that, they can only fetch web pages, and published ports are not open on
+your PC any more. The preview works without them.
+
+== bridge-on
+usage [OPTIONS]
+args 0
+Let containers reach everything outside, through cauldron-bridge
+
+cauldron-bridge is a small program on your PC. If the server of this page has
+started it, it is on from the beginning. If you start it yourself, it prints a
+token, and this command asks for it. Containers that run already use it from
+then on.
+
+  --token-stdin  Take the token from stdin
+  --url string  Where cauldron-bridge is, if you have started it with another port
+
+== bridge-status
+usage [OPTIONS]
+args 0
+Show if cauldron-bridge is connected, and what containers could not reach
+
+  -f --format string  $format
+
+== live-view
+usage [OPTIONS] [CONTAINER...]
+Show all running programs, and who talks to whom
+
+On a terminal, this is a live view of everything that runs. Leave it with q or
+Ctrl+C, and move with the arrow keys. Anywhere else, it is a list of programs.
+
+  --format string  $format-table
+  --no-stream  Only show the list, and end
+
+== login-ls, login-list
+usage [OPTIONS]
+args 0
+List logins, keys, variables and files, and which projects may use them
+
+These belong to you and not to a project. It never shows a password or a key.
+Only Cauldron's own terminal can see this list, and not the terminal of a project.
+
+  --format string  $format-table
+  -q --quiet  Only display IDs
+
+== moment-export
+usage [OPTIONS] MOMENT
+args 1
+Write a moment to a file, to go on from it somewhere else
+
+The file has everything that was in memory, also passwords and keys. It opens in
+the version of Cauldron that has made it.
+
+  -o --output string  Write to a file, instead of STDOUT
+
+== moment-import
+usage file|-
+args 1
+Read a moment from a file that moment-export has written
+
+It becomes a new moment, and nothing else changes. To go there, use
+moment-restore. The programs in a file from somebody else can do what programs in
+an image from somebody else can do.
+
+== moment-inspect
+usage [OPTIONS] MOMENT [MOMENT...]
+args 1..
+Display detailed information on one or more moments
+
+  -f --format string  $format
+
+== moment-ls, moment-list
+usage [OPTIONS]
+args 0
+List the moments that the machine can go back to
+
+The newest one is at the top. What happened is what happened right before a moment
+was saved. So to undo it, go back to the moment below.
+
+  -a --all  Show all moments (default hides those that nothing happened around)
+  --format string  $format-table
+  --no-trunc  Don't truncate output
+  -q --quiet  Only display moment IDs
+
+== moment-rename
+usage MOMENT [NAME...]
+args 1..
+Give a moment a name, or take the name away
+
+Moments with a name stay until somebody removes them.
+
+== moment-restore
+usage [OPTIONS] MOMENT
+args 1
+Set everything back to a moment, and go on from there
+
+This changes all containers with their programs, volumes, images and networks. The
+present is saved first, so that you can come back to it.
+
+A moment is an ID or its beginning, a name, or a time such as 5m, which means
+5 minutes ago.
+
+  -f --force  Do not ask before the present gets lost
+  --no-save  Do not save the present first
+
+== moment-rm, moment-remove
+usage MOMENT [MOMENT...]
+args 1..
+Remove one or more moments
+
+== moment-save
+usage [NAME...]
+Save everything that runs, to go back to it later
+
+A moment has all containers with the memory of their programs, volumes, images and
+networks. The machine also saves moments without being asked, and removes them
+little by little as they get older. Moments with a name stay.
+
+== moment-settings
+usage [OPTIONS]
+args 0
+Show or change how moments are saved
+
+  --automatic  Save moments without being asked, as in --automatic=false
+  --limit bytes  How much space all moments may need together
+
+== project-ls, project-list
+usage [OPTIONS]
+args 0
+List projects
+
+Each one has a container to work in, a volume with its files, and maybe other
+containers, such as a database.
+
+  --format string  $format-table
+  -q --quiet  Only display names
+
+== project-rebuild
+usage [OPTIONS] PROJECT [PROJECT...]
+args 1..
+Make the containers of one or more projects again
+
+The files stay. What somebody has installed in the container goes.
+
+  --configuration string  Take what it needs from this file
+  --no-cache  Get the newest images, and use nothing from earlier builds
+  --service string  Which service of a Compose file to work in
+
+== project-rm, project-remove
+usage [OPTIONS] PROJECT [PROJECT...]
+args 1..
+Remove one or more projects
+
+The files stay, and open makes a new container for them. With --volumes, the
+files go as well, and so does the data of the other containers.
+
+  -f --force  Do not ask before files get lost
+  -v --volumes  Also remove the files
+
+== project-start
+usage PROJECT [PROJECT...]
+args 1..
+Start one or more projects
+
+== project-stop
+usage PROJECT [PROJECT...]
+args 1..
+Stop one or more projects

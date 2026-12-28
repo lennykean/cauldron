@@ -1,0 +1,24 @@
+[package]
+name = "wci-core"
+description = "wci's engine: containers, images, networks and volumes behind Docker's API"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# No dependency here may need a browser, an operating system or a C compiler.
+[dependencies]
+crc32fast = "1.5"
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+futures.workspace = true
+regex-lite = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+serde_path_to_error = "0.1"
+sha2.workspace = true
+wci-api.workspace = true
+wci-dockerfile.workspace = true
+wci-logins.workspace = true
+wci-screen.workspace = true
+
+[dev-dependencies]
+wci-stand-ins.workspace = true

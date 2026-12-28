@@ -1,0 +1,40 @@
+[nginx_channel]
+socketpair(AF_UNIX, SOCK_STREAM, 0, channel) = 0
+ioctl(channel[0], FIONBIO, &on) = 0
+ioctl(channel[1], FIONBIO, &on) = 0
+ioctl(channel[0], FIOASYNC, &on) = 0
+fcntl(channel[0], F_SETOWN, getpid()) = 0
+fcntl(channel[0], F_SETFD, FD_CLOEXEC) = 0
+fcntl(channel[1], F_SETFD, FD_CLOEXEC) = 0
+the owner is set: 1
+worker: command o with a file that says <hello>
+exit 0
+then the master reads: 0
+[postgres_latch]
+backend: latch, IN
+backend: 1 signal
+backend: latch, IN
+backend: 1 signal
+the main process ends
+backend: main process, HUP
+exit 2
+killed by SIGKILL
+[tini]
+init: passes SIGTERM on
+child: got the signal
+init: cleaned up 1 orphan
+exit 42
+[errors_of_exec]
+/bin/true: started, exit 0
+/no/such/program: ENOENT, exit 127
+/etc/passwd: EACCES, exit 127
+[talk_to_a_program]
+standard output <SOME TEXT>, standard error <done>, exit 5
+[a_reader_that_leaves]
+one line
+exit 0
+killed by SIGPIPE
+[stop_all_workers]
+all workers are ready
+ended by SIGTERM: 5, left: 0
+exit 0

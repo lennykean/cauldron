@@ -1,0 +1,44 @@
+# docker version and info, and what belongs to Swarm and to plugins.
+
+$ docker version --format '{{.Client.APIVersion}} {{.Server.APIVersion}} {{.Server.MinAPIVersion}} {{.Server.Os}}/{{.Server.Arch}}'
+  1.53 1.53 1.44 linux/arm64
+$ docker version | grep -cE '^(Client|Server):'
+  2
+$ docker info --format '{{.OSType}}/{{.Architecture}} {{.Swarm.LocalNodeState}} {{.LiveRestoreEnabled}} {{.Isolation}}'
+  linux/aarch64 inactive false
+$ docker info 2>&1 | grep -E '^ (Containers|Images|Server Version|Storage Driver|Swarm|Kernel Version|OSType|Architecture):' | cut -d: -f1
+   Containers
+   Images
+   Server Version
+   Storage Driver
+   Swarm
+   Kernel Version
+   OSType
+   Architecture
+$ docker node ls
+  Error response from daemon: This node is not a swarm manager. Use "docker swarm init" or "docker swarm join" to connect this node to swarm and try again.
+[1]
+$ docker service ls
+  Error response from daemon: This node is not a swarm manager. Use "docker swarm init" or "docker swarm join" to connect this node to swarm and try again.
+[1]
+$ docker stack ls
+  Error response from daemon: This node is not a swarm manager. Use "docker swarm init" or "docker swarm join" to connect this node to swarm and try again.
+[1]
+$ docker secret ls
+  Error response from daemon: This node is not a swarm manager. Use "docker swarm init" or "docker swarm join" to connect this node to swarm and try again.
+[1]
+$ docker config ls
+  Error response from daemon: This node is not a swarm manager. Use "docker swarm init" or "docker swarm join" to connect this node to swarm and try again.
+[1]
+$ docker swarm leave
+  Error response from daemon: This node is not part of a swarm
+[1]
+$ docker plugin ls
+  ID  NAME  DESCRIPTION  ENABLED
+$ docker plugin inspect nothing
+  []
+  Error response from daemon: plugin "nothing" not found
+[1]
+$ docker checkpoint ls nothing
+  docker checkpoint ls is only supported on a Docker daemon with experimental features enabled
+[1]

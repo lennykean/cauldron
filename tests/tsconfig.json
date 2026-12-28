@@ -1,0 +1,17 @@
+{
+  // Node runs these files directly, so this only checks them.
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["esnext", "dom", "dom.iterable", "dom.asynciterable"],
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "skipLibCheck": true
+  },
+  "include": ["*.ts", "src", "screens", "images/*.ts", "ltp/*.ts", "story"]
+}

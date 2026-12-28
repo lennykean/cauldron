@@ -1,0 +1,34 @@
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 79B 3.9s done
+#1 DONE 6.1s
+
+#2 [internal] load metadata for docker.io/library/python:3-alpine
+#2 DONE 17.7s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.2s done
+#3 DONE 1.3s
+
+#4 [1/2] FROM docker.io/library/python:3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
+#4 resolve docker.io/library/python:3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b 5.6s done
+#4 sha256:e036f747d89f75fed7688a74ab41f078d8d32563a3f05d6063156a49afe16a0b 250B / 250B 3.4s done
+#4 sha256:e01a318a3d6f9e6486713e593cfaa94963eb681586164cec95b0428900990f4a 415.57kB / 415.57kB 3.2s done
+#4 sha256:d4cfe0c7864eba71de468ca345914040891ed5e76af4d554cba59d61d0a48da3 15.49MB / 15.49MB 8.1s done
+#4 extracting sha256:e01a318a3d6f9e6486713e593cfaa94963eb681586164cec95b0428900990f4a 10.2s done
+#4 extracting sha256:d4cfe0c7864eba71de468ca345914040891ed5e76af4d554cba59d61d0a48da3 41.2s done
+#4 extracting sha256:e036f747d89f75fed7688a74ab41f078d8d32563a3f05d6063156a49afe16a0b 1.9s done
+#4 DONE 83.4s
+
+#5 [2/2] RUN python --version
+#5 11.61 Python 3.15.3
+#5 DONE 15.3s
+
+#6 exporting to image
+#6 exporting layers 3.7s done
+#6 exporting manifest sha256:dcdbf254b61ed5ab6be44283427bb691b311ea8ef00b0fba45ea24ad1463d3e3 0.6s done
+#6 exporting config sha256:28752f19f766c123a8efd29d75ba1bdbae430624b1446ae5e10f00df82a7ded9 0.5s done
+#6 exporting attestation manifest sha256:9fdaae828f09865f02393637e2d153185e09d8cd5cb4ac12d230b97d0c503e8b 1.6s done
+#6 exporting manifest list sha256:e96f82729f5429a7f9dde62c3eb287094e19ea4e1bfe8a46b67dbbaede66a887 0.3s done
+#6 naming to docker.io/library/recorded:layers 0.0s done
+#6 unpacking to docker.io/library/recorded:layers 0.5s done
+#6 DONE 9.0s

@@ -1,0 +1,13 @@
+good: 200 good GET /a?b=c%20d 0 true
+body: 200 good POST / 300000 true
+fetch: 200 good POST /fetched 5
+agent: 200 good GET / 0 true, 200 good GET / 0 true
+expired: 502 Scry could not reach upstream server (FETCH_FAILED). true
+wrong name: 502 Scry could not reach upstream server (FETCH_FAILED). true
+expired, unchecked: 502 Scry could not reach upstream server (FETCH_FAILED). true
+own list: ENETUNREACH connect ENETUNREACH 198.18.0.16:GOOD
+own list with all: 200 good GET / 0 true
+own check: MINE not mine, false
+own certificate: ENETUNREACH connect ENETUNREACH 198.18.0.16:GOOD
+websocket: ERR_NEEDS_BRIDGE The browser cannot change the protocol of a connection. The connection to site.example.com:GOOD needs cauldron-bridge, which is off
+not http: ERR_NEEDS_BRIDGE This is not a request with HTTP/1.1. The connection to site.example.com:GOOD needs cauldron-bridge, which is off

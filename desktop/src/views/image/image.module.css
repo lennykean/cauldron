@@ -1,0 +1,51 @@
+.layer {
+  min-width: 0;
+  padding-bottom: 3px;
+}
+
+.main {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+  width: 100%;
+  cursor: pointer;
+}
+
+.step {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 18px;
+  color: var(--soft);
+}
+
+.step b {
+  font-weight: 400;
+  color: var(--faint);
+}
+
+.main .step {
+  color: var(--text);
+}
+
+.main .step b {
+  color: var(--strong);
+  font-weight: 600;
+}
+
+/* The whole command, as far as somebody wants to read it. */
+.layer[data-open] .step {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.size {
+  flex: none;
+  line-height: 18px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}

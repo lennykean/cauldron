@@ -1,0 +1,329 @@
+$ git reset --hard HEAD~4
+HEAD is now at aea8f40 base
+$ git rebase main topic
+Rebasing (1/4)Rebasing (2/4)Rebasing (3/4)Rebasing (4/4)Successfully rebased and updated refs/heads/topic.
+$ git log --oneline --graph
+* 3bf2b16 topic 4
+* ec15e92 topic 3
+* 5796a98 topic 2
+* 4758054 topic 1
+* 257973c upstream
+* aea8f40 base
+$ git rebase -i main
+Rebasing (2/3)# This is a combination of 2 commits.
+# This is the 1st commit message:
+
+topic 1
+
+# This is the commit message #2:
+
+topic 2
+
+# Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+#
+# Author:    A U Thor <author@example.com>
+# Date:      Thu Apr 7 15:15:13 2005 -0700
+#
+# interactive rebase in progress; onto 257973c
+# Last commands done (2 commands done):
+#    pick 4758054 # topic 1
+#    squash 5796a98 # topic 2
+# Next command to do (1 remaining command):
+#    reword ec15e92 # topic 3
+# You are currently rebasing branch 'topic' on '257973c'.
+#
+# Changes to be committed:
+#	new file:   topic-1
+#	new file:   topic-2
+#
+EDITED
+[detached HEAD ac5da77] topic 1
+ Author: A U Thor <author@example.com>
+ Date: Thu Apr 7 15:15:13 2005 -0700
+ 2 files changed, 2 insertions(+)
+ create mode 100644 topic-1
+ create mode 100644 topic-2
+Rebasing (3/3)topic 3
+
+# Please enter the commit message for your changes. Lines starting
+# with '#' will be ignored, and an empty message aborts the commit.
+#
+# Author:    A U Thor <author@example.com>
+# Date:      Thu Apr 7 15:17:13 2005 -0700
+#
+# interactive rebase in progress; onto 257973c
+# Last commands done (3 commands done):
+#    squash 5796a98 # topic 2
+#    reword ec15e92 # topic 3
+# No commands remaining.
+# You are currently editing a commit while rebasing branch 'topic' on '257973c'.
+#
+# Changes to be committed:
+#	new file:   topic-3
+#
+EDITED
+[detached HEAD 2430874] topic 3
+ Author: A U Thor <author@example.com>
+ Date: Thu Apr 7 15:17:13 2005 -0700
+ 1 file changed, 1 insertion(+)
+ create mode 100644 topic-3
+Successfully rebased and updated refs/heads/topic.
+$ git log --format=%h %s%n%b main..
+2430874 topic 3
+EDITED
+
+ac5da77 topic 1
+topic 2
+
+EDITED
+
+$ git reflog show topic -5
+2430874 topic@{0}: rebase (finish): refs/heads/topic onto 257973c514a26ae63c4cfb21fc6e238354552e18
+3bf2b16 topic@{1}: rebase (finish): refs/heads/topic onto 257973c514a26ae63c4cfb21fc6e238354552e18
+abfc829 topic@{2}: branch: Created from main
+$ git reset --hard topic@{1}
+HEAD is now at 3bf2b16 topic 4
+$ git rebase -i main
+Rebasing (1/4)Stopped at 4758054...  # topic 1
+You can amend the commit now, with
+
+  git commit --amend 
+
+Once you are satisfied with your changes, run
+
+  git rebase --continue
+$ git status
+interactive rebase in progress; onto 257973c
+Last command done (1 command done):
+   edit 4758054 # topic 1
+Next commands to do (3 remaining commands):
+   pick 5796a98 # topic 2
+   pick ec15e92 # topic 3
+  (use "git rebase --edit-todo" to view and edit)
+You are currently editing a commit while rebasing branch 'topic' on '257973c'.
+  (use "git commit --amend" to amend the current commit)
+  (use "git rebase --continue" once you are satisfied with your changes)
+
+nothing to commit, working tree clean
+$ git commit --amend -aqm topic 1 amended
+$ git rebase --continue
+Rebasing (2/4)Rebasing (3/4)Rebasing (4/4)Successfully rebased and updated refs/heads/topic.
+$ git log --oneline
+58d1ec2 topic 4
+d2e5c2b topic 3
+1693e33 topic 2
+3137d0a topic 1 amended
+257973c upstream
+aea8f40 base
+$ git switch -c clash main~1
+Switched to a new branch 'clash'
+$ git rebase main
+Rebasing (1/1)Auto-merging upstream
+CONFLICT (add/add): Merge conflict in upstream
+error: could not apply fe08102... clash
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+hint: You can instead skip this commit: run "git rebase --skip".
+hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+Could not apply fe08102... # clash
+=> 1
+$ git status
+interactive rebase in progress; onto 257973c
+Last command done (1 command done):
+   pick fe08102 # clash
+No commands remaining.
+You are currently rebasing branch 'clash' on '257973c'.
+  (fix conflicts and then run "git rebase --continue")
+  (use "git rebase --skip" to skip this patch)
+  (use "git rebase --abort" to check out the original branch)
+
+Unmerged paths:
+  (use "git restore --staged <file>..." to unstage)
+  (use "git add <file>..." to mark resolution)
+	both added:      upstream
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ git add upstream
+$ git rebase --continue
+[detached HEAD 54a6feb] clash
+ Author: A U Thor <author@example.com>
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+Successfully rebased and updated refs/heads/clash.
+$ git log -p -1
+commit 54a6feb26623b6e499a887be480635447535951b
+Author: A U Thor <author@example.com>
+Date:   Thu Apr 7 15:21:13 2005 -0700
+
+    clash
+
+diff --git a/upstream b/upstream
+index 0459513..2ab19ae 100644
+--- a/upstream
++++ b/upstream
+@@ -1 +1 @@
+-upstream
++resolved
+$ git switch -c autosquash main
+Switched to a new branch 'autosquash'
+$ git commit -a --fixup :/one
+[autosquash 2fcddbd] fixup! one
+ Author: A U Thor <author@example.com>
+ 1 file changed, 1 insertion(+)
+$ git log --oneline -3
+2fcddbd fixup! one
+6ce1db3 two
+061f816 one
+$ git rebase -i --autosquash main
+Rebasing (2/3)Rebasing (3/3)Successfully rebased and updated refs/heads/autosquash.
+$ git log --oneline -3 --stat
+10b6d1f two
+ two | 1 +
+ 1 file changed, 1 insertion(+)
+bf168e8 one
+ one | 2 ++
+ 1 file changed, 2 insertions(+)
+257973c upstream
+ upstream | 1 +
+ 1 file changed, 1 insertion(+)
+$ git rebase --exec echo run in $(basename "$PWD") main
+Rebasing (2/4)Executing: echo run in $(basename "$PWD")
+run in project
+Rebasing (3/4)Rebasing (4/4)Executing: echo run in $(basename "$PWD")
+run in project
+Successfully rebased and updated refs/heads/autosquash.
+$ git rebase --exec false main
+Rebasing (2/4)Executing: false
+warning: execution failed: false
+You can fix the problem, and then run
+
+  git rebase --continue
+
+
+=> 1
+$ git rebase --abort
+$ git rebase --onto main~1 main
+Rebasing (1/2)Rebasing (2/2)Successfully rebased and updated refs/heads/autosquash.
+$ git rebase --quit
+fatal: no rebase in progress
+=> 128
+$ git range-diff main~1..autosquash main..autosquash@{1}
+1:  2e1d338 = 1:  bf168e8 one
+2:  7bd4940 = 2:  10b6d1f two
+$ git merge --squash topic
+Squash commit -- not updating HEAD
+Automatic merge went well; stopped before committing as requested
+$ git status -s
+A  topic-1
+A  topic-2
+A  topic-3
+A  topic-4
+A  upstream
+$ git commit -qm squashed
+$ git format-patch -2 --stdout
+From 7bd4940a0cabbb13cb780da7f67b4cca710eac84 Mon Sep 17 00:00:00 2001
+From: A U Thor <author@example.com>
+Date: Thu, 7 Apr 2005 15:23:13 -0700
+Subject: [PATCH 1/2] two
+
+---
+ two | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 two
+
+diff --git a/two b/two
+new file mode 100644
+index 0000000..f719efd
+--- /dev/null
++++ b/two
+@@ -0,0 +1 @@
++two
+-- 
+2.56.1
+
+
+From 184534e27182965c4c28fdd68924f3a91468670f Mon Sep 17 00:00:00 2001
+From: A U Thor <author@example.com>
+Date: Thu, 7 Apr 2005 15:24:13 -0700
+Subject: [PATCH 2/2] squashed
+
+---
+ topic-1  | 2 ++
+ topic-2  | 1 +
+ topic-3  | 1 +
+ topic-4  | 1 +
+ upstream | 1 +
+ 5 files changed, 6 insertions(+)
+ create mode 100644 topic-1
+ create mode 100644 topic-2
+ create mode 100644 topic-3
+ create mode 100644 topic-4
+ create mode 100644 upstream
+
+diff --git a/topic-1 b/topic-1
+new file mode 100644
+index 0000000..8677491
+--- /dev/null
++++ b/topic-1
+@@ -0,0 +1,2 @@
++topic 1
++amended
+diff --git a/topic-2 b/topic-2
+new file mode 100644
+index 0000000..0f465d0
+--- /dev/null
++++ b/topic-2
+@@ -0,0 +1 @@
++topic 2
+diff --git a/topic-3 b/topic-3
+new file mode 100644
+index 0000000..521f39e
+--- /dev/null
++++ b/topic-3
+@@ -0,0 +1 @@
++topic 3
+diff --git a/topic-4 b/topic-4
+new file mode 100644
+index 0000000..bd61bf0
+--- /dev/null
++++ b/topic-4
+@@ -0,0 +1 @@
++topic 4
+diff --git a/upstream b/upstream
+new file mode 100644
+index 0000000..0459513
+--- /dev/null
++++ b/upstream
+@@ -0,0 +1 @@
++upstream
+-- 
+2.56.1
+
+$ git reset -q --hard HEAD~3
+$ git am /work/patches/0001-one.patch /work/patches/0002-two.patch /work/patches/0003-squashed.patch
+Applying: one
+Applying: two
+Applying: squashed
+$ git am --abort
+fatal: Resolve operation not in progress, we are not resuming.
+=> 128
+$ git apply --check /work/patches/0001-one.patch
+error: one: already exists in working directory
+=> 1
+$ git apply --stat /work/patches/0001-one.patch /work/patches/0002-two.patch /work/patches/0003-squashed.patch
+ one |    2 ++
+ 1 file changed, 2 insertions(+)
+ two |    1 +
+ 1 file changed, 1 insertion(+)
+ topic-1  |    2 ++
+ topic-2  |    1 +
+ topic-3  |    1 +
+ topic-4  |    1 +
+ upstream |    1 +
+ 5 files changed, 6 insertions(+)
+$ git cherry main topic
++ 3137d0a297c731b78edd682f2a7e5ce03de6fe10
++ 1693e334ca45fae6f206cc96c226e7cfedc53a1f
++ d2e5c2b71a60bdc8dcfecfe5157f23644f1a23c2
++ 58d1ec274d176a3d4076ee44100dcffa4a4171a6

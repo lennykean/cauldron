@@ -1,0 +1,101 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== hello: 20 ms (6ff411)
+hello from Go linux arm64 [argument]
+
+=== files: 260 ms (b8c777)
+4 19 -rw-r----- text
+<nil> <nil>
+. d---------; a d---------; a/b d---------; a/b/moved ----------; a/link L---------; 
+open missing: no such file or directory true
+mkdir a: file exists remove a: directory not empty
+2024-02-29 12:00:00.0000005 +0000 UTC b/moved
+2288890 true
+{"name":"Ann","age":30,"tags":{"a":"ä","b":"2"}} {Ann 30 map[a:ä b:2]}
+example at ann test at bob
+<1><2><3>
+[brown fox quick the] ÄÖÜ 9 26412
+/root true test true 0
+1970-01-01 00:00:00 +0000 UTC 1h30m0s Tuesday
+
+=== goroutines: 650 ms (e1c01f)
+squares 328350
+counted 10000 map[0:1000 1:1000 2:1000 3:1000 4:1000 5:1000 6:1000 7:1000 8:1000 9:1000]
+ping-pong 50000
+context deadline exceeded true
+three ticks
+collected true
+once
+0 false
+
+=== one-thread: 340 ms (dbebe9)
+squares 328350
+counted 10000 map[0:1000 1:1000 2:1000 3:1000 4:1000 5:1000 6:1000 7:1000 8:1000 9:1000]
+ping-pong 50000
+context deadline exceeded true
+three ticks
+collected true
+once
+0 false
+
+=== panics: exit 2, 210 ms (756cea)
+nil pointer: runtime error: invalid memory address or nil pointer dereference
+nil write: runtime error: invalid memory address or nil pointer dereference
+nil function: runtime error: invalid memory address or nil pointer dereference
+nil map: assignment to entry in nil map
+index: runtime error: index out of range [5] with length 3
+division: runtime error: integer divide by zero
+conversion: interface conversion: interface {} is string, not int
+closed channel: send on closed channel
+own error: wrapped: file does not exist
+deep recursion 5000050000
+deferred calls run
+--- stderr
+panic: nobody recovers
+
+goroutine N [running]:
+main.main()
+	/src/panics.go:57 
+
+=== processes: 160 ms (de23df)
+"hello a b\n" <nil>
+THROUGH STANDARD INPUT value true 3
+exec: "nosuchprogram": executable file not found in $PATH
+fork/exec /etc/passwd: permission denied
+signal: killed
+child: ready
+child: asked to stop
+exit status 4 4
+user defined signal 1
+echo took the place of Go
+
+=== web: 2243 ms (c9eab3)
+200 HTTP/1.1 hello world
+404 HTTP/1.1 404 page not found
+{"sum":42}
+true
+true
+200 right answers
+<nil> http: Server closed
+true
+200 HTTP/2.0 hello tls
+[127.0.0.1] <nil>
+true <nil>
+over a unix socket
+
+=== start: 900 ms (64312e)
+
+=== trees: 370 ms (a3c6bd)
+32768 trees of depth 4: 1015808
+2048 trees of depth 8: 1046528
+128 trees of depth 12: 1048448
+65535
+
+=== compute: 1420 ms (2ad307)
+3088707712
+199.305601 13.932766
+cf6df92083d4a87e9b131f0d74dad216407f7c9743d8a98e8b906e070f2b4415 df35cc38
+1000 0 300
+

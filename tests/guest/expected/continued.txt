@@ -1,0 +1,52 @@
+[time]
+nanosleep(&LONG, NULL) goes on
+clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &later, NULL) goes on
+pause() goes on
+[events]
+poll(&one, 1, -1) goes on
+poll(&one, 1, 60000) goes on
+ppoll(&one, 1, &LONG, NULL) goes on
+select(0, NULL, NULL, NULL, &time) goes on
+pselect(0, NULL, NULL, NULL, &LONG, NULL) goes on
+epoll_wait(set, &event, 1, -1): EINTR
+epoll_wait(set, &event, 1, 60000): EINTR
+syscall(SYS_epoll_pwait2, set, &event, 1, &LONG, NULL, 8): EINTR
+[signals]
+sigsuspend(&set) goes on
+syscall(SYS_rt_sigtimedwait, &set, NULL, NULL, 8): EINTR
+syscall(SYS_rt_sigtimedwait, &set, NULL, &LONG, 8): EINTR
+[files]
+read(ends[0], bytes, 1) goes on
+read(terminal, bytes, 1) goes on
+write(ends[1], bytes, sizeof bytes): 65536
+write(ends[1], bytes, 1) goes on
+read(events, &number, 8) goes on
+read(timer, &number, 8) goes on
+read(taken, bytes, sizeof bytes) goes on
+read(watch, bytes, sizeof bytes) goes on
+open("fifo", O_RDONLY) goes on
+flock(other, LOCK_EX) goes on
+fcntl(other, F_SETLKW, &all) goes on
+[sockets]
+recv(pair[0], bytes, sizeof bytes, 0) goes on
+accept(server, NULL, NULL) goes on
+recv(pair[0], bytes, sizeof bytes, MSG_WAITALL): 3
+recv(pair[0], bytes, sizeof bytes, 0): EINTR
+read(pair[0], bytes, sizeof bytes): EINTR
+accept(server, NULL, NULL): EINTR
+send(pair[0], many, sizeof many, 0) > 0: 1
+send(pair[0], many, sizeof many, 0): EINTR
+[futexes]
+syscall(SYS_futex, &word, FUTEX_WAIT, 0, NULL, NULL, 0) goes on
+syscall(SYS_futex, &word, FUTEX_WAIT, 0, &LONG, NULL, 0) goes on
+[children]
+waitpid(FORK(prctl(PR_SET_PDEATHSIG, SIGKILL); sleep_ms(60000)), NULL, 0) goes on
+[system_v]
+semop(semaphores, &down, 1): EINTR
+semtimedop(semaphores, &down, 1, &LONG): EINTR
+msgrcv(queue, &message, sizeof message.text, 0, 0) goes on
+msgsnd(queue, &message, sizeof message.text, 0) goes on
+[asynchronous_files]
+syscall(SYS_io_setup, 1, &ring) == 0 ? syscall(SYS_io_getevents, ring, 1, 1, &done, NULL) : -1: EINTR
+syscall(SYS_io_setup, 1, &ring) == 0 ? syscall(SYS_io_getevents, ring, 1, 1, &done, &time) : -1: EINTR
+syscall(SYS_io_setup, 1, &ring) == 0 ? syscall(SYS_io_pgetevents, ring, 1, 1, &done, &time, NULL) : -1 goes on

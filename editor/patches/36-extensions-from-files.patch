@@ -1,0 +1,158 @@
+Extensions from files. VS Code in a browser cannot install them. Ours can: see installedExtensions/fromFile.ts, which
+asks before anything gets here. Such an extension takes nothing over from one of the store with the same ID, has no
+updates, and shows its own pictures and README. A file that somebody drops on the list keeps its bytes.
+
+VS Code registers its two commands for this late, and fails if they are there already. So these call ours.
+
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts b/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
+index 318a83f..1f18139 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensions.contribution.ts
+@@ -12,6 +12,7 @@ import { mnemonicButtonLabel } from '../../../../base/common/labels.js';
+ import { Disposable, DisposableStore, IDisposable, isDisposable } from '../../../../base/common/lifecycle.js';
+ import { Schemas } from '../../../../base/common/network.js';
+ import { isNative, isWeb } from '../../../../base/common/platform.js';
++import { chooseFiles, installFiles } from '../../../../code/browser/installedExtensions/fromFile.js';
+ import { PolicyCategory } from '../../../../base/common/policy.js';
+ import { URI, UriComponents } from '../../../../base/common/uri.js';
+ import { MultiCommand } from '../../../../editor/browser/editorExtensions.js';
+@@ -888,6 +889,9 @@ class ExtensionsContributions extends Disposable implements IWorkbenchContributi
+ 				order: 1
+ 			}],
+ 			run: async (accessor: ServicesAccessor) => {
++				if (isWeb) {
++					return chooseFiles(accessor);
++				}
+ 				const fileDialogService = accessor.get(IFileDialogService);
+ 				const commandService = accessor.get(ICommandService);
+ 				const vsixPaths = await fileDialogService.showOpenDialog({
+@@ -911,7 +915,10 @@ class ExtensionsContributions extends Disposable implements IWorkbenchContributi
+ 				group: 'extensions',
+ 				when: ContextKeyExpr.and(ResourceContextKey.Extension.isEqualTo('.vsix'), ContextKeyExpr.or(CONTEXT_HAS_LOCAL_SERVER, CONTEXT_HAS_REMOTE_SERVER)),
+ 			}],
+-			run: async (accessor: ServicesAccessor, resources: URI[] | URI) => {
++			run: async (accessor: ServicesAccessor, resources: URI[] | URI, all?: URI[]) => {
++				if (isWeb) {
++					return installFiles(accessor, resources, all);
++				}
+ 				const extensionsWorkbenchService = accessor.get(IExtensionsWorkbenchService);
+ 				const hostService = accessor.get(IHostService);
+ 				const notificationService = accessor.get(INotificationService);
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts b/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts
+index 721cd52..779aa25 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsViewlet.ts
+@@ -701,7 +701,9 @@ export class ExtensionsViewPaneContainer extends ViewPaneContainer<IExtensionsVi
+ 				if (this.isSupportedDragElement(e)) {
+ 					hide(overlay);
+ 
+-					const vsixs = coalesce((await this.instantiationService.invokeFunction(accessor => extractEditorsAndFilesDropData(accessor, e)))
++					// From the person's own computer. Their contents would be text otherwise.
++					const files = [...e.dataTransfer!.files].filter(({ name }) => /\.vsix$/i.test(name));
++					const vsixs = files.length ? files : coalesce((await this.instantiationService.invokeFunction(accessor => extractEditorsAndFilesDropData(accessor, e)))
+ 						.map(editor => editor.resource && extname(editor.resource) === '.vsix' ? editor.resource : undefined));
+ 
+ 					if (vsixs.length > 0) {
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts b/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
+index e373d85..da85955 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
+@@ -104,6 +104,9 @@ function getExtensionVersionKey(extension: { readonly identifier: { readonly id:
+ 	return `${extension.identifier.id.toLowerCase()}@${extension.version}`;
+ }
+ 
++/** One from a file can have the ID of another one there, and has no updates. */
++const isInStore = (local: ILocalExtension | undefined): boolean => local?.source !== 'resource' && local?.source !== 'vsix';
++
+ export class Extension implements IExtension {
+ 
+ 	public enablementState: EnablementState = EnablementState.EnabledGlobally;
+@@ -899,7 +902,7 @@ class Extensions extends Disposable {
+ 					continue;
+ 				}
+ 			}
+-			if (installed.local?.source !== 'resource') {
++			if (isInStore(installed.local)) {
+ 				const gallery = byID.get(installed.identifier.id.toLowerCase());
+ 				if (gallery) {
+ 					mappedExtensions.push([installed, gallery]);
+@@ -1041,7 +1044,7 @@ class Extensions extends Disposable {
+ 	}
+ 
+ 	private async matchInstalledExtensionsWithGallery(extensions: Extension[]): Promise<void> {
+-		const toMatch = extensions.filter(e => e.local && !e.gallery && e.local.source !== 'resource');
++		const toMatch = extensions.filter(e => e.local && !e.gallery && isInStore(e.local));
+ 		if (!toMatch.length) {
+ 			return;
+ 		}
+@@ -1829,7 +1832,7 @@ export class ExtensionsWorkbenchService extends Disposable implements IExtension
+ 				if (installed.identifier.uuid === gallery.identifier.uuid) {
+ 					return installed;
+ 				}
+-			} else if (installed.local?.source !== 'resource') {
++			} else if (isInStore(installed.local)) {
+ 				if (areSameExtensions(installed.identifier, gallery.identifier)) { // Installed from other sources
+ 					return installed;
+ 				}
+@@ -2211,7 +2214,7 @@ export class ExtensionsWorkbenchService extends Disposable implements IExtension
+ 				// Skip checking updates for a builtin extension if it is a system extension or if it does not have a Marketplace identifier
+ 				continue;
+ 			}
+-			if (installed.local?.source === 'resource') {
++			if (!isInStore(installed.local)) {
+ 				continue;
+ 			}
+ 			infos.push({ ...installed.identifier, preRelease: !!installed.local?.preRelease, currentVersion: installed.isBuiltin ? installed.version : undefined });
+diff --git a/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts b/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+index c58ff22..54605c7 100644
+--- a/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
++++ b/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+@@ -4,6 +4,7 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
+ import { INSTALLED_PLATFORM } from '../../../../code/browser/installedExtensions/desktop.js';
++import { preparePictures, textsOf } from '../../../../code/browser/installedExtensions/filesOfFiles.js';
+ import { platformAt } from '../../../../code/browser/installedExtensions/packs.js';
+ import { IBuiltinExtensionsScannerService, ExtensionType, IExtensionIdentifier, IExtension, IExtensionManifest, TargetPlatform, IRelaxedExtensionManifest, parseEnabledApiProposalNames } from '../../../../platform/extensions/common/extensions.js';
+ import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
+@@ -536,7 +537,8 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
+ 	}
+ 
+ 	async addExtension(location: URI, metadata: Metadata, profileLocation: URI): Promise<IScannedExtension> {
+-		const webExtension = await this.toWebExtension(location, undefined, undefined, undefined, undefined, undefined, undefined, metadata);
++		const { readme, changelog } = await textsOf(location);
++		const webExtension = await this.toWebExtension(location, undefined, undefined, undefined, undefined, readme, changelog, metadata);
+ 		const extension = await this.toScannedExtension(webExtension, false);
+ 		await this.refuseIdOfBuiltIn(webExtension);
+ 		await this.addToInstalledExtensions([webExtension], profileLocation);
+@@ -753,6 +755,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
+ 	}
+ 
+ 	private async toScannedExtension(webExtension: IWebExtension, isBuiltin: boolean, type: ExtensionType = ExtensionType.User): Promise<IScannedExtension> {
++		await preparePictures(webExtension.location);
+ 		const validations: [Severity, string][] = [];
+ 		let manifest: IRelaxedExtensionManifest | undefined = webExtension.manifest;
+ 
+diff --git a/src/vs/workbench/services/extensionManagement/common/webExtensionManagementService.ts b/src/vs/workbench/services/extensionManagement/common/webExtensionManagementService.ts
+index 112242f..fec0ae8 100644
+--- a/src/vs/workbench/services/extensionManagement/common/webExtensionManagementService.ts
++++ b/src/vs/workbench/services/extensionManagement/common/webExtensionManagementService.ts
+@@ -4,6 +4,7 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
+ import { INSTALLED_PLATFORM } from '../../../../code/browser/installedExtensions/desktop.js';
++import { FILE_SCHEME } from '../../../../code/browser/installedExtensions/fileAddress.js';
+ import { forgetPack, getPack, NotSigned } from '../../../../code/browser/installedExtensions/packs.js';
+ import { ExtensionIdentifier, ExtensionType, IExtension, IExtensionIdentifier, IExtensionManifest, TargetPlatform } from '../../../../platform/extensions/common/extensions.js';
+ import { ExtensionManagementError, ExtensionManagementErrorCode, ILocalExtension, IGalleryExtension, InstallOperation, IExtensionGalleryService, Metadata, InstallOptions, IProductVersion, IAllowedExtensionsService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+@@ -308,7 +309,9 @@ class InstallExtensionTask extends AbstractExtensionTask<ILocalExtension> implem
+ 			this._operation = InstallOperation.Update;
+ 		}
+ 
+-		const metadata = getMetadata(this.options, existingExtension);
++		const isFromFile = URI.isUri(this.extension) && this.extension.scheme === FILE_SCHEME;
++		// It inherits nothing of one from the store that it replaces: VS Code would show that one's publisher, and update it.
++		const metadata: Metadata = isFromFile ? { source: 'vsix', pinned: true, isMachineScoped: true, installedTimestamp: Date.now() } : getMetadata(this.options, existingExtension);
+ 		if (!URI.isUri(this.extension)) {
+ 			metadata.id = this.extension.identifier.uuid;
+ 			metadata.publisherDisplayName = this.extension.publisherDisplayName;

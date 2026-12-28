@@ -1,0 +1,147 @@
+Give the page that starts the extension host an origin of its own.
+
+VS Code extensions run in it, so it must not have the workbench's origin: everything that is stored there would
+be open to them. On a web site, VS Code uses a second host name for that. A Chrome extension has no second one,
+and neither has a site of static files. With the attribute `sandbox`, the page gets the origin 'null' instead. The
+extension's manifest lists it as sandboxed as well, because the extension host loads VS Code extensions with
+`new Function`, and Chrome only allows that there.
+
+The origin 'null' breaks three things:
+- The page compares its own origin with that of the workbench. It now takes its origin from its address.
+- Chrome does not start module workers from a blob there. It now starts a classic worker.
+- That worker has no `crypto.subtle` and no `crypto.randomUUID`. The page has them, and calculates for the worker.
+The page's policy contains a hash of its script; patch.mjs updates it.
+
+diff --git a/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts b/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
+index 2c374cf..baa9774 100644
+--- a/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
++++ b/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
+@@ -144,7 +144,7 @@ export class WebWorkerExtensionHost extends Disposable implements IExtensionHost
+ 
+ 		const iframe = document.createElement('iframe');
+ 		iframe.setAttribute('class', 'web-worker-ext-host-iframe');
+-		iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
++		iframe.setAttribute('sandbox', 'allow-scripts');
+ 		iframe.setAttribute('allow', 'usb; serial; hid; cross-origin-isolated; local-network-access;');
+ 		iframe.setAttribute('aria-hidden', 'true');
+ 		iframe.style.display = 'none';
+diff --git a/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html b/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
+index 3c3c586..d91d740 100644
+--- a/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
++++ b/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
+@@ -16,7 +16,9 @@
+ 	// is used to filter targets to attach to (e.g. #232544)
+ 	const name = searchParams.get('debugged') ? 'DebugExtensionHostWorker' : 'ExtensionHostWorker';
+ 	const parentOriginParam = searchParams.get('parentOrigin');
+-	const parentOrigin = parentOriginParam || window.origin;
++	// A sandboxed page has the origin 'null'. Only pages from the same place as this file can talk to it.
++	const inSandboxedPage = window.origin === 'null';
++	const parentOrigin = parentOriginParam || (inSandboxedPage ? new URL(location.href).origin : window.origin);
+ 	const salt = searchParams.get('salt');
+ 
+ 	(async function () {
+@@ -98,6 +100,72 @@
+ 		}, '*');
+ 	}
+ 
++	// The browser takes a worker from a blob here for one without encryption, and gives it no `crypto.subtle` and no
++	// `crypto.randomUUID`. This page has both, so it calculates for the worker. Keys stay here. One from a `data:` address
++	// would have them, but could share no memory with others, which TypeScript needs.
++
++	/** Runs in the worker, so it uses nothing from around it. */
++	function borrowCrypto() {
++		const { port1, port2 } = new MessageChannel();
++		postMessage({ type: '_crypto', port: port2 }, [port2]);
++		const waiting = new Map();
++		const numbers = new WeakMap();
++		let last = 0;
++		class CryptoKey { }
++		const isPlain = value => !!value && Object.getPrototypeOf(value) === Object.prototype;
++		const mapped = (value, change) => isPlain(value) ? Object.fromEntries(Object.entries(value).map(([name, one]) => [name, change(one)])) : value;
++		const sent = value => numbers.has(value) ? { _key: numbers.get(value) } : mapped(value, sent);
++		const received = value => {
++			if (!value?._key) {
++				return mapped(value, received);
++			}
++			const { _key, ...about } = value;
++			const key = Object.freeze(Object.assign(new CryptoKey(), about));
++			numbers.set(key, _key);
++			return key;
++		};
++		port1.onmessage = ({ data: { id, value, error } }) => {
++			const { resolve, reject } = waiting.get(id);
++			waiting.delete(id);
++			error ? reject(error) : resolve(received(value));
++		};
++		const ask = name => (...args) => new Promise((resolve, reject) => {
++			waiting.set(++last, { resolve, reject });
++			port1.postMessage({ id: last, name, args: args.map(sent) });
++		});
++		const names = ['encrypt', 'decrypt', 'sign', 'verify', 'digest', 'generateKey', 'deriveKey', 'deriveBits', 'importKey', 'exportKey', 'wrapKey', 'unwrapKey'];
++		const define = (object, name, value) => Object.defineProperty(object, name, { value, configurable: true, writable: true });
++		define(crypto, 'subtle', Object.fromEntries(names.map(name => [name, ask(name)])));
++		define(crypto, 'randomUUID', () => {
++			const bytes = crypto.getRandomValues(new Uint8Array(16));
++			bytes[6] = bytes[6] & 0x0f | 0x40;
++			bytes[8] = bytes[8] & 0x3f | 0x80;
++			return Array.from(bytes, (byte, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + byte.toString(16).padStart(2, '0')).join('');
++		});
++		define(globalThis, 'CryptoKey', CryptoKey);
++	}
++
++	function lendCrypto(port) {
++		const keys = new Map();
++		const isPlain = value => !!value && Object.getPrototypeOf(value) === Object.prototype;
++		const received = value => !isPlain(value) ? value : value._key ? keys.get(value._key) : Object.fromEntries(Object.entries(value).map(([name, one]) => [name, received(one)]));
++		const sent = value => {
++			if (value instanceof CryptoKey) {
++				keys.set(keys.size + 1, value);
++				const { type, extractable, algorithm, usages } = value;
++				return { _key: keys.size, type, extractable, algorithm, usages };
++			}
++			return isPlain(value) ? Object.fromEntries(Object.entries(value).map(([name, one]) => [name, sent(one)])) : value;
++		};
++		port.onmessage = async ({ data: { id, name, args } }) => {
++			try {
++				port.postMessage({ id, value: sent(await crypto.subtle[name](...args.map(received))) });
++			} catch (error) {
++				port.postMessage({ id, error });
++			}
++		};
++	}
++
+ 	function createWorker(workerUrl, fileRoot, nlsMessages, nlsLanguage) {
+ 		try {
+ 			if (globalThis.crossOriginIsolated) {
+@@ -108,22 +176,29 @@
+ 			// in values are not breaking our script. The values may contain string
+ 			// terminating characters (such as ' or ").
+ 
++			// Chrome does not start module workers from a blob in a page with the origin 'null'.
++			const type = inSandboxedPage ? 'classic' : 'module';
++
+ 			const blob = new Blob([[
+ 				`/*extensionHostWorker*/`,
++				inSandboxedPage ? `(${borrowCrypto})();(async () => {` : ``,
+ 				`globalThis._VSCODE_NLS_MESSAGES = ${JSON.stringify(nlsMessages)};`,
+ 				`globalThis._VSCODE_NLS_LANGUAGE = ${JSON.stringify(nlsLanguage)};`,
+ 				`globalThis._VSCODE_FILE_ROOT = ${JSON.stringify(fileRoot)};`,
+ 				`await import(${JSON.stringify(workerUrl)});`,
++				inSandboxedPage ? `})();` : ``,
+ 				`/*extensionHostWorker*/`
+ 			].join('')], { type: 'application/javascript' });
+ 
+-			const worker = new Worker(URL.createObjectURL(blob), { name, type: 'module' });
++			const worker = new Worker(URL.createObjectURL(blob), { name, type });
+ 			const nestedWorkers = new Map();
+ 
+ 			worker.onmessage = (event) => {
+ 				const { data } = event;
+ 
+-				if (data?.type === '_newWorker') {
++				if (data?.type === '_crypto') {
++					lendCrypto(data.port);
++				} else if (data?.type === '_newWorker') {
+ 					const { id, port, url, options } = data;
+ 					const newWorker = new Worker(url, options);
+ 					newWorker.postMessage(port, [port]);

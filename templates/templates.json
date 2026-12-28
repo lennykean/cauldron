@@ -1,0 +1,20 @@
+[
+  {
+    "id": "web-app",
+    "title": "Web app",
+    "text": "React and Vite, an API in Node.js, and Postgres",
+    "images": ["node:26-slim", "postgres:19-alpine"]
+  },
+  {
+    "id": "python-api",
+    "title": "Python API",
+    "text": "FastAPI, SQLAlchemy and Postgres",
+    "images": ["astral/uv:python3.15-trixie-slim", "postgres:19-alpine"]
+  },
+  {
+    "id": "static-site",
+    "title": "Static site",
+    "text": "HTML, CSS and TypeScript, with Vite",
+    "images": ["node:26-slim"]
+  }
+]

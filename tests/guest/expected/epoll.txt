@@ -1,0 +1,191 @@
+[level_triggered]
+  nothing
+two bytes, asked twice:
+  reader IN
+  reader IN
+one byte:
+  reader IN
+empty:
+  nothing
+[edge_triggered]
+  nothing
+one byte, asked twice:
+  reader IN
+  nothing
+one more byte:
+  reader IN
+  nothing
+read a part:
+  nothing
+two more bytes are one event:
+  reader IN
+  nothing
+written and read before anybody asked:
+  nothing
+[edge_triggered_when_it_is_added]
+  reader IN, writer OUT
+  nothing
+  reader again IN
+  nothing
+[edge_for_room]
+empty:
+  writer OUT
+  nothing
+full:
+  nothing
+empty again:
+  writer OUT
+  nothing
+[one_shot]
+  reader IN
+  nothing
+more data:
+  nothing
+not even the end:
+  nothing
+it is still there: EEXIST
+armed again:
+  reader IN|HUP
+  nothing
+[change_and_remove]
+  nothing
+control(epoll, EPOLL_CTL_MOD, one, EPOLLIN | EPOLLOUT, "both") = 0
+  both OUT
+  both IN|OUT
+control(epoll, EPOLL_CTL_MOD, one, EPOLLIN, "only in") = 0
+  only in IN
+control(epoll, EPOLL_CTL_MOD, one, 0, "nothing") = 0
+  nothing
+control(epoll, EPOLL_CTL_ADD, one, EPOLLIN, "twice") = EEXIST
+epoll_ctl(epoll, EPOLL_CTL_DEL, one, NULL) = 0
+  nothing
+epoll_ctl(epoll, EPOLL_CTL_DEL, one, NULL) = ENOENT
+control(epoll, EPOLL_CTL_MOD, one, EPOLLIN, "gone") = ENOENT
+control(epoll, EPOLL_CTL_ADD, one, EPOLLIN, "back") = 0
+  back IN
+[errors]
+epoll_create1(1) = EINVAL
+control(epoll, EPOLL_CTL_ADD, 999, EPOLLIN, "") = EBADF
+control(999, EPOLL_CTL_ADD, pipe.from, EPOLLIN, "") = EBADF
+control(pipe.from, EPOLL_CTL_ADD, pipe.to, EPOLLIN, "") = EINVAL
+control(epoll, EPOLL_CTL_ADD, epoll, EPOLLIN, "") = EINVAL
+control(epoll, 77, pipe.from, EPOLLIN, "") = EINVAL
+epoll_ctl(epoll, EPOLL_CTL_ADD, pipe.from, NULL) = EFAULT
+epoll_wait(epoll, &found, none, 0) = EINVAL
+less than no events: EINVAL
+epoll_wait(pipe.from, &found, 1, 0) = EINVAL
+epoll_wait(999, &found, 1, 0) = EBADF
+a bad address: EFAULT
+  writer OUT
+read(epoll, &byte, 1) = EINVAL
+[what_can_be_watched]
+file: EPERM
+.: EPERM
+/dev/null: EPERM
+/dev/zero: EPERM
+/dev/urandom: EPERM
+/proc/self/stat: EPERM
+/proc/self/mounts: 0
+[files_that_the_kernel_makes_up]
+/proc/self: EPERM, and poll says IN|OUT
+/proc/self/status: EPERM, and poll says IN|OUT
+/proc/self/cgroup: EPERM, and poll says IN|OUT
+/proc/self/mounts: IN|RDNORM, after a read IN
+/proc/self/mountinfo: IN|RDNORM, after a read IN
+/proc/self/net/dev: IN|OUT|RDNORM, after a read IN|OUT
+/proc/uptime: IN|OUT|RDNORM, after a read IN|OUT
+/proc/meminfo: IN|OUT|RDNORM, after a read IN|OUT
+/proc/sys/kernel/hostname: IN|OUT|RDNORM, after a read IN|OUT
+/sys: EPERM, and poll says IN|OUT
+/sys/devices/system/cpu/online: IN|PRI|OUT|ERR|RDNORM, after a read IN|OUT
+/sys/fs/cgroup/memory.max: IN|PRI|OUT|ERR|RDNORM, after a read IN|OUT
+[hangup]
+  reader IN|HUP, writer ERR
+nothing left to read:
+  reader HUP, writer ERR
+  reader HUP, writer OUT|ERR
+closed:
+  nothing
+[half_closed]
+  socket OUT
+data:
+  socket IN|OUT
+the other side sends no more:
+  socket IN|OUT|RDHUP
+this side neither:
+  socket IN|OUT|HUP|RDHUP
+the other side is closed:
+  socket IN|OUT|HUP|RDHUP
+  nothing
+[closed_files_leave]
+  reader IN
+closed:
+  nothing
+control(epoll, EPOLL_CTL_DEL, number, 0, "") = EBADF
+the same number: 1
+control(epoll, EPOLL_CTL_MOD, next.from, EPOLLIN, "next reader") = ENOENT
+control(epoll, EPOLL_CTL_ADD, next.from, EPOLLIN, "next reader") = 0
+  next reader IN
+[a_duplicate_keeps_it]
+one is closed, but not the other:
+  reader IN
+control(epoll, EPOLL_CTL_DEL, number, 0, "") = EBADF
+control(epoll, EPOLL_CTL_DEL, copy, 0, "") = ENOENT
+dup2(copy, number) == number = 1
+control(epoll, EPOLL_CTL_ADD, number, EPOLLIN, "reader") = EEXIST
+control(epoll, EPOLL_CTL_ADD, copy, EPOLLIN, "copy") = 0
+  reader IN, copy IN
+control(epoll, EPOLL_CTL_DEL, number, 0, "") = 0
+  copy IN
+both closed:
+  nothing
+[which_come_first]
+  d IN, a IN
+  e IN, b IN
+  c IN, d IN
+  a IN, e IN
+  b IN, c IN
+all:
+  d IN, a IN, e IN, b IN, c IN
+[edges_that_do_not_fit]
+  a IN, b IN
+  c IN, d IN
+  e IN
+  nothing
+[all_64_bits_come_back]
+epoll_wait(epoll, found, 4, -1) = 3
+0x1 0x1122334455667788
+0x1 0x22446688aaccef10
+0x1 0x336699cd00336698
+0xaaaaaaaa 0xaaaaaaaaaaaaaaaa
+[nested]
+control(outer, EPOLL_CTL_ADD, inner, EPOLLIN, "inner") = 0
+inner is nothing
+  nothing
+inner is IN, outer is IN
+  inner IN
+  reader IN
+inner is nothing
+  nothing
+in a circle: ELOOP
+[timeouts]
+without files: 0, waited long enough
+with one: 0, waited long enough
+with data: 1
+with data: 1
+[signal_mask]
+epoll_wait: 0, 0 signals
+epoll_pwait: EINTR, 1 signals
+[exclusive]
+control(epoll, EPOLL_CTL_ADD, pipe.from, EPOLLIN | EPOLLEXCLUSIVE | EPOLLONESHOT, "reader") = EINVAL
+control(epoll, EPOLL_CTL_ADD, pipe.from, EPOLLIN | EPOLLEXCLUSIVE, "reader") = 0
+control(epoll, EPOLL_CTL_MOD, pipe.from, EPOLLIN, "changed") = EINVAL
+  reader IN
+  reader IN
+control(epoll, EPOLL_CTL_DEL, pipe.from, 0, "") = 0
+  nothing
+[shared_with_a_child]
+exit 0
+  early IN, late IN
+control(epoll, EPOLL_CTL_DEL, late.from, 0, "") = 0
+  early IN

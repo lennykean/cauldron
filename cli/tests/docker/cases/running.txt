@@ -1,0 +1,75 @@
+# Docker's client does not notice the keys to detach when it uses TCP.
+@socket
+docker run alpine echo hello
+docker run --rm alpine sh -c 'echo out; echo err >&2; exit 3'
+docker run --rm alpine sh -c 'kill -9 $$'
+docker run --rm alpine nope
+docker run --rm alpine /etc
+docker run --rm -w /nope alpine pwd
+docker run --rm --entrypoint nope alpine
+docker run --rm -e A=1 -e B alpine sh -c 'echo $A $B'
+docker run --rm nope-image-xyz
+docker run --rm --pull never nope-image-xyz
+docker run --rm --pull always 172.17.0.2:5000/library/busybox echo hi
+docker run --rm --pull always -q 172.17.0.2:5000/library/busybox echo hi
+@input hello\n
+docker run --rm -i alpine cat
+@input hello\n
+docker run --rm alpine cat
+@input one\ntwo\n
+docker run --rm -i -a stdin -a stdout alpine sh -c 'cat; echo err >&2'
+docker run --rm -a stderr alpine sh -c 'echo out; echo err >&2'
+docker run --rm -t alpine tty
+docker run --rm -it alpine tty
+@terminal 30 100
+docker run --rm -t alpine sh -c 'stty size; echo err >&2'
+@terminal 30 100
+docker run --rm -it alpine stty size
+@terminal 24 80
+@type "/ # " echo a$((1+1))\n
+@type "a2\r\n" exit 4\n
+docker run --rm -it --name shell alpine sh
+@terminal 24 80
+@type "/ # " \^P\^Q
+docker run -it --name detached alpine sh
+docker ps --format '{{.Names}} {{.Status}}'
+@terminal 24 80
+@type "/ # " \^D
+docker attach detached
+docker ps -a --filter name=detached --format '{{.Names}} {{.Status}}'
+@terminal 24 80
+@type "/ # " \^A
+docker run --rm -it --detach-keys ctrl-a alpine sh
+docker run -d --name d1 alpine sh -c 'sleep 2; echo done; exit 7'
+docker attach d1
+docker attach d1
+docker logs -f d1
+docker wait d1
+docker start -a d1
+docker start -ai d1
+docker start d1 nope
+docker run -d --name d1 alpine
+docker run -d --rm alpine true
+docker run --name d2 --network nope alpine
+docker ps -a --filter name=d2 --format '{{.Names}} {{.Status}}'
+docker run -d --name d3 --health-cmd true --health-interval 1s alpine sleep 1000
+sleep 3; docker ps --filter name=d3 --format '{{.Status}}'
+docker inspect d3 --format '{{.State.Health.Status}}'
+docker exec d3 sh -c 'echo x > /f'
+@terminal 24 80
+@type "/ # " exit 9\n
+docker exec -it d3 sh
+@terminal 24 80
+docker exec d3 tty
+docker logs d3
+docker stop -t 1 d3
+docker run --rm --sig-proxy=false alpine echo hi
+docker run --rm --init alpine ps
+docker run --rm --read-only alpine touch /x
+docker run --rm --log-driver none alpine echo hi
+docker run --rm --name twice alpine true; docker run --rm --name twice alpine true
+docker run -it alpine true
+docker rm -f $(docker ps -aq)
+docker run --rm alpine sh -c 'i=0; while [ $i -lt 2000 ]; do echo line $i; i=$((i+1)); done' | tail -2
+# The client starts when nobody can read its output any more.
+{ until [ -e gone ]; do sleep 0.1; done; docker run --rm alpine echo hello; } | { exec <&-; echo >gone; }

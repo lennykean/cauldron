@@ -1,0 +1,216 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 10 ms (ec0bac)
+Redis server v=8.12.2 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=6f9be8675a95dee
+
+=== cli-version: 0 ms (a762e1)
+redis-cli 8.12.2
+
+=== entrypoint: 3222 ms (00755c)
+redis-cli 8.12.2
+
+=== entrypoint-server: 2070 ms (2b6f26)
+OK
+redis    redis-server *:6379
+OK
+-rw-------    1 redi
+0
+Starting Redis Server
+
+=== start: 430 ms (636151)
+PONG
+hello
+server ended with 0
+
+=== log: 120 ms (c03098)
+0
+PID:M TIME * Running mode=standalone, port=6379.
+PID:M TIME * Ready to accept connections tcp
+PID:signal-handler (TIME) Received SIGTERM scheduling shutdown...
+PID:M TIME # Redis is now ready to exit, bye bye...
+
+=== refused: 0 ms (d05594)
+1
+--- stderr
+Could not connect to Redis at 127.0.0.1:6379: Connection refused
+
+=== strings: 70 ms (b25f90)
+OK
+value
+
+6
+alu
+1
+42
+1.5
+OK
+1
+2
+
+2
+1
+string
+ERR value is not an integer or out of range
+
+OK
+1
+1
+4000000000
+server ended with 0
+
+=== collections: 220 ms (752207)
+4
+b
+c
+d
+a
+2
+name
+Ann
+age
+30
+3
+3
+2
+3
+ann
+1
+bob
+2
+cy
+3
+bob
+cy
+1-1
+1-1
+field
+value
+1
+3
+0
+1
+2
+876.4621
+c
+b
+a
+server ended with 0
+
+=== transaction: 250 ms (858128)
+OK
+QUEUED
+QUEUED
+OK
+2
+OK
+QUEUED
+OK
+2
+server ended with 0
+
+=== lua: 230 ms (998254)
+5000050000
+value
+[1,2]
+ERR user_script:1: wrong script: 0e6ddfff8d1fff39c65e4272d75098d6a40810b5, on @user_script:1.
+
+server ended with 0
+
+=== expiry: 390 ms (ba8265)
+OK
+value
+
+server ended with 0
+
+=== blocking: 190 ms (d0553b)
+1
+list
+first
+server ended with 0
+
+=== publish-subscribe: 390 ms (646ba8)
+subscribe
+news
+1
+message
+news
+hello
+server ended with 0
+
+=== unix-socket: 320 ms (65f1a3)
+PONG
+server ended with 0
+
+=== modules: 510 ms (5da66a)
+OK
+["b"]
+OK
+1
+doc
+$
+{"name":"Ann","tags":["a","b"]}
+1
+1
+server ended with 0
+
+=== snapshot: 900 ms (99acfc)
+errors: 0, replies: 20000
+Background saving started
+rdb_last_bgsave_status:ok\r
+server ended with 0
+[offset 248865] Checksum OK
+[offset 248865] \o/ RDB looks OK! \o/
+[info] 20000 keys read
+[info] 0 expires
+[info] 0 subexpires
+20000
+777
+server ended with 0
+
+=== append-only: 2210 ms (62c23d)
+OK
+1
+137
+appendonly.aof.1.base.rdb
+appendonly.aof.1.incr.aof
+appendonly.aof.manifest
+value
+Background append only file rewriting started
+1
+server ended with 0
+
+=== replication: 5430 ms (82d4d4)
+OK
+value
+OK
+READONLY You can't write against a read only replica.
+
+1
+server ended with 0
+
+=== maximum-memory: 2420 ms (3af7e0)
+errors: 0, replies: 100000
+old keys are gone
+server ended with 0
+
+=== threads: 380 ms (60d1cc)
+"test"
+"SET"
+"GET"
+server ended with 0
+
+=== pipe: 1230 ms (ca3d23)
+errors: 0, replies: 200000
+200000
+server ended with 0
+
+=== benchmark: 1630 ms (f08f2a)
+"test"
+"SET"
+"GET"
+"INCR"
+"LPUSH"
+server ended with 0
+

@@ -1,0 +1,49 @@
+--- a/blink/machine.c	2026-12-22 16:57:09.099635000 -0800
++++ b/blink/machine.c	2026-12-22 17:10:03.932962700 -0800
+@@ -54,6 +54,10 @@
+ #include "x86.h"
+ #include "xlat.h"
+ 
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#endif
++
+ _Thread_local siginfo_t g_siginfo;
+ _Thread_local struct Machine *g_machine;
+ 
+@@ -2430,6 +2434,24 @@
+ #endif
+ }
+ 
++#ifdef __EMSCRIPTEN__
++// Browsers first compile a wasm function to simple, slow code. The optimized
++// version is only used from the next call of that function onwards. A loop that
++// never returns would run the slow version forever, so return regularly. This
++// must not be inlined, and is exported so that the linker leaves it alone too.
++EMSCRIPTEN_KEEPALIVE dontinline void ActorSlice(struct Machine *m) {
++  int i;
++  for (i = 0; i < 4096; ++i) {
++    STATISTIC(++interps);
++    if (!atomic_load_explicit(&m->attention, memory_order_acquire)) {
++      ExecuteInstruction(m);
++    } else {
++      CheckForSignals(m);
++    }
++  }
++}
++#endif
++
+ void Actor(struct Machine *mm) {
+ #ifdef __CYGWIN__
+   // TODO: Why does JIT clobber %rbx on Cygwin?
+@@ -2437,6 +2459,10 @@
+ #else
+   struct Machine *m;
+ #endif
++#ifdef __EMSCRIPTEN__
++  for (g_machine = mm, m = mm;;)
++    ActorSlice(m);
++#endif
+   for (g_machine = mm, m = mm;;) {
+ #ifndef __CYGWIN__
+     STATISTIC(++interps);

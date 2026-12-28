@@ -1,0 +1,71 @@
+.page {
+  height: 100%;
+  overflow: auto;
+  padding: 14px 16px 24px;
+  container-type: inline-size;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  margin-bottom: 18px;
+}
+
+.header h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.meta {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  min-height: 20px;
+  color: var(--soft);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px 36px;
+}
+
+@container (min-width: 880px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  }
+}
+
+/* The marks of the rows begin where the title does, and the rows get a little more room for their color. */
+.page [role='table'] {
+  margin: 0 -11px;
+  width: calc(100% + 22px);
+  min-width: 0;
+}
+
+.aside {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+  --label-width: 120px;
+  user-select: text;
+}
+
+.section > h2 {
+  margin-bottom: 4px;
+}
+
+.section > h2 span {
+  margin-left: 8px;
+  color: var(--faint);
+  font-weight: 400;
+}

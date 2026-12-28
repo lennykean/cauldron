@@ -1,0 +1,830 @@
+=== start
+|$
+(cursor 1:3)
+=== type "i=1; while [ $i -le 200 ]; do echo \"line $i of the file\"; i=$((i + 1)); done >/tmp/long; printf \"%0100d end\\n\" 5 >>/tmp/long; clear\r"
+|$
+(cursor 1:3)
+=== type "vim /tmp/long\r"
+|line 1 of the file
+|line 2 of the file
+|line 3 of the file
+|line 4 of the file
+|line 5 of the file
+|line 6 of the file
+|line 7 of the file
+|line 8 of the file
+|line 9 of the file
+|line 10 of the file
+|line 11 of the file
+|line 12 of the file
+|line 13 of the file
+|line 14 of the file
+|line 15 of the file
+|line 16 of the file
+|line 17 of the file
+|line 18 of the file
+|line 19 of the file
+|line 20 of the file
+|line 21 of the file
+|line 22 of the file
+|line 23 of the file
+|"/tmp/long" 201L, 4197B                                       1,1           Top
+(cursor 1:1, second screen)
+=== type "G"
+|line 180 of the file
+|line 181 of the file
+|line 182 of the file
+|line 183 of the file
+|line 184 of the file
+|line 185 of the file
+|line 186 of the file
+|line 187 of the file
+|line 188 of the file
+|line 189 of the file
+|line 190 of the file
+|line 191 of the file
+|line 192 of the file
+|line 193 of the file
+|line 194 of the file
+|line 195 of the file
+|line 196 of the file
+|line 197 of the file
+|line 198 of the file
+|line 199 of the file
+|line 200 of the file
+|00000000000000000000000000000000000000000000000000000000000000000000000000000000
+|00000000000000000005 end
+|"/tmp/long" 201L, 4197B                                       201,1         Bot
+(cursor 22:1, second screen)
+=== type "gg"
+|line 1 of the file
+|line 2 of the file
+|line 3 of the file
+|line 4 of the file
+|line 5 of the file
+|line 6 of the file
+|line 7 of the file
+|line 8 of the file
+|line 9 of the file
+|line 10 of the file
+|line 11 of the file
+|line 12 of the file
+|line 13 of the file
+|line 14 of the file
+|line 15 of the file
+|line 16 of the file
+|line 17 of the file
+|line 18 of the file
+|line 19 of the file
+|line 20 of the file
+|line 21 of the file
+|line 22 of the file
+|line 23 of the file
+|"/tmp/long" 201L, 4197B                                       1,1           Top
+(cursor 1:1, second screen)
+=== type "/line 50\r"
+|line 39 of the file
+|line 40 of the file
+|line 41 of the file
+|line 42 of the file
+|line 43 of the file
+|line 44 of the file
+|line 45 of the file
+|line 46 of the file
+|line 47 of the file
+|line 48 of the file
+|line 49 of the file
+|line 50 of the file
+|line 51 of the file
+|line 52 of the file
+|line 53 of the file
+|line 54 of the file
+|line 55 of the file
+|line 56 of the file
+|line 57 of the file
+|line 58 of the file
+|line 59 of the file
+|line 60 of the file
+|line 61 of the file
+|/line 50                                                      50,1          21%
+(cursor 12:1, second screen)
+=== type "n"
+|line 39 of the file
+|line 40 of the file
+|line 41 of the file
+|line 42 of the file
+|line 43 of the file
+|line 44 of the file
+|line 45 of the file
+|line 46 of the file
+|line 47 of the file
+|line 48 of the file
+|line 49 of the file
+|line 50 of the file
+|line 51 of the file
+|line 52 of the file
+|line 53 of the file
+|line 54 of the file
+|line 55 of the file
+|line 56 of the file
+|line 57 of the file
+|line 58 of the file
+|line 59 of the file
+|line 60 of the file
+|line 61 of the file
+|search hit BOTTOM, continuing at TOP                          50,1          21%
+(cursor 12:1, second screen)
+ 24:1-36 color 1
+=== type ":set number\r"
+| 39 line 39 of the file
+| 40 line 40 of the file
+| 41 line 41 of the file
+| 42 line 42 of the file
+| 43 line 43 of the file
+| 44 line 44 of the file
+| 45 line 45 of the file
+| 46 line 46 of the file
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 line 51 of the file
+| 52 line 52 of the file
+| 53 line 53 of the file
+| 54 line 54 of the file
+| 55 line 55 of the file
+| 56 line 56 of the file
+| 57 line 57 of the file
+| 58 line 58 of the file
+| 59 line 59 of the file
+| 60 line 60 of the file
+| 61 line 61 of the file
+|:set number                                                   50,1          21%
+(cursor 12:5, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 14:1-4 color 130
+ 15:1-4 color 130
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-4 color 130
+=== type "V3jd"
+| 39 line 39 of the file
+| 40 line 40 of the file
+| 41 line 41 of the file
+| 42 line 42 of the file
+| 43 line 43 of the file
+| 44 line 44 of the file
+| 45 line 45 of the file
+| 46 line 46 of the file
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 54 of the file
+| 51 line 55 of the file
+| 52 line 56 of the file
+| 53 line 57 of the file
+| 54 line 58 of the file
+| 55 line 59 of the file
+| 56 line 60 of the file
+| 57 line 61 of the file
+| 58 line 62 of the file
+| 59 line 63 of the file
+| 60 line 64 of the file
+| 61 line 65 of the file
+|4 fewer lines                                                 50,1          21%
+(cursor 12:5, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 14:1-4 color 130
+ 15:1-4 color 130
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-4 color 130
+=== type "u"
+| 39 line 39 of the file
+| 40 line 40 of the file
+| 41 line 41 of the file
+| 42 line 42 of the file
+| 43 line 43 of the file
+| 44 line 44 of the file
+| 45 line 45 of the file
+| 46 line 46 of the file
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 line 51 of the file
+| 52 line 52 of the file
+| 53 line 53 of the file
+| 54 line 54 of the file
+| 55 line 55 of the file
+| 56 line 56 of the file
+| 57 line 57 of the file
+| 58 line 58 of the file
+| 59 line 59 of the file
+| 60 line 60 of the file
+| 61 line 61 of the file
+|4 more lines; before #1  TIME                        50,1          21%
+(cursor 12:5, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 14:1-4 color 130
+ 15:1-4 color 130
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-4 color 130
+=== type "obetween"
+| 39 line 39 of the file
+| 40 line 40 of the file
+| 41 line 41 of the file
+| 42 line 42 of the file
+| 43 line 43 of the file
+| 44 line 44 of the file
+| 45 line 45 of the file
+| 46 line 46 of the file
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+| 59 line 58 of the file
+| 60 line 59 of the file
+| 61 line 60 of the file
+|-- INSERT --                                                  51,8          21%
+(cursor 13:12, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 14:1-4 color 130
+ 15:1-4 color 130
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-4 color 130
+ 24:1-12 bold
+=== type "\u001b"
+| 39 line 39 of the file
+| 40 line 40 of the file
+| 41 line 41 of the file
+| 42 line 42 of the file
+| 43 line 43 of the file
+| 44 line 44 of the file
+| 45 line 45 of the file
+| 46 line 46 of the file
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+| 59 line 58 of the file
+| 60 line 59 of the file
+| 61 line 60 of the file
+|                                                              51,7          21%
+(cursor 13:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 14:1-4 color 130
+ 15:1-4 color 130
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-4 color 130
+=== type "v\u001b[B\u001b[B"
+| 39 line 39 of the file
+| 40 line 40 of the file
+| 41 line 41 of the file
+| 42 line 42 of the file
+| 43 line 43 of the file
+| 44 line 44 of the file
+| 45 line 45 of the file
+| 46 line 46 of the file
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+| 59 line 58 of the file
+| 60 line 59 of the file
+| 61 line 60 of the file
+|-- VISUAL --                                        3         53,7          21%
+(cursor 15:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 13:11-12 color 0 on 248
+ 14:1-4 color 130
+ 14:5-24 color 0 on 248
+ 15:1-4 color 130
+ 15:5-10 color 0 on 248
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-4 color 130
+ 24:1-12 bold
+=== type "\u001b"
+| 39 line 39 of the file
+| 40 line 40 of the file
+| 41 line 41 of the file
+| 42 line 42 of the file
+| 43 line 43 of the file
+| 44 line 44 of the file
+| 45 line 45 of the file
+| 46 line 46 of the file
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+| 59 line 58 of the file
+| 60 line 59 of the file
+| 61 line 60 of the file
+|                                                              53,7          21%
+(cursor 15:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 14:1-4 color 130
+ 15:1-4 color 130
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-4 color 130
+=== type ":split\r"
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+|/tmp/long [+]                                                 53,7           24%
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+|/tmp/long [+]                                                 53,7           23%
+|:split
+(cursor 6:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-80 bold inverse
+ 13:1-4 color 130
+ 14:1-4 color 130
+ 15:1-4 color 130
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-80 inverse
+=== type "\u0017j"
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+|/tmp/long [+]                                                 53,7           24%
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+|/tmp/long [+]                                                 53,7           24%
+(cursor 18:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-80 inverse
+ 13:1-4 color 130
+ 14:1-4 color 130
+ 15:1-4 color 130
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-80 bold inverse
+=== resize 100x40
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+|/tmp/long [+]                                                                     53,7           24%
+| 39 line 39 of the file
+| 40 line 40 of the file
+| 41 line 41 of the file
+| 42 line 42 of the file
+| 43 line 43 of the file
+| 44 line 44 of the file
+| 45 line 45 of the file
+| 46 line 46 of the file
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+| 59 line 58 of the file
+| 60 line 59 of the file
+| 61 line 60 of the file
+| 62 line 61 of the file
+| 63 line 62 of the file
+| 64 line 63 of the file
+|/tmp/long [+]                                                                     53,7           21%
+(cursor 27:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-100 inverse
+ 13:1-4 color 130
+ 14:1-4 color 130
+ 15:1-4 color 130
+ 16:1-4 color 130
+ 17:1-4 color 130
+ 18:1-4 color 130
+ 19:1-4 color 130
+ 20:1-4 color 130
+ 21:1-4 color 130
+ 22:1-4 color 130
+ 23:1-4 color 130
+ 24:1-4 color 130
+ 25:1-4 color 130
+ 26:1-4 color 130
+ 27:1-4 color 130
+ 28:1-4 color 130
+ 29:1-4 color 130
+ 30:1-4 color 130
+ 31:1-4 color 130
+ 32:1-4 color 130
+ 33:1-4 color 130
+ 34:1-4 color 130
+ 35:1-4 color 130
+ 36:1-4 color 130
+ 37:1-4 color 130
+ 38:1-4 color 130
+ 39:1-100 bold inverse
+=== resize 60x15
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+|/tmp/long [+]                             53,7           24%
+| 53 line 52 of the file
+|/tmp/long [+]                             53,7           25%
+(cursor 13:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-60 inverse
+ 13:1-4 color 130
+ 14:1-60 bold inverse
+=== type ":q\r"
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+| 59 line 58 of the file
+| 60 line 59 of the file
+|:q                                        53,7          24%
+(cursor 7:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 14:1-4 color 130
+=== type ":!echo outside\r"
+|$ vim /tmp/long
+|
+|[No write since last change]
+|outside
+|
+|Press ENTER or type command to continue
+(cursor 6:40)
+=== type "\r"
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+| 59 line 58 of the file
+| 60 line 59 of the file
+|                                          53,7          24%
+(cursor 7:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 14:1-4 color 130
+=== type "\u001a"
+|$ vim /tmp/long
+|
+|[No write since last change]
+|outside
+|
+|Press ENTER or type command to continue[1]+  Stopped
+|            vim /tmp/long
+|$
+(cursor 8:3)
+=== type "jobs\r"
+|$ vim /tmp/long
+|
+|[No write since last change]
+|outside
+|
+|Press ENTER or type command to continue[1]+  Stopped
+|            vim /tmp/long
+|$ jobs
+|[1]+  Stopped                    vim /tmp/long
+|$
+(cursor 10:3)
+=== type "fg\r"
+| 47 line 47 of the file
+| 48 line 48 of the file
+| 49 line 49 of the file
+| 50 line 50 of the file
+| 51 between
+| 52 line 51 of the file
+| 53 line 52 of the file
+| 54 line 53 of the file
+| 55 line 54 of the file
+| 56 line 55 of the file
+| 57 line 56 of the file
+| 58 line 57 of the file
+| 59 line 58 of the file
+| 60 line 59 of the file
+|                                          53,7          24%
+(cursor 7:11, second screen)
+ 1:1-4 color 130
+ 2:1-4 color 130
+ 3:1-4 color 130
+ 4:1-4 color 130
+ 5:1-4 color 130
+ 6:1-4 color 130
+ 7:1-4 color 130
+ 8:1-4 color 130
+ 9:1-4 color 130
+ 10:1-4 color 130
+ 11:1-4 color 130
+ 12:1-4 color 130
+ 13:1-4 color 130
+ 14:1-4 color 130
+=== type ":q!\r"
+|$ vim /tmp/long
+|
+|[No write since last change]
+|outside
+|
+|Press ENTER or type command to continue[1]+  Stopped
+|            vim /tmp/long
+|$ jobs
+|[1]+  Stopped                    vim /tmp/long
+|$ fg
+|vim /tmp/long
+|
+|$
+(cursor 13:3)

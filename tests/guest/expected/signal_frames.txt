@@ -1,0 +1,51 @@
+[alternate_stack]
+at first: on it 0, SS_DISABLE
+now: on it 0, ready
+  in the handler: on it 1, SS_ONSTACK
+  changing it there: EPERM
+after the handler: on it 0, ready
+without SA_ONSTACK:
+  in the handler: on it 0, ready
+  changing it there: 0
+the return from the handler has undone this: on it 0, ready
+[two_handlers_on_the_alternate_stack]
+  the second handler is on the same stack 1, below the first one 1
+  the first handler goes on: on it 1, SS_ONSTACK
+after both: on it 0, ready
+[alternate_stack_errors]
+sigaltstack(&stack, NULL) = ENOMEM
+sigaltstack(&stack, NULL) = EINVAL
+nothing has changed: on it 0, SS_DISABLE
+[disarmed_stack]
+  on it 1
+  another handler could use it again: 1
+after the handler: on it 0, SS_AUTODISARM
+[alternate_stack_of_a_thread]
+a new thread: on it 0, SS_DISABLE
+the first thread: on it 0, ready
+[registers]
+kill: 0, the handler has destroyed the registers 1 time
+0 general registers and 0 vector registers have changed
+[rounding_mode]
+the handler has not changed how the program rounds: 1
+[registers_in_the_context]
+the handler sees 0 wrong general registers and 0 wrong vector registers
+[changing_registers]
+the result of the call is now 42
+1 general and 1 vector register have changed
+[mask_in_the_context]
+  blocked before the handler: SIGHUP 1, SIGTERM 0
+sigsuspend with another mask:
+  blocked before the handler: SIGHUP 1, SIGTERM 0
+a handler can change the mask for afterwards: 1
+[timer_during_a_computation]
+wrong results: 0, there were enough signals: 1
+[thread_during_a_computation]
+wrong results: 0, lost signals: 0
+[inserting_a_call]
+wrong results: 0, there were enough signals: 1
+[large_handler]
+  handler: 301 levels, 1234.568, text
+0.30000000000000004
+[hundred_frames]
+100 handlers were active at the same time, and now 0

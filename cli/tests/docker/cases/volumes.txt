@@ -1,0 +1,56 @@
+docker volume create v1
+docker volume create v1
+docker volume create --label a=b --label c --label d= v2
+docker volume create -d local -o type=tmpfs -o device=tmpfs -o o=size=1m,uid=1000 v3
+docker volume create --driver nope v4
+docker volume create -d nope
+docker volume create ''
+docker volume create 'a b'
+docker volume create --name a b
+docker volume create --name named
+docker volume create x y
+@sort
+docker volume ls
+@sort
+docker volume ls -q
+docker volume ls -f name=v1
+docker volume list --filter name=v1 --format json
+docker volume ls --filter label=a --format '{{.Name}}: {{.Labels}} {{.Label "a"}} {{.Driver}} {{.Scope}} {{.Mountpoint}}'
+docker volume ls --filter label=a=b --format 'table {{.Name}}\t{{.Labels}}'
+docker volume ls --filter name=v1 --format 'table {{.Name | upper}}'
+docker volume ls --filter name=v1 --format '{{json .}}'
+docker volume ls --filter foo=bar
+docker volume ls --filter foo
+docker volume ls --filter dangling=maybe
+docker volume ls --cluster
+docker volume inspect v1
+docker volume inspect v1 v2
+docker volume inspect v1 nope v2
+docker volume inspect nope
+docker volume inspect -f '{{.Name}} {{.Driver}} {{.Options}} {{.Labels}}' v1 v3
+docker volume inspect -f json v3
+docker volume inspect -f '{{json .Options}}' v3
+docker volume inspect -f '{{.Nope}}' v1
+docker volume inspect -f '{{.Name' v1
+docker volume inspect -f '{{index .Labels "a"}}' v2
+docker volume inspect -f '{{range $k, $v := .Options}}{{$k}}={{$v}};{{end}}' v3
+docker volume inspect -f '{{len .Options}} {{printf "%-5s|%q" .Driver .Name}}' v3
+docker inspect --type volume v1 --format '{{.Mountpoint}}'
+docker inspect v3 --format '{{.Options.type}}'
+docker volume rm nope
+docker volume rm -f nope
+docker volume rm v1 nope v2
+docker volume remove v3
+docker volume rm
+docker volume inspect
+@input n\n
+docker volume prune
+@input y\n
+docker volume prune
+docker volume prune -f --filter label=x=y
+@terminal 24 80
+@type "[y/N] " yes\n
+docker volume prune -a
+docker volume prune --force --all
+docker volume foo
+docker volume

@@ -1,0 +1,25 @@
+[threads]
+threads: 120, wrong: 0, reserved: 1
+[more_memory]
+munmap(last + 20 * MB, MB) = 0
+mprotect(last, 4096, PROT_READ) = 0
+madvise(last + 39 * MB, MB, MADV_DONTNEED) = 0
+f 0
+0 5
+the child: 108, here: 5
+found: 1, in order: 1
+[code_at_a_wish]
+right: 64
+[nothing_left]
+errno == ENOMEM = 1
+pthread_create(&thread, &large, return_it, NULL) == EAGAIN = 1
+many pieces: 1
+a process: 7
+the end: 0
+[shared_memory]
+9 0
+[heaps]
+wrong: 0
+[without_heaps]
+a mapping for each block: no
+wrong: 0

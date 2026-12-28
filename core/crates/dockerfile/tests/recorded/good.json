@@ -1,0 +1,3093 @@
+{
+ "settings": {
+  "config": {
+   "architecture": "arm64",
+   "author": "Somebody <somebody@example.com>",
+   "config": {
+    "User": "1000:1000",
+    "ExposedPorts": {
+     "443/tcp": {},
+     "53/udp": {},
+     "80/tcp": {},
+     "8000/tcp": {},
+     "8001/tcp": {},
+     "8002/tcp": {}
+    },
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+     "A=1",
+     "B=",
+     "C=$A",
+     "D=a b",
+     "OLD=form with  spaces"
+    ],
+    "Entrypoint": [
+     "/bin/ash",
+     "-e",
+     "-c",
+     "echo entry"
+    ],
+    "Cmd": [
+     "a",
+     "b \"c\""
+    ],
+    "Volumes": {
+     "/data": {},
+     "/json": {},
+     "/more": {},
+     "/with space": {}
+    },
+    "WorkingDir": "/srv/app",
+    "Labels": {
+     "a": "1",
+     "b": "two words",
+     "c d": "3",
+     "com.example.long": "first second",
+     "d": "single $HOME"
+    },
+    "StopSignal": "9",
+    "ArgsEscaped": true,
+    "Healthcheck": {
+     "Test": [
+      "CMD-SHELL",
+      "wget -q localhost || exit 1"
+     ],
+     "Interval": 300000000000,
+     "Timeout": 3000000000,
+     "StartPeriod": 1500000000,
+     "StartInterval": 100000000,
+     "Retries": 3
+    },
+    "Shell": [
+     "/bin/ash",
+     "-e",
+     "-c"
+    ]
+   },
+   "created": "2026-12-23T16:32:08.54785316-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "MAINTAINER Somebody <somebody@example.com>",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "LABEL a=1 b=two words c d=3",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "LABEL com.example.long=first second d=single $HOME",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "ENV A=1 B= C=$A D=a b",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "ENV OLD=form with  spaces",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "EXPOSE [443/tcp 53/udp 80/tcp 8000/tcp 8001/tcp 8002/tcp]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "EXPOSE [80/tcp]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "USER 1000:1000",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "VOLUME [/data /more]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "VOLUME [/json /with space]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "STOPSIGNAL SIGTERM",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "STOPSIGNAL 9",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:31:59.383414524-08:00",
+     "created_by": "WORKDIR /srv",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:32:08.54785316-08:00",
+     "created_by": "WORKDIR /srv/app",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:32:08.54785316-08:00",
+     "created_by": "HEALTHCHECK &{[\"CMD-SHELL\" \"wget -q localhost || exit 1\"] \"5m0s\" \"3s\" \"1.5s\" \"100ms\" '\\x03'}",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:32:08.54785316-08:00",
+     "created_by": "SHELL [/bin/ash -e -c]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:32:08.54785316-08:00",
+     "created_by": "ENTRYPOINT [\"/bin/ash\" \"-e\" \"-c\" \"echo entry\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:32:08.54785316-08:00",
+     "created_by": "CMD [\"a\" \"b \\\"c\\\"\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "sha256:afe01b8035677ac5c2d66d4d35ca504ddb145827d7cf4a573aaf69955238e47b"
+    ]
+   }
+  },
+  "layers": [
+   [],
+   [
+    "drwxr-xr-x 0:0 srv/",
+    "drwxr-xr-x 1000:1000 srv/app/"
+   ]
+  ]
+ },
+ "commands": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Entrypoint": [
+     "/bin/echo",
+     "hi"
+    ],
+    "Cmd": [
+     "/bin/sh",
+     "-c",
+     "echo hello   world"
+    ],
+    "WorkingDir": "/",
+    "ArgsEscaped": true
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\" \"-c\" \"echo hello   world\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ENTRYPOINT [\"/bin/echo\" \"hi\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "command-first": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Entrypoint": [
+     "/two"
+    ],
+    "WorkingDir": "/",
+    "ArgsEscaped": true
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"from\" \"base\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ENTRYPOINT [\"/one\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ENTRYPOINT [\"/two\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "command-of-this-stage": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Entrypoint": [
+     "/three"
+    ],
+    "Cmd": [
+     "stays"
+    ],
+    "WorkingDir": "/",
+    "ArgsEscaped": true
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"stays\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ENTRYPOINT [\"/two\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ENTRYPOINT [\"/three\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "empty-commands": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "WorkingDir": "/",
+    "ArgsEscaped": true
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD []",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ENTRYPOINT []",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "broken-json": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Entrypoint": [
+     "/bin/sh",
+     "-c",
+     "[\"a\" \"b\"]"
+    ],
+    "Cmd": [
+     "/bin/sh",
+     "-c",
+     "[\"a\", 'b']"
+    ],
+    "WorkingDir": "/",
+    "ArgsEscaped": true
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\" \"-c\" \"[\\\"a\\\", 'b']\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ENTRYPOINT [\"/bin/sh\" \"-c\" \"[\\\"a\\\" \\\"b\\\"]\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "health-forms": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/",
+    "Healthcheck": {
+     "Test": [
+      "CMD-SHELL",
+      "true"
+     ]
+    }
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "HEALTHCHECK &{[\"CMD\" \"wget\" \"-q\" \"x\"] \"0s\" \"0s\" \"0s\" \"0s\" '\\x00'}",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "HEALTHCHECK &{[\"NONE\"] \"0s\" \"0s\" \"0s\" \"0s\" '\\x00'}",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "HEALTHCHECK &{[\"CMD-SHELL\" \"true\"] \"0s\" \"0s\" \"0s\" \"0s\" '\\x00'}",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "variables": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+     "A=aa",
+     "B=bb",
+     "EMPTY=",
+     "PATHS=/usr/local/lib:/usr/lib",
+     "FILE=archive.tar.gz",
+     "C=ax",
+     "D=bb/x",
+     "E=default",
+     "F=",
+     "G=unset",
+     "H=yes",
+     "I=",
+     "J=set",
+     "K=tar.gz",
+     "L=gz",
+     "M=archive.tar",
+     "N=archive",
+     "O=/opt/local/lib:/usr/lib",
+     "P=/opt/local/lib:/opt/lib",
+     "Q=$A",
+     "R=$A",
+     "S=${A}",
+     "T=a\"b",
+     "U=abb",
+     "V=",
+     "W=a'bb'",
+     "X=2",
+     "Y=",
+     "Z=1"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/aa/bb",
+    "Labels": {
+     "x": "aa",
+     "y": "bb c"
+    }
+   },
+   "created": "2026-12-23T16:41:38.585375417-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:41:38.585375417-08:00",
+     "created_by": "ENV A=a B=bb EMPTY= PATHS=/usr/local/lib:/usr/lib FILE=archive.tar.gz",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:41:38.585375417-08:00",
+     "created_by": "ENV C=ax D=bb/x E=default F= G=unset H=yes I= J=set",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:41:38.585375417-08:00",
+     "created_by": "ENV K=tar.gz L=gz M=archive.tar N=archive O=/opt/local/lib:/usr/lib P=/opt/local/lib:/opt/lib",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:41:38.585375417-08:00",
+     "created_by": "ENV Q=$A R=$A S=${A} T=a\"b U=abb V= W=a'bb'",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:41:38.585375417-08:00",
+     "created_by": "ENV X=1 Y=",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:41:38.585375417-08:00",
+     "created_by": "ENV X=2 Z=1",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:41:38.585375417-08:00",
+     "created_by": "ENV A=aa",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:41:38.585375417-08:00",
+     "created_by": "LABEL x=aa y=bb c",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:41:38.585375417-08:00",
+     "created_by": "WORKDIR /aa/bb",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:6e743c0bb2c2a7efb001f0341d32f2c013784c2abef7ab946fdfa9d71ee839cb"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "drwxr-xr-x 0:0 aa/",
+    "drwxr-xr-x 0:0 aa/bb/"
+   ]
+  ]
+ },
+ "predefined": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+     "NAME=env"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/",
+    "Labels": {
+     "all": "latest given latest-x arm64 linux linux/arm64 v9 linux/arm64 arm64 first given-later"
+    }
+   },
+   "created": "2026-12-23T16:49:01.669112428-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:47:36.285713982-08:00",
+     "created_by": "ARG VERSION=latest",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:47:36.285713982-08:00",
+     "created_by": "ARG NAME=given OTHER=latest-x",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:47:36.285713982-08:00",
+     "created_by": "ARG TARGETARCH=arm64 TARGETOS=linux TARGETPLATFORM=linux/arm64 TARGETVARIANT=v9 BUILDPLATFORM=linux/arm64 BUILDARCH=arm64 TARGETSTAGE=first",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:47:36.285713982-08:00",
+     "created_by": "ARG NEVER",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:47:36.285713982-08:00",
+     "created_by": "ARG LATER=given-later",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:47:36.285713982-08:00",
+     "created_by": "LABEL all=latest given latest-x arm64 linux linux/arm64 v9 linux/arm64 arm64 first given-later",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:47:36.285713982-08:00",
+     "created_by": "RUN |12 VERSION=latest NAME=given OTHER=latest-x TARGETARCH=arm64 TARGETOS=linux TARGETPLATFORM=linux/arm64 TARGETVARIANT=v9 BUILDPLATFORM=linux/arm64 BUILDARCH=arm64 TARGETSTAGE=first NEVER= LATER=given-later /bin/sh -c echo \"$NAME\" > /name # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:47:36.285713982-08:00",
+     "created_by": "ENV NAME=env",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:48:16.909566354-08:00",
+     "created_by": "RUN |12 VERSION=latest NAME=env OTHER=latest-x TARGETARCH=arm64 TARGETOS=linux TARGETPLATFORM=linux/arm64 TARGETVARIANT=v9 BUILDPLATFORM=linux/arm64 BUILDARCH=arm64 TARGETSTAGE=first NEVER= LATER=given-later /bin/sh -c echo \"$NAME\" > /name2 # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:48:16.909566354-08:00",
+     "created_by": "ARG NAME=given",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:49:01.669112428-08:00",
+     "created_by": "RUN |12 VERSION=latest NAME=given OTHER=latest-x TARGETARCH=arm64 TARGETOS=linux TARGETPLATFORM=linux/arm64 TARGETVARIANT=v9 BUILDPLATFORM=linux/arm64 BUILDARCH=arm64 TARGETSTAGE=first NEVER= LATER=given-later /bin/sh -c echo \"$NAME\" > /name3 # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:3ec451f8be15c447d54bfe29ba1af9bd24813e369581cfe77609df4ebc4070c3",
+     "sha256:9290c99eb24e47624e033a9aace3f28981da6e900b20416cd065b7f790b33bd1",
+     "sha256:86123e60b5059da107cb9cf4cb52f8aa7c8f02efa0686e81ca0ecd19171e6c02"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 name 6 c046b871119b"
+   ],
+   [
+    "-rw-r--r-- 0:0 name2 4 367c9b4686a7"
+   ],
+   [
+    "-rw-r--r-- 0:0 name3 6 c046b871119b"
+   ]
+  ]
+ },
+ "arguments-of-base": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+     "Z=3"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/",
+    "Labels": {
+     "x": "1",
+     "y": "2",
+     "z": "3"
+    }
+   },
+   "created": "2026-12-23T16:52:18.193971345-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:52:18.193971345-08:00",
+     "created_by": "ARG X=1 Y=2",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:52:18.193971345-08:00",
+     "created_by": "ENV Z=3",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:52:18.193971345-08:00",
+     "created_by": "RUN |2 X=1 Y=2 /bin/sh -c env | grep -v HOSTNAME > /env # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:52:18.193971345-08:00",
+     "created_by": "LABEL x=1 y=2 z=3",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:35cca36e300f24e45afeeb9511fe1fe1ca60fef8c46a9be9d2898db77b74a652"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 env 103 f00189dec6a0"
+   ]
+  ]
+ },
+ "proxies": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/",
+    "Labels": {
+     "proxy": ""
+    }
+   },
+   "created": "2026-12-23T16:54:09.382444247-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:54:09.382444247-08:00",
+     "created_by": "RUN /bin/sh -c env | grep -i proxy | sort > /proxies # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:54:09.382444247-08:00",
+     "created_by": "LABEL proxy=",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:f380c190d871bac8e3023d51cfa31f000fdb1050b49e23b2ce69c765019bf4b2"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 proxies 106 f3f5fda391fd"
+   ]
+  ]
+ },
+ "shell-commands": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh",
+     "-ec",
+     "echo $HOME"
+    ],
+    "WorkingDir": "/",
+    "ArgsEscaped": true,
+    "Shell": [
+     "/bin/sh",
+     "-ec"
+    ]
+   },
+   "created": "2026-12-23T16:58:11.689157225-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:58:05.768585865-08:00",
+     "created_by": "RUN /bin/sh -c echo one &&     echo two     && echo three # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:08.239046171-08:00",
+     "created_by": "RUN echo $HOME # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:10.429476317-08:00",
+     "created_by": "RUN /bin/sh -c echo json > /json # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:11.689157225-08:00",
+     "created_by": "SHELL [/bin/sh -ec]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:58:11.689157225-08:00",
+     "created_by": "RUN /bin/sh -ec echo with \"quotes\" '$HOME' $HOME \\$HOME > /quotes # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:11.689157225-08:00",
+     "created_by": "CMD [\"/bin/sh\" \"-ec\" \"echo $HOME\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "sha256:32efc621d4a6d023af6aff2e799c022bef85492e4e09dafb701a690a352c9431",
+     "sha256:afeb6c98f346c3e9869b87947b19a5fbcaf251e468e47548a3ed3b7a6c100f25"
+    ]
+   }
+  },
+  "layers": [
+   [],
+   [],
+   [
+    "-rw-r--r-- 0:0 json 5 e6d4186a9385"
+   ],
+   [
+    "-rw-r--r-- 0:0 quotes 30 26210333b089"
+   ]
+  ]
+ },
+ "here-documents": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T16:58:26.109663616-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:58:23.631075269-08:00",
+     "created_by": "RUN /bin/sh -c echo one > /one\necho $HOME > /home-variable\n # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:24.401722127-08:00",
+     "created_by": "RUN /bin/sh -c <<-'EOF' cat > /cat\n\ttabs\n\t$HOME\nEOF # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:24.93420454-08:00",
+     "created_by": "RUN /bin/sh -c /dev/pipes/EOF # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:25.348955147-08:00",
+     "created_by": "RUN /bin/sh -c <<A cat > /a && cat <<B > /b\nfirst\nA\nsecond\nB # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:25.706116317-08:00",
+     "created_by": "RUN /bin/sh -c cat <<EOF > /many\n$HOME and \\$HOME\nEOF # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:25.898816935-08:00",
+     "created_by": "COPY <<one.txt <<two.txt /copied/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:25.970300968-08:00",
+     "created_by": "COPY <<EOF /tabs # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:26.109663616-08:00",
+     "created_by": "ADD <<EOF /added # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:2f031070cf752d5472f940accb1d3f6d4ea47c0564adcc6a295ecde044244086",
+     "sha256:33c86bc96e7c70bd909f24f468157a2d3be8645022b4851dbd8dff1817928213",
+     "sha256:c36f04336d19c1a027295d50eea2a0d2cdfad1a189b43ab2f3bb4301ba83b71b",
+     "sha256:e79ef695b14754408b9f09eb79d0e30c0c3d19e37cfd05d76288031b3264eb3d",
+     "sha256:daf91bfb80edccfc4f02624137822856a9541f16f8cb949d6c1d72cf016959f0",
+     "sha256:84204b5ca179d29b8e809e818f4e702f362920222b257239bb2be19a3821d6cf",
+     "sha256:f130fcbfbbc38790402d5aa6130ae2d32e5576542a74c71a3a4a8a19326ea20b",
+     "sha256:f6be87dbcd8965b97dba882e87f0db1df944b41e2fbc23fa95edee7838b03134"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 home-variable 6 0f360bc50a8f",
+    "-rw-r--r-- 0:0 one 4 2c8b08da5ce6"
+   ],
+   [
+    "-rw-r--r-- 0:0 cat 11 ff3c27fbd3e3"
+   ],
+   [
+    "-rw-r--r-- 0:0 script 15 6823ec8fff4a"
+   ],
+   [
+    "-rw-r--r-- 0:0 a 6 b640e840b19d",
+    "-rw-r--r-- 0:0 b 7 480c2336b410"
+   ],
+   [
+    "-rw-r--r-- 0:0 many 16 6a1ecbe0675f"
+   ],
+   [
+    "drwxr-xr-x 0:0 copied/",
+    "-rw-r--r-- 0:0 copied/one.txt 7 9d8453505bdc",
+    "-rw-r--r-- 0:0 copied/two.txt 12 6caa67741073"
+   ],
+   [
+    "-rw-r--r-- 0:0 tabs 83 aec58536e1e9"
+   ],
+   [
+    "-rw-r--r-- 0:0 added 0 e3b0c44298fc"
+   ]
+  ]
+ },
+ "copy": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T16:58:50.421108454-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:58:36.413294344-08:00",
+     "created_by": "COPY a.txt / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:38.394577677-08:00",
+     "created_by": "COPY a.txt b.txt /two/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:38.77565579-08:00",
+     "created_by": "COPY a.txt renamed # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:41.392242413-08:00",
+     "created_by": "COPY dir /dir # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:43.992845905-08:00",
+     "created_by": "COPY dir/ . # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:44.98846369-08:00",
+     "created_by": "COPY *.txt /texts/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:49.234613164-08:00",
+     "created_by": "COPY d?r/*.md /docs/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:49.574592429-08:00",
+     "created_by": "COPY --chown=1000:1000 dir /owned/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:49.710836209-08:00",
+     "created_by": "COPY --chown=nobody a.txt /nobody # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:49.821669409-08:00",
+     "created_by": "COPY --chmod=600 a.txt /private # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:49.925781131-08:00",
+     "created_by": "COPY --chmod=u+x,go-r a.txt b.txt /changed/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:28.564871103-08:00",
+     "created_by": "COPY a.txt /linked/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:50.14014671-08:00",
+     "created_by": "COPY dir /no-docs/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:50.299269482-08:00",
+     "created_by": "COPY a.txt with space.txt /json files/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:58:50.421108454-08:00",
+     "created_by": "COPY . /all # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:64ff4ebc5e745bb5a12570e69245c17b9525b03b34ef136c41087ac53aff8e92",
+     "sha256:96b020a57e7033918249486b2bc7b6c649e13c8a7f32b7aca6a0fe7baef8c5b8",
+     "sha256:4e4379df051cee51bc8a9d1018977e3b87f87fbaab93de2e46c3e5833386356c",
+     "sha256:bc82583095647cee0169847534552b9bdcdfd0437bf7b22a6f36f6c4df46d2a0",
+     "sha256:27e12ec8f4fbcf8600d46d8df137d05095e10ab5e1857020621c1761f19046b8",
+     "sha256:5a478e139c20f1aa20270eced006f05bfaf4aa31cb05c9fddee196dc287b28c3",
+     "sha256:5d86fa76f0a53149c37aa9fae7163b56eca20384e1411a608ab58887b2dcd527",
+     "sha256:7e15e9b4783b365b0d5aedfe1c8742d0bed288022604adba4c342118920cc875",
+     "sha256:a0c0c24e780fe5c7dfc1a73d21a9c5f4be235bfdd822ff532d7de8d3e9a9cb66",
+     "sha256:dab88a4a31eda5b4434dca1c8fcfdfc76f6a679f17720dfe96ed41e74d6efb53",
+     "sha256:b3047e23b3bba54cc6d4220ee27172c7cdb89e8c15fc9488795f89e0a87b6758",
+     "sha256:16ca4de0d8a696f0c581df58301931df403b7f9b343900b89f04a07bdca0d693",
+     "sha256:9e30c3898f34a263becd5a42845244ef99712d1a724dfe96448c3e1e1f8078ea",
+     "sha256:c6c062903ec97bedc61b85a96e138bf58109a0c04d1154f29b37c5e709076f9e",
+     "sha256:358bb1c266ac3e55bac335ff2df2a6e850ef9e4e8077c940220b5ff0c7262220"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 a.txt 2 87428fc52280"
+   ],
+   [
+    "drwxr-xr-x 0:0 two/",
+    "-rw-r--r-- 0:0 two/a.txt 2 87428fc52280",
+    "-rw-r--r-- 0:0 two/b.txt 3 a81c31ac6262"
+   ],
+   [
+    "-rw-r--r-- 0:0 renamed 2 87428fc52280"
+   ],
+   [
+    "drwxr-xr-x 0:0 dir/",
+    "lrwxrwxrwx 0:0 dir/broken -> /nowhere",
+    "drwxr-xr-x 0:0 dir/empty/",
+    "lrwxrwxrwx 0:0 dir/link -> two.txt",
+    "-rw-r--r-- 0:0 dir/one.md 6 5add2e4a6306",
+    "-rw------- 0:0 dir/private 8 25bc6f78b121",
+    "-rwxr-xr-x 0:0 dir/run.sh 19 a4e0317eafab",
+    "drwxr-xr-x 0:0 dir/sub/",
+    "-rw-r--r-- 0:0 dir/sub/deep.txt 5 64896f89fd11",
+    "-rw-r--r-- 0:0 dir/sub/note.md 5 389ed6887e49",
+    "-rw-r--r-- 0:0 dir/two.txt 4 27dd8ed44a83"
+   ],
+   [
+    "lrwxrwxrwx 0:0 broken -> /nowhere",
+    "drwxr-xr-x 0:0 empty/",
+    "lrwxrwxrwx 0:0 link -> two.txt",
+    "-rw-r--r-- 0:0 one.md 6 5add2e4a6306",
+    "-rw------- 0:0 private 8 25bc6f78b121",
+    "-rwxr-xr-x 0:0 run.sh 19 a4e0317eafab",
+    "drwxr-xr-x 0:0 sub/",
+    "-rw-r--r-- 0:0 sub/deep.txt 5 64896f89fd11",
+    "-rw-r--r-- 0:0 sub/note.md 5 389ed6887e49",
+    "-rw-r--r-- 0:0 two.txt 4 27dd8ed44a83"
+   ],
+   [
+    "drwxr-xr-x 0:0 texts/",
+    "-rw-r--r-- 0:0 texts/a.txt 2 87428fc52280",
+    "-rw-r--r-- 0:0 texts/b.txt 3 a81c31ac6262",
+    "-rw-r--r-- 0:0 texts/with space.txt 6 9d39745403e5"
+   ],
+   [
+    "drwxr-xr-x 0:0 docs/",
+    "-rw-r--r-- 0:0 docs/one.md 6 5add2e4a6306"
+   ],
+   [
+    "drwxr-xr-x 1000:1000 owned/",
+    "lrwxrwxrwx 1000:1000 owned/broken -> /nowhere",
+    "drwxr-xr-x 1000:1000 owned/empty/",
+    "lrwxrwxrwx 1000:1000 owned/link -> two.txt",
+    "-rw-r--r-- 1000:1000 owned/one.md 6 5add2e4a6306",
+    "-rw------- 1000:1000 owned/private 8 25bc6f78b121",
+    "-rwxr-xr-x 1000:1000 owned/run.sh 19 a4e0317eafab",
+    "drwxr-xr-x 1000:1000 owned/sub/",
+    "-rw-r--r-- 1000:1000 owned/sub/deep.txt 5 64896f89fd11",
+    "-rw-r--r-- 1000:1000 owned/sub/note.md 5 389ed6887e49",
+    "-rw-r--r-- 1000:1000 owned/two.txt 4 27dd8ed44a83"
+   ],
+   [
+    "-rw-r--r-- 65534:65534 nobody 2 87428fc52280"
+   ],
+   [
+    "-rw------- 0:0 private 2 87428fc52280"
+   ],
+   [
+    "drwxr-xr-x 0:0 changed/",
+    "-rwx------ 0:0 changed/a.txt 2 87428fc52280",
+    "-rwx------ 0:0 changed/b.txt 3 a81c31ac6262"
+   ],
+   [
+    "drwxr-xr-x 0:0 linked/",
+    "-rw-r--r-- 0:0 linked/a.txt 2 87428fc52280"
+   ],
+   [
+    "drwxr-xr-x 0:0 no-docs/",
+    "lrwxrwxrwx 0:0 no-docs/broken -> /nowhere",
+    "drwxr-xr-x 0:0 no-docs/empty/",
+    "lrwxrwxrwx 0:0 no-docs/link -> two.txt",
+    "-rw------- 0:0 no-docs/private 8 25bc6f78b121",
+    "-rwxr-xr-x 0:0 no-docs/run.sh 19 a4e0317eafab",
+    "drwxr-xr-x 0:0 no-docs/sub/",
+    "-rw-r--r-- 0:0 no-docs/sub/deep.txt 5 64896f89fd11",
+    "-rw-r--r-- 0:0 no-docs/sub/note.md 5 389ed6887e49",
+    "-rw-r--r-- 0:0 no-docs/two.txt 4 27dd8ed44a83"
+   ],
+   [
+    "drwxr-xr-x 0:0 json files/",
+    "-rw-r--r-- 0:0 json files/a.txt 2 87428fc52280",
+    "-rw-r--r-- 0:0 json files/with space.txt 6 9d39745403e5"
+   ],
+   [
+    "drwxr-xr-x 0:0 all/",
+    "-rw-r--r-- 0:0 all/.dockerignore 19 f2303e47b374",
+    "-rw-r--r-- 0:0 all/a.txt 2 87428fc52280",
+    "-rw-r--r-- 0:0 all/archive.tar 4096 5b223c4f831c",
+    "-rw-r--r-- 0:0 all/archive.tar.gz 196 70f78bb0a597",
+    "-rw-r--r-- 0:0 all/b.txt 3 a81c31ac6262",
+    "drwxr-xr-x 0:0 all/dir/",
+    "lrwxrwxrwx 0:0 all/dir/broken -> /nowhere",
+    "drwxr-xr-x 0:0 all/dir/empty/",
+    "lrwxrwxrwx 0:0 all/dir/link -> two.txt",
+    "-rw-r--r-- 0:0 all/dir/one.md 6 5add2e4a6306",
+    "-rw------- 0:0 all/dir/private 8 25bc6f78b121",
+    "-rwxr-xr-x 0:0 all/dir/run.sh 19 a4e0317eafab",
+    "drwxr-xr-x 0:0 all/dir/sub/",
+    "-rw-r--r-- 0:0 all/dir/sub/deep.txt 5 64896f89fd11",
+    "-rw-r--r-- 0:0 all/dir/sub/note.md 5 389ed6887e49",
+    "-rw-r--r-- 0:0 all/dir/two.txt 4 27dd8ed44a83",
+    "-rw-r--r-- 0:0 all/not-an-archive.tar.gz 19 0cc20bb1dd0c",
+    "-rw-r--r-- 0:0 all/with space.txt 6 9d39745403e5"
+   ]
+  ]
+ },
+ "copy-parents": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T16:59:00.550422861-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:59:00.300889615-08:00",
+     "created_by": "COPY --parents dir/sub/deep.txt /parents/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:59:00.474902328-08:00",
+     "created_by": "COPY --parents dir/./sub/deep.txt /pivot/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T16:59:00.550422861-08:00",
+     "created_by": "COPY --parents **/*.txt /everywhere/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:166569088c800d41f4606d9527988acfefc31f5422cbe8edeaca129670a2a983",
+     "sha256:1d40db43447cf70a5092ae00299f72055b366f8e4541006579e4ed6fd372a489",
+     "sha256:da0cdf5a2a679afbc4de2e1698769e697c0b53814dd3424084f74b17fa449f04"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "drwxr-xr-x 0:0 parents/",
+    "drwxr-xr-x 0:0 parents/dir/",
+    "drwxr-xr-x 0:0 parents/dir/sub/",
+    "-rw-r--r-- 0:0 parents/dir/sub/deep.txt 5 64896f89fd11"
+   ],
+   [
+    "drwxr-xr-x 0:0 pivot/",
+    "drwxr-xr-x 0:0 pivot/sub/",
+    "-rw-r--r-- 0:0 pivot/sub/deep.txt 5 64896f89fd11"
+   ],
+   [
+    "drwxr-xr-x 0:0 everywhere/",
+    "-rw-r--r-- 0:0 everywhere/a.txt 2 87428fc52280",
+    "-rw-r--r-- 0:0 everywhere/b.txt 3 a81c31ac6262",
+    "drwxr-xr-x 0:0 everywhere/dir/",
+    "drwxr-xr-x 0:0 everywhere/dir/sub/",
+    "-rw-r--r-- 0:0 everywhere/dir/sub/deep.txt 5 64896f89fd11",
+    "-rw-r--r-- 0:0 everywhere/dir/two.txt 4 27dd8ed44a83",
+    "-rw-r--r-- 0:0 everywhere/with space.txt 6 9d39745403e5"
+   ]
+  ]
+ },
+ "copy-with-variables": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+     "TO=/target",
+     "OWNER=1:2",
+     "MODE=640"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T16:59:15.613103451-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:59:15.613103451-08:00",
+     "created_by": "ARG FROM=a.txt",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:59:15.613103451-08:00",
+     "created_by": "ENV TO=/target OWNER=1:2 MODE=640",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T16:59:15.613103451-08:00",
+     "created_by": "COPY --chown=1:2 --chmod=640 a.txt /target/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:67898ed2687d744c4971c2841cd2de49ea75377b8510fdb7bff90b8c98609255"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "drw-r----- 1:2 target/",
+    "-rw-r----- 1:2 target/a.txt 2 87428fc52280"
+   ]
+  ]
+ },
+ "copy-to-links": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:03:20.091634931-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:02:28.639353543-08:00",
+     "created_by": "RUN /bin/sh -c mkdir -p /real/folder && ln -s real /absolute && ln -s /real/folder /to-folder && ln -s ../real/folder /real/relative # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:02:42.804166219-08:00",
+     "created_by": "COPY a.txt /absolute/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:03:01.14787446-08:00",
+     "created_by": "COPY dir /to-folder # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:03:20.091634931-08:00",
+     "created_by": "COPY a.txt /real/relative/new/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:b405c1c99f7898c57df1ad63bafc88914f6f971082a54c4f079a2d6fbddb32ac",
+     "sha256:9a152190456f77a6e5c6a951d5e1f50cb3ee130a056f952c734de90dae02dd33",
+     "sha256:a891271fa8ca8c5335a65f9db904fae94f03e1f70f3c4648f3f6bcc58cab243c",
+     "sha256:1254a0ce04a8b1f0d8eadf047d6c2b96418f99daa6865b42627b1b763c6a6ca7"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "lrwxrwxrwx 0:0 absolute -> real",
+    "drwxr-xr-x 0:0 real/",
+    "drwxr-xr-x 0:0 real/folder/",
+    "lrwxrwxrwx 0:0 real/relative -> ../real/folder",
+    "lrwxrwxrwx 0:0 to-folder -> /real/folder"
+   ],
+   [
+    "drwxr-xr-x 0:0 real/",
+    "-rw-r--r-- 0:0 real/a.txt 2 87428fc52280"
+   ],
+   [
+    "drwxr-xr-x 0:0 real/",
+    "drwxr-xr-x 0:0 real/folder/",
+    "lrwxrwxrwx 0:0 real/folder/broken -> /nowhere",
+    "drwxr-xr-x 0:0 real/folder/empty/",
+    "lrwxrwxrwx 0:0 real/folder/link -> two.txt",
+    "-rw-r--r-- 0:0 real/folder/one.md 6 5add2e4a6306",
+    "-rw------- 0:0 real/folder/private 8 25bc6f78b121",
+    "-rwxr-xr-x 0:0 real/folder/run.sh 19 a4e0317eafab",
+    "drwxr-xr-x 0:0 real/folder/sub/",
+    "-rw-r--r-- 0:0 real/folder/sub/deep.txt 5 64896f89fd11",
+    "-rw-r--r-- 0:0 real/folder/sub/note.md 5 389ed6887e49",
+    "-rw-r--r-- 0:0 real/folder/two.txt 4 27dd8ed44a83"
+   ],
+   [
+    "drwxr-xr-x 0:0 real/",
+    "drwxr-xr-x 0:0 real/folder/",
+    "drwxr-xr-x 0:0 real/folder/new/",
+    "-rw-r--r-- 0:0 real/folder/new/a.txt 2 87428fc52280"
+   ]
+  ]
+ },
+ "add": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:08:17.973018809-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:07:18.765476842-08:00",
+     "created_by": "ADD a.txt /added/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:07:26.108716886-08:00",
+     "created_by": "ADD archive.tar /unpacked/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:07:44.03485111-08:00",
+     "created_by": "ADD archive.tar.gz /unpacked-gz/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:07:59.348621082-08:00",
+     "created_by": "ADD archive.tar /packed/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:08:06.969116602-08:00",
+     "created_by": "ADD --chown=5:6 archive.tar /owned/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:08:15.710992068-08:00",
+     "created_by": "ADD not-an-archive.tar.gz /as-it-is/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:08:17.973018809-08:00",
+     "created_by": "COPY archive.tar /copied/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:eab71a58311bd02fbd3e4663ebaffc713cd1e93ac5ab254c028e3622d50bd628",
+     "sha256:59049f195b6ed4166c9b3ac28dc3828669d61f620ae53e727da1c462cfbe25d5",
+     "sha256:4ca37ca02d984e43421a92e3177c6c661b6e889975c779bcdf20f2fd51e860a0",
+     "sha256:f01892dc05586a2cd92895c3c6ada408f267e35e2d7db6df6a2962d199ad3d80",
+     "sha256:0d31a6454e4d87f1eee4df1b15f621df5cb973cf5b167947173aa836bac54bf2",
+     "sha256:1ea60dae35a81eb518743a0f1830a2ca3ee2a460bd42765defeda4e348edd2e1",
+     "sha256:9eca2db1903ea78222f72168ba35da064fc448cd7c8974656050ad9e2e42dc30"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "drwxr-xr-x 0:0 added/",
+    "-rw-r--r-- 0:0 added/a.txt 2 87428fc52280"
+   ],
+   [
+    "drwxr-xr-x 0:0 unpacked/",
+    "drwxr-x--- 1000:1000 unpacked/folder/",
+    "lrwxrwxrwx 0:0 unpacked/folder/link -> program",
+    "-rwxr-xr-x+4 1000:100 unpacked/folder/program 8 fba13a37a73d",
+    "-rw------- 0:0 unpacked/top.txt 4 f7de2947c64c"
+   ],
+   [
+    "drwxr-xr-x 0:0 unpacked-gz/",
+    "drwxr-x--- 1000:1000 unpacked-gz/folder/",
+    "lrwxrwxrwx 0:0 unpacked-gz/folder/link -> program",
+    "-rwxr-xr-x+4 1000:100 unpacked-gz/folder/program 8 fba13a37a73d",
+    "-rw------- 0:0 unpacked-gz/top.txt 4 f7de2947c64c"
+   ],
+   [
+    "drwxr-xr-x 0:0 packed/",
+    "-rw-r--r-- 0:0 packed/archive.tar 4096 5b223c4f831c"
+   ],
+   [
+    "drwxr-xr-x 5:6 owned/",
+    "drwxr-x--- 5:6 owned/folder/",
+    "lrwxrwxrwx 5:6 owned/folder/link -> program",
+    "-rwxr-xr-x+4 5:6 owned/folder/program 8 fba13a37a73d",
+    "-rw------- 5:6 owned/top.txt 4 f7de2947c64c"
+   ],
+   [
+    "drwxr-xr-x 0:0 as-it-is/",
+    "-rw-r--r-- 0:0 as-it-is/not-an-archive.tar.gz 19 0cc20bb1dd0c"
+   ],
+   [
+    "drwxr-xr-x 0:0 copied/",
+    "-rw-r--r-- 0:0 copied/archive.tar 4096 5b223c4f831c"
+   ]
+  ]
+ },
+ "folders": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "User": "nobody",
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/etc"
+   },
+   "created": "2026-12-23T17:12:08.70166259-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:11:03.236471764-08:00",
+     "created_by": "WORKDIR /",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:11:03.236471764-08:00",
+     "created_by": "WORKDIR /relative",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:11:10.563672392-08:00",
+     "created_by": "WORKDIR /up/here",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:11:10.563672392-08:00",
+     "created_by": "USER nobody",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:11:20.976208044-08:00",
+     "created_by": "WORKDIR /home/nobody/new/deep",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:11:26.88117943-08:00",
+     "created_by": "WORKDIR /etc",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:12:08.70166259-08:00",
+     "created_by": "RUN /bin/sh -c pwd > /tmp/folder # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:af857f2dc0bac0e6db022546bcfb9d699e06b26f5f48b7aa1c776099b5375062",
+     "sha256:7691bfbd0443081311bb674419388d3512aeb932a4bfe4a7895f0b8c1a38be15",
+     "sha256:b10a807ab18f697448e18e0dbd39ce29c673e92aaaf1f2867127383f581b3755",
+     "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "sha256:b74d9331893b330fd793b007ce11ecbbf8df0edaa3c027d602d54d37fd8da401"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "drwxr-xr-x 0:0 relative/"
+   ],
+   [
+    "drwxr-xr-x 0:0 up/",
+    "drwxr-xr-x 0:0 up/here/"
+   ],
+   [
+    "drwxr-xr-x 0:0 home/",
+    "drwxr-xr-x 65534:65534 home/nobody/",
+    "drwxr-xr-x 65534:65534 home/nobody/new/",
+    "drwxr-xr-x 65534:65534 home/nobody/new/deep/"
+   ],
+   [],
+   [
+    "drwxrwxrwx+1 0:0 tmp/",
+    "-rw-r--r-- 65534:65534 tmp/folder 5 ead5422085c3"
+   ]
+  ]
+ },
+ "only-relative": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/app"
+   },
+   "created": "2026-12-23T17:13:52.245366419-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:13:34.70774006-08:00",
+     "created_by": "WORKDIR /app",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:13:52.245366419-08:00",
+     "created_by": "RUN /bin/sh -c touch file # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:b0abb90d5d2c2064b93dc04735b60ef9812484fc1c5330fa36666afcf35b0d3c",
+     "sha256:dca8768b762589aa53343a922f0aab8a003eff5612cddd8c2bb6d664e016cfb0"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "drwxr-xr-x 0:0 app/"
+   ],
+   [
+    "drwxr-xr-x 0:0 app/",
+    "-rw-r--r-- 0:0 app/file 0 e3b0c44298fc"
+   ]
+  ]
+ },
+ "stages": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:16:16.152949651-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:16:12.701725274-08:00",
+     "created_by": "COPY / /files/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:16:13.0639909-08:00",
+     "created_by": "COPY /out/ /out/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:16:13.483575963-08:00",
+     "created_by": "COPY /out/x /x # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:16:16.152949651-08:00",
+     "created_by": "COPY /bin/busybox /busybox # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:ac475b77207193b97be2e9fcf787f286cf755a8b3aac1816baff681eec051a9c",
+     "sha256:ca9f0311ba5b044c836944335a611f6973221a758450bf3c754b90f9523007a5",
+     "sha256:7602ddcd715aef7421ddceee501bec894ce48e8fb6d1d5dc36101ac4375f366b",
+     "sha256:c31cd3ea72a4262005e02189780d1fb0a95caa5bf878e7e17760a2ee2b47702d"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "drwxr-xr-x 0:0 files/",
+    "-rw-r--r-- 0:0 files/file 6 56f6e6304d02"
+   ],
+   [
+    "drwxr-xr-x 0:0 out/",
+    "-rw-r--r-- 0:0 out/file 6 56f6e6304d02",
+    "-rw-r--r-- 0:0 out/x 2 73cb3858a687"
+   ],
+   [
+    "-rw-r--r-- 0:0 x 2 73cb3858a687"
+   ],
+   [
+    "-rwxr-xr-x 0:0 busybox 1185328 15724c3b3db1"
+   ]
+  ]
+ },
+ "target": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/",
+    "Labels": {
+     "added": "yes",
+     "from": "options"
+    }
+   },
+   "created": "2026-12-23T17:17:32.764579997-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:17:22.788243192-08:00",
+     "created_by": "RUN /bin/sh -c echo 1 > /1 # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:17:32.764579997-08:00",
+     "created_by": "LABEL from=file",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:17:32.764579997-08:00",
+     "created_by": "RUN /bin/sh -c echo 2 > /2 # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:537761b65d914216281617d08e79344ea2cf4df86a641c03bb56e25189291b9f",
+     "sha256:79d79785fe2e5c95584e81699b264f8f8c62286f53494bffbfc8dfea34ebb5df"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 1 2 4355a46b19d3"
+   ],
+   [
+    "-rw-r--r-- 0:0 2 2 53c234e5e847"
+   ]
+  ]
+ },
+ "scratch": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+     "A=1"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:18:14.087260312-08:00",
+   "history": [
+    {
+     "created": "2026-12-23T17:18:14.087260312-08:00",
+     "created_by": "COPY a.txt / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:18:14.087260312-08:00",
+     "created_by": "ENV A=1",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:64ff4ebc5e745bb5a12570e69245c17b9525b03b34ef136c41087ac53aff8e92"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 a.txt 2 87428fc52280"
+   ]
+  ]
+ },
+ "only-settings": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "WorkingDir": "/",
+    "Labels": {
+     "a": "b"
+    }
+   },
+   "created": null,
+   "history": [
+    {
+     "created_by": "LABEL a=b",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": null
+   }
+  },
+  "layers": []
+ },
+ "triggers": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "x"
+    ],
+    "WorkingDir": "/",
+    "ArgsEscaped": true,
+    "OnBuild": [
+     "ARG WHO=nobody",
+     "RUN echo \"$WHO\" > /who",
+     "COPY a.txt /triggered/",
+     "COPY <<EOF /here\ntrigger $WHO\nEOF",
+     "WORKDIR /triggered"
+    ]
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"x\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "triggered": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "x"
+    ],
+    "WorkingDir": "/triggered",
+    "ArgsEscaped": true
+   },
+   "created": "2026-12-23T17:22:47.661431612-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"x\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:21:27.294849242-08:00",
+     "created_by": "ARG WHO=me",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:21:27.294849242-08:00",
+     "created_by": "RUN |1 WHO=me /bin/sh -c echo \"$WHO\" > /who # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:21:45.8654377-08:00",
+     "created_by": "COPY a.txt /triggered/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:22:13.59627277-08:00",
+     "created_by": "COPY <<EOF /here # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:22:17.499921648-08:00",
+     "created_by": "WORKDIR /triggered",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:22:47.661431612-08:00",
+     "created_by": "RUN |1 WHO=me /bin/sh -c pwd > /folder # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:3a5bc703afb72d32c440d9883e2ea890fcd7c9730ece70993459bcda4651589a",
+     "sha256:54e3fb991bbf1a4633242963c8252a31badb51646bfbb86e222aa72df4d01918",
+     "sha256:8eb2f4fd0318bcf7eafc03761ee8d490b64fec0dfc1ca198fc6687280779abde",
+     "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "sha256:47d04eb18011ee79dd09a239fc83d029929474bccee67f0542d9e434ee968bde"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 who 3 355f5c09a49a"
+   ],
+   [
+    "drwxr-xr-x 0:0 triggered/",
+    "-rw-r--r-- 0:0 triggered/a.txt 2 87428fc52280"
+   ],
+   [
+    "-rw-r--r-- 0:0 here 11 c14759dfd4f1"
+   ],
+   [],
+   [
+    "-rw-r--r-- 0:0 folder 11 41e8c5a1c099"
+   ]
+  ]
+ },
+ "triggers-of-a-stage": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:25:29.776568247-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:25:06.334155316-08:00",
+     "created_by": "RUN /bin/sh -c echo base > /base # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:25:24.976563935-08:00",
+     "created_by": "RUN /bin/sh -c echo trigger > /trigger # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:25:29.776568247-08:00",
+     "created_by": "COPY /bin/busybox /bb # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:81106d9923929784d928b7bc78c6a340f940369324bd6abda27d39abde95ce9d",
+     "sha256:84a0d9134c1a7fbc1e831127394c7db53112347a5ec61bda0ec3d2d5d837ff8d",
+     "sha256:20c002855814779e1ed0a907e9627068ef044b3dfa29a81e90e0579f41acef40"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 base 5 f34848ca9266"
+   ],
+   [
+    "-rw-r--r-- 0:0 trigger 8 dc7f6d4c8a32"
+   ],
+   [
+    "-rwxr-xr-x 0:0 bb 1185328 15724c3b3db1"
+   ]
+  ]
+ },
+ "escape": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+     "A=C:\\folder",
+     "B=$HOME"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:26:09.443908492-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:26:09.443908492-08:00",
+     "created_by": "ENV A=C:\\folder B=$HOME",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:26:09.443908492-08:00",
+     "created_by": "RUN /bin/sh -c echo one   two > /file # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:ba88bba95d61989b71cfb50caeaeee95931e98105718e687574272e5158991b2"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 file 8 2dbb4a503f15"
+   ]
+  ]
+ },
+ "directives": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "x"
+    ],
+    "WorkingDir": "/",
+    "ArgsEscaped": true
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"x\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "lower-case": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+     "A=1"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:31:16.705252535-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:31:14.168743295-08:00",
+     "created_by": "RUN /bin/sh -c echo x > /x # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:31:16.705252535-08:00",
+     "created_by": "COPY a.txt / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:31:16.705252535-08:00",
+     "created_by": "ENV A=1",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:71440581d2ea9150f31dd1044a2fb25aca77a477ecc83a8a3ef5fb230b1f26d3",
+     "sha256:64ff4ebc5e745bb5a12570e69245c17b9525b03b34ef136c41087ac53aff8e92"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 x 2 73cb3858a687"
+   ],
+   [
+    "-rw-r--r-- 0:0 a.txt 2 87428fc52280"
+   ]
+  ]
+ },
+ "odd-spaces": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+     "A=1",
+     "B=2"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/",
+    "Labels": {
+     "a": "= b"
+    }
+   },
+   "created": "2026-12-23T17:31:49.394012025-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:31:49.394012025-08:00",
+     "created_by": "RUN /bin/sh -c echo a\tb > /ab # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:31:49.394012025-08:00",
+     "created_by": "ENV A=1 B=2",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:31:49.394012025-08:00",
+     "created_by": "LABEL a== b",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:8d56a7c92ca22bd837ec0b675c15e4178968cbd927ec9046d1ebfc0e71bd4f05"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 ab 4 01186fcf04b4"
+   ]
+  ]
+ },
+ "mounts": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/work"
+   },
+   "created": "2026-12-23T17:34:46.182164254-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:32:03.785033953-08:00",
+     "created_by": "WORKDIR /work",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:32:07.810986634-08:00",
+     "created_by": "RUN /bin/sh -c cp /context/a.txt /from-bind # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:32:18.563104298-08:00",
+     "created_by": "RUN /bin/sh -c cp /files/other.txt /tmp/fast/ && cp /tmp/fast/other.txt /from-other # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:32:32.54491789-08:00",
+     "created_by": "RUN /bin/sh -c stat -c '%a %u' relative > /cache-mode # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:33:11.60476085-08:00",
+     "created_by": "RUN /bin/sh -c echo lost > dir/lost # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:33:58.441024593-08:00",
+     "created_by": "RUN /bin/sh -c cat /sys/class/net/lo/address > /network # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:34:46.182164254-08:00",
+     "created_by": "RUN /bin/sh -c true # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:83347c78dcea000a1c17441a0dc6dd8cf6ef9e3e8b7e9da3b56f2827a94e652b",
+     "sha256:e5a4087e03717b2e2c7aa72656358aa808ac0063feaece19457cfdaed62cd0fc",
+     "sha256:63e32c1c987991f0b91ddd5a9bd0a82fbb18177345ece04806a20b48ea127902",
+     "sha256:a13fee84f6ed19c0c72d7f743e6741568133ee7ebfa6dbca5a08bd50e07fc913",
+     "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "sha256:68952221ba24a68294cedda237e3faa8abdeaa2e822f6a601fbddca4895ebaaa",
+     "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "drwxr-xr-x 0:0 work/"
+   ],
+   [
+    "-rw-r--r-- 0:0 from-bind 2 87428fc52280"
+   ],
+   [
+    "-rw-r--r-- 0:0 from-other 6 7e4fa2eb8c7a"
+   ],
+   [
+    "-rw-r--r-- 0:0 cache-mode 6 6982c47ceeec"
+   ],
+   [],
+   [
+    "-rw-r--r-- 0:0 network 18 b18159eb9ed6"
+   ],
+   []
+  ]
+ },
+ "links": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:39:07.816261471-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:37:56.004988515-08:00",
+     "created_by": "RUN /bin/sh -c mkdir /target # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:37:45.488766405-08:00",
+     "created_by": "COPY /1 /target/1 # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:37:17.492624097-08:00",
+     "created_by": "COPY --chown=7 a.txt /target/a.txt # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:39:07.816261471-08:00",
+     "created_by": "RUN /bin/sh -c cat /target/1 > /2 # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:f89b03d055b659c83a265b9c867dbc8ddb80878fc69096b1e78b83bf8d4164b2",
+     "sha256:40be2a316b30733354a9d27aca6b447f2eb4094b1a156a1134509a155621070b",
+     "sha256:c8a5605e256e5a14bf88aaf2910ee2ed8f3e49d8de7d3720e4bffb12e9e27efb",
+     "sha256:e9090a500ba4fd12b55e4466cb0da99c2d498588383b397228e36f29f29de9c9"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "drwxr-xr-x 0:0 target/"
+   ],
+   [
+    "drwxr-xr-x 0:0 target/",
+    "-rw-r--r-- 0:0 target/1 2 4355a46b19d3"
+   ],
+   [
+    "drwxr-xr-x 7:7 target/",
+    "-rw-r--r-- 7:7 target/a.txt 2 87428fc52280"
+   ],
+   [
+    "-rw-r--r-- 0:0 2 2 4355a46b19d3"
+   ]
+  ]
+ },
+ "platform": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:40:33.80496242-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:40:33.80496242-08:00",
+     "created_by": "COPY /x / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:71440581d2ea9150f31dd1044a2fb25aca77a477ecc83a8a3ef5fb230b1f26d3"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 x 2 73cb3858a687"
+   ]
+  ]
+ },
+ "comments": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:42:19.3661825-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:42:19.3661825-08:00",
+     "created_by": "RUN /bin/sh -c echo a   && echo b > /b # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:175e4d3d8dfe70105fda242be26bdc5a8937964890586d0de8a0c3889b003358"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 b 2 0263829989b6"
+   ]
+  ]
+ },
+ "many-steps": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "User": "someone",
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T17:49:16.093635698-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:17:22.788243192-08:00",
+     "created_by": "RUN /bin/sh -c echo 1 > /1 # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:44:17.829371772-08:00",
+     "created_by": "RUN /bin/sh -c echo 2 > /1 # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:44:39.653521032-08:00",
+     "created_by": "RUN /bin/sh -c rm /1 # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:44:46.5006927-08:00",
+     "created_by": "RUN /bin/sh -c true # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:45:37.295168814-08:00",
+     "created_by": "RUN /bin/sh -c chmod 700 /tmp # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:46:15.353688458-08:00",
+     "created_by": "RUN /bin/sh -c ln -s /tmp /link && mkfifo /fifo # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:47:32.923391733-08:00",
+     "created_by": "RUN /bin/sh -c ln /bin/busybox /hard # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:48:19.773333061-08:00",
+     "created_by": "RUN /bin/sh -c rm -rf /media && mkdir /media && touch /media/new # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:48:48.855894621-08:00",
+     "created_by": "RUN /bin/sh -c adduser -D someone # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:49:09.818704335-08:00",
+     "created_by": "USER someone",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T17:49:09.818704335-08:00",
+     "created_by": "RUN /bin/sh -c touch ~/mine && id > ~/id # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-23T17:49:16.093635698-08:00",
+     "created_by": "COPY --chown=someone:someone a.txt /home/someone/ # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:537761b65d914216281617d08e79344ea2cf4df86a641c03bb56e25189291b9f",
+     "sha256:633a3a4da16e0a73b26232298295322ed0af37c5ca885c6e3c6b24858b39ce97",
+     "sha256:59fa46ff022671d1adf11abcdee4d3045c7da3605e5e1254582685caa659e8b5",
+     "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+     "sha256:e28ef5b642042700e47f364877b6608d5762a45bd563e0e8084ccd39abe62462",
+     "sha256:bfd59b08de674512e6728c46797190105fdb1215b9bd0022cba7ed2145aeb60b",
+     "sha256:a2f96fbfaf1593784aaa4296f70b1d58636cd8352365759a5bb1d2c988eee74c",
+     "sha256:09fe95b799368af8ace642aa2966fb68bcf76498cc6de19e446ca0c79a445b7b",
+     "sha256:dcf657520e24fa81efccf79f8f23908355629186bf7a4edeb14ba6a8d4c9ceab",
+     "sha256:98287e0579fc27e5f885ab0449f0037fbe3f7a6e392180c20c6963586756a9fa",
+     "sha256:6143f3836e1cc86d58963734bd2cec8c68c0a804b7a4893f5cb106388da045a3"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 1 2 4355a46b19d3"
+   ],
+   [
+    "-rw-r--r-- 0:0 1 2 53c234e5e847"
+   ],
+   [
+    "---------- 0:0 .wh.1 0 e3b0c44298fc"
+   ],
+   [],
+   [
+    "drwx------ 0:0 tmp/"
+   ],
+   [
+    "prw-r--r-- 0:0 fifo",
+    "lrwxrwxrwx 0:0 link -> /tmp"
+   ],
+   [
+    "-rwxr-xr-x 0:0 hard 919296 9f13dddddf82"
+   ],
+   [
+    "drwxr-xr-x 0:0 media/",
+    "---------- 0:0 media/.wh.cdrom 0 e3b0c44298fc",
+    "---------- 0:0 media/.wh.floppy 0 e3b0c44298fc",
+    "-rw-r--r-- 0:0 media/new 0 e3b0c44298fc",
+    "---------- 0:0 media/.wh.usb 0 e3b0c44298fc"
+   ],
+   [
+    "drwxr-xr-x 0:0 etc/",
+    "-rw-r--r-- 0:0 etc/group 539 fb89bfeb831e",
+    "-rw-r--r-- 0:0 etc/group- 523 92d5504df414",
+    "-rw-r--r-- 0:0 etc/passwd 745 12de12c1cf75",
+    "-rw-r--r-- 0:0 etc/passwd- 702 31a94f06f17b",
+    "-rw-r----- 0:42 etc/shadow 289 68f6b9437f5c",
+    "-rw-r----- 0:42 etc/shadow- 260 d5992a27f05f",
+    "drwxr-xr-x 0:0 home/",
+    "drwxr-xr-x+2 1000:1000 home/someone/"
+   ],
+   [
+    "drwxr-xr-x 0:0 home/",
+    "drwxr-xr-x+2 1000:1000 home/someone/",
+    "-rw-r--r-- 1000:1000 home/someone/id 57 2c9c003c76e1",
+    "-rw-r--r-- 1000:1000 home/someone/mine 0 e3b0c44298fc"
+   ],
+   [
+    "drwxr-xr-x 0:0 home/",
+    "drwxr-xr-x+2 1000:1000 home/someone/",
+    "-rw-r--r-- 1000:1000 home/someone/a.txt 2 87428fc52280"
+   ]
+  ]
+ },
+ "copy-from-later": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "copy-several-to-file": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T18:13:28.096541465-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T18:13:28.096541465-08:00",
+     "created_by": "COPY a.txt b.txt /x # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:405458bbc06be90e95e71ac7e95411eb53b0898ecfdca07ed91449551685ed49"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 x 3 a81c31ac6262"
+   ]
+  ]
+ },
+ "copy-unknown-user": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-23T18:20:21.85190095-08:00",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-23T18:20:21.85190095-08:00",
+     "created_by": "COPY --chown=nobodyatall a.txt / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0",
+     "sha256:64ff4ebc5e745bb5a12570e69245c17b9525b03b34ef136c41087ac53aff8e92"
+    ]
+   }
+  },
+  "layers": [
+   [
+    "-rw-r--r-- 0:0 a.txt 2 87428fc52280"
+   ]
+  ]
+ },
+ "two-arguments": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "User": "a b",
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "Cmd": [
+     "/bin/sh"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": "2026-12-16T01:13:42.109286223Z",
+   "history": [
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit",
+     "comment": "buildkit.dockerfile.v0"
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "CMD [\"/bin/sh\"]",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    },
+    {
+     "created": "2026-12-16T01:13:42.109286223Z",
+     "created_by": "USER a b",
+     "comment": "buildkit.dockerfile.v0",
+     "empty_layer": true
+    }
+   ],
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": [
+     "sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0"
+    ]
+   }
+  },
+  "layers": []
+ },
+ "nothing": {
+  "config": {
+   "architecture": "arm64",
+   "config": {
+    "Env": [
+     "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    ],
+    "WorkingDir": "/"
+   },
+   "created": null,
+   "history": null,
+   "os": "linux",
+   "rootfs": {
+    "type": "layers",
+    "diff_ids": null
+   }
+  },
+  "layers": []
+ }
+}

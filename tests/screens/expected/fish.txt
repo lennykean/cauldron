@@ -1,0 +1,570 @@
+=== start
+|Welcome to fish, the friendly interactive shell
+|Type help for instructions on how to use fish
+|root@test /#
+(cursor 3:14, title /)
+ 2:6-9 color 2
+ 3:1-4 color 10
+ 3:11-11 color 1
+=== type "clear\r"
+|root@test /#
+(cursor 1:14, title /)
+ 1:1-4 color 10
+ 1:11-11 color 1
+=== type "echo hello\r"
+|root@test /# echo hello
+|hello
+|root@test /#
+(cursor 3:14, title /)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+=== type "echo h"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+(cursor 3:20, title /)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-19 underline color 6
+ 3:20-23 color 8
+=== type "\u001b[C"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+(cursor 3:24, title /)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+=== type "\r"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /#
+(cursor 5:14, title /)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+=== type "cd /usr/sh"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+(cursor 5:24, title /)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-23 underline color 6
+ 5:24-27 color 8
+=== type "\t"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/apk/keys/
+(cursor 5:28, title /)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 5:28-36 color 8
+=== type "\r"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share#
+(cursor 6:21, title /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+=== type "nothing\r"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]#
+(cursor 8:27, title /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+=== type "sleep 1000\r"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+(cursor 9:1, title sleep 1000 /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+=== type "\u001a"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+|^Zfish: Job 1, 'sleep 1000' has stopped
+|root@test /u/share [127]#
+(cursor 10:27, title /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+ 10:1-4 color 10
+ 10:11-18 color 1
+ 10:20-24 color 1
+=== type "fg\r"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+|^Zfish: Job 1, 'sleep 1000' has stopped
+|root@test /u/share [127]# fg
+|Send job 1 (sleep 1000) to foreground
+(cursor 12:1, title sleep 1000 /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+ 10:1-4 color 10
+ 10:11-18 color 1
+ 10:20-24 color 1
+=== type "\u0003"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+|^Zfish: Job 1, 'sleep 1000' has stopped
+|root@test /u/share [127]# fg
+|Send job 1 (sleep 1000) to foreground
+|^C⏎
+|root@test /u/share#
+(cursor 13:21, title /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+ 10:1-4 color 10
+ 10:11-18 color 1
+ 10:20-24 color 1
+ 12:3-3 dim
+ 13:1-4 color 10
+ 13:11-18 color 1
+=== type "for i in 1 2\r"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+|^Zfish: Job 1, 'sleep 1000' has stopped
+|root@test /u/share [127]# fg
+|Send job 1 (sleep 1000) to foreground
+|^C⏎
+|root@test /u/share# for i in 1 2
+(cursor 14:25, title /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+ 10:1-4 color 10
+ 10:11-18 color 1
+ 10:20-24 color 1
+ 12:3-3 dim
+ 13:1-4 color 10
+ 13:11-18 color 1
+ 13:25-25 color 6
+ 13:30-30 color 6
+ 13:32-32 color 6
+=== type "echo $i\r"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+|^Zfish: Job 1, 'sleep 1000' has stopped
+|root@test /u/share [127]# fg
+|Send job 1 (sleep 1000) to foreground
+|^C⏎
+|root@test /u/share# for i in 1 2
+|                        echo $i
+(cursor 15:25, title /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+ 10:1-4 color 10
+ 10:11-18 color 1
+ 10:20-24 color 1
+ 12:3-3 dim
+ 13:1-4 color 10
+ 13:11-18 color 1
+ 13:25-25 color 6
+ 13:30-30 color 6
+ 13:32-32 color 6
+ 14:30-31 color 14
+=== type "end\r"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+|^Zfish: Job 1, 'sleep 1000' has stopped
+|root@test /u/share [127]# fg
+|Send job 1 (sleep 1000) to foreground
+|^C⏎
+|root@test /u/share# for i in 1 2
+|                        echo $i
+|                    end
+|1
+|2
+|root@test /u/share#
+(cursor 18:21, title /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+ 10:1-4 color 10
+ 10:11-18 color 1
+ 10:20-24 color 1
+ 12:3-3 dim
+ 13:1-4 color 10
+ 13:11-18 color 1
+ 13:25-25 color 6
+ 13:30-30 color 6
+ 13:32-32 color 6
+ 14:30-31 color 14
+ 15:21-23 color 2
+ 18:1-4 color 10
+ 18:11-18 color 1
+=== type "\u0012"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+|^Zfish: Job 1, 'sleep 1000' has stopped
+|root@test /u/share [127]# fg
+|Send job 1 (sleep 1000) to foreground
+|^C⏎
+|root@test /u/share# for i in 1 2
+|                        echo $i
+|                    end
+|1
+|2
+|root@test /u/share# for i in 1 2
+|                        echo $i
+|                    end
+|search:
+|► for i in 1 2␤echo $i␤end  ► sleep 1000  ► cd /usr/share/  ► clear
+|► fg                        ► nothing     ► echo hello
+(cursor 21:9, title /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+ 10:1-4 color 10
+ 10:11-18 color 1
+ 10:20-24 color 1
+ 12:3-3 dim
+ 13:1-4 color 10
+ 13:11-18 color 1
+ 13:25-25 color 6
+ 13:30-30 color 6
+ 13:32-32 color 6
+ 14:30-31 color 14
+ 15:21-23 color 2
+ 18:1-4 color 10
+ 18:11-18 color 1
+ 18:25-25 color 6
+ 18:30-30 color 6
+ 18:32-32 color 6
+ 19:30-31 color 14
+ 21:9-20 underline
+ 22:1-26 inverse
+ 22:37-40 color 6
+ 22:48-58 color 6
+ 23:50-54 color 6
+=== type "\u001b"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+|^Zfish: Job 1, 'sleep 1000' has stopped
+|root@test /u/share [127]# fg
+|Send job 1 (sleep 1000) to foreground
+|^C⏎
+|root@test /u/share# for i in 1 2
+|                        echo $i
+|                    end
+|1
+|2
+|root@test /u/share#
+(cursor 18:21, title /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+ 10:1-4 color 10
+ 10:11-18 color 1
+ 10:20-24 color 1
+ 12:3-3 dim
+ 13:1-4 color 10
+ 13:11-18 color 1
+ 13:25-25 color 6
+ 13:30-30 color 6
+ 13:32-32 color 6
+ 14:30-31 color 14
+ 15:21-23 color 2
+ 18:1-4 color 10
+ 18:11-18 color 1
+=== type "exit 4\r"
+|root@test /# echo hello
+|hello
+|root@test /# echo hello
+|hello
+|root@test /# cd /usr/share/
+|root@test /u/share# nothing
+|fish: Unknown command: nothing
+|root@test /u/share [127]# sleep 1000
+|^Zfish: Job 1, 'sleep 1000' has stopped
+|root@test /u/share [127]# fg
+|Send job 1 (sleep 1000) to foreground
+|^C⏎
+|root@test /u/share# for i in 1 2
+|                        echo $i
+|                    end
+|1
+|2
+|root@test /u/share# exit 4
+(cursor 19:1, title exit 4 /u/share)
+ 1:1-4 color 10
+ 1:11-11 color 1
+ 1:19-23 color 6
+ 3:1-4 color 10
+ 3:11-11 color 1
+ 3:19-23 color 6
+ 5:1-4 color 10
+ 5:11-11 color 1
+ 5:17-27 underline color 6
+ 6:1-4 color 10
+ 6:11-18 color 1
+ 8:1-4 color 10
+ 8:11-18 color 1
+ 8:20-20 color 1
+ 8:21-23 bold color 1
+ 8:24-24 color 1
+ 8:33-36 color 6
+ 10:1-4 color 10
+ 10:11-18 color 1
+ 10:20-24 color 1
+ 12:3-3 dim
+ 13:1-4 color 10
+ 13:11-18 color 1
+ 13:25-25 color 6
+ 13:30-30 color 6
+ 13:32-32 color 6
+ 14:30-31 color 14
+ 15:21-23 color 2
+ 18:1-4 color 10
+ 18:11-18 color 1
+ 18:26-26 color 6
+(ended with 4)

@@ -1,0 +1,358 @@
+.page {
+  container-type: inline-size;
+  height: 100%;
+  overflow: auto;
+  background: var(--ground);
+  color: var(--text);
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 16px 28px 0;
+}
+
+.search,
+.textInput {
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--vscode-settings-textInputBorder, var(--vscode-input-border, var(--line)));
+  border-radius: var(--round);
+  background: var(--vscode-settings-textInputBackground, var(--vscode-input-background));
+  color: var(--vscode-settings-textInputForeground, var(--vscode-input-foreground, var(--text)));
+}
+
+.search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 6px 0 10px;
+  border-color: var(--vscode-input-border, var(--line));
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground, var(--text));
+  font-size: var(--small);
+  box-shadow: 0 1px 4px var(--vscode-widget-shadow, transparent);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.search [role='status'] {
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.search:focus-within,
+.textInput:focus {
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.textInput[aria-invalid='true'] {
+  border-color: var(--vscode-inputValidation-errorBorder, var(--bad));
+}
+
+.section {
+  flex: 1;
+  min-height: 160px;
+  display: grid;
+  grid-template-columns: clamp(160px, 23%, 212px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(18px, 3.5cqi, 32px);
+  border-top: 1px solid var(--vscode-settings-headerBorder, var(--line));
+  padding-top: 12px;
+}
+
+.rail {
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  padding: 0 8px 16px 0;
+}
+
+.rail button,
+.heading {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+  min-height: 26px;
+  padding: 3px 10px;
+}
+
+.destination,
+.heading {
+  color: var(--vscode-settings-headerForeground, var(--strong));
+}
+
+.heading {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.tree {
+  margin-left: 16px;
+  padding-left: 5px;
+  border-left: 1px solid var(--vscode-tree-indentGuidesStroke, var(--edge));
+}
+
+.name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.status {
+  color: var(--soft);
+  font-size: var(--small);
+}
+
+.rail button:hover:not([aria-current]),
+.remove:hover:enabled {
+  background: var(--hover);
+  color: var(--vscode-list-hoverForeground, var(--text));
+}
+
+.rail button[aria-current] {
+  background: var(--chosen);
+  color: var(--vscode-list-inactiveSelectionForeground, var(--text));
+  font-weight: 600;
+}
+
+.rail button[aria-current]:focus {
+  background: var(--vscode-list-activeSelectionBackground, var(--chosen));
+  color: var(--vscode-list-activeSelectionForeground, var(--text));
+}
+
+.rail button[aria-current] .status {
+  color: inherit;
+}
+
+.addButton {
+  margin-top: 4px;
+  color: var(--link);
+}
+
+.detail {
+  overflow: auto;
+  padding: 0 12px 24px 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title,
+.controls,
+.formActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.title {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.detail h2 {
+  margin-bottom: 12px;
+  font-size: 20px;
+  line-height: 30px;
+  color: var(--vscode-settings-headerForeground, var(--strong));
+}
+
+.controls {
+  gap: 4px 26px;
+  margin-bottom: 16px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 28px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.check input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 19px;
+  height: 19px;
+  margin: 0;
+  border-radius: 3px;
+  background: var(--vscode-settings-checkboxBackground, var(--vscode-checkbox-background, transparent));
+  color: var(--vscode-settings-checkboxForeground, var(--vscode-checkbox-foreground, var(--strong)));
+  box-shadow: inset 0 0 0 1px var(--vscode-settings-checkboxBorder, var(--vscode-checkbox-border, var(--edge)));
+  cursor: pointer;
+}
+
+.check input:checked::before {
+  content: '';
+  width: 10px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.title h2 {
+  margin-bottom: 0;
+}
+
+.fields,
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.formField {
+  gap: 4px;
+  font-weight: 600;
+  color: var(--vscode-settings-headerForeground, var(--strong));
+}
+
+.monoInput {
+  field-sizing: content;
+  resize: none;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+}
+
+.textInput {
+  min-height: 28px;
+  padding-block: 3px;
+  font-weight: 400;
+}
+
+.error {
+  color: var(--vscode-errorForeground, var(--bad-text));
+  overflow-wrap: anywhere;
+}
+
+.formActions {
+  margin-top: 6px;
+}
+
+.primaryButton,
+.secondaryButton,
+.remove {
+  min-height: 30px;
+  padding: 4px 16px;
+  border-radius: var(--round);
+}
+
+.primaryButton {
+  background: var(--vscode-button-background, #0078d4);
+  color: var(--vscode-button-foreground, #fff);
+}
+
+.primaryButton:hover:enabled {
+  background: var(--vscode-button-hoverBackground, #026ec1);
+}
+
+.secondaryButton {
+  background: var(--vscode-button-secondaryBackground, var(--vscode-input-background, var(--hover)));
+  color: var(--vscode-button-secondaryForeground, var(--text));
+  box-shadow: inset 0 0 0 1px var(--vscode-button-secondaryBorder, var(--vscode-contrastBorder, var(--edge)));
+}
+
+.secondaryButton:hover:enabled {
+  background: var(--vscode-button-secondaryHoverBackground, var(--chosen));
+}
+
+.remove {
+  color: var(--soft);
+  padding-inline: 10px;
+  margin-left: 6px;
+}
+
+.rail button:enabled,
+.primaryButton:enabled,
+.remove:enabled,
+.secondaryButton:enabled {
+  cursor: pointer;
+}
+
+.primaryButton:disabled,
+.remove:disabled,
+.secondaryButton:disabled,
+.check input:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.check input:focus-visible,
+.primaryButton:focus-visible,
+.remove:focus-visible,
+.secondaryButton:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@container (max-width: 720px) {
+  .sections {
+    padding: 16px;
+  }
+}
+
+@container (max-width: 520px) {
+  .sections {
+    height: auto;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: 16px;
+  }
+
+  .rail {
+    max-height: 180px;
+    padding: 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .detail {
+    overflow: visible;
+    padding: 0;
+  }
+
+  .remove {
+    margin: 0;
+  }
+}
+
+.dirty {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}

@@ -1,0 +1,379 @@
+Keep what a file had on disk before an editor of an extension saves it, and warn once if it becomes empty.
+
+VS Code's own local history only tracks stored text files after a save. Custom editors (such as image or
+diagram editors) and the first save of a custom text editor can overwrite a file with zero bytes and leave
+nothing in the Timeline.
+
+diff --git a/src/vs/workbench/api/browser/mainThreadCustomEditors.ts b/src/vs/workbench/api/browser/mainThreadCustomEditors.ts
+--- a/src/vs/workbench/api/browser/mainThreadCustomEditors.ts
++++ b/src/vs/workbench/api/browser/mainThreadCustomEditors.ts
+@@ -22,6 +22,7 @@ import { generateUuid } from '../../../base/common/uuid.js';
+ import { localize } from '../../../nls.js';
+ import { IFileDialogService } from '../../../platform/dialogs/common/dialogs.js';
+ import { FileOperation, IFileService } from '../../../platform/files/common/files.js';
++import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
+ import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+ import { ILabelService } from '../../../platform/label/common/label.js';
+ import { IStorageService } from '../../../platform/storage/common/storage.js';
+@@ -34,6 +35,7 @@ import { CustomEditorDiffInput, CustomEditorSideBySideDiffInput } from '../../co
+ import { CustomEditorInput } from '../../contrib/customEditor/browser/customEditorInput.js';
+ import { CustomDocumentBackupData } from '../../contrib/customEditor/browser/customEditorInputFactory.js';
+ import { ICustomEditorModel, ICustomEditorOutlineSymbol, ICustomEditorService } from '../../contrib/customEditor/common/customEditor.js';
++import { saveWithCustomEditorHistory } from '../../contrib/customEditor/common/customEditorHistory.js';
+ import { CustomTextEditorModel } from '../../contrib/customEditor/common/customTextEditorModel.js';
+ import { ExtensionKeyedWebviewOriginStore, WebviewExtensionDescription } from '../../contrib/webview/browser/webview.js';
+ import { WebviewInput } from '../../contrib/webviewPanel/browser/webviewEditorInput.js';
+@@ -254,13 +256,13 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 				let modelRef: IReference<ICustomEditorModel> | undefined;
+ 				const additionalModelRefs = new DisposableStore();
+ 				try {
+-					modelRef = await this.getOrCreateCustomEditorModel(modelType, resource, viewType, { backupId }, cancellation);
++					modelRef = await this.getOrCreateCustomEditorModel(modelType, resource, viewType, extension.id, { backupId }, cancellation);
+ 					if (webviewInput instanceof CustomEditorDiffInput && !isEqual(webviewInput.originalResource, resource)) {
+-						additionalModelRefs.add(await this.getOrCreateCustomEditorModel(modelType, webviewInput.originalResource, viewType, {}, cancellation));
++						additionalModelRefs.add(await this.getOrCreateCustomEditorModel(modelType, webviewInput.originalResource, viewType, extension.id, {}, cancellation));
+ 					} else if (modelType === CustomEditorModelType.Text && webviewInput instanceof CustomEditorSideBySideDiffInput) {
+ 						const otherResource = webviewInput.side === 'original' ? webviewInput.modifiedResource : webviewInput.originalResource;
+ 						if (!isEqual(otherResource, resource)) {
+-							additionalModelRefs.add(await this.getOrCreateCustomEditorModel(modelType, otherResource, viewType, {}, cancellation));
++							additionalModelRefs.add(await this.getOrCreateCustomEditorModel(modelType, otherResource, viewType, extension.id, {}, cancellation));
+ 						}
+ 					}
+ 				} catch (error) {
+@@ -327,7 +329,7 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 				if (webviewInput instanceof CustomEditorInput && capabilities.supportsMove) {
+ 					webviewInput.onMove(async (newResource: URI) => {
+ 						const oldModel = resolvedModelRef;
+-						resolvedModelRef = await this.getOrCreateCustomEditorModel(modelType, newResource, viewType, {}, CancellationToken.None);
++						resolvedModelRef = await this.getOrCreateCustomEditorModel(modelType, newResource, viewType, extension.id, {}, CancellationToken.None);
+ 						this._proxyCustomEditors.$onMoveCustomEditor(handle, newResource, viewType);
+ 						oldModel.dispose();
+ 					});
+@@ -555,7 +557,8 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 	private async getOrCreateCustomEditorModel(
+ 		modelType: CustomEditorModelType,
+ 		resource: URI,
+ 		viewType: string,
++		extensionId: ExtensionIdentifier,
+ 		options: { backupId?: string },
+ 		cancellation: CancellationToken,
+ 	): Promise<IReference<ICustomEditorModel>> {
+@@ -581,12 +584,12 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 		switch (modelType) {
+ 			case CustomEditorModelType.Text:
+ 				{
+-					const model = CustomTextEditorModel.create(this._instantiationService, viewType, resource);
++					const model = CustomTextEditorModel.create(this._instantiationService, viewType, resource, extensionId);
+ 					return this._customEditorService.models.add(resource, viewType, model);
+ 				}
+ 			case CustomEditorModelType.Custom:
+ 				{
+-					const model = MainThreadCustomEditorModel.create(this._instantiationService, this._proxyCustomEditors, viewType, resource, options, this._untitledTextEditorService, getEditors, cancellation);
++					const model = MainThreadCustomEditorModel.create(this._instantiationService, this._proxyCustomEditors, viewType, resource, extensionId, options, this._untitledTextEditorService, getEditors, cancellation);
+ 					return this._customEditorService.models.add(resource, viewType, model);
+ 				}
+ 		}
+@@ -692,6 +695,7 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 		proxy: extHostProtocol.ExtHostCustomEditorsShape,
+ 		viewType: string,
+ 		resource: URI,
++		extensionId: ExtensionIdentifier,
+ 		options: { backupId?: string },
+ 		untitledTextEditorService: IUntitledTextEditorService,
+ 		getEditors: () => CustomEditorWebviewInput[],
+@@ -713,13 +717,14 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 			untitledTextEditorService.get(resource)?.revert();
+ 		}
+ 
+-		return instantiationService.createInstance(MainThreadCustomEditorModel, proxy, viewType, resource, !!options.backupId, editable, !!untitledDocumentData, getEditors);
++		return instantiationService.createInstance(MainThreadCustomEditorModel, proxy, viewType, resource, extensionId, !!options.backupId, editable, !!untitledDocumentData, getEditors);
+ 	}
+ 
+ 	constructor(
+ 		private _proxy: extHostProtocol.ExtHostCustomEditorsShape,
+ 		private readonly _viewType: string,
+ 		private readonly _editorResource: URI,
++		private readonly _extensionId: ExtensionIdentifier,
+ 		fromBackup: boolean,
+ 		private readonly _editable: boolean,
+ 		startDirty: boolean,
+@@ -732,6 +737,7 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 		@IWorkingCopyService workingCopyService: IWorkingCopyService,
+ 		@IPathService private readonly _pathService: IPathService,
+ 		@IExtensionService extensionService: IExtensionService,
++		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+ 	) {
+ 		super(MainThreadCustomEditorModel.toWorkingCopyResource(_viewType, _editorResource), fileService);
+ 
+@@ -942,12 +948,19 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 			return;
+ 		}
+ 
+-		if (this._currentEditIndex === this._savePoint && !this._isDirtyFromContentChange && !this._fromBackup) {
++		if (!options?.force && this._currentEditIndex === this._savePoint && !this._isDirtyFromContentChange && !this._fromBackup) {
+ 			return;
+ 		}
+ 
+ 		if (!options?.soft) {
+-			this._proxy.$revert(this._editorResource, this.viewType, CancellationToken.None);
++			const wasDirty = this.isDirty();
++			const reverting = this._proxy.$revert(this._editorResource, this.viewType, CancellationToken.None);
++			if (options?.force) {
++				await reverting;
++				if (!wasDirty && this.isDirty()) {
++					return;
++				}
++			}
+ 		}
+ 
+ 		this.change(() => {
+@@ -984,27 +997,33 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 			return targetUri;
+ 		}
+ 
+-		const savePromise = createCancelablePromise(token => this._proxy.$onSave(this._editorResource, this.viewType, token));
+-		this._ongoingSave?.cancel();
+-		this._ongoingSave = savePromise;
+-
+-		try {
+-			await savePromise;
+-
+-			if (this._ongoingSave === savePromise) { // Make sure we are still doing the same save
+-				this.change(() => {
+-					this._isDirtyFromContentChange = false;
+-					this._savePoint = this._currentEditIndex;
+-					this._fromBackup = false;
+-				});
+-			}
+-		} finally {
+-			if (this._ongoingSave === savePromise) { // Make sure we are still doing the same save
+-				this._ongoingSave = undefined;
+-			}
+-		}
+-
+-		return this._editorResource;
++		return this._instantiationService.invokeFunction(accessor => saveWithCustomEditorHistory(accessor, {
++			resource: this._editorResource,
++			extensionId: this._extensionId,
++			viewType: this._viewType,
++		}, async () => {
++			const savePromise = createCancelablePromise(token => this._proxy.$onSave(this._editorResource, this.viewType, token));
++			this._ongoingSave?.cancel();
++			this._ongoingSave = savePromise;
++
++			try {
++				await savePromise;
++
++				if (this._ongoingSave === savePromise) { // Make sure we are still doing the same save
++					this.change(() => {
++						this._isDirtyFromContentChange = false;
++						this._savePoint = this._currentEditIndex;
++						this._fromBackup = false;
++					});
++				}
++			} finally {
++				if (this._ongoingSave === savePromise) { // Make sure we are still doing the same save
++					this._ongoingSave = undefined;
++				}
++			}
++
++			return this._editorResource;
++		}, saved => !!saved));
+ 	}
+ 
+ 	private suggestUntitledSavePath(options: ISaveOptions | undefined): Promise<URI | undefined> {
+@@ -1020,14 +1039,20 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 
+ 	public async saveCustomEditorAs(resource: URI, targetResource: URI, _options?: ISaveOptions): Promise<boolean> {
+ 		if (this._editable) {
+-			// TODO: handle cancellation
+-			await createCancelablePromise(token => this._proxy.$onSaveAs(this._editorResource, this.viewType, targetResource, token));
+-			this.change(() => {
+-				this._isDirtyFromContentChange = false;
+-				this._savePoint = this._currentEditIndex;
+-				this._fromBackup = false;
+-			});
+-			return true;
++			return this._instantiationService.invokeFunction(accessor => saveWithCustomEditorHistory(accessor, {
++				resource: targetResource,
++				extensionId: this._extensionId,
++				viewType: this._viewType,
++			}, async () => {
++				// TODO: handle cancellation
++				await createCancelablePromise(token => this._proxy.$onSaveAs(this._editorResource, this.viewType, targetResource, token));
++				this.change(() => {
++					this._isDirtyFromContentChange = false;
++					this._savePoint = this._currentEditIndex;
++					this._fromBackup = false;
++				});
++				return true;
++			}, saved => saved));
+ 		} else {
+ 			// Since the editor is readonly, just copy the file over. The save dialog already asked whether to replace the target.
+ 			await this.fileService.copy(resource, targetResource, true /* overwrite */);
+diff --git a/src/vs/workbench/contrib/customEditor/common/customTextEditorModel.ts b/src/vs/workbench/contrib/customEditor/common/customTextEditorModel.ts
+--- a/src/vs/workbench/contrib/customEditor/common/customTextEditorModel.ts
++++ b/src/vs/workbench/contrib/customEditor/common/customTextEditorModel.ts
+@@ -10,10 +10,12 @@ import { basename } from '../../../../base/common/path.js';
+ import { isEqual } from '../../../../base/common/resources.js';
+ import { URI } from '../../../../base/common/uri.js';
+ import { IResolvedTextEditorModel, ITextModelService } from '../../../../editor/common/services/resolverService.js';
++import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
+ import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+ import { ILabelService } from '../../../../platform/label/common/label.js';
+ import { IRevertOptions, ISaveOptions } from '../../../common/editor.js';
+ import { ICustomEditorModel } from './customEditor.js';
++import { saveWithCustomEditorHistory } from './customEditorHistory.js';
+ import { ITextFileEditorModel, ITextFileService, TextFileEditorModelState } from '../../../services/textfile/common/textfiles.js';
+ 
+ export class CustomTextEditorModel extends Disposable implements ICustomEditorModel {
+@@ -21,12 +23,13 @@ export class CustomTextEditorModel extends Disposable implements ICustomEditorMo
+ 	public static async create(
+ 		instantiationService: IInstantiationService,
+ 		viewType: string,
+-		resource: URI
++		resource: URI,
++		extensionId?: ExtensionIdentifier
+ 	): Promise<CustomTextEditorModel> {
+ 		return instantiationService.invokeFunction(async accessor => {
+ 			const textModelResolverService = accessor.get(ITextModelService);
+ 			const model = await textModelResolverService.createModelReference(resource);
+-			return instantiationService.createInstance(CustomTextEditorModel, viewType, resource, model);
++			return instantiationService.createInstance(CustomTextEditorModel, viewType, resource, model, extensionId);
+ 		});
+ 	}
+ 
+@@ -42,8 +45,10 @@ export class CustomTextEditorModel extends Disposable implements ICustomEditorMo
+ 		public readonly viewType: string,
+ 		private readonly _resource: URI,
+ 		private readonly _model: IReference<IResolvedTextEditorModel>,
++		private readonly _extensionId: ExtensionIdentifier | undefined,
+ 		@ITextFileService private readonly textFileService: ITextFileService,
+ 		@ILabelService private readonly _labelService: ILabelService,
++		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+ 	) {
+ 		super();
+ 
+@@ -107,10 +112,18 @@ export class CustomTextEditorModel extends Disposable implements ICustomEditorMo
+ 	}
+ 
+ 	public saveCustomEditor(options?: ISaveOptions): Promise<URI | undefined> {
+-		return this.textFileService.save(this.resource, options);
++		return this._instantiationService.invokeFunction(accessor => saveWithCustomEditorHistory(accessor, {
++			resource: this.resource,
++			extensionId: this._extensionId,
++			viewType: this.viewType,
++		}, () => this.textFileService.save(this.resource, options), saved => !!saved));
+ 	}
+ 
+ 	public async saveCustomEditorAs(resource: URI, targetResource: URI, options?: ISaveOptions): Promise<boolean> {
+-		return !!await this.textFileService.saveAs(resource, targetResource, options);
++		return this._instantiationService.invokeFunction(accessor => saveWithCustomEditorHistory(accessor, {
++			resource: targetResource,
++			extensionId: this._extensionId,
++			viewType: this.viewType,
++		}, async () => !!await this.textFileService.saveAs(resource, targetResource, options), saved => saved));
+ 	}
+ }
+diff --git a/src/vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts b/src/vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts
+--- a/src/vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts
++++ b/src/vs/workbench/contrib/localHistory/browser/localHistoryCommands.ts
+@@ -36,6 +36,9 @@ import { IHistoryService } from '../../../services/history/common/history.js';
+ import { DisposableStore } from '../../../../base/common/lifecycle.js';
+ import { IEditorOptions } from '../../../../platform/editor/common/editor.js';
+ import { ITimelineService, TimelinePaneId } from '../../timeline/common/timeline.js';
++import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
++import { ICustomEditorService } from '../../customEditor/common/customEditor.js';
++import { keepFileBeforeRestore } from '../../customEditor/common/customEditorHistory.js';
+ import { IViewsService } from '../../../services/views/common/viewsService.js';
+ 
+ const LOCAL_HISTORY_CATEGORY = localize2('localHistory.category', 'Local History');
+@@ -260,6 +263,8 @@ async function restore(accessor: ServicesAccessor, item: ITimelineCommandArgumen
+ 	const workingCopyService = accessor.get(IWorkingCopyService);
+ 	const workingCopyHistoryService = accessor.get(IWorkingCopyHistoryService);
+ 	const editorService = accessor.get(IEditorService);
++	const instantiationService = accessor.get(IInstantiationService);
++	const customEditorService = accessor.get(ICustomEditorService);
+ 
+ 	const { entry } = await findLocalHistoryEntry(workingCopyHistoryService, item);
+ 	if (entry) {
+@@ -275,20 +280,40 @@ async function restore(accessor: ServicesAccessor, item: ITimelineCommandArgumen
+ 		if (!confirmed) {
+ 			return;
+ 		}
++
++		// Read the entry first so pruning during keepFileBeforeRestore (or a missing entry) cannot empty the target.
++		const restored = await fileService.readFile(entry.location).catch(() => undefined);
++		if (!restored) {
++			await dialogService.error(
++				localize('unableToRestore', "Unable to restore '{0}'.", basename(entry.workingCopy.resource)),
++				localize('restoreCopyGone', "The earlier copy of '{0}' is no longer in the Timeline.", basename(entry.workingCopy.resource))
++			);
++			return;
++		}
++
++		if (!await keepFileBeforeRestore(instantiationService, entry.workingCopy.resource)) {
++			return;
++		}
+ 
+ 		// Revert all dirty working copies for target
+ 		const workingCopies = workingCopyService.getAll(entry.workingCopy.resource);
+ 		if (workingCopies) {
+ 			for (const workingCopy of workingCopies) {
+ 				if (workingCopy.isDirty()) {
+ 					await workingCopy.revert({ soft: true });
+ 				}
+ 			}
+ 		}
++		const customModels = await customEditorService.models.getAllModels(entry.workingCopy.resource);
++		for (const model of customModels) {
++			if (model.isDirty()) {
++				await model.revert({ soft: true });
++			}
++		}
+ 
+ 		// Replace target with contents of history entry
+ 		try {
+-			await fileService.cloneFile(entry.location, entry.workingCopy.resource);
++			await fileService.writeFile(entry.workingCopy.resource, restored.value);
+ 		} catch (error) {
+ 
+ 			// It is possible that we fail to copy the history entry to the
+@@ -307,6 +332,9 @@ async function restore(accessor: ServicesAccessor, item: ITimelineCommandArgumen
+ 				await workingCopy.revert({ force: true });
+ 			}
+ 		}
++		for (const model of customModels) {
++			await model.revert({ force: true });
++		}
+ 
+ 		// Open target
+ 		await editorService.openEditor({ resource: entry.workingCopy.resource });
+diff --git a/src/vs/workbench/api/common/extHostCustomEditors.ts b/src/vs/workbench/api/common/extHostCustomEditors.ts
+--- a/src/vs/workbench/api/common/extHostCustomEditors.ts
++++ b/src/vs/workbench/api/common/extHostCustomEditors.ts
+@@ -86,6 +86,14 @@
+ 		this._backup = backup;
+ 	}
+ 
++	async revert(provider: vscode.CustomEditorProvider, cancellation: CancellationToken): Promise<void> {
++		const backup = this._backup;
++		await provider.revertCustomDocument(this.document, cancellation);
++		if (this._backup === backup) {
++			this.disposeBackup();
++		}
++	}
++
+ 	disposeBackup(): void {
+ 		this._backup?.delete();
+ 		this._backup = undefined;
+@@ -585,8 +593,7 @@
+ 	async $revert(resourceComponents: UriComponents, viewType: string, cancellation: CancellationToken): Promise<void> {
+ 		const entry = this.getCustomDocumentEntry(viewType, resourceComponents);
+ 		const provider = this.getCustomEditorProvider(viewType);
+-		await provider.revertCustomDocument(entry.document, cancellation);
+-		entry.disposeBackup();
++		return entry.revert(provider, cancellation);
+ 	}
+ 
+ 	async $onSave(resourceComponents: UriComponents, viewType: string, cancellation: CancellationToken): Promise<void> {

@@ -1,0 +1,130 @@
+[lowest_number]
+one after the other: 1
+the lowest free one: 1
+then the next one: 1
+open("/dev/null", O_RDONLY) = 0
+dup2(kept, 0) = 0
+[dup2]
+dup2(fd, 50) = 50
+dup2(50, 51) = 51
+the same number: 1
+dup3(fd, 52, O_CLOEXEC) = 52
+fcntl(51, F_GETFD) = 0
+fcntl(52, F_GETFD) = 1
+dup3(fd, fd, 0) = EINVAL
+dup3(fd, 53, O_NONBLOCK) = EINVAL
+dup(closed) = EBADF
+dup2(closed, 50) = EBADF
+dup2(closed, closed) = EBADF
+dup2(fd, -1) = EBADF
+dup2(fd, 1 << 30) = EBADF
+50 is still open: 1
+close(50) = 0
+close(51) = 0
+close(52) = 0
+close(52) = EBADF
+[dup2_closes_the_old_file]
+1
+read(ends[0], &byte, 1) = 0
+[copies_share_the_position]
+lseek(copy, 0, SEEK_CUR) = 4
+lseek(other, 0, SEEK_CUR) = 0
+lseek(copy, 8, SEEK_SET) = 8
+read(fd, text, 8) = 2
+flags: read nonblock
+of the other one: read
+fcntl(fd, F_GETFD) = 1
+fcntl(copy, F_GETFD) = 0
+lseek(copy, 0, SEEK_CUR) = 10
+[fcntl_duplicates]
+fcntl(fd, F_DUPFD, 40) = 40
+fcntl(fd, F_DUPFD, 40) = 41
+fcntl(fd, F_DUPFD_CLOEXEC, 40) = 42
+fcntl(41, F_GETFD) = 0
+fcntl(42, F_GETFD) = 1
+fcntl(fd, F_DUPFD, -1) = EINVAL
+fcntl(fd, F_DUPFD, 1 << 30) = EINVAL
+fcntl(99, F_DUPFD, 0) = EBADF
+[status_flags]
+both
+fcntl(fd, F_SETFL, O_APPEND | O_NONBLOCK) = 0
+both append nonblock
+fcntl(fd, F_SETFL, O_WRONLY | O_SYNC | O_TRUNC) = 0
+both
+write append sync
+read directory
+[descriptor_flags]
+fcntl(fd, F_GETFD) = 0
+fcntl(closing, F_GETFD) = 1
+fcntl(fd, F_SETFD, FD_CLOEXEC) = 0
+fcntl(fd, F_GETFD) = 1
+fcntl(fd, F_SETFD, 0) = 0
+fcntl(fd, F_GETFD) = 0
+ioctl(fd, FIOCLEX) = 0
+fcntl(fd, F_GETFD) = 1
+ioctl(fd, FIONCLEX) = 0
+fcntl(fd, F_GETFD) = 0
+fcntl(ends[0], F_GETFD) = 1
+fcntl(ends[1], F_GETFD) = 1
+pipe2(ends, 1) = EINVAL
+[closed]
+close(fd) = 0
+close(fd) = EBADF
+read(fd, &byte, 1) = EBADF
+write(fd, "x", 1) = EBADF
+lseek(fd, 0, SEEK_SET) = EBADF
+fstat(fd, &st) = EBADF
+fcntl(fd, F_GETFD) = EBADF
+fcntl(fd, F_GETFL) = EBADF
+ioctl(fd, FIONREAD, &st) = EBADF
+fchdir(fd) = EBADF
+fsync(fd) = EBADF
+ftruncate(fd, 0) = EBADF
+openat(fd, "file", O_RDONLY) = EBADF
+close(-1) = EBADF
+[close_range]
+syscall(SYS_close_range, 62, 65, 0) = 0
+open: 1100011
+syscall(SYS_close_range, 66, 67, CLOSE_RANGE_CLOEXEC) = 0
+fcntl(61, F_GETFD) = 0
+fcntl(66, F_GETFD) = 1
+syscall(SYS_close_range, 70, 60, 0) = EINVAL
+syscall(SYS_close_range, 60, 61, 0x100) = EINVAL
+syscall(SYS_close_range, 60, ~0U, 0) = 0
+open: 1000
+[too_many]
+EMFILE, the last one is 31
+dup(first) = EMFILE
+fcntl(first, F_DUPFD, 0) = EMFILE
+dup2(first, 31) = 31
+dup2(first, 32) = EBADF
+fcntl(first, F_DUPFD, 32) = EINVAL
+pipe(ends) = EMFILE
+open("/dev/null", O_RDONLY) = 31
+dup2(first, 32) = 32
+[high_numbers]
+dup2(fd, 19999) = 19999
+dup2(fd, 20000) = EBADF
+write(19999, "high", 4) = 4
+pread(fd, text, 8, 0) = 4
+high
+write(19999, "er", 2) = 2
+close(19999) = 0
+[in_a_child]
+in the child: 0123
+exit 0
+lseek(fd, 0, SEEK_CUR) = 4
+fcntl(fd, F_GETFD) = 0
+the copy is open: 1, what the child opened: 0
+[in_a_new_program]
+  0: open
+  1: open
+  2: open
+  70: open
+  71: closed
+  72: open
+  73: closed
+read(70, text, 4) = 4
+  3456
+exit 0
+still open here: 1

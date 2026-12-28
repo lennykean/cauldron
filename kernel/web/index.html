@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Baba Yaga</title>
+<style>
+  :root { color-scheme: light dark; font: 15px/1.5 system-ui, sans-serif; }
+  body { max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+  #screen {
+    height: 26rem; overflow: auto; margin: 1rem 0; padding: .75rem; border-radius: 6px;
+    background: #16181d; color: #e6e6e6; font: 14px/1.4 ui-monospace, Consolas, monospace;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  #screen:focus { outline: 2px solid #6d8cff; }
+  button { font: inherit; font-family: ui-monospace, Consolas, monospace; margin: 0 .25rem .5rem 0; padding: .2rem .6rem; }
+</style>
+<h1>Baba Yaga</h1>
+<p>
+  This is a container in this page. Every program you start is a process in its own worker, and calls
+  the kernel directly on its own thread. It includes 170 BusyBox tools built against musl and wosix.
+</p>
+<div id="examples"></div>
+<pre id="screen" aria-label="Terminal"></pre>
+<p id="state">Starting…</p>
+<script type="module">
+  import { Container } from './container.js';
+  import { loadPrograms } from './programs.js';
+  import { Terminal } from './terminal.js';
+  import { loadTools } from './tools.js';
+
+  const EXAMPLES = [
+    'ls -l /bin | grep sh | wc -l',
+    'seq 1 10 | awk \'{s+=$1} END {print s}\'',
+    'produce 100000000 65536 | cat | verify 65536',
+    'spin', // Then press Ctrl-C.
+    'yes no | cat',
+    'churn 1000 4',
+    'bench write 655360 5',
+  ];
+
+  const state = document.getElementById('state');
+  const screen = document.getElementById('screen');
+  if (!crossOriginIsolated) {
+    state.textContent = 'This page needs two response headers for shared memory. Start it with: npm run serve';
+  } else {
+    try {
+      const terminal = new Terminal(screen, (text) => container.type(text));
+      const [tools, programs] = await Promise.all([loadTools(), loadPrograms()]);
+      const container = await Container.start({
+        files: { ...tools, ...programs, '/bin/sh': { link: 'launch' }, '/tmp': { mode: 0o1777 } },
+        args: ['/bin/launch'],
+        env: ['PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'HOME=/root', 'TZ=UTC0'],
+        onOutput: (bytes) => terminal.write(bytes),
+        onLog: (text) => terminal.write(new TextEncoder().encode(`${text}\r\n`)),
+      });
+      for (const example of EXAMPLES) {
+        const button = document.createElement('button');
+        button.textContent = example;
+        button.onclick = () => {
+          container.type(`${example}\r`);
+          screen.focus();
+        };
+        document.getElementById('examples').append(button);
+      }
+      screen.focus();
+      state.textContent = 'Type a command, or pick one. Ctrl-C stops it.';
+      const status = await container.ended;
+      state.textContent = `Process 1 ended with status ${status >> 8}. Reload the page to start again.`;
+    } catch (error) {
+      state.textContent = error.message;
+    }
+  }
+</script>
+</html>

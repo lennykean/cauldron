@@ -1,0 +1,43 @@
+--- a/blink/syscall.c	2026-12-22 18:52:17.712292200 -0800
++++ b/blink/syscall.c	2026-12-22 18:52:21.058577900 -0800
+@@ -6102,6 +6102,30 @@
+   return SysPipe2(m, pipefds_addr, 0);
+ }
+ 
++#if defined(__EMSCRIPTEN__) || defined(__linux__)
++#ifdef __EMSCRIPTEN__
++int cauldron_eventfd(unsigned, int);  // see src/eventfd.js
++#else
++#include <sys/eventfd.h>
++#define cauldron_eventfd(initial, flags) eventfd(initial, flags)
++#endif
++
++static i32 SysEventfd2(struct Machine *m, u32 initial, i32 flags) {
++  int fildes;
++  if (flags & ~(O_CLOEXEC_LINUX | O_NDELAY_LINUX))
++    return einval();
++  fildes = cauldron_eventfd(initial, flags & O_NDELAY_LINUX ? O_NDELAY : 0);
++  if (fildes == -1)
++    return -1;
++  LOCK(&m->system->fds.lock);
++  unassert(AddFd(&m->system->fds, fildes,
++                 O_RDWR | (flags & O_NDELAY_LINUX ? O_NDELAY : 0) |
++                     (flags & O_CLOEXEC_LINUX ? O_CLOEXEC : 0)));
++  UNLOCK(&m->system->fds.lock);
++  return fildes;
++}
++#endif
++
+ #ifdef HAVE_EPOLL_PWAIT1
+ 
+ static i32 SysEpollCreate1(struct Machine *m, i32 flags) {
+@@ -6520,6 +6544,9 @@
+     SYSCALL(5, 0x148, "pwritev2", SysPwritev2, STRACE_PWRITEV2);
+     SYSCALL(3, 0x1B4, "close_range", SysCloseRange, STRACE_3);
+ #ifdef HAVE_EPOLL_PWAIT1
++#if defined(__EMSCRIPTEN__) || defined(__linux__)
++    SYSCALL(2, 0x122, "eventfd2", SysEventfd2, STRACE_2);
++#endif
+     SYSCALL(1, 0x0D5, "epoll_create", SysEpollCreate, STRACE_1);
+     SYSCALL(1, 0x123, "epoll_create1", SysEpollCreate1, STRACE_1);
+     SYSCALL(4, 0x0E9, "epoll_ctl", SysEpollCtl, STRACE_4);

@@ -1,0 +1,9 @@
+.webview-overlay-content.cauldron-webview-stale,
+.webview-overlay-content.cauldron-webview-stale iframe {
+	pointer-events: none !important;
+}
+
+.webview-overlay-content.cauldron-webview-dimmed {
+	opacity: 0.45;
+	transition: opacity 150ms ease;
+}

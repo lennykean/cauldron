@@ -1,0 +1,321 @@
+Put a wall around the extensions from the store.
+
+They run in a worker of their own, which gets none of the page's ways to the engine. What this worker may ask of VS Code,
+and what it hears, is decided on VS Code's side: see overlay/src/vs/code/browser/installedExtensions. VS Code has all it
+needs for a second worker, but it only starts one for a setting. tests/stranger.test.mjs attacks the wall.
+
+VS Code lets an extension from the store update a built-in one with the same ID, keeps it in a cache of its own, and runs it
+as built-in. Ours come with the page, so there is no such cache here, and nobody can install one with such an ID. One that
+is installed already is left out. tests/impostor.test.mjs attacks this.
+
+VS Code only tells a host when problems change, because its one host is there before them. tests/late.test.mjs starts one
+later.
+
+diff --git a/src/vs/workbench/api/browser/mainThreadDiagnostics.ts b/src/vs/workbench/api/browser/mainThreadDiagnostics.ts
+index 38f0832..f831b52 100644
+--- a/src/vs/workbench/api/browser/mainThreadDiagnostics.ts
++++ b/src/vs/workbench/api/browser/mainThreadDiagnostics.ts
+@@ -31,6 +31,10 @@ export class MainThreadDiagnostics implements MainThreadDiagnosticsShape {
+ 
+ 		this._markerListener = this._markerService.onMarkerChanged(this._forwardMarkers, this);
+ 		this.extHostId = `extHost${MainThreadDiagnostics.ExtHostCounter++}`;
++
++		// The host of the installed extensions can start long after ours, for example with the first one that somebody
++		// installs. Then our extensions have found problems already.
++		this._forwardMarkers([...new ResourceMap(this._markerService.read({ ignoreResourceFilters: true }).map((marker): [URI, boolean] => [marker.resource, true])).keys()]);
+ 	}
+ 
+ 	dispose(): void {
+diff --git a/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts b/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+index f5c752b..838ef2a 100644
+--- a/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
++++ b/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+@@ -15,7 +15,7 @@ import { Queue } from '../../../../base/common/async.js';
+ import { VSBuffer } from '../../../../base/common/buffer.js';
+ import { ILogService } from '../../../../platform/log/common/log.js';
+ import { CancellationToken } from '../../../../base/common/cancellation.js';
+-import { IExtensionGalleryService, IExtensionInfo, IGalleryExtension, IGalleryMetadata, Metadata } from '../../../../platform/extensionManagement/common/extensionManagement.js';
++import { ExtensionManagementError, ExtensionManagementErrorCode, IExtensionGalleryService, IExtensionInfo, IGalleryExtension, IGalleryMetadata, Metadata } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+ import { areSameExtensions, getGalleryExtensionId, getExtensionId, isMalicious } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+ import { Disposable } from '../../../../base/common/lifecycle.js';
+ import { ITranslations, localizeManifest } from '../../../../platform/extensionManagement/common/extensionNls.js';
+@@ -118,8 +118,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
+ 	) {
+ 		super();
+ 		if (isWeb) {
+-			this.systemExtensionsCacheResource = joinPath(environmentService.userRoamingDataHome, 'systemExtensionsCache.json');
+-			this.customBuiltinExtensionsCacheResource = joinPath(environmentService.userRoamingDataHome, 'customBuiltinExtensionsCache.json');
++			// Not the cache of updated built-in extensions: whoever is in it runs as one of ours, and ours come with the page.
+ 
+ 			// Eventually update caches
+ 			lifecycleService.when(LifecyclePhase.Eventually).then(() => this.updateCaches());
+@@ -478,7 +477,13 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
+ 		// User Installed extensions
+ 		const installedExtensions = await this.scanInstalledExtensions(profileLocation, scanOptions);
+ 		for (const extension of installedExtensions) {
+-			extensions.set(extension.identifier.id.toLowerCase(), extension);
++			const id = extension.identifier.id.toLowerCase();
++			if (extensions.get(id)?.isBuiltin) {
++				// Whatever its version. Nobody takes the place of what the page brings.
++				this.logService.warn(`Skipping extension ${extension.location.path} in favour of the one that the page brings.`);
++				continue;
++			}
++			extensions.set(id, extension);
+ 		}
+ 
+ 		return [...extensions.values()];
+@@ -531,6 +536,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
+ 	async addExtension(location: URI, metadata: Metadata, profileLocation: URI): Promise<IScannedExtension> {
+ 		const webExtension = await this.toWebExtension(location, undefined, undefined, undefined, undefined, undefined, undefined, metadata);
+ 		const extension = await this.toScannedExtension(webExtension, false);
++		await this.refuseIdOfBuiltIn(webExtension);
+ 		await this.addToInstalledExtensions([webExtension], profileLocation);
+ 		return extension;
+ 	}
+@@ -574,7 +580,17 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
+ 		}
+ 	}
+ 
++	/** Nobody takes the place of what the page brings, whatever its version. */
++	private async refuseIdOfBuiltIn(webExtension: IWebExtension): Promise<void> {
++		const builtIn = [...await this.scanSystemExtensions(), ...await this.readCustomBuiltinExtensions()];
++		if (builtIn.some(e => areSameExtensions(e.identifier, webExtension.identifier))) {
++			// VS Code shows the reason only for some kinds of errors.
++			throw new ExtensionManagementError(localize('id of a built-in one', "Cauldron brings '{0}' itself.", webExtension.identifier.id), ExtensionManagementErrorCode.NotAllowed);
++		}
++	}
++
+ 	private async addWebExtension(webExtension: IWebExtension, profileLocation: URI): Promise<IScannedExtension> {
++		await this.refuseIdOfBuiltIn(webExtension);
+ 		const isSystem = !!(await this.scanSystemExtensions()).find(e => areSameExtensions(e.identifier, webExtension.identifier));
+ 		const isBuiltin = !!webExtension.metadata?.isBuiltin;
+ 		const extension = await this.toScannedExtension(webExtension, isBuiltin);
+diff --git a/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts b/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
+index 8f93452..8817b9d 100644
+--- a/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
++++ b/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { INSTALLED, logsOfInstalled, portsOfInstalled } from '../../../../code/browser/installedExtensions/wall.js';
+ import * as dom from '../../../../base/browser/dom.js';
+ import { parentOriginHash } from '../../../../base/browser/iframe.js';
+ import { mainWindow } from '../../../../base/browser/window.js';
+@@ -79,7 +80,7 @@ export class WebWorkerExtensionHost extends Disposable implements IExtensionHost
+ 		this._isTerminating = false;
+ 		this._protocolPromise = null;
+ 		this._protocol = null;
+-		this._extensionHostLogsLocation = joinPath(this._environmentService.extHostLogsPath, 'webWorker');
++		this._extensionHostLogsLocation = this.runningLocation.affinity === INSTALLED ? logsOfInstalled(this._environmentService) : joinPath(this._environmentService.extHostLogsPath, 'webWorker');
+ 	}
+ 
+ 	private async _getWebWorkerExtensionHostIframeSrc(): Promise<string> {
+@@ -87,6 +88,9 @@ export class WebWorkerExtensionHost extends Disposable implements IExtensionHost
+ 		if (this._environmentService.debugExtensionHost && this._environmentService.debugRenderer) {
+ 			suffixSearchParams.set('debugged', '1');
+ 		}
++		if (this.runningLocation.affinity === INSTALLED) {
++			suffixSearchParams.set('installed', '1');
++		}
+ 		COI.addSearchParam(suffixSearchParams, true, true);
+ 
+ 		const suffix = `?${suffixSearchParams.toString()}`;
+@@ -145,7 +149,9 @@ export class WebWorkerExtensionHost extends Disposable implements IExtensionHost
+ 		const iframe = document.createElement('iframe');
+ 		iframe.setAttribute('class', 'web-worker-ext-host-iframe');
+ 		iframe.setAttribute('sandbox', 'allow-scripts');
+-		iframe.setAttribute('allow', 'usb; serial; hid; cross-origin-isolated *; local-network-access;');
++		// The devices, the ports of this computer and the ways to our page are only for our own extensions.
++		const isForInstalled = this.runningLocation.affinity === INSTALLED;
++		iframe.setAttribute('allow', isForInstalled ? 'cross-origin-isolated *;' : 'usb; serial; hid; cross-origin-isolated *; local-network-access;');
+ 		iframe.setAttribute('aria-hidden', 'true');
+ 		iframe.style.display = 'none';
+ 
+@@ -227,7 +233,8 @@ export class WebWorkerExtensionHost extends Disposable implements IExtensionHost
+ 		}
+ 
+ 		// Send over message ports for extension API
+-		const messagePorts = this._environmentService.options?.messagePorts ?? new Map();
++		const installed = isForInstalled ? this._register(portsOfInstalled()) : undefined;
++		const messagePorts = installed?.ports ?? this._environmentService.options?.messagePorts ?? new Map();
+ 		iframe.contentWindow!.postMessage({ type: 'vscode.init', data: messagePorts }, '*', [...messagePorts.values()]);
+ 
+ 		port.onmessage = (event) => {
+diff --git a/src/vs/workbench/services/extensions/common/abstractExtensionService.ts b/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
+index 5fc36b7..ddffa50 100644
+--- a/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
++++ b/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
+@@ -344,6 +344,8 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
+ 
+ 		// Update the extension host
+ 		await this._updateExtensionsOnExtHosts(result.versionId, toAdd, toRemove.map(e => e.identifier));
++		// The first installed extension needs a host of its own.
++		this._startExtensionHostsIfNecessary(false, Array.from(this._allRequestedActivateEvents.keys()));
+ 
+ 		for (let i = 0; i < toAdd.length; i++) {
+ 			this._activateAddedExtensionIfNeeded(toAdd[i]);
+diff --git a/src/vs/workbench/services/extensions/common/extensionHostManager.ts b/src/vs/workbench/services/extensions/common/extensionHostManager.ts
+index 9ef0e67..1b819f1 100644
+--- a/src/vs/workbench/services/extensions/common/extensionHostManager.ts
++++ b/src/vs/workbench/services/extensions/common/extensionHostManager.ts
+@@ -11,6 +11,7 @@ import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
+ import { observableValue } from '../../../../base/common/observable.js';
+ import { StopWatch } from '../../../../base/common/stopwatch.js';
+ import { URI } from '../../../../base/common/uri.js';
++import { wallFor } from '../../../../code/browser/installedExtensions/wall.js';
+ import { IMessagePassingProtocol } from '../../../../base/parts/ipc/common/ipc.js';
+ import * as nls from '../../../../nls.js';
+ import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
+@@ -278,14 +279,15 @@ export class ExtensionHostManager extends Disposable implements IExtensionHostMa
+ 
+ 		this._rpcProtocol = new RPCProtocol(protocol, logger);
+ 		this._register(this._rpcProtocol.onDidChangeResponsiveState((responsiveState: ResponsiveState) => this._onDidChangeResponsiveState.fire(responsiveState)));
++		const wall = wallFor(this._extensionHost, this._instantiationService);
+ 		let extensionHostProxy: IExtensionHostProxy | null = null as IExtensionHostProxy | null;
+ 		let mainProxyIdentifiers: ProxyIdentifier<any>[] = [];
+ 		const extHostContext: IInternalExtHostContext = {
+ 			remoteAuthority: this._extensionHost.remoteAuthority,
+ 			remoteOS: this._extensionHost.remoteOS,
+ 			extensionHostKind: this.kind,
+-			getProxy: <T>(identifier: ProxyIdentifier<T>): Proxied<T> => this._rpcProtocol!.getProxy(identifier),
+-			set: <T, R extends T>(identifier: ProxyIdentifier<T>, instance: R): R => this._rpcProtocol!.set(identifier, instance),
++			getProxy: <T>(identifier: ProxyIdentifier<T>): Proxied<T> => wall.asks(identifier, this._rpcProtocol!.getProxy(identifier)),
++			set: <T, R extends T>(identifier: ProxyIdentifier<T>, instance: R): R => { this._rpcProtocol!.set(identifier, wall.answers(identifier, instance)); return instance; },
+ 			dispose: (): void => this._rpcProtocol!.dispose(),
+ 			assertRegistered: (identifiers: ProxyIdentifier<any>[]): void => this._rpcProtocol!.assertRegistered(identifiers),
+ 			drain: (): Promise<void> => this._rpcProtocol!.drain(),
+@@ -309,7 +311,7 @@ export class ExtensionHostManager extends Disposable implements IExtensionHostMa
+ 			try {
+ 				const instance = this._instantiationService.createInstance(ctor, extHostContext);
+ 				this._customers.push(instance);
+-				this._rpcProtocol.set(id, instance);
++				this._rpcProtocol.set(id, wall.answers(id, instance));
+ 			} catch (err) {
+ 				this._logService.error(`Cannot instantiate named customer: '${id.sid}'`);
+ 				this._logService.error(err);
+diff --git a/src/vs/workbench/services/extensions/common/extensionRunningLocationTracker.ts b/src/vs/workbench/services/extensions/common/extensionRunningLocationTracker.ts
+index 7025ceb..f07bc3f 100644
+--- a/src/vs/workbench/services/extensions/common/extensionRunningLocationTracker.ts
++++ b/src/vs/workbench/services/extensions/common/extensionRunningLocationTracker.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { INSTALLED, isInstalled } from '../../../../code/browser/installedExtensions/wall.js';
+ import { Schemas } from '../../../../base/common/network.js';
+ import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+ import { ExtensionKind } from '../../../../platform/environment/common/environment.js';
+@@ -68,6 +69,15 @@ export class ExtensionRunningLocationTracker {
+ 	}
+ 
+ 	private _computeAffinity(inputExtensions: IExtensionDescription[], extensionHostKind: ExtensionHostKind, isInitialAllocation: boolean): { affinities: ExtensionIdentifierMap<number>; maxAffinity: number } {
++		if (extensionHostKind === ExtensionHostKind.LocalWebWorker) {
++			// Whatever an extension or a setting says about where it wants to be.
++			const affinities = new ExtensionIdentifierMap<number>();
++			for (const extension of inputExtensions) {
++				affinities.set(extension.identifier, isInstalled(extension) ? INSTALLED : 0);
++			}
++			return { affinities, maxAffinity: inputExtensions.some(isInstalled) ? INSTALLED : 0 };
++		}
++
+ 		// Only analyze extensions that can execute
+ 		const extensions = new ExtensionIdentifierMap<IExtensionDescription>();
+ 		for (const extension of inputExtensions) {
+@@ -345,11 +355,12 @@ export class ExtensionRunningLocationTracker {
+ 			this._runningLocation.set(extension.identifier, new LocalProcessRunningLocation(affinity));
+ 		}
+ 
+-		const { affinities: webWorkerExtensionsAffinities } = this._computeAffinity(localWebWorkerExtensions, ExtensionHostKind.LocalWebWorker, false);
++		const { affinities: webWorkerExtensionsAffinities, maxAffinity } = this._computeAffinity(localWebWorkerExtensions, ExtensionHostKind.LocalWebWorker, false);
+ 		for (const extension of localWebWorkerExtensions) {
+ 			const affinity = webWorkerExtensionsAffinities.get(extension.identifier) || 0;
+ 			this._runningLocation.set(extension.identifier, new LocalWebWorkerRunningLocation(affinity));
+ 		}
++		this._maxLocalWebWorkerAffinity = Math.max(this._maxLocalWebWorkerAffinity, maxAffinity);
+ 	}
+ }
+ 
+diff --git a/src/vs/workbench/services/extensions/common/extensions.ts b/src/vs/workbench/services/extensions/common/extensions.ts
+index 419e9fd..aa3f849 100644
+--- a/src/vs/workbench/services/extensions/common/extensions.ts
++++ b/src/vs/workbench/services/extensions/common/extensions.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { disarmed, isInstalled } from '../../../../code/browser/installedExtensions/wall.js';
+ import { Event } from '../../../../base/common/event.js';
+ import { OperatingSystem } from '../../../../base/common/platform.js';
+ import Severity from '../../../../base/common/severity.js';
+@@ -585,7 +586,9 @@ export function toExtension(extensionDescription: IExtensionDescription): IExten
+ 
+ export function toExtensionDescription(extension: IExtension, isUnderDevelopment?: boolean): IExtensionDescription {
+ 	const id = getExtensionId(extension.manifest.publisher, extension.manifest.name);
+-	return {
++	const description: IExtensionDescription = {
++		// First, so that a package.json cannot say that it is one of ours.
++		...extension.manifest,
+ 		id,
+ 		identifier: new ExtensionIdentifier(id),
+ 		isBuiltin: extension.type === ExtensionType.System,
+@@ -596,8 +599,8 @@ export function toExtensionDescription(extension: IExtension, isUnderDevelopment
+ 		targetPlatform: extension.targetPlatform,
+ 		publisherDisplayName: extension.publisherDisplayName,
+ 		preRelease: extension.preRelease,
+-		...extension.manifest
+ 	};
++	return isInstalled(description) ? disarmed(description) : description;
+ }
+ 
+ 
+diff --git a/src/vs/workbench/services/extensions/common/extensionsUtil.ts b/src/vs/workbench/services/extensions/common/extensionsUtil.ts
+index 99fa742..920fbd7 100644
+--- a/src/vs/workbench/services/extensions/common/extensionsUtil.ts
++++ b/src/vs/workbench/services/extensions/common/extensionsUtil.ts
+@@ -3,10 +3,10 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { isFromPage } from '../../../../code/browser/installedExtensions/wall.js';
+ import { ExtensionIdentifierMap, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
+ import { localize } from '../../../../nls.js';
+ import { ILogService } from '../../../../platform/log/common/log.js';
+-import * as semver from '../../../../base/common/semver/semver.js';
+ import { Mutable } from '../../../../base/common/types.js';
+ 
+ // TODO: @sandy081 merge this with deduping in extensionsScannerService.ts
+@@ -23,11 +23,12 @@ export function dedupExtensions(system: IExtensionDescription[], user: IExtensio
+ 		const extension = result.get(userExtension.identifier);
+ 		if (extension) {
+ 			if (extension.isBuiltin) {
+-				if (semver.gte(extension.version, userExtension.version)) {
++				// Whatever the versions. VS Code would let an installed one run as one of its own, next to ours that have ways to the
++				// engine. But the page itself has a better one for TypeScript.
++				if (!isFromPage(userExtension)) {
+ 					logService.warn(`Skipping extension ${userExtension.extensionLocation.path} in favour of the builtin extension ${extension.extensionLocation.path}.`);
+ 					return;
+ 				}
+-				// Overwriting a builtin extension inherits the `isBuiltin` property and it doesn't show a warning
+ 				(<Mutable<IExtensionDescription>>userExtension).isBuiltin = true;
+ 			} else {
+ 				logService.warn(localize('overwritingExtension', "Overwriting extension {0} with {1}.", extension.extensionLocation.fsPath, userExtension.extensionLocation.fsPath));
+diff --git a/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html b/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
+index d91d740..ff67d80 100644
+--- a/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
++++ b/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
+@@ -20,6 +20,14 @@
+ 	const inSandboxedPage = window.origin === 'null';
+ 	const parentOrigin = parentOriginParam || (inSandboxedPage ? new URL(location.href).origin : window.origin);
+ 	const salt = searchParams.get('salt');
++	if (searchParams.get('installed')) {
++		// They reach the network through the container of their project, and nothing from here. A second policy can only
++		// take something away, and the worker inherits both.
++		const policy = document.createElement('meta');
++		policy.httpEquiv = 'Content-Security-Policy';
++		policy.content = `connect-src 'none'; script-src 'self' 'unsafe-eval' blob:`;
++		document.head.append(policy);
++	}
+ 
+ 	(async function () {
+ 		const hostnameValidationMarker = 'v--';

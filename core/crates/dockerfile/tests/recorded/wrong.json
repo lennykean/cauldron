@@ -1,0 +1,311 @@
+{
+ "unknown-instruction": {
+  "message": "dockerfile parse error on line 2: unknown instruction: RNU (did you mean ENV?)",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RNU echo\n   3 |     \n--------------------\n"
+ },
+ "unknown-instruction-after-continuation": {
+  "message": "dockerfile parse error on line 4: unknown instruction: FOO (did you mean FROM?)",
+  "excerpt": "Dockerfile:4\n--------------------\n   2 |     RUN echo a \\\n   3 |       && echo b\n   4 | >>> FOO bar\n   5 |     \n--------------------\n"
+ },
+ "nothing-before-from": {
+  "message": "no build stage in current context",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> RUN echo\n   2 |     FROM alpine\n   3 |     \n--------------------\n"
+ },
+ "only-arguments": {
+  "message": "dockerfile contains no stages to build"
+ },
+ "comment-only": {
+  "message": "file with no instructions",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> # nothing here\n   2 |     \n--------------------\n"
+ },
+ "from-without-image": {
+  "message": "dockerfile parse error on line 1: FROM requires either one or three arguments",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM\n   2 |     \n--------------------\n"
+ },
+ "from-with-too-much": {
+  "message": "dockerfile parse error on line 1: FROM requires either one or three arguments",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM alpine AS a b\n   2 |     \n--------------------\n"
+ },
+ "from-without-as": {
+  "message": "dockerfile parse error on line 1: FROM requires either one or three arguments",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM alpine is a\n   2 |     \n--------------------\n"
+ },
+ "bad-stage-name": {
+  "message": "dockerfile parse error on line 1: invalid name for build stage: \"1st\", name can't start with a number or contain symbols",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM alpine AS 1st\n   2 |     \n--------------------\n"
+ },
+ "bad-stage-name-2": {
+  "message": "dockerfile parse error on line 1: invalid name for build stage: \"a:b\", name can't start with a number or contain symbols",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM alpine AS a:b\n   2 |     \n--------------------\n"
+ },
+ "blank-image": {
+  "message": "base name ($NOTHING) should not be blank",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     ARG NOTHING\n   2 | >>> FROM $NOTHING\n   3 |     \n--------------------\n"
+ },
+ "upper-case-image": {
+  "message": "failed to parse stage name \"Alpine\": invalid reference format: repository name (library/Alpine) must be lowercase",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM Alpine\n   2 |     \n--------------------\n"
+ },
+ "bad-image": {
+  "message": "failed to parse stage name \"alpine:a:b\": invalid reference format",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM alpine:a:b\n   2 |     \n--------------------\n"
+ },
+ "unknown-flag": {
+  "message": "dockerfile parse error on line 2: unknown flag: --form (did you mean from?)",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY --form=build a.txt /\n   3 |     \n--------------------\n"
+ },
+ "unknown-flag-of-run": {
+  "message": "dockerfile parse error on line 2: unknown flag: --netwrok (did you mean network?)",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN --netwrok=none echo\n   3 |     \n--------------------\n"
+ },
+ "duplicate-flag": {
+  "message": "dockerfile parse error on line 2: duplicate flag specified: --chown",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY --chown=1 --chown=2 a.txt /\n   3 |     \n--------------------\n"
+ },
+ "flag-without-value": {
+  "message": "dockerfile parse error on line 2: missing a value on flag: --chown",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY --chown a.txt /\n   3 |     \n--------------------\n"
+ },
+ "flag-that-is-no-switch": {
+  "message": "dockerfile parse error on line 2: expecting boolean value for flag --link, not: maybe",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY --link=maybe a.txt /\n   3 |     \n--------------------\n"
+ },
+ "flag-where-none-is-allowed": {
+  "message": "dockerfile parse error on line 2: unknown flag: --a",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ENV --a=b C=d\n   3 |     \n--------------------\n"
+ },
+ "copy-with-one-word": {
+  "message": "dockerfile parse error on line 2: COPY requires at least two arguments, but only one was provided. Destination could not be determined",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY a.txt\n   3 |     \n--------------------\n"
+ },
+ "copy-to-here-document": {
+  "message": "dockerfile parse error on line 2: COPY cannot accept a heredoc as a destination",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY a.txt <<EOF\n   3 | >>> EOF\n   4 |     \n--------------------\n"
+ },
+ "copy-from-variable": {
+  "message": "variable expansion is not supported for --from, define a new stage with FROM using ARG from global scope as a workaround"
+ },
+ "copy-from-stage-that-comes-later": {
+  "message": "cannot copy from stage \"later\", it needs to be defined before current stage \"first\"",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine AS first\n   2 | >>> COPY --from=later /x /\n   3 |     FROM alpine AS later\n   4 |     \n--------------------\n"
+ },
+ "copy-from-self": {
+  "message": "circular dependency detected on stage: me",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine AS me\n   2 | >>> COPY --from=me /x /\n   3 |     \n--------------------\n"
+ },
+ "copy-in-a-circle": {
+  "message": "circular dependency detected on stage: a",
+  "excerpt": "Dockerfile:4\n--------------------\n   2 |     COPY --from=b /x /\n   3 |     FROM alpine AS b\n   4 | >>> COPY --from=a /x /\n   5 |     \n--------------------\n"
+ },
+ "copy-from-number": {
+  "message": "invalid stage index 7"
+ },
+ "copy-url": {
+  "message": "source can't be a URL for COPY",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY https://example.com/file /\n   3 |     \n--------------------\n"
+ },
+ "copy-git": {
+  "message": "source can't be a git ref for COPY",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY https://github.com/a/b.git /\n   3 |     \n--------------------\n"
+ },
+ "copy-missing": {
+  "message": "failed to compute cache key: failed to calculate checksum: \"/missing.txt\": not found",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY missing.txt /\n   3 |     \n--------------------\n"
+ },
+ "copy-missing-of-several": {
+  "message": "failed to compute cache key: failed to calculate checksum: \"/missing.txt\": not found",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY a.txt missing.txt /x/\n   3 |     \n--------------------\n"
+ },
+ "copy-missing-from-stage": {
+  "message": "lstat /missing: no such file or directory",
+  "excerpt": "Dockerfile:3\n--------------------\n   1 |     FROM alpine AS one\n   2 |     FROM alpine\n   3 | >>> COPY --from=one /missing /\n   4 |     \n--------------------\n"
+ },
+ "copy-bad-mode": {
+  "message": "invalid chmod parameter: '999'. it should be octal string and between 0 and 07777",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY --chmod=999 a.txt /\n   3 |     \n--------------------\n"
+ },
+ "copy-bad-mode-text": {
+  "message": "invalid syntax",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> COPY --chmod=foo a.txt /\n   3 |     \n--------------------\n"
+ },
+ "add-bad-checksum": {
+  "message": "unsupported digest algorithm",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ADD --checksum=md5:1 https://example.com/file /\n   3 |     \n--------------------\n"
+ },
+ "add-checksum-of-file": {
+  "message": "checksum requires HTTP(S) or Git sources",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ADD --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 a.txt /\n   3 |     \n--------------------\n"
+ },
+ "missing-target": {
+  "message": "target stage \"nope\" could not be found (did you mean node?)"
+ },
+ "env-without-value": {
+  "message": "ENV must have two arguments",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ENV A\n   3 |     \n--------------------\n"
+ },
+ "env-blank-name": {
+  "message": "dockerfile parse error on line 2: ENV names can not be blank",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ENV =a\n   3 |     \n--------------------\n"
+ },
+ "label-without-equals": {
+  "message": "Syntax error - can't find = in \"c\". Must be of the form: name=value",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> LABEL a=b c\n   3 |     \n--------------------\n"
+ },
+ "arg-blank-name": {
+  "message": "dockerfile parse error on line 2: ARG names can not be blank",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ARG =a\n   3 |     \n--------------------\n"
+ },
+ "no-argument": {
+  "message": "dockerfile parse error on line 2: WORKDIR requires exactly one argument",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> WORKDIR\n   3 |     \n--------------------\n"
+ },
+ "shell-without-json": {
+  "message": "dockerfile parse error on line 2: SHELL requires the arguments to be in JSON form",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> SHELL /bin/sh -c\n   3 |     \n--------------------\n"
+ },
+ "shell-empty": {
+  "message": "dockerfile parse error on line 2: SHELL requires at least one argument",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> SHELL []\n   3 |     \n--------------------\n"
+ },
+ "health-without-command": {
+  "message": "dockerfile parse error on line 2: Missing command after HEALTHCHECK CMD",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> HEALTHCHECK CMD\n   3 |     \n--------------------\n"
+ },
+ "health-with-none-and-more": {
+  "message": "dockerfile parse error on line 2: HEALTHCHECK NONE takes no arguments",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> HEALTHCHECK NONE x\n   3 |     \n--------------------\n"
+ },
+ "health-unknown-kind": {
+  "message": "dockerfile parse error on line 2: Unknown type \"CURL\" in HEALTHCHECK (try CMD)",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> HEALTHCHECK curl localhost\n   3 |     \n--------------------\n"
+ },
+ "health-short-interval": {
+  "message": "dockerfile parse error on line 2: Interval \"interval\" cannot be less than 1ms",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> HEALTHCHECK --interval=1us CMD true\n   3 |     \n--------------------\n"
+ },
+ "health-bad-time": {
+  "message": "dockerfile parse error on line 2: time: invalid duration \"soon\"",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> HEALTHCHECK --timeout=soon CMD true\n   3 |     \n--------------------\n"
+ },
+ "health-negative": {
+  "message": "dockerfile parse error on line 2: --retries cannot be negative (-1)",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> HEALTHCHECK --retries=-1 CMD true\n   3 |     \n--------------------\n"
+ },
+ "health-no-number": {
+  "message": "dockerfile parse error on line 2: strconv.ParseInt: parsing \"x\": invalid syntax",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> HEALTHCHECK --retries=x CMD true\n   3 |     \n--------------------\n"
+ },
+ "bad-signal": {
+  "message": "invalid signal: SIGWHAT",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> STOPSIGNAL SIGWHAT\n   3 |     \n--------------------\n"
+ },
+ "bad-port": {
+  "message": "invalid containerPort: http",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> EXPOSE http\n   3 |     \n--------------------\n"
+ },
+ "bad-protocol": {
+  "message": "invalid port: \"80/http\": invalid proto: http",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> EXPOSE 80/http\n   3 |     \n--------------------\n"
+ },
+ "bad-range": {
+  "message": "invalid containerPort: 90-80",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> EXPOSE 90-80\n   3 |     \n--------------------\n"
+ },
+ "empty-volume": {
+  "message": "dockerfile parse error on line 2: VOLUME specified can not be an empty string",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> VOLUME [\"\"]\n   3 |     \n--------------------\n"
+ },
+ "chained-trigger": {
+  "message": "dockerfile parse error on line 2: Chaining ONBUILD via `ONBUILD ONBUILD` isn't allowed",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ONBUILD ONBUILD RUN x\n   3 |     \n--------------------\n"
+ },
+ "forbidden-trigger": {
+  "message": "dockerfile parse error on line 2: FROM isn't allowed as an ONBUILD trigger",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ONBUILD FROM alpine\n   3 |     \n--------------------\n"
+ },
+ "unclosed-variable": {
+  "message": "failed to process \"${B\": unsupported modifier (�) in substitution",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ENV A=${B\n   3 |     \n--------------------\n"
+ },
+ "bad-variable": {
+  "message": "failed to process \"${B?message}\": B: message",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ENV A=${B?message}\n   3 |     \n--------------------\n"
+ },
+ "bad-operator": {
+  "message": "failed to process \"${B!x}\": unsupported modifier (!) in substitution",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ENV A=${B!x}\n   3 |     \n--------------------\n"
+ },
+ "unclosed-quote": {
+  "message": "failed to process \"\\\"b\": unexpected end of statement while looking for matching double-quote",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> ENV A=\"b\n   3 |     \n--------------------\n"
+ },
+ "unclosed-here-document": {
+  "message": "unterminated heredoc",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN <<EOF\n   3 | >>> echo\n   4 |     \n--------------------\n"
+ },
+ "mount-unknown-kind": {
+  "message": "unsupported mount type \"cahce\" (did you mean cache?)",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN --mount=type=cahce,target=/x true\n   3 |     \n--------------------\n"
+ },
+ "mount-unknown-key": {
+  "message": "unexpected key 'taget' in 'taget=/x' (did you mean target?)",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN --mount=type=cache,taget=/x true\n   3 |     \n--------------------\n"
+ },
+ "mount-without-value": {
+  "message": "invalid field 'target' must be a key=value pair",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN --mount=target true\n   3 |     \n--------------------\n"
+ },
+ "mount-at-root": {
+  "message": "invalid mount target \"/\"",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN --mount=type=cache,target=/ true\n   3 |     \n--------------------\n"
+ },
+ "mount-from-variable": {
+  "message": "dockerfile parse error on line 2: 'from' doesn't support variable expansion, define alias stage instead",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN --mount=from=$X,target=/x true\n   3 |     \n--------------------\n"
+ },
+ "mount-secret-required": {
+  "message": "secret key: not found",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN --mount=type=secret,id=key,required true\n   3 |     \n--------------------\n"
+ },
+ "bad-network": {
+  "message": "dockerfile parse error on line 2: invalid network mode \"some\"",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN --network=some true\n   3 |     \n--------------------\n"
+ },
+ "bad-security": {
+  "message": "dockerfile parse error on line 2: security \"loose\" is not valid",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN --security=loose true\n   3 |     \n--------------------\n"
+ },
+ "program-fails": {
+  "message": "process \"/bin/sh -c echo out && echo err >&2 && exit 3\" did not complete successfully: exit code: 3",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN echo out && echo err >&2 && exit 3\n   3 |     \n--------------------\n"
+ },
+ "program-missing": {
+  "message": "process \"/no/such/program\" did not complete successfully: exit code: 1",
+  "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN [\"/no/such/program\"]\n   3 |     \n--------------------\n"
+ },
+ "program-unknown-user": {
+  "message": "process \"/bin/sh -c true\" did not complete successfully: unable to find user nobodyatall: no matching entries in passwd file",
+  "excerpt": "Dockerfile:3\n--------------------\n   1 |     FROM alpine\n   2 |     USER nobodyatall\n   3 | >>> RUN true\n   4 |     \n--------------------\n"
+ },
+ "bad-directive": {
+  "message": "invalid escape token 'x' does not match ` or \\"
+ },
+ "directive-twice": {
+  "message": "only one escape parser directive can be used",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> # escape=\\\n   2 |     # escape=`\n   3 |     FROM alpine\n--------------------\n"
+ },
+ "bad-check": {
+  "message": "failed to parse check options: invalid check option \"nonsense\""
+ },
+ "warnings-are-errors": {
+  "message": "lint violation found for rules: MaintainerDeprecated"
+ },
+ "bad-platform": {
+  "message": "failed to parse platform linux/$X: \"\" is an invalid component of \"linux/\": platform specifier component must match \"^[A-Za-z0-9_.-]+$\": invalid argument",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM --platform=linux/$X alpine\n   2 |     \n--------------------\n"
+ },
+ "empty-platform": {
+  "message": "empty platform value from expression $TRAGETPLATFORM (did you mean TARGETPLATFORM?)",
+  "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM --platform=$TRAGETPLATFORM alpine\n   2 |     \n--------------------\n"
+ }
+}

@@ -1,0 +1,78 @@
+[semaphore]
+sem_init(&shared->first, 1, 1) = 0
+sem_wait(&shared->first) = 0
+sem_trywait(&shared->first) = EAGAIN
+child: 1
+parent: 2
+exit 0
+value 0
+sem_timedwait(&shared->first, &soon) = ETIMEDOUT
+[named_semaphore]
+ENOENT
+EEXIST
+a file: 1
+sem_wait(semaphore) = 0
+child opened it: 1
+sem_unlink("/lock") = 0
+sem_unlink("/lock") = ENOENT
+parent gives it back
+child has it
+exit 0
+sem_trywait(semaphore) = EAGAIN
+sem_close(semaphore) = 0
+[mutex]
+exit 0
+exit 0
+exit 0
+exit 0
+80000
+while the parent has it: EBUSY
+exit 0
+[condition]
+parent 0
+child 0
+parent 1
+child 1
+parent 2
+child 2
+exit 0
+ETIMEDOUT
+[broadcast]
+waiting: 4
+exit 0
+exit 0
+exit 0
+exit 0
+waiting: 0
+[barrier]
+0
+exit 0
+exit 0
+exit 0
+exit 0
+one of them in each round: 100, too early: 0
+[read_write_lock]
+0
+while the parent reads: write EBUSY
+read 0
+exit 0
+parent stops reading
+child writes
+exit 0
+[robust_mutex]
+exit 0
+lock: EOWNERDEAD
+consistent: 0
+lock: 0
+waiter: lock: EOWNERDEAD
+waiter: exit 0
+killed by SIGKILL
+[futex]
+futex((void *)&words[0], FUTEX_WAIT, 5, NULL) = EAGAIN
+futex((void *)&words[2], FUTEX_WAIT, 0, &soon) = ETIMEDOUT
+futex((void *)&words[3], FUTEX_WAKE, 10, NULL) = 0
+woken: 1
+child sees 7
+exit 0
+[ping_pong]
+exit 0, count 4000, wrong 0

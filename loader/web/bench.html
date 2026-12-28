@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Loader benchmark</title>
+<script type="module">
+// Runs every variant of one program after another in a worker. A new worker for
+// each program keeps the programs from influencing each other.
+import { report, reportErrors } from './report.js';
+reportErrors();
+const options = JSON.parse(new URLSearchParams(location.search).get('options'));
+for (const program of options.programs) {
+  const worker = new Worker('./bench-worker.js', { type: 'module' });
+  const result = await new Promise((resolve, reject) => {
+    worker.onmessage = ({ data }) => resolve(data);
+    worker.onerror = (event) => reject(new Error(event.message));
+    worker.postMessage({ ...options, program });
+  });
+  worker.terminate();
+  await report(result.error ? { error: `${program}: ${result.error}` } : { program, ...result });
+}
+report({ done: true, agent: navigator.userAgent });
+</script>

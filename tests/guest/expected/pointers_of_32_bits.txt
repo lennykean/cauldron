@@ -1,0 +1,11 @@
+[a_heap_grows]
+reserved: 1, at a multiple: 1
+failed: 0, wrong: 0
+again: 1
+left there: 0
+in a child: 7
+munmap(heap, REACH) = 0
+[others_stay]
+each piece is there, or there is no memory: 1
+wrong bytes elsewhere: 0
+again: 1

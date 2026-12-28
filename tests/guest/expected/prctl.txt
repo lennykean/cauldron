@@ -1,0 +1,292 @@
+[names]
+prctl
+prctl(PR_SET_NAME, "short") = 0
+short
+prctl(PR_SET_NAME, "longer than fifteen") = 0
+longer than fif
+a new thread is called longer than fif
+now other
+still longer than fif
+prctl(PR_SET_NAME, 8) = EFAULT
+prctl(PR_GET_NAME, 8) = EFAULT
+prctl(PR_SET_NAME, "") = 0
+[]
+after exec: prctl
+[numbers]
+prctl(0, 0, 0, 0, 0) = EINVAL
+prctl(0, 1, 0, 0, 0) = EINVAL
+prctl(0, 2, 0, 0, 0) = EINVAL
+prctl(0, 1, 1, 0, 0) = EINVAL
+prctl(0, -1, 0, 0, 0) = EINVAL
+prctl(1, 0, 0, 0, 0) = 0
+prctl(1, 1, 0, 0, 0) = 0
+prctl(1, 2, 0, 0, 0) = 0
+prctl(1, 1, 1, 0, 0) = 0
+prctl(1, -1, 0, 0, 0) = EINVAL
+prctl(2, 1, 0, 0, 0) = EFAULT
+prctl(2, 2, 0, 0, 0) = EFAULT
+prctl(2, 1, 1, 0, 0) = EFAULT
+prctl(2, -1, 0, 0, 0) = EFAULT
+prctl(3, 0, 0, 0, 0) = 1
+prctl(3, 1, 0, 0, 0) = 1
+prctl(3, 2, 0, 0, 0) = 1
+prctl(3, 1, 1, 0, 0) = 1
+prctl(3, -1, 0, 0, 0) = 1
+prctl(4, 0, 0, 0, 0) = 0
+prctl(4, 1, 0, 0, 0) = 0
+prctl(4, 2, 0, 0, 0) = EINVAL
+prctl(4, 1, 1, 0, 0) = 0
+prctl(4, -1, 0, 0, 0) = EINVAL
+prctl(7, 0, 0, 0, 0) = 0
+prctl(7, 1, 0, 0, 0) = 0
+prctl(7, 2, 0, 0, 0) = 0
+prctl(7, 1, 1, 0, 0) = 0
+prctl(7, -1, 0, 0, 0) = 0
+prctl(8, 0, 0, 0, 0) = 0
+prctl(8, 1, 0, 0, 0) = 0
+prctl(8, 2, 0, 0, 0) = EINVAL
+prctl(8, 1, 1, 0, 0) = 0
+prctl(8, -1, 0, 0, 0) = EINVAL
+prctl(13, 0, 0, 0, 0) = 0
+prctl(13, 1, 0, 0, 0) = 0
+prctl(13, 2, 0, 0, 0) = 0
+prctl(13, 1, 1, 0, 0) = 0
+prctl(13, -1, 0, 0, 0) = 0
+prctl(14, 0, 0, 0, 0) = 0
+prctl(14, 1, 0, 0, 0) = EINVAL
+prctl(14, 2, 0, 0, 0) = EINVAL
+prctl(14, 1, 1, 0, 0) = EINVAL
+prctl(14, -1, 0, 0, 0) = EINVAL
+prctl(17, 0, 0, 0, 0) = EINVAL
+prctl(17, 1, 0, 0, 0) = EINVAL
+prctl(17, 2, 0, 0, 0) = EINVAL
+prctl(17, 1, 1, 0, 0) = EINVAL
+prctl(17, -1, 0, 0, 0) = EINVAL
+prctl(18, 0, 0, 0, 0) = EINVAL
+prctl(18, 1, 0, 0, 0) = EINVAL
+prctl(18, 2, 0, 0, 0) = EINVAL
+prctl(18, 1, 1, 0, 0) = EINVAL
+prctl(18, -1, 0, 0, 0) = EINVAL
+prctl(21, 0, 0, 0, 0) = 2
+prctl(21, 1, 0, 0, 0) = 2
+prctl(21, 2, 0, 0, 0) = 2
+prctl(21, 1, 1, 0, 0) = 2
+prctl(21, -1, 0, 0, 0) = 2
+prctl(22, 0, 0, 0, 0) = EINVAL
+prctl(22, 1, 0, 0, 0) = EINVAL
+prctl(22, 1, 1, 0, 0) = EINVAL
+prctl(22, -1, 0, 0, 0) = EINVAL
+prctl(23, 0, 0, 0, 0) = 1
+prctl(23, 1, 0, 0, 0) = 1
+prctl(23, 2, 0, 0, 0) = 0
+prctl(23, 1, 1, 0, 0) = 1
+prctl(23, -1, 0, 0, 0) = EINVAL
+prctl(24, 0, 0, 0, 0) = 0
+prctl(24, 1, 0, 0, 0) = 0
+prctl(24, 2, 0, 0, 0) = 0
+prctl(24, 1, 1, 0, 0) = 0
+prctl(24, -1, 0, 0, 0) = EINVAL
+prctl(27, 0, 0, 0, 0) = 0
+prctl(27, 1, 0, 0, 0) = 0
+prctl(27, 2, 0, 0, 0) = 0
+prctl(27, 1, 1, 0, 0) = 0
+prctl(27, -1, 0, 0, 0) = 0
+prctl(28, 0, 0, 0, 0) = 0
+prctl(28, 1, 0, 0, 0) = 0
+prctl(28, 2, 0, 0, 0) = 0
+prctl(28, 1, 1, 0, 0) = 0
+prctl(28, -1, 0, 0, 0) = EPERM
+prctl(29, 0, 0, 0, 0) = 0
+prctl(29, 1, 0, 0, 0) = 0
+prctl(29, 2, 0, 0, 0) = 0
+prctl(29, 1, 1, 0, 0) = 0
+prctl(29, -1, 0, 0, 0) = 0
+prctl(30, 0, 0, 0, 0) = 50000
+prctl(30, 1, 0, 0, 0) = 50000
+prctl(30, 2, 0, 0, 0) = 50000
+prctl(30, 1, 1, 0, 0) = 50000
+prctl(30, -1, 0, 0, 0) = 50000
+prctl(31, 0, 0, 0, 0) = 0
+prctl(31, 1, 0, 0, 0) = 0
+prctl(31, 1, 1, 0, 0) = 0
+prctl(31, -1, 0, 0, 0) = 0
+prctl(32, 0, 0, 0, 0) = 0
+prctl(32, 1, 0, 0, 0) = 0
+prctl(32, 1, 1, 0, 0) = 0
+prctl(32, -1, 0, 0, 0) = 0
+prctl(35, 0, 0, 0, 0) = EPERM
+prctl(35, 1, 0, 0, 0) = EPERM
+prctl(35, 2, 0, 0, 0) = EPERM
+prctl(35, 1, 1, 0, 0) = EPERM
+prctl(35, -1, 0, 0, 0) = EPERM
+prctl(36, 0, 0, 0, 0) = 0
+prctl(36, 1, 0, 0, 0) = 0
+prctl(36, 2, 0, 0, 0) = 0
+prctl(36, 1, 1, 0, 0) = 0
+prctl(36, -1, 0, 0, 0) = 0
+prctl(37, 1, 0, 0, 0) = EFAULT
+prctl(37, 2, 0, 0, 0) = EFAULT
+prctl(37, 1, 1, 0, 0) = EFAULT
+prctl(37, -1, 0, 0, 0) = EFAULT
+prctl(38, 0, 0, 0, 0) = EINVAL
+prctl(38, 1, 0, 0, 0) = 0
+prctl(38, 2, 0, 0, 0) = EINVAL
+prctl(38, 1, 1, 0, 0) = EINVAL
+prctl(38, -1, 0, 0, 0) = EINVAL
+prctl(39, 0, 0, 0, 0) = 0
+prctl(39, 1, 0, 0, 0) = EINVAL
+prctl(39, 2, 0, 0, 0) = EINVAL
+prctl(39, 1, 1, 0, 0) = EINVAL
+prctl(39, -1, 0, 0, 0) = EINVAL
+prctl(41, 0, 0, 0, 0) = 0
+prctl(41, 1, 0, 0, 0) = 0
+prctl(41, 2, 0, 0, 0) = 0
+prctl(41, 1, 1, 0, 0) = EINVAL
+prctl(41, -1, 0, 0, 0) = 0
+prctl(42, 0, 0, 0, 0) = 0
+prctl(42, 1, 0, 0, 0) = EINVAL
+prctl(42, 2, 0, 0, 0) = EINVAL
+prctl(42, 1, 1, 0, 0) = EINVAL
+prctl(42, -1, 0, 0, 0) = EINVAL
+prctl(47, 0, 0, 0, 0) = EINVAL
+prctl(47, 1, 0, 0, 0) = 0
+prctl(47, 2, 0, 0, 0) = EPERM
+prctl(47, 1, 1, 0, 0) = 0
+prctl(47, -1, 0, 0, 0) = EINVAL
+prctl(48, 0, 0, 0, 0) = EINVAL
+prctl(48, 1, 0, 0, 0) = EINVAL
+prctl(48, 2, 0, 0, 0) = EINVAL
+prctl(48, 1, 1, 0, 0) = EINVAL
+prctl(48, -1, 0, 0, 0) = EINVAL
+prctl(49, 0, 0, 0, 0) = EINVAL
+prctl(49, 1, 0, 0, 0) = EINVAL
+prctl(49, 2, 0, 0, 0) = EINVAL
+prctl(49, 1, 1, 0, 0) = EINVAL
+prctl(49, -1, 0, 0, 0) = EINVAL
+prctl(57, 0, 0, 0, 0) = EPERM
+prctl(57, 1, 0, 0, 0) = EPERM
+prctl(57, 2, 0, 0, 0) = EPERM
+prctl(57, 1, 1, 0, 0) = EPERM
+prctl(57, -1, 0, 0, 0) = EPERM
+prctl(58, 0, 0, 0, 0) = EPERM
+prctl(58, 1, 0, 0, 0) = EPERM
+prctl(58, 2, 0, 0, 0) = EPERM
+prctl(58, 1, 1, 0, 0) = EPERM
+prctl(58, -1, 0, 0, 0) = EPERM
+prctl(59, 0, 0, 0, 0) = EINVAL
+prctl(59, 1, 0, 0, 0) = EINVAL
+prctl(59, 2, 0, 0, 0) = EINVAL
+prctl(59, 1, 1, 0, 0) = EINVAL
+prctl(59, -1, 0, 0, 0) = EINVAL
+prctl(65, 0, 0, 0, 0) = 0
+prctl(65, 1, 0, 0, 0) = 0
+prctl(65, 2, 0, 0, 0) = EINVAL
+prctl(65, 1, 1, 0, 0) = EINVAL
+prctl(65, -1, 0, 0, 0) = EINVAL
+prctl(66, 0, 0, 0, 0) = 0
+prctl(66, 1, 0, 0, 0) = EINVAL
+prctl(66, 2, 0, 0, 0) = EINVAL
+prctl(66, 1, 1, 0, 0) = EINVAL
+prctl(66, -1, 0, 0, 0) = EINVAL
+prctl(67, 0, 0, 0, 0) = 0
+prctl(67, 1, 0, 0, 0) = 0
+prctl(67, 2, 0, 0, 0) = 0
+prctl(67, 1, 1, 0, 0) = EINVAL
+prctl(67, -1, 0, 0, 0) = 0
+prctl(68, 0, 0, 0, 0) = 0
+prctl(68, 1, 0, 0, 0) = EINVAL
+prctl(68, 2, 0, 0, 0) = EINVAL
+prctl(68, 1, 1, 0, 0) = EINVAL
+prctl(68, -1, 0, 0, 0) = EINVAL
+prctl(69, 0, 0, 0, 0) = EINVAL
+prctl(69, 1, 0, 0, 0) = EINVAL
+prctl(69, 2, 0, 0, 0) = EINVAL
+prctl(69, 1, 1, 0, 0) = EINVAL
+prctl(69, -1, 0, 0, 0) = EINVAL
+prctl(70, 0, 0, 0, 0) = EINVAL
+prctl(70, 1, 0, 0, 0) = EINVAL
+prctl(70, 2, 0, 0, 0) = EINVAL
+prctl(70, 1, 1, 0, 0) = EINVAL
+prctl(70, -1, 0, 0, 0) = EINVAL
+prctl(100, 0, 0, 0, 0) = EINVAL
+prctl(100, 1, 0, 0, 0) = EINVAL
+prctl(100, 2, 0, 0, 0) = EINVAL
+prctl(100, 1, 1, 0, 0) = EINVAL
+prctl(100, -1, 0, 0, 0) = EINVAL
+prctl(-1, 0, 0, 0, 0) = EINVAL
+prctl(-1, 1, 0, 0, 0) = EINVAL
+prctl(-1, 2, 0, 0, 0) = EINVAL
+prctl(-1, 1, 1, 0, 0) = EINVAL
+prctl(-1, -1, 0, 0, 0) = EINVAL
+[no_new_privileges]
+prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) = 0
+prctl(PR_SET_NO_NEW_PRIVS, 0, 0, 0, 0) = EINVAL
+prctl(PR_SET_NO_NEW_PRIVS, 1, 1, 0, 0) = EINVAL
+prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) = 0
+prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) = 1
+prctl(PR_SET_NO_NEW_PRIVS, 0, 0, 0, 0) = EINVAL
+prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) = 1
+exit 0
+exit 0
+prctl(PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) = 0
+[dumpable]
+prctl(PR_GET_DUMPABLE, 0, 0, 0, 0) = 1
+prctl(PR_SET_DUMPABLE, 0, 0, 0, 0) = 0
+prctl(PR_GET_DUMPABLE, 0, 0, 0, 0) = 0
+prctl(PR_SET_DUMPABLE, 1, 0, 0, 0) = 0
+prctl(PR_SET_DUMPABLE, 2, 0, 0, 0) = EINVAL
+setresuid(5, 5, 5) = 0
+prctl(PR_GET_DUMPABLE, 0, 0, 0, 0) = 0
+exit 0
+[parent_death]
+prctl(PR_GET_PDEATHSIG, &signal_number) = 0
+0
+prctl(PR_SET_PDEATHSIG, 65) = EINVAL
+prctl(PR_SET_PDEATHSIG, -1) = EINVAL
+prctl(PR_GET_PDEATHSIG, 8) = EFAULT
+set to SIGUSR1
+a child has 0
+got SIGUSR1
+[subreaper]
+prctl(PR_GET_CHILD_SUBREAPER, &value) = 0
+0
+prctl(PR_SET_CHILD_SUBREAPER, 1) = 0
+1
+a child has 0
+the orphan's parent is this process
+wait(&status) > 0 = 1
+exit 7
+[timer_slack]
+prctl(PR_GET_TIMERSLACK) = 50000
+prctl(PR_SET_TIMERSLACK, 1000) = 0
+prctl(PR_GET_TIMERSLACK) = 1000
+prctl(PR_GET_TIMERSLACK) = 1000
+prctl(PR_SET_TIMERSLACK, 0) = 0
+prctl(PR_GET_TIMERSLACK) = 1000
+exit 0
+exit 0
+[personalities]
+personality(0xffffffff) = 0
+personality(0) = 0
+personality(0xffffffff) = 0
+exit 0
+personality(0x8) = EINVAL
+personality(0xffffffff) = 0
+exit 0
+personality(0x20000) = 0
+personality(0xffffffff) = 131072
+exit 0
+personality(0x20008) = EINVAL
+personality(0xffffffff) = 0
+exit 0
+personality(0x1) = EPERM
+personality(0xffffffff) = 0
+exit 0
+personality(0x420000) = EPERM
+personality(0xffffffff) = 0
+exit 0
+personality(0x1ffffffff) = EPERM
+personality(0xffffffff) = 0
+exit 0
+[linux32]
+exit 0

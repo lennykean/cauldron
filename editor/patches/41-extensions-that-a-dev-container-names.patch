@@ -1,0 +1,43 @@
+Recommend the extensions that the dev container of a project names.
+
+VS Code's list of recommendations only had those of `.vscode/extensions.json`, and stayed empty for a project with a
+devcontainer.json, which is where a project names them for a dev container. They stand under "Workspace Recommendations"
+now. VS Code's question whether to install all of them does not come for these: see namedByProject.ts.
+
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionRecommendationsService.ts b/src/vs/workbench/contrib/extensions/browser/extensionRecommendationsService.ts
+index 12cf0a6..6e23f5c 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionRecommendationsService.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionRecommendationsService.ts
+@@ -26,6 +26,7 @@ import { WebRecommendations } from './webRecommendations.js';
+ import { IExtensionsWorkbenchService } from '../common/extensions.js';
+ import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+ import { RemoteRecommendations } from './remoteRecommendations.js';
++import { namedByProject } from './namedByProject.js';
+ import { IRemoteExtensionsScannerService } from '../../../../platform/remote/common/remoteExtensionsScanner.js';
+ import { IUserDataInitializationService } from '../../../services/userData/browser/userDataInit.js';
+ import { isString } from '../../../../base/common/types.js';
+@@ -73,6 +74,7 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
+ 		this.webRecommendations = this._register(instantiationService.createInstance(WebRecommendations));
+ 		this.languageRecommendations = this._register(instantiationService.createInstance(LanguageRecommendations));
+ 		this.remoteRecommendations = this._register(instantiationService.createInstance(RemoteRecommendations));
++		this._register(namedByProject.onDidChange(() => this._onDidChangeRecommendations.fire()));
+ 
+ 		if (!this.isEnabled()) {
+ 			this.sessionSeed = 0;
+@@ -131,6 +133,7 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
+ 			...this.exeBasedRecommendations.recommendations,
+ 			...this.fileBasedRecommendations.recommendations,
+ 			...this.workspaceRecommendations.recommendations,
++			...namedByProject.recommendations,
+ 			...this.keymapRecommendations.recommendations,
+ 			...this.languageRecommendations.recommendations,
+ 			...this.webRecommendations.recommendations,
+@@ -200,7 +203,7 @@ export class ExtensionRecommendationsService extends Disposable implements IExte
+ 		}
+ 		await this.workspaceRecommendations.activate();
+ 		const result: Array<string | URI> = [];
+-		for (const { extension } of this.workspaceRecommendations.recommendations) {
++		for (const { extension } of [...this.workspaceRecommendations.recommendations, ...namedByProject.recommendations]) {
+ 			if (isString(extension)) {
+ 				if (!result.includes(extension.toLowerCase()) && this.isExtensionAllowedToBeRecommended(extension)) {
+ 					result.push(extension.toLowerCase());

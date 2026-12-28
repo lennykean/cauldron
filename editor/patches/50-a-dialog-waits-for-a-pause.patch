@@ -1,0 +1,25 @@
+Show a dialog only when somebody who types has stopped for a moment.
+
+A dialog takes the keyboard, and some open by themselves, such as the question about the authors of a notebook that an
+extension shows. The letters that somebody typed went into the dialog, and the next space pressed its first button.
+
+diff --git a/src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts b/src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts
+index 36b621f..af8f2c5 100644
+--- a/src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts
++++ b/src/vs/workbench/browser/parts/dialogs/dialog.web.contribution.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { pauseInTyping } from '../../../../code/browser/chromeExtension/typing.js';
+ import { IDialogHandler, IDialogResult, IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+ import { IProductService } from '../../../../platform/product/common/productService.js';
+ import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
+@@ -47,6 +48,7 @@ export class DialogHandlerContribution extends Disposable implements IWorkbenchC
+ 	private async processDialogs(): Promise<void> {
+ 		while (this.model.dialogs.length) {
+ 			this.currentDialog = this.model.dialogs[0];
++			await pauseInTyping();
+ 
+ 			let result: IDialogResult | Error | undefined = undefined;
+ 			try {

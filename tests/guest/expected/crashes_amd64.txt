@@ -1,0 +1,18 @@
+[division]
+-3
+by zero: SIGFPE, FPE_INTDIV, at the instruction 1, address of the instruction
+the smallest number by -1: SIGFPE, FPE_INTDIV, at the instruction 1, address of the instruction
+1152921504606846976
+by zero, 128 bits: SIGFPE, FPE_INTDIV, at the instruction 1, address of the instruction
+a result with more than 64 bits: SIGFPE, FPE_INTDIV, at the instruction 1, address of the instruction
+without a handler: killed by SIGFPE
+[repaired_division]
+42
+[breakpoint]
+  SIGTRAP, SI_KERNEL, the program is behind the instruction 1
+it goes on
+without a handler: killed by SIGTRAP
+[general_protection]
+privileged: SIGSEGV, SI_KERNEL, at the instruction 1, address 0
+movaps without alignment: SIGSEGV, SI_KERNEL, at the instruction 1, address 0
+an address that cannot exist: SIGSEGV, address 0

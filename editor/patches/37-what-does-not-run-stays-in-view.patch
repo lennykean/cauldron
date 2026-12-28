@@ -1,0 +1,138 @@
+Say in the row and on the page of an extension what of it does not run here.
+
+VS Code only writes it into its log. What it says is in editor/overlay/src/vs/code/browser/installedExtensions/statuses.ts.
+
+diff --git a/src/vs/workbench/api/browser/mainThreadExtensionService.ts b/src/vs/workbench/api/browser/mainThreadExtensionService.ts
+index ed49172..2868912 100644
+--- a/src/vs/workbench/api/browser/mainThreadExtensionService.ts
++++ b/src/vs/workbench/api/browser/mainThreadExtensionService.ts
+@@ -4,7 +4,7 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
+ import { missed } from '../../../code/browser/installedExtensions/builtIns.js';
+-import { tellOfError } from '../../../code/browser/installedExtensions/failures.js';
++import { forgetLastStartOf, tellOfError } from '../../../code/browser/installedExtensions/failures.js';
+ import { toAction } from '../../../base/common/actions.js';
+ import { VSBuffer } from '../../../base/common/buffer.js';
+ import { CancellationToken } from '../../../base/common/cancellation.js';
+@@ -75,6 +75,7 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
+ 		return this._internalExtensionService._activateById(extensionId, reason);
+ 	}
+ 	async $onWillActivateExtension(extensionId: ExtensionIdentifier): Promise<void> {
++		forgetLastStartOf(extensionId.value);
+ 		this._internalExtensionService._onWillActivateExtension(extensionId);
+ 	}
+ 	$onDidActivateExtension(extensionId: ExtensionIdentifier, codeLoadingTime: number, activateCallTime: number, activateResolvedTime: number, activationReason: ExtensionActivationReason): void {
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts b/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
+index 03baa4e..9d50c7b 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
+@@ -78,6 +78,7 @@ import { IExtensionGalleryManifestService } from '../../../../platform/extension
+ import { IWorkbenchIssueService } from '../../issue/common/issue.js';
+ import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
+ import { getWorkbenchMenuMotionContextMenuOptions } from '../../../browser/actions/menuMotion.js';
++import { inMarkdown, onDidChangeStatuses, statusesOf } from '../../../../code/browser/installedExtensions/statuses.js';
+ 
+ export class PromptExtensionInstallFailureAction extends Action {
+ 
+@@ -2883,6 +2884,7 @@ export class ExtensionStatusAction extends ExtensionAction {
+ 		@IConfigurationService private readonly configurationService: IConfigurationService,
+ 	) {
+ 		super('extensions.status', '', `${ExtensionStatusAction.CLASS} hide`, false);
++		this._register(onDidChangeStatuses(() => this.update()));
+ 		this._register(this.labelService.onDidChangeFormatters(() => this.update(), this));
+ 		this._register(this.extensionService.onDidChangeExtensions(() => this.update()));
+ 		this._register(this.extensionFeaturesManagementService.onDidChangeAccessData(() => this.update()));
+@@ -2905,7 +2907,13 @@ export class ExtensionStatusAction extends ExtensionAction {
+ 	 * status content (e.g. the delayed auto-update message) before reading it.
+ 	 */
+ 	recomputeStatus(): Promise<void> {
+-		return this.updateThrottler.queue(() => this.computeAndUpdateStatus());
++		return this.updateThrottler.queue(async () => {
++			await this.computeAndUpdateStatus();
++			// The words can be those of an extension, and the page would run the links in Markdown.
++			for (const { isInfo, message } of this.extension ? statusesOf(this.extension) : []) {
++				this.updateStatus({ icon: isInfo ? infoIcon : warningIcon, message: new MarkdownString(inMarkdown(message)) }, !isInfo || !this._status.length);
++			}
++		});
+ 	}
+ 
+ 	private async computeAndUpdateStatus(): Promise<void> {
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsList.ts b/src/vs/workbench/contrib/extensions/browser/extensionsList.ts
+index 28b5b86..25f0e86 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsList.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsList.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { onDidChangeStatuses, showInRow } from '../../../../code/browser/installedExtensions/statuses.js';
+ import './media/extension.css';
+ import { append, $ } from '../../../../base/browser/dom.js';
+ import { IDisposable, dispose, combinedDisposable } from '../../../../base/common/lifecycle.js';
+@@ -205,6 +206,10 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
+ 			data.description.textContent = extension.gallery.properties.localizedLanguages.map(name => name[0].toLocaleUpperCase() + name.slice(1)).join(', ');
+ 		}
+ 
++		const description = data.description.textContent;
++		showInRow(data.description, extension, description);
++		onDidChangeStatuses(() => showInRow(data.description, extension, description), this, data.extensionDisposables);
++
+ 		this.extensionViewState.onFocus(e => {
+ 			if (areSameExtensions(extension.identifier, e.identifier)) {
+ 				data.actionbar.setFocusable(true);
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsViewer.ts b/src/vs/workbench/contrib/extensions/browser/extensionsViewer.ts
+index 798984e..bdf7995 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsViewer.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsViewer.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { onDidChangeStatuses, statusesOf } from '../../../../code/browser/installedExtensions/statuses.js';
+ import * as dom from '../../../../base/browser/dom.js';
+ import { localize } from '../../../../nls.js';
+ import { IDisposable, dispose, Disposable, DisposableStore, toDisposable, isDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
+@@ -38,6 +39,10 @@ import { DelayedPagedModel, IPagedModel } from '../../../../base/common/paging.j
+ import { ExtensionIconWidget } from './extensionsWidgets.js';
+ import { ILogService } from '../../../../platform/log/common/log.js';
+ import { isCancellationError } from '../../../../base/common/errors.js';
++import { IObservable, observableFromEvent } from '../../../../base/common/observable.js';
++
++/** It changes when an extension fails while its row is there. */
++const ariaLabelOf = (extension: IExtension | null): IObservable<string> => observableFromEvent(onDidChangeStatuses, () => getAriaLabelForExtension(extension));
+ 
+ function getAriaLabelForExtension(extension: IExtension | null): string {
+ 	if (!extension) {
+@@ -46,7 +51,8 @@ function getAriaLabelForExtension(extension: IExtension | null): string {
+ 	const publisher = extension.publisherDomain?.verified ? localize('extension.arialabel.verifiedPublisher', "Verified Publisher {0}", extension.publisherDisplayName) : localize('extension.arialabel.publisher', "Publisher {0}", extension.publisherDisplayName);
+ 	const deprecated = extension?.deprecationInfo ? localize('extension.arialabel.deprecated', "Deprecated") : '';
+ 	const rating = extension?.rating ? localize('extension.arialabel.rating', "Rated {0} out of 5 stars by {1} users", extension.rating.toFixed(2), extension.ratingCount) : '';
+-	return `${extension.displayName}, ${deprecated ? `${deprecated}, ` : ''}${extension.version}, ${publisher}, ${extension.description} ${rating ? `, ${rating}` : ''}`;
++	const [status] = statusesOf(extension);
++	return `${extension.displayName}, ${deprecated ? `${deprecated}, ` : ''}${status ? `${status.short}, ` : ''}${extension.version}, ${publisher}, ${extension.description} ${rating ? `, ${rating}` : ''}`;
+ }
+ 
+ export class ExtensionsList extends Disposable {
+@@ -92,8 +98,8 @@ export class ExtensionsList extends Disposable {
+ 			setRowLineHeight: false,
+ 			horizontalScrolling: false,
+ 			accessibilityProvider: {
+-				getAriaLabel(extension: IExtension | null): string {
+-					return getAriaLabelForExtension(extension);
++				getAriaLabel(extension: IExtension | null): IObservable<string> {
++					return ariaLabelOf(extension);
+ 				},
+ 				getWidgetAriaLabel(): string {
+ 					return localize('extensions', "Extensions");
+@@ -401,8 +407,8 @@ export class ExtensionsTree extends WorkbenchAsyncDataTree<IExtensionData, IExte
+ 				alwaysConsumeMouseWheel: false,
+ 				overrideStyles,
+ 				accessibilityProvider: {
+-					getAriaLabel(extensionData: IExtensionData): string {
+-						return getAriaLabelForExtension(extensionData.extension);
++					getAriaLabel(extensionData: IExtensionData): IObservable<string> {
++						return ariaLabelOf(extensionData.extension);
+ 					},
+ 					getWidgetAriaLabel(): string {
+ 						return localize('extensions', "Extensions");

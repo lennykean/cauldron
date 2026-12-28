@@ -1,0 +1,16 @@
+A window whose container is off has no folder, and the explorer does not offer to add one. The container tools say there
+why it is empty.
+
+diff --git a/src/vs/workbench/contrib/files/browser/explorerViewlet.ts b/src/vs/workbench/contrib/files/browser/explorerViewlet.ts
+--- a/src/vs/workbench/contrib/files/browser/explorerViewlet.ts
++++ b/src/vs/workbench/contrib/files/browser/explorerViewlet.ts
+@@ -306,7 +306,8 @@
+ 		// inside a .code-workspace
+ 		WorkbenchStateContext.isEqualTo('workspace'),
+ 		// we cannot enter workspaces (e.g. web serverless)
+-		OpenFolderWorkspaceSupportContext.toNegated()
++		OpenFolderWorkspaceSupportContext.toNegated(),
++		ContextKeyExpr.not('cauldron.isOff')
+ 	),
+ 	group: ViewContentGroups.Open,
+ 	order: 1

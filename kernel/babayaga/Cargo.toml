@@ -1,0 +1,33 @@
+[package]
+name = "babayaga"
+version = "0.1.0"
+edition = "2024"
+description = "A POSIX kernel that runs on the threads of the programs that call it"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[features]
+# Fills memory of the heap that nobody may read, to find mistakes in tests.
+checks = []
+
+[dependencies]
+wci-disk = { path = "../../images/crates/wci-disk" }
+wci-file-system = { path = "../../images/crates/file-system" }
+wci-files = { path = "../../images/crates/wci-files", default-features = false }
+wci-tar = { path = "../../images/crates/wci-tar" }
+
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = true
+codegen-units = 1
+
+# For `build-kernel.sh quick`. The result does the same, but is slower.
+[profile.quick]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 16
+incremental = true

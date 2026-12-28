@@ -1,0 +1,278 @@
+Add sandboxed.html, a copy of the page that shows webview content, for use as a sandboxed page.
+
+VS Code puts the content in a frame inside this page and reaches into that frame. In a sandboxed page every
+frame has an origin of its own, so that is not possible. The copy writes the content into itself instead, and
+gets files from the workbench through messages, because a sandboxed page cannot have a service worker. On a web
+page it has an origin of its own, and there it uses VS Code's service worker, as the original does.
+extension/webview/host.js is the page around it. index.html stays as it is for normal web pages. The policy
+of the page would also apply to the content, so build.mjs takes it out of the copy.
+
+diff --git a/src/vs/workbench/contrib/webview/browser/pre/index.html b/src/vs/workbench/contrib/webview/browser/pre/sandboxed.html
+similarity index 90%
+copy from src/vs/workbench/contrib/webview/browser/pre/index.html
+copy to src/vs/workbench/contrib/webview/browser/pre/sandboxed.html
+--- a/src/vs/workbench/contrib/webview/browser/pre/index.html
++++ b/src/vs/workbench/contrib/webview/browser/pre/sandboxed.html
+@@ -17,6 +17,11 @@
+ 		// @ts-check
+ 		/// <reference lib="dom" />
+ 
++		// This is index.html, changed to run in a sandboxed page of a Chrome extension. Every frame in such a page gets
++		// an origin of its own, so the page could not reach into a frame inside it. It writes the content into itself
++		// instead. The page around it makes a new frame for every update.
++		import { createResourceLoader } from './sandboxed-resources.js';
++
+ 		const isSafari = (
+ 			navigator.vendor && navigator.vendor.indexOf('Apple') > -1 &&
+ 			navigator.userAgent &&
+@@ -33,7 +38,10 @@
+ 		const ID = searchParams.get('id');
+ 		const webviewOrigin = searchParams.get('origin');
+ 		const onElectron = searchParams.get('platform') === 'electron';
+-		const disableServiceWorker = searchParams.has('disableServiceWorker');
++		// The sandboxed pages of a Chrome extension have no origin, and so no service worker.
++		const disableServiceWorker = self.origin === 'null';
++		/** Whether files come through it. Otherwise, sandboxed-resources.js asks for them. */
++		let hasServiceWorker = false;
+ 		const expectedWorkerVersion = parseInt(searchParams.get('swVersion'));
+ 
+ 		/**
+@@ -76,12 +84,19 @@
+ 			}, interval);
+ 		};
+ 
++		// Stands in for the frame that holds the content.
++		const ownFrame = /** @type {any} */ ({
++			id: '', title: '', style: {}, parentElement: true, contentWindow: window,
++			get contentDocument() { return document; },
++			setAttribute(name, value) { this[name] = value; },
++		});
++
+ 		const getActiveFrame = () => {
+-			return /** @type {HTMLIFrameElement | undefined} */ (document.getElementById('active-frame'));
++			return /** @type {HTMLIFrameElement | undefined} */ (ownFrame.id === 'active-frame' ? ownFrame : undefined);
+ 		};
+ 
+ 		const getPendingFrame = () => {
+-			return /** @type {HTMLIFrameElement | undefined} */ (document.getElementById('pending-frame'));
++			return /** @type {HTMLIFrameElement | undefined} */ (ownFrame.id === 'pending-frame' ? ownFrame : undefined);
+ 		};
+ 
+ 		/**
+@@ -228,7 +243,7 @@
+ 			const encodedState = state ? encodeURIComponent(state) : undefined;
+ 			return /* js */`
+ 					globalThis.acquireVsCodeApi = (function() {
+-						const originalPostMessage = window.parent['${vscodePostMessageFuncName}'].bind(window.parent);
++						const originalPostMessage = window['${vscodePostMessageFuncName}'];
+ 						const doPostMessage = (channel, data, transfer) => {
+ 							originalPostMessage(channel, data, transfer);
+ 						};
+@@ -351,6 +366,9 @@
+ 
+ 				const parentOrigin = searchParams.get('parentOrigin');
+ 
++				// Only pages of the same extension can embed this one.
++				return start(new URL(location.href).origin);
++
+ 				const hostname = location.hostname;
+ 
+ 				if (!crypto.subtle) {
+@@ -383,6 +401,8 @@
+ 			}
+ 		}();
+ 
++		const resources = createResourceLoader(assertIsDefined(searchParams.get('vscode-resource-base-authority')), hostMessaging, () => hasServiceWorker);
++
+ 		const unloadMonitor = new class {
+ 
+ 			constructor() {
+@@ -469,6 +489,9 @@
+ 
+ 		if (!disableServiceWorker) {
+ 			hostMessaging.onMessage('did-load-resource', (_event, data) => {
++				if (!hasServiceWorker) {
++					return;
++				}
+ 				const transfer = data.stream ? [data.stream] : [];
+ 				assertIsDefined(navigator.serviceWorker.controller).postMessage({ channel: 'did-load-resource', data }, transfer);
+ 			});
+@@ -894,9 +917,9 @@
+ 
+ 		/**
+ 		 * @param {import('../webviewMessages').UpdateContentEvent} data
+-		 * @return {string}
++		 * @return {Promise<string>}
+ 		 */
+-		function toContentHtml(data) {
++		async function toContentHtml(data) {
+ 			const options = data.options;
+ 			const text = data.contents;
+ 			const newDocument = new DOMParser().parseFromString(text, 'text/html');
+@@ -954,6 +977,17 @@
+ 				}
+ 			}
+ 
++			await resources.rewriteDocument(newDocument);
++
++			// VS Code leaves these out of the frame's sandbox attribute. This page needs scripts itself, so block them in the content.
++			const blocked = [!options.allowScripts && `script-src 'none'`, !options.allowForms && `form-action 'none'`].filter(x => x);
++			if (blocked.length) {
++				const policy = newDocument.createElement('meta');
++				policy.httpEquiv = 'Content-Security-Policy';
++				policy.content = blocked.join('; ');
++				newDocument.head.prepend(policy);
++			}
++
+ 			// set DOCTYPE for newDocument explicitly as DOMParser.parseFromString strips it off
+ 			// and DOCTYPE is needed in the iframe to ensure that the user agent stylesheet is correctly overridden
+ 			return '<!DOCTYPE html>\n' + newDocument.documentElement.outerHTML;
+@@ -1022,12 +1056,13 @@
+ 
+ 				const currentUpdateId = ++updateId;
+ 				try {
+-					await workerReady;
++					// It never comes if somebody has reloaded the page while holding Shift.
++					await Promise.race([workerReady, new Promise((_, reject) => setTimeout(reject, 10_000, new Error('it did not start')))]);
++					hasServiceWorker = !disableServiceWorker;
+ 					perfMark('content/workerReady');
+ 				} catch (e) {
+-					console.error(`Webview fatal error: ${e}`);
+-					hostMessaging.postMessage('fatal-error', { message: e + '' });
+-					return;
++					// A browser can forbid them, for example together with cookies. Most content works without.
++					console.warn(`This webview has no service worker, and gets its files in another way: ${e}`);
+ 				}
+ 
+ 				if (currentUpdateId !== updateId) {
+@@ -1035,9 +1070,11 @@
+ 				}
+ 
+ 				const options = data.options;
+-				const newDocument = toContentHtml(data);
+-
+ 				const initialStyleVersion = styleVersion;
++				const newDocument = await toContentHtml(data);
++				if (currentUpdateId !== updateId) {
++					return;
++				}
+ 
+ 				const frame = getActiveFrame();
+ 				const wasFirstLoad = firstLoad;
+@@ -1072,46 +1109,8 @@
+ 					pendingMessages = [];
+ 				}
+ 
+-				const newFrame = document.createElement('iframe');
+-				newFrame.title = data.title;
++				const newFrame = ownFrame;
+ 				newFrame.setAttribute('id', 'pending-frame');
+-				newFrame.setAttribute('frameborder', '0');
+-				newFrame.allowFullscreen = !!options.allowFullscreen;
+-
+-				const sandboxRules = new Set(['allow-same-origin', 'allow-pointer-lock']);
+-				if (options.allowScripts) {
+-					sandboxRules.add('allow-scripts');
+-					sandboxRules.add('allow-downloads');
+-				}
+-				if (options.allowForms) {
+-					sandboxRules.add('allow-forms');
+-				}
+-				newFrame.setAttribute('sandbox', Array.from(sandboxRules).join(' '));
+-
+-				const allowRules = ['cross-origin-isolated;', 'autoplay;'];
+-				const supportedFeatures = /** @type {HTMLIFrameElement & { featurePolicy?: { features(): string[] } }} */ (newFrame).featurePolicy?.features();
+-				if (supportedFeatures?.includes('local-network-access')) {
+-					allowRules.push('local-network-access;');
+-				}
+-				if (!isFirefox && options.allowScripts) {
+-					allowRules.push('clipboard-read;', 'clipboard-write;');
+-				}
+-				newFrame.setAttribute('allow', allowRules.join(' '));
+-				// We should just be able to use srcdoc, but I wasn't
+-				// seeing the service worker applying properly.
+-				// Fake load an empty on the correct origin and then write real html
+-				// into it to get around this.
+-				const fakeUrlParams = new URLSearchParams({ id: ID });
+-				if (globalThis.crossOriginIsolated) {
+-					fakeUrlParams.set('vscode-coi', '3'); /*COOP+COEP*/
+-				}
+-				newFrame.src = `./fake.html?${fakeUrlParams.toString()}`;
+-
+-				newFrame.style.cssText = 'display: block; margin: 0; overflow: hidden; position: absolute; width: 100%; height: 100%; visibility: hidden';
+-				document.body.appendChild(newFrame);
+-
+-				newFrame.contentWindow.addEventListener('keydown', handleInnerKeydown);
+-				newFrame.contentWindow.addEventListener('keyup', handleInnerKeyup);
+ 
+ 				/**
+ 				 * @param {Document} contentDocument
+@@ -1127,6 +1126,7 @@
+ 						}
+ 
+ 						contentDocument.open();
++						resources.watch();
+ 						contentDocument.write(newDocument);
+ 						contentDocument.close();
+ 						hookupOnLoadHandlers(newFrame);
+@@ -1138,33 +1138,7 @@
+ 					}, 0);
+ 				}
+ 
+-				if (!options.allowScripts && isSafari) {
+-					// On Safari for iframes with scripts disabled, the `DOMContentLoaded` never seems to be fired: https://bugs.webkit.org/show_bug.cgi?id=33604
+-					// Use polling instead.
+-					const interval = setInterval(() => {
+-						// If the frame is no longer mounted, loading has stopped
+-						if (!newFrame.parentElement) {
+-							clearInterval(interval);
+-							return;
+-						}
+-
+-						const contentDocument = assertIsDefined(newFrame.contentDocument);
+-						if (contentDocument.location.pathname.endsWith('/fake.html') && contentDocument.readyState !== 'loading') {
+-							clearInterval(interval);
+-							onFrameLoaded(contentDocument);
+-						}
+-					}, 10);
+-				} else {
+-					assertIsDefined(newFrame.contentWindow).addEventListener('DOMContentLoaded', e => {
+-						// If the frame is no longer mounted, loading has stopped
+-						if (!newFrame.parentElement) {
+-							return;
+-						}
+-
+-						const contentDocument = e.target ? (/** @type {HTMLDocument} */ (e.target)) : undefined;
+-						onFrameLoaded(assertIsDefined(contentDocument));
+-					});
+-				}
++				onFrameLoaded(document);
+ 
+ 				/**
+ 				 * @param {Document} contentDocument
+@@ -1187,6 +1161,7 @@
+ 							applyStyles(newFrame.contentDocument, newFrame.contentDocument.body);
+ 						}
+ 						newFrame.setAttribute('id', 'active-frame');
++						hostMessaging.postMessage(/** @type {any} */ ('sandboxed-content-loaded'), undefined);
+ 						newFrame.style.visibility = 'visible';
+ 
+ 						contentWindow.addEventListener('scroll', handleInnerScroll);
+@@ -1220,7 +1195,7 @@
+ 						}
+ 
+ 						pendingMessages.forEach((message) => {
+-							contentWindow.postMessage(message.message, window.origin, message.transfer);
++							contentWindow.postMessage(message.message, '/', message.transfer);
+ 						});
+ 						pendingMessages = [];
+ 					}
+@@ -1338,7 +1313,7 @@
+ 				if (!pending) {
+ 					const target = getActiveFrame();
+ 					if (target) {
+-						assertIsDefined(target.contentWindow).postMessage(data.message, window.origin, data.transfer);
++						assertIsDefined(target.contentWindow).postMessage(data.message, '/', data.transfer);
+ 						return;
+ 					}
+ 				}

@@ -1,0 +1,14 @@
+Keep the exit status and any real launch error. Announce a reported terminal failure only once.
+
+diff --git a/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts b/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
+--- a/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
++++ b/src/vs/workbench/contrib/terminal/browser/terminalInstance.ts
+@@ -26,2 +26,3 @@
+ import { URI } from '../../../../base/common/uri.js';
++import { exitReported } from '../../../../code/browser/chromeExtension/page-programs.js';
+ import { TabFocus } from '../../../../editor/browser/config/tabFocus.js';
+@@ -1800,3 +1801,3 @@
+ 		} else {
+-			if (exitMessage) {
++			if (exitMessage && !exitReported(this.shellLaunchConfig, exitCodeOrError)) {
+ 				const failedDuringLaunch = this._processManager.processState === ProcessState.KilledDuringLaunch;

@@ -1,0 +1,112 @@
+[nginx_asks_for_rdhup]
+epoll_wait(epoll, &found, 1, 5000) = 1
+IN|HUP|RDHUP
+[nginx_connection]
+the first part of a request: 1 IN|OUT
+read 16
+then: nothing
+the rest of it: 1 IN|OUT
+read 2
+the answer does not fit: 1
+then: nothing
+the client reads it all: 1
+then: 1 OUT
+the client leaves: 1 IN|OUT|HUP|RDHUP
+read(sockets[0], block, 100) = 3
+read(sockets[0], block, 100) = 0
+write(sockets[0], "too late", 8) = EPIPE
+then: nothing
+[redis_client]
+idle: nothing
+a command: 1 IN
+a part is read: 1 IN
+read 2
+all is read: nothing
+the answer does not fit: nothing
+the client has read: 1 OUT
+again: 1 OUT
+nothing is left to write: nothing
+the client leaves: 1 IN|HUP
+read(sockets[0], block, 1) = 0
+removed: nothing
+[go_break]
+idle: nothing
+write(wake, &one, 8) = 8
+break: 7 IN
+not read yet: 7 IN
+write(wake, &one, 8) = 8
+read(wake, &got, 8) = 8
+2
+read: nothing
+read(wake, &got, 8) = EAGAIN
+[go_connection]
+new: 1 OUT 2 OUT
+read(sockets[1], block, 100) = EAGAIN
+write(sockets[0], "ping", 4) = 4
+ping: 2 IN|OUT
+read(sockets[1], block, 100) = 4
+write(sockets[1], "pong", 4) = 4
+pong: 1 IN|OUT
+read(sockets[0], block, 100) = 4
+read(sockets[1], block, 100) = EAGAIN
+write(sockets[0], "ping", 4) = 4
+ping: 2 IN|OUT
+read(sockets[1], block, 100) = 4
+write(sockets[1], "pong", 4) = 4
+pong: 1 IN|OUT
+read(sockets[0], block, 100) = 4
+read(sockets[1], block, 100) = EAGAIN
+write(sockets[0], "ping", 4) = 4
+ping: 2 IN|OUT
+read(sockets[1], block, 100) = 4
+write(sockets[1], "pong", 4) = 4
+pong: 1 IN|OUT
+read(sockets[0], block, 100) = 4
+closed: 1 IN|OUT|HUP|RDHUP
+again: nothing
+[tokio_waker]
+woken: 7 IN
+then: nothing
+woken: 7 IN
+then: nothing
+woken: 7 IN
+then: nothing
+[libuv_handles]
+control(epoll, EPOLL_CTL_ADD, file, EPOLLIN, 1) = EPERM
+control(epoll, EPOLL_CTL_ADD, pipe[0], EPOLLIN, 2) = 0
+control(epoll, EPOLL_CTL_ADD, pipe[0], EPOLLIN, 2) = EEXIST
+control(epoll, EPOLL_CTL_MOD, pipe[0], EPOLLIN, 3) = 0
+poll(&backend, 1, 0) = 0
+poll(&backend, 1, -1) = 1
+ready: 3 IN
+poll(&backend, 1, 0) = 0
+control(epoll, EPOLL_CTL_DEL, pipe[0], 0, 0) = 0
+control(epoll, EPOLL_CTL_DEL, pipe[1], 0, 0) = ENOENT
+[signals_through_a_pipe]
+the signal interrupts: EINTR
+and is there: 1, IN
+SIGUSR1
+exit 0
+[changed_while_a_thread_waits]
+added: 1, 1 OUT
+written: 1, 1 IN|OUT
+changed: 1, 2 IN
+closed: 1, 2 IN|HUP
+[a_pool_of_threads]
+read 200 bytes, files with a wrong number of events: 0
+[one_edge_wakes_one_thread]
+1 edges, 1 threads are done
+2 edges, 2 threads are done
+3 edges, 3 threads are done
+[go_listener]
+nobody: nothing
+three clients: 1 IN
+then: nothing
+accepted 3, then EAGAIN
+then: nothing
+one more: 1 IN
+[workers_with_one_listener]
+30 of 30 clients got the right answer
+killed by SIGTERM
+killed by SIGTERM
+killed by SIGTERM

@@ -1,0 +1,11 @@
+[package]
+name = "wci-api"
+description = "The requests and answers of wci's API. The engine and the cauldron command share them"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# Nothing here may need the engine, a browser, an operating system or a C compiler.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true

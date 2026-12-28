@@ -1,0 +1,18 @@
+Pass shared memory on to the extension host.
+
+`cross-origin-isolated` without a value only covers the origin in the frame's address. A sandboxed page has the
+origin 'null', so it needs `*`. Without it, TypeScript only sees one file at a time.
+
+diff --git a/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts b/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
+index 2c374cf..920d72a 100644
+--- a/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
++++ b/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
+@@ -145,7 +145,7 @@ export class WebWorkerExtensionHost extends Disposable implements IExtensionHost
+ 		const iframe = document.createElement('iframe');
+ 		iframe.setAttribute('class', 'web-worker-ext-host-iframe');
+ 		iframe.setAttribute('sandbox', 'allow-scripts');
+-		iframe.setAttribute('allow', 'usb; serial; hid; cross-origin-isolated; local-network-access;');
++		iframe.setAttribute('allow', 'usb; serial; hid; cross-origin-isolated *; local-network-access;');
+ 		iframe.setAttribute('aria-hidden', 'true');
+ 		iframe.style.display = 'none';
+ 

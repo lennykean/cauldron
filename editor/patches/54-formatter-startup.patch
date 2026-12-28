@@ -1,0 +1,132 @@
+Format Document when the chosen extension is still starting.
+
+After installation the workbench knows the extension before its first host
+has registered its providers. Observe that extension's own activation. Leave
+other commands, extensions and automatic formatting on their usual paths.
+
+diff --git a/src/vs/editor/contrib/format/browser/format.ts b/src/vs/editor/contrib/format/browser/format.ts
+--- a/src/vs/editor/contrib/format/browser/format.ts
++++ b/src/vs/editor/contrib/format/browser/format.ts
+@@ -293,7 +293,8 @@
+ 	mode: FormattingMode,
+ 	progress: IProgress<DocumentFormattingEditProvider>,
+ 	token: CancellationToken,
+-	userGesture?: boolean
++	userGesture?: boolean,
++	state?: EditorStateCancellationTokenSource
+ ): Promise<void> {
+ 
+ 	const instaService = accessor.get(IInstantiationService);
+@@ -301,9 +302,9 @@
+ 	const model = isCodeEditor(editorOrModel) ? editorOrModel.getModel() : editorOrModel;
+ 	const provider = getRealAndSyntheticDocumentFormattersOrdered(languageFeaturesService.documentFormattingEditProvider, languageFeaturesService.documentRangeFormattingEditProvider, model);
+ 	const selected = await FormattingConflicts.select(provider, model, mode, FormattingKind.File);
+-	if (selected) {
++	if (selected && !state?.token.isCancellationRequested) {
+ 		progress.report(selected);
+-		await instaService.invokeFunction(formatDocumentWithProvider, selected, editorOrModel, mode, token, userGesture);
++		await instaService.invokeFunction(formatDocumentWithProvider, selected, editorOrModel, mode, token, userGesture, state);
+ 	}
+ }
+ 
+@@ -313,7 +314,8 @@
+ 	editorOrModel: ITextModel | IActiveCodeEditor,
+ 	mode: FormattingMode,
+ 	token: CancellationToken,
+-	userGesture?: boolean
++	userGesture?: boolean,
++	state?: EditorStateCancellationTokenSource
+ ): Promise<boolean> {
+ 	const workerService = accessor.get(IEditorWorkerService);
+ 	const accessibilitySignalService = accessor.get(IAccessibilitySignalService);
+@@ -322,7 +324,9 @@
+ 	let cts: CancellationTokenSource;
+ 	if (isCodeEditor(editorOrModel)) {
+ 		model = editorOrModel.getModel();
+-		cts = new EditorStateCancellationTokenSource(editorOrModel, CodeEditorStateFlag.Value | CodeEditorStateFlag.Position, undefined, token);
++		// Escape cancels only the most recently registered operation. Reuse the
++		// caller's editor state if it has already started waiting for a provider.
++		cts = state ?? new EditorStateCancellationTokenSource(editorOrModel, CodeEditorStateFlag.Value | CodeEditorStateFlag.Position, undefined, token);
+ 	} else {
+ 		model = editorOrModel;
+ 		cts = new TextModelCancellationTokenSource(editorOrModel, token);
+@@ -343,7 +347,9 @@
+ 		}
+ 
+ 	} finally {
+-		cts.dispose();
++		if (cts !== state) {
++			cts.dispose();
++		}
+ 	}
+ 
+ 	if (!edits || edits.length === 0) {
+diff --git a/src/vs/editor/contrib/format/browser/formatActions.ts b/src/vs/editor/contrib/format/browser/formatActions.ts
+--- a/src/vs/editor/contrib/format/browser/formatActions.ts
++++ b/src/vs/editor/contrib/format/browser/formatActions.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { withFormatter } from '../../../../code/browser/installedExtensions/formatter.js';
+ import { isNonEmptyArray } from '../../../../base/common/arrays.js';
+ import { CancellationToken, CancellationTokenSource } from '../../../../base/common/cancellation.js';
+ import { onUnexpectedError } from '../../../../base/common/errors.js';
+@@ -236,7 +237,8 @@
+ 			const instaService = accessor.get(IInstantiationService);
+ 			const progressService = accessor.get(IEditorProgressService);
+ 			await progressService.showWhile(
+-				instaService.invokeFunction(formatDocumentWithSelectedProvider, editor, FormattingMode.Explicit, Progress.None, CancellationToken.None, true),
++				instaService.invokeFunction(withFormatter, editor, state =>
++					instaService.invokeFunction(formatDocumentWithSelectedProvider, editor, FormattingMode.Explicit, Progress.None, CancellationToken.None, true, state)),
+ 				250
+ 			);
+ 		}
+diff --git a/src/vs/workbench/services/extensions/common/abstractExtensionService.ts b/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
+--- a/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
++++ b/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
+@@ -3,6 +3,8 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { adding, started } from '../../../../code/browser/installedExtensions/starting.js';
++import { onUnexpectedError } from '../../../../base/common/errors.js';
+ import { Barrier } from '../../../../base/common/async.js';
+ import { toErrorMessage } from '../../../../base/common/errorMessage.js';
+ import { Emitter } from '../../../../base/common/event.js';
+@@ -347,12 +349,21 @@
+ 		this._doHandleExtensionPoints((<IExtensionDescription[]>[]).concat(toAdd).concat(toRemove), false);
+ 
+ 		// Update the extension host
+-		await this._updateExtensionsOnExtHosts(result.versionId, toAdd, toRemove.map(e => e.identifier));
+-		// The first installed extension needs a host of its own.
+-		this._startExtensionHostsIfNecessary(false, Array.from(this._allRequestedActivateEvents.keys()));
+-
+-		for (let i = 0; i < toAdd.length; i++) {
+-			this._activateAddedExtensionIfNeeded(toAdd[i]);
++		toAdd.forEach(adding);
++		try {
++			await this._updateExtensionsOnExtHosts(result.versionId, toAdd, toRemove.map(e => e.identifier));
++			// The first installed extension needs a host of its own.
++			this._startExtensionHostsIfNecessary(false, Array.from(this._allRequestedActivateEvents.keys()));
++		} catch (error) {
++			toAdd.forEach(extension => started(extension, false));
++			throw error;
++		}
++
++		for (const extension of toAdd) {
++			this._activateAddedExtensionIfNeeded(extension).then(() => started(extension, true), error => {
++				started(extension, false);
++				onUnexpectedError(error);
++			});
+ 		}
+ 	}
+ 
+@@ -1301,6 +1312,7 @@
+ 	}
+ 
+ 	private _onDidActivateExtensionError(extensionId: ExtensionIdentifier, error: Error): void {
++		started(this._registry.getExtensionDescription(extensionId), false);
+ 		type ExtensionActivationErrorClassification = {
+ 			owner: 'alexdima';
+ 			comment: 'An extension failed to activate';

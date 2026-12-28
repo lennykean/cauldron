@@ -1,0 +1,258 @@
+[null_page]
+ldr x0, [x1]: SIGSEGV, code 1, address +0
+ldr w0, [x1, #4]: SIGSEGV, code 1, address +4
+ldrh w0, [x1, #2]: SIGSEGV, code 1, address +2
+ldrb w0, [x1, #1]: SIGSEGV, code 1, address +1
+ldrsb x0, [x1, #1]: SIGSEGV, code 1, address +1
+ldrsh w0, [x1, #2]: SIGSEGV, code 1, address +2
+ldrsw x0, [x1, #4]: SIGSEGV, code 1, address +4
+str x0, [x1, #8]: SIGSEGV, code 1, address +8
+str w0, [x1, #4]: SIGSEGV, code 1, address +4
+strh w0, [x1, #2]: SIGSEGV, code 1, address +2
+strb w0, [x1, #1]: SIGSEGV, code 1, address +1
+ldr x0, [x1, #32760]: SIGSEGV, code 1, address +32760
+ldur x0, [x1, #-3]: SIGSEGV, code 1, address -3
+stur x0, [x1, #255]: SIGSEGV, code 1, address +255
+ldtr x0, [x1, #8]: SIGSEGV, code 1, address +8
+ldr x0, [x1], #8: SIGSEGV, code 1, address +0
+ldr x0, [x1, #8]!: SIGSEGV, code 1, address +8
+str x0, [x1], #-8: SIGSEGV, code 1, address +0
+str x0, [x1, #-8]!: SIGSEGV, code 1, address -8
+ldr x0, [x1, x2]: SIGSEGV, code 1, address +64
+ldr x0, [x1, x2, lsl #3]: SIGSEGV, code 1, address +512
+ldr w0, [x1, w2, uxtw #2]: SIGSEGV, code 1, address +256
+strb w0, [x1, w2, sxtw]: SIGSEGV, code 1, address +64
+ldr x1, [x1, #8]: SIGSEGV, code 1, address +8
+ldr x2, [x1, x2]: SIGSEGV, code 1, address +64
+ldp x3, x4, [x1]: SIGSEGV, code 1, address +0
+ldp w3, w4, [x1, #8]: SIGSEGV, code 1, address +8
+ldpsw x3, x4, [x1, #8]: SIGSEGV, code 1, address +8
+stp x3, x4, [x1, #-16]: SIGSEGV, code 1, address -16
+ldp x3, x4, [x1], #16: SIGSEGV, code 1, address +0
+ldp x3, x4, [x1, #16]!: SIGSEGV, code 1, address +16
+stp x3, x4, [x1], #16: SIGSEGV, code 1, address +0
+stp x3, x4, [x1, #-16]!: SIGSEGV, code 1, address -16
+ldp x1, x3, [x1]: SIGSEGV, code 1, address +0
+ldp x3, x1, [x1]: SIGSEGV, code 1, address +0
+ldnp x3, x4, [x1, #32]: SIGSEGV, code 1, address +32
+ldar x0, [x1]: SIGSEGV, code 1, address +0
+stlr x0, [x1]: SIGSEGV, code 1, address +0
+ldarb w0, [x1]: SIGSEGV, code 1, address +0
+stlrh w0, [x1]: SIGSEGV, code 1, address +0
+ldxr x0, [x1]: SIGSEGV, code 1, address +0
+ldaxr w0, [x1]: SIGSEGV, code 1, address +0
+ldxp x3, x4, [x1]: SIGSEGV, code 1, address +0
+ldaxp w3, w4, [x1]: SIGSEGV, code 1, address +0
+ldadd x3, x4, [x1]: SIGSEGV, code 1, address +0
+ldclrb w3, w4, [x1]: SIGSEGV, code 1, address +0
+swpal x3, x4, [x1]: SIGSEGV, code 1, address +0
+cas x3, x4, [x1]: SIGSEGV, code 1, address +0
+casp x4, x5, x6, x7, [x1]: SIGSEGV, code 1, address +0
+casab w3, w4, [x1]: SIGSEGV, code 1, address +0
+ldapr x0, [x1]: SIGSEGV, code 1, address +0
+ldr q0, [x1, #16]: SIGSEGV, code 1, address +16
+ldr d0, [x1, #8]: SIGSEGV, code 1, address +8
+ldr s0, [x1], #4: SIGSEGV, code 1, address +0
+ldr h0, [x1, x2]: SIGSEGV, code 1, address +64
+ldr b0, [x1, #1]: SIGSEGV, code 1, address +1
+str q0, [x1, #16]!: SIGSEGV, code 1, address +16
+ldp q0, q1, [x1, #32]: SIGSEGV, code 1, address +32
+stp d0, d1, [x1], #16: SIGSEGV, code 1, address +0
+ldp s0, s1, [x1, #-8]: SIGSEGV, code 1, address -8
+ld1 {v0.16b}, [x1]: SIGSEGV, code 1, address +0
+ld1 {v0.16b-v3.16b}, [x1], #64: SIGSEGV, code 1, address +0
+ld2 {v0.4s, v1.4s}, [x1], x2: SIGSEGV, code 1, address +0
+ld3 {v0.8b-v2.8b}, [x1]: SIGSEGV, code 1, address +0
+st4 {v0.2d-v3.2d}, [x1]: SIGSEGV, code 1, address +0
+ld1 {v0.s}[1], [x1], #4: SIGSEGV, code 1, address +0
+st1 {v0.b}[7], [x1]: SIGSEGV, code 1, address +0
+ld1r {v0.4h}, [x1]: SIGSEGV, code 1, address +0
+ld4r {v0.2d-v3.2d}, [x1], #32: SIGSEGV, code 1, address +0
+dc zva, x1: SIGSEGV, code 1, address +0
+prfm pldl1keep, [x1]: no signal, pc +4
+br x1: SIGSEGV, code 1, address +0, pc is the address
+blr x1: SIGSEGV, code 1, address +0, x30 = pc + 4, pc is the address
+ret x1: SIGSEGV, code 1, address +0, pc is the address
+ldr x0, [sp, #16]: SIGSEGV, code 1, address +16
+str x0, [sp, #-16]!: SIGSEGV, code 1, address -16
+ldp x3, x4, [sp], #16: SIGSEGV, code 1, address +0
+[far_away]
+ldr x0, [x1]: SIGSEGV, code 1, address +0
+ldr w0, [x1, #4]: SIGSEGV, code 1, address +4
+ldrh w0, [x1, #2]: SIGSEGV, code 1, address +2
+ldrb w0, [x1, #1]: SIGSEGV, code 1, address +1
+ldrsb x0, [x1, #1]: SIGSEGV, code 1, address +1
+ldrsh w0, [x1, #2]: SIGSEGV, code 1, address +2
+ldrsw x0, [x1, #4]: SIGSEGV, code 1, address +4
+str x0, [x1, #8]: SIGSEGV, code 1, address +8
+str w0, [x1, #4]: SIGSEGV, code 1, address +4
+strh w0, [x1, #2]: SIGSEGV, code 1, address +2
+strb w0, [x1, #1]: SIGSEGV, code 1, address +1
+ldr x0, [x1, #32760]: SIGSEGV, code 1, address +32760
+ldur x0, [x1, #-3]: SIGSEGV, code 1, address -3
+stur x0, [x1, #255]: SIGSEGV, code 1, address +255
+ldtr x0, [x1, #8]: SIGSEGV, code 1, address +8
+ldr x0, [x1], #8: SIGSEGV, code 1, address +0
+ldr x0, [x1, #8]!: SIGSEGV, code 1, address +8
+str x0, [x1], #-8: SIGSEGV, code 1, address +0
+str x0, [x1, #-8]!: SIGSEGV, code 1, address -8
+ldr x0, [x1, x2]: SIGSEGV, code 1, address +64
+ldr x0, [x1, x2, lsl #3]: SIGSEGV, code 1, address +512
+ldr w0, [x1, w2, uxtw #2]: SIGSEGV, code 1, address +256
+strb w0, [x1, w2, sxtw]: SIGSEGV, code 1, address +64
+ldr x1, [x1, #8]: SIGSEGV, code 1, address +8
+ldr x2, [x1, x2]: SIGSEGV, code 1, address +64
+ldp x3, x4, [x1]: SIGSEGV, code 1, address +0
+ldp w3, w4, [x1, #8]: SIGSEGV, code 1, address +8
+ldpsw x3, x4, [x1, #8]: SIGSEGV, code 1, address +8
+stp x3, x4, [x1, #-16]: SIGSEGV, code 1, address -16
+ldp x3, x4, [x1], #16: SIGSEGV, code 1, address +0
+ldp x3, x4, [x1, #16]!: SIGSEGV, code 1, address +16
+stp x3, x4, [x1], #16: SIGSEGV, code 1, address +0
+stp x3, x4, [x1, #-16]!: SIGSEGV, code 1, address -16
+ldp x1, x3, [x1]: SIGSEGV, code 1, address +0
+ldp x3, x1, [x1]: SIGSEGV, code 1, address +0
+ldnp x3, x4, [x1, #32]: SIGSEGV, code 1, address +32
+ldar x0, [x1]: SIGSEGV, code 1, address +0
+stlr x0, [x1]: SIGSEGV, code 1, address +0
+ldarb w0, [x1]: SIGSEGV, code 1, address +0
+stlrh w0, [x1]: SIGSEGV, code 1, address +0
+ldxr x0, [x1]: SIGSEGV, code 1, address +0
+ldaxr w0, [x1]: SIGSEGV, code 1, address +0
+ldxp x3, x4, [x1]: SIGSEGV, code 1, address +0
+ldaxp w3, w4, [x1]: SIGSEGV, code 1, address +0
+ldadd x3, x4, [x1]: SIGSEGV, code 1, address +0
+ldclrb w3, w4, [x1]: SIGSEGV, code 1, address +0
+swpal x3, x4, [x1]: SIGSEGV, code 1, address +0
+cas x3, x4, [x1]: SIGSEGV, code 1, address +0
+casp x4, x5, x6, x7, [x1]: SIGSEGV, code 1, address +0
+casab w3, w4, [x1]: SIGSEGV, code 1, address +0
+ldapr x0, [x1]: SIGSEGV, code 1, address +0
+ldr q0, [x1, #16]: SIGSEGV, code 1, address +16
+ldr d0, [x1, #8]: SIGSEGV, code 1, address +8
+ldr s0, [x1], #4: SIGSEGV, code 1, address +0
+ldr h0, [x1, x2]: SIGSEGV, code 1, address +64
+ldr b0, [x1, #1]: SIGSEGV, code 1, address +1
+str q0, [x1, #16]!: SIGSEGV, code 1, address +16
+ldp q0, q1, [x1, #32]: SIGSEGV, code 1, address +32
+stp d0, d1, [x1], #16: SIGSEGV, code 1, address +0
+ldp s0, s1, [x1, #-8]: SIGSEGV, code 1, address -8
+ld1 {v0.16b}, [x1]: SIGSEGV, code 1, address +0
+ld1 {v0.16b-v3.16b}, [x1], #64: SIGSEGV, code 1, address +0
+ld2 {v0.4s, v1.4s}, [x1], x2: SIGSEGV, code 1, address +0
+ld3 {v0.8b-v2.8b}, [x1]: SIGSEGV, code 1, address +0
+st4 {v0.2d-v3.2d}, [x1]: SIGSEGV, code 1, address +0
+ld1 {v0.s}[1], [x1], #4: SIGSEGV, code 1, address +0
+st1 {v0.b}[7], [x1]: SIGSEGV, code 1, address +0
+ld1r {v0.4h}, [x1]: SIGSEGV, code 1, address +0
+ld4r {v0.2d-v3.2d}, [x1], #32: SIGSEGV, code 1, address +0
+dc zva, x1: SIGSEGV, code 1, address +0
+prfm pldl1keep, [x1]: no signal, pc +4
+br x1: SIGSEGV, code 1, address +0, pc is the address
+blr x1: SIGSEGV, code 1, address +0, x30 = pc + 4, pc is the address
+ret x1: SIGSEGV, code 1, address +0, pc is the address
+ldr x0, [sp, #16]: SIGSEGV, code 1, address +16
+str x0, [sp, #-16]!: SIGSEGV, code 1, address -16
+ldp x3, x4, [sp], #16: SIGSEGV, code 1, address +0
+[top_byte]
+ldr x0, [x1]: SIGSEGV, code 1, address +0
+ldr w0, [x1, #4]: SIGSEGV, code 1, address +4
+ldrh w0, [x1, #2]: SIGSEGV, code 1, address +2
+ldrb w0, [x1, #1]: SIGSEGV, code 1, address +1
+[negative_addresses]
+ldr x0, [x1]: SIGSEGV, code 1, address +0
+ldr w0, [x1, #4]: SIGSEGV, code 1, address +4
+ldrh w0, [x1, #2]: SIGSEGV, code 1, address +2
+ldrb w0, [x1, #1]: SIGSEGV, code 1, address +1
+[run_again]
+ldr x0, [x1]: x0=1919191919191919
+ldr w0, [x1, #4]: x0=19191919
+ldrh w0, [x1, #2]: x0=1919
+ldrb w0, [x1, #1]: x0=19
+ldrsb x0, [x1, #1]: x0=19
+ldrsh w0, [x1, #2]: x0=1919
+ldrsw x0, [x1, #4]: x0=19191919
+str x0, [x1, #8]: [1]=1111111111111111
+str w0, [x1, #4]: [0]=1111111119191919
+strh w0, [x1, #2]: [0]=1919191911111919
+strb w0, [x1, #1]: [0]=1919191919191119
+ldur x0, [x1, #-3]: x0=1919191919181818
+stur x0, [x1, #255]: [31]=1138383838383838 [32]=3911111111111111
+ldtr x0, [x1, #8]: x0=1a1a1a1a1a1a1a1a
+ldr x0, [x1], #8: x0=1919191919191919 x1 +8
+ldr x0, [x1, #8]!: x0=1a1a1a1a1a1a1a1a x1 +8
+str x0, [x1], #-8: x1 -8 [0]=1111111111111111
+str x0, [x1, #-8]!: x1 -8 [-1]=1111111111111111
+ldr x0, [x1, x2]: x0=1b1b1b1b1b1b1b1b
+ldr x0, [x1, x2, lsl #3]: x0=2929292929292929
+ldr w0, [x1, w2, uxtw #2]: x0=21212121
+strb w0, [x1, w2, sxtw]: [2]=1b1b1b1b1b1b1b11
+ldr x1, [x1, #8]: x1=1a1a1a1a1a1a1a1a
+ldr x2, [x1, x2]: x2=1b1b1b1b1b1b1b1b
+ldp x3, x4, [x1]: x3=1919191919191919 x4=1a1a1a1a1a1a1a1a
+ldp w3, w4, [x1, #8]: x3=1a1a1a1a x4=1a1a1a1a
+ldpsw x3, x4, [x1, #8]: x3=1a1a1a1a x4=1a1a1a1a
+stp x3, x4, [x1, #-16]: [-2]=4444444444444447 [-1]=5555555555555559
+ldp x3, x4, [x1], #16: x1 +16 x3=1919191919191919 x4=1a1a1a1a1a1a1a1a
+ldp x3, x4, [x1, #16]!: x1 +16 x3=1b1b1b1b1b1b1b1b x4=1c1c1c1c1c1c1c1c
+stp x3, x4, [x1], #16: x1 +16 [0]=4444444444444447 [1]=5555555555555559
+stp x3, x4, [x1, #-16]!: x1 -16 [-2]=4444444444444447 [-1]=5555555555555559
+ldp x1, x3, [x1]: x1=1919191919191919 x3=1a1a1a1a1a1a1a1a
+ldp x3, x1, [x1]: x1=1a1a1a1a1a1a1a1a x3=1919191919191919
+ldnp x3, x4, [x1, #32]: x3=1d1d1d1d1d1d1d1d x4=1e1e1e1e1e1e1e1e
+ldar x0, [x1]: x0=1919191919191919
+stlr x0, [x1]: [0]=1111111111111111
+ldarb w0, [x1]: x0=19
+stlrh w0, [x1]: [0]=1919191919191111
+ldxr x0, [x1]: x0=1919191919191919
+ldaxr w0, [x1]: x0=19191919
+ldxp x3, x4, [x1]: x3=1919191919191919 x4=1a1a1a1a1a1a1a1a
+ldaxp w3, w4, [x1]: x3=19191919 x4=19191919
+ldadd x3, x4, [x1]: x4=1919191919191919 [0]=5d5d5d5d5d5d5d60
+ldclrb w3, w4, [x1]: x4=19 [0]=1919191919191918
+swpal x3, x4, [x1]: x4=1919191919191919 [0]=4444444444444447
+cas x3, x4, [x1]: x3=1919191919191919
+casp x4, x5, x6, x7, [x1]: x4=1919191919191919 x5=1a1a1a1a1a1a1a1a
+casab w3, w4, [x1]: x3=19
+ldapr x0, [x1]: x0=1919191919191919
+ldr q0, [x1, #16]: v0=1c1c1c1c1c1c1c1c:1b1b1b1b1b1b1b1b
+ldr d0, [x1, #8]: v0=0:1a1a1a1a1a1a1a1a
+ldr s0, [x1], #4: x1 +4 v0=0:19191919
+ldr h0, [x1, x2]: v0=0:1b1b
+ldr b0, [x1, #1]: v0=0:19
+str q0, [x1, #16]!: x1 +16 [2]=b0b1b2b3b4b5b6b7 [3]=a0a1a2a3a4a5a6a7
+ldp q0, q1, [x1, #32]: v0=1e1e1e1e1e1e1e1e:1d1d1d1d1d1d1d1d v1=2020202020202020:1f1f1f1f1f1f1f1f
+stp d0, d1, [x1], #16: x1 +16 [0]=b0b1b2b3b4b5b6b7 [1]=b0b1b2b3b4b5b6b8
+ldp s0, s1, [x1, #-8]: v0=0:18181818 v1=0:18181818
+ld1 {v0.16b}, [x1]: v0=1a1a1a1a1a1a1a1a:1919191919191919
+ld1 {v0.16b-v3.16b}, [x1], #64: x1 +64 v0=1a1a1a1a1a1a1a1a:1919191919191919 v1=1c1c1c1c1c1c1c1c:1b1b1b1b1b1b1b1b v2=1e1e1e1e1e1e1e1e:1d1d1d1d1d1d1d1d v3=2020202020202020:1f1f1f1f1f1f1f1f
+ld2 {v0.4s, v1.4s}, [x1], x2: x1 +16 v0=1c1c1c1c1b1b1b1b:1a1a1a1a19191919 v1=1c1c1c1c1b1b1b1b:1a1a1a1a19191919
+ld3 {v0.8b-v2.8b}, [x1]: v0=0:1b1b1a1a1a191919 v1=0:1b1b1b1a1a191919 v2=0:1b1b1b1a1a1a1919
+st4 {v0.2d-v3.2d}, [x1]: [0]=b0b1b2b3b4b5b6b7 [1]=b0b1b2b3b4b5b6b8 [2]=b0b1b2b3b4b5b6b9 [3]=b0b1b2b3b4b5b6ba [4]=a0a1a2a3a4a5a6a7 [5]=a0a1a2a3a4a5a6a7 [6]=a0a1a2a3a4a5a6a7 [7]=a0a1a2a3a4a5a6a7
+ld1 {v0.s}[1], [x1], #4: x1 +4 v0=a0a1a2a3a4a5a6a7:19191919b4b5b6b7
+st1 {v0.b}[7], [x1]: [0]=19191919191919b0
+ld1r {v0.4h}, [x1]: v0=0:1919191919191919
+ld4r {v0.2d-v3.2d}, [x1], #32: x1 +32 v0=1919191919191919:1919191919191919 v1=1a1a1a1a1a1a1a1a:1a1a1a1a1a1a1a1a v2=1b1b1b1b1b1b1b1b:1b1b1b1b1b1b1b1b v3=1c1c1c1c1c1c1c1c:1c1c1c1c1c1c1c1c
+dc zva, x1: [0]=0 [1]=0 [2]=0 [3]=0 [4]=0 [5]=0 [6]=0 [7]=0
+[not_aligned]
+ldar x0, [x1]: SIGBUS, code 1, address +0
+stlr x0, [x1]: SIGBUS, code 1, address +0
+ldxr x0, [x1]: SIGBUS, code 1, address +0
+ldxp x3, x4, [x1]: SIGBUS, code 1, address +0
+ldadd x3, x4, [x1]: SIGBUS, code 1, address +0
+swpal x3, x4, [x1]: SIGBUS, code 1, address +0
+cas x3, x4, [x1]: SIGBUS, code 1, address +0
+casp x4, x5, x6, x7, [x1]: SIGBUS, code 1, address +0
+ldapr x0, [x1]: SIGBUS, code 1, address +0
+[odd_code]
+br x1: SIGBUS, code 1, address +0, pc is the address
+ret x1: SIGBUS, code 1, address +0, pc is the address
+[after_many_rounds]
+broken: SIGSEGV, address 0x10, pc +0, round 99999
+  x10=b8464529ddcd1a01 x12=100000 x13=77 x14=4d x15=299998
+  the link register is right: 1, flags 8, v1=d5ff28517aa5c058
+  counters: 100000 99999
+repaired: arrived at the end, after round 100000
+  x10=b8464529ddcd1a01 x12=100000 x13=77 x14=0 x15=300000
+  the link register is right: 1, flags 6, v1=d5ff28517aa5c058
+  counters: 100000 100000

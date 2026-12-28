@@ -1,0 +1,136 @@
+[list_of_addresses]
+lo: UP LOOPBACK RUNNING LOWER_UP, hardware: index 1, type 772, 6 bytes: 00:00:00:00:00:00
+lo: UP LOOPBACK RUNNING LOWER_UP, address 127.0.0.1, mask 255.0.0.0
+lo: UP LOOPBACK RUNNING LOWER_UP, address ::1, mask ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+scope 0
+[names_and_numbers]
+lo is number 1
+nonsense is number 0, ENODEV
+number 1 is lo
+number 999 is ENXIO
+1 lo
+[netlink_socket]
+new: family 16, size 12, port 0
+bind(fd, (struct sockaddr *)&name, sizeof name) = 0
+the port is the process: yes
+bind(other, (struct sockaddr *)&name, sizeof name) = 0
+a second one has another port: yes
+poll: OUT
+receive: EAGAIN
+SO_TYPE 3, SO_DOMAIN 16, SO_PROTOCOL 0
+[links]
+poll: IN OUT
+link 1: lo, family 0, type 772, UP LOOPBACK RUNNING LOWER_UP
+mtu 65536, queue 1000, address of 6 bytes, made up: no, broadcast address of 6 bytes
+state 0, statistics: yes
+done, part of several: yes
+poll: OUT
+one byte: 17
+link 1: lo, family 0, type 772, UP LOOPBACK RUNNING LOWER_UP
+mtu 65536, queue 1000, address of 6 bytes, made up: no, broadcast address of 6 bytes
+state 0, statistics: yes
+done, part of several: yes
+[one_link]
+link 1: lo, family 0, type 772, UP LOOPBACK RUNNING LOWER_UP
+mtu 65536, queue 1000, address of 6 bytes, made up: no, broadcast address of 6 bytes
+state 0, statistics: yes
+a single one
+no more: EAGAIN
+receive: EAGAIN
+by name:
+link 1: lo, family 0, type 772, UP LOOPBACK RUNNING LOWER_UP
+mtu 65536, queue 1000, address of 6 bytes, made up: no, broadcast address of 6 bytes
+state 0, statistics: yes
+a single one
+no more: EAGAIN
+receive: EAGAIN
+missing:
+answer: ENODEV
+answer: ENODEV
+[addresses]
+family 0
+address 127.0.0.1/8, local 127.0.0.1, broadcast none, label lo, on 1, scope 254, flags 0x80
+address ::1/128, local none, broadcast none, label none, on 1, scope 254, flags 0x80
+done, part of several: yes
+family 2
+address 127.0.0.1/8, local 127.0.0.1, broadcast none, label lo, on 1, scope 254, flags 0x80
+done, part of several: yes
+family 10
+address ::1/128, local none, broadcast none, label none, on 1, scope 254, flags 0x80
+done, part of several: yes
+[routes]
+done, part of several: yes
+[route_to_an_address]
+route to 127.0.0.1/32, through none, from 127.0.0.1, on 1, table 254, type 2, scope 0
+a single one
+no more: EAGAIN
+answer: ENETUNREACH
+[length_of_an_answer]
+it fits into 4096 bytes: yes
+the length was right: yes
+[watch_for_changes]
+bind(fd, (struct sockaddr *)&name, sizeof name) = 0
+poll: OUT
+[netlink_errors]
+a change:
+answer: EPERM
+a type that does not exist:
+answer: EOPNOTSUPP
+a new address:
+answer: EPERM
+send(fd, "short", 5, 0) = 5
+receive: EAGAIN
+bind(fd, (struct sockaddr *)&wrong, sizeof wrong) = EINVAL
+listen(fd, 1) = EOPNOTSUPP
+[facts_about_lo]
+SIOCGIFFLAGS: 0
+UP LOOPBACK RUNNING
+SIOCGIFINDEX: 0
+1
+SIOCGIFADDR: 0
+127.0.0.1, family 2
+SIOCGIFNETMASK: 0
+255.0.0.0
+SIOCGIFBRDADDR: 0
+0.0.0.0
+SIOCGIFDSTADDR: 0
+127.0.0.1
+SIOCGIFMTU: 0
+65536
+SIOCGIFHWADDR: 0
+type 772, begins with 0 0
+SIOCGIFMETRIC: 0
+0
+SIOCGIFTXQLEN: 0
+1000
+ioctl(fd, SIOCGIFNAME, &answer) = 0
+lo
+ioctl(fd, SIOCGIFNAME, &answer) = ENODEV
+[facts_that_do_not_exist]
+SIOCGIFFLAGS of nonsense: ENODEV
+SIOCGIFADDR of nonsense: ENODEV
+SIOCGIFINDEX of nonsense: ENODEV
+SIOCGIFHWADDR of nonsense: ENODEV
+SIOCSIFFLAGS of nonsense: EPERM
+SIOCSIFADDR of nonsense: EPERM
+SIOCSIFFLAGS of lo: EPERM
+SIOCSIFADDR of lo: EPERM
+[with_other_sockets]
+TCP: index 0, address 0
+UDP with IPv6: index 0, address ENOTTY
+Unix: index 0, address ENOTTY
+netlink: index 0, address ENOTTY
+[buffers_above_4_gb]
+ioctl(fd, SIOCGIFCONF, list) = 0
+lo 127.0.0.1
+ioctl(fd, SIOCGIFINDEX, one) = 0
+ioctl(ends[1], FIONREAD, number) = 0
+5 bytes wait
+ioctl(fd, SIOCGIFCONF, list) = EFAULT
+[list_with_an_ioctl]
+ioctl(fd, SIOCGIFCONF, &list) = 0
+40 bytes, one takes 40
+ioctl(fd, SIOCGIFCONF, &list) = 0
+lo 127.0.0.1
+ioctl(fd, SIOCGIFCONF, &list) = 0
+0 bytes

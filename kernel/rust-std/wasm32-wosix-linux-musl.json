@@ -1,0 +1,51 @@
+{
+  "arch": "wasm32",
+  "binary-format": "wasm",
+  "crt-objects-fallback": "true",
+  "crt-static-default": true,
+  "crt-static-respected": true,
+  "data-layout": "e-m:e-p:32:32-p10:8:8-p20:8:8-i64:64-i128:128-n32:64-S128-ni:1:10:20",
+  "eh-frame-header": false,
+  "emit-debug-gdb-scripts": false,
+  "entry-name": "__main_argc_argv",
+  "env": "musl",
+  "exe-suffix": ".wasm",
+  "generate-arange-section": false,
+  "has-thread-local": true,
+  "is-like-wasm": true,
+  "linker": "SYSROOT/bin/linker",
+  "linker-flavor": "wasm-lld",
+  "linker-is-gnu": false,
+  "lld-flavor": "wasm",
+  "llvm-target": "wasm32-unknown-unknown",
+  "main-needs-argc-argv": true,
+  "max-atomic-width": 64,
+  "metadata": {
+    "description": "Programs that run on wosix, with the C library of kernel/libc",
+    "host_tools": false,
+    "std": true,
+    "tier": 3
+  },
+  "os": "linux",
+  "panic-strategy": "abort",
+  "pre-link-args": {
+    "wasm-lld": [
+      "--import-memory",
+      "--stack-first",
+      "-zstack-size=1048576",
+      "--table-base=3",
+      "--fatal-warnings",
+      "--no-demangle"
+    ]
+  },
+  "pre-link-objects-fallback": {
+    "static-nopic-exe": ["crt1.o"],
+    "dynamic-nopic-exe": ["crt1.o"]
+  },
+  "relocation-model": "static",
+  "singlethread": true,
+  "target-family": ["unix"],
+  "target-pointer-width": 32,
+  "tls-model": "local-exec",
+  "vendor": "wosix"
+}

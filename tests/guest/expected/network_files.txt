@@ -1,0 +1,48 @@
+[internet_sockets]
+  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+listener: 0100007F:P 00000000:0, state 0A, 0 bytes to send, 0 to read, user 0
+client: 0100007F:P 0100007F:P, state 01, 0 bytes to send, 0 to read, user 0
+server: 0100007F:P 0100007F:P, state 01, 0 bytes to send, 5 to read, user 0
+IPv6: 00000000000000000000000001000000:P 00000000000000000000000000000000:0, state 0A, 0 bytes to send, 0 to read, user 0
+both: 00000000000000000000000000000000:P 00000000000000000000000000000000:0, state 0A, 0 bytes to send, 0 to read, user 0
+   sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode ref pointer drops
+UDP: 0100007F:P 00000000:0, state 07, 0 bytes to send, 0 to read, user 0
+[states]
+listener with 3 that wait: 0100007F:P 00000000:0, state 0A, 0 bytes to send, 3 to read, user 0
+listener with 2 that wait: 0100007F:P 00000000:0, state 0A, 0 bytes to send, 2 to read, user 0
+has nothing more to say: 1
+has heard that: 1
+still listens: 0100007F:P 0100007F:P, state 05, 0 bytes to send, 10 to read, user 0
+only bound: not in /proc/net/tcp
+new: not in /proc/net/tcp
+[unix_sockets]
+Num       RefCount Protocol Flags    Type St Inode Path
+listener: protocol 0, flags 0x10000, type 1, state 1, path network_files
+abstract: protocol 0, flags 0, type 2, state 1, path @abstract
+one of a pair: protocol 0, flags 0, type 1, state 3, path (none)
+[interfaces]
+/proc/net leads to self/net
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+lo with 16 numbers
+/proc/net/if_inet6: 00000000000000000000000000000001 01 80 10 80       lo
+/proc/net/route: Iface	Destination	Gateway 	Flags	RefCnt	Use	Metric	Mask		MTU	Window	IRTT
+/proc/net/arp: IP address       HW type     Flags       HW address            Mask     Device
+[interfaces_in_sys]
+lo
+address: 00:00:00:00:00:00
+flags: 0x9
+ifindex: 1
+mtu: 65536
+operstate: unknown
+type: 772
+[settings]
+core/somaxconn: 4096
+ipv4/ip_local_port_range: 32768	60999
+ipv4/ip_unprivileged_port_start: 0
+ipv4/ping_group_range: 0	2147483647
+ipv4/tcp_keepalive_time: 7200
+ipv4/tcp_fin_timeout: 60
+ipv6/bindv6only: 0
+ipv6/conf/all/disable_ipv6: 0
+open("/proc/sys/net/core/somaxconn", O_WRONLY) = EROFS

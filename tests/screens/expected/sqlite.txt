@@ -1,0 +1,140 @@
+=== start
+|SQLite
+|Enter ".help" for usage hints.
+|Connected to a transient in-memory database.
+|Use ".open FILENAME" to reopen on a persistent database.
+|SQLite-3.54 memory->
+(cursor 5:22)
+ 3:16-43 bold italic color 6
+ 5:1-12 bold color 2
+ 5:13-18 bold italic color 6
+=== type ".mode box\r"
+|SQLite
+|Enter ".help" for usage hints.
+|Connected to a transient in-memory database.
+|Use ".open FILENAME" to reopen on a persistent database.
+|SQLite-3.54 memory-> .mode box
+|SQLite-3.54 memory->
+(cursor 6:22)
+ 3:16-43 bold italic color 6
+ 5:1-12 bold color 2
+ 5:13-18 bold italic color 6
+ 6:1-12 bold color 2
+ 6:13-18 bold italic color 6
+=== type "CREATE TABLE t (n, name);\r"
+|SQLite
+|Enter ".help" for usage hints.
+|Connected to a transient in-memory database.
+|Use ".open FILENAME" to reopen on a persistent database.
+|SQLite-3.54 memory-> .mode box
+|SQLite-3.54 memory-> CREATE TABLE t (n, name);
+|SQLite-3.54 memory->
+(cursor 7:22)
+ 3:16-43 bold italic color 6
+ 5:1-12 bold color 2
+ 5:13-18 bold italic color 6
+ 6:1-12 bold color 2
+ 6:13-18 bold italic color 6
+ 7:1-12 bold color 2
+ 7:13-18 bold italic color 6
+=== type "INSERT INTO t VALUES (1, 'a'), (2, 'b');\r"
+|SQLite
+|Enter ".help" for usage hints.
+|Connected to a transient in-memory database.
+|Use ".open FILENAME" to reopen on a persistent database.
+|SQLite-3.54 memory-> .mode box
+|SQLite-3.54 memory-> CREATE TABLE t (n, name);
+|SQLite-3.54 memory-> INSERT INTO t VALUES (1, 'a'), (2, 'b');
+|SQLite-3.54 memory->
+(cursor 8:22)
+ 3:16-43 bold italic color 6
+ 5:1-12 bold color 2
+ 5:13-18 bold italic color 6
+ 6:1-12 bold color 2
+ 6:13-18 bold italic color 6
+ 7:1-12 bold color 2
+ 7:13-18 bold italic color 6
+ 8:1-12 bold color 2
+ 8:13-18 bold italic color 6
+=== type "SELECT *\r"
+|SQLite
+|Enter ".help" for usage hints.
+|Connected to a transient in-memory database.
+|Use ".open FILENAME" to reopen on a persistent database.
+|SQLite-3.54 memory-> .mode box
+|SQLite-3.54 memory-> CREATE TABLE t (n, name);
+|SQLite-3.54 memory-> INSERT INTO t VALUES (1, 'a'), (2, 'b');
+|SQLite-3.54 memory-> SELECT *
+|                 ;->
+(cursor 9:22)
+ 3:16-43 bold italic color 6
+ 5:1-12 bold color 2
+ 5:13-18 bold italic color 6
+ 6:1-12 bold color 2
+ 6:13-18 bold italic color 6
+ 7:1-12 bold color 2
+ 7:13-18 bold italic color 6
+ 8:1-12 bold color 2
+ 8:13-18 bold italic color 6
+ 9:18-18 bold color 6
+=== type "FROM t;\r"
+|SQLite
+|Enter ".help" for usage hints.
+|Connected to a transient in-memory database.
+|Use ".open FILENAME" to reopen on a persistent database.
+|SQLite-3.54 memory-> .mode box
+|SQLite-3.54 memory-> CREATE TABLE t (n, name);
+|SQLite-3.54 memory-> INSERT INTO t VALUES (1, 'a'), (2, 'b');
+|SQLite-3.54 memory-> SELECT *
+|                 ;-> FROM t;
+|╭───┬──────╮
+|│ n │ name │
+|╞═══╪══════╡
+|│ 1 │ a    │
+|│ 2 │ b    │
+|╰───┴──────╯
+|SQLite-3.54 memory->
+(cursor 16:22)
+ 3:16-43 bold italic color 6
+ 5:1-12 bold color 2
+ 5:13-18 bold italic color 6
+ 6:1-12 bold color 2
+ 6:13-18 bold italic color 6
+ 7:1-12 bold color 2
+ 7:13-18 bold italic color 6
+ 8:1-12 bold color 2
+ 8:13-18 bold italic color 6
+ 9:18-18 bold color 6
+ 16:1-12 bold color 2
+ 16:13-18 bold italic color 6
+=== type ".quit\r"
+|SQLite
+|Enter ".help" for usage hints.
+|Connected to a transient in-memory database.
+|Use ".open FILENAME" to reopen on a persistent database.
+|SQLite-3.54 memory-> .mode box
+|SQLite-3.54 memory-> CREATE TABLE t (n, name);
+|SQLite-3.54 memory-> INSERT INTO t VALUES (1, 'a'), (2, 'b');
+|SQLite-3.54 memory-> SELECT *
+|                 ;-> FROM t;
+|╭───┬──────╮
+|│ n │ name │
+|╞═══╪══════╡
+|│ 1 │ a    │
+|│ 2 │ b    │
+|╰───┴──────╯
+|SQLite-3.54 memory-> .quit
+(cursor 17:1)
+ 3:16-43 bold italic color 6
+ 5:1-12 bold color 2
+ 5:13-18 bold italic color 6
+ 6:1-12 bold color 2
+ 6:13-18 bold italic color 6
+ 7:1-12 bold color 2
+ 7:13-18 bold italic color 6
+ 8:1-12 bold color 2
+ 8:13-18 bold italic color 6
+ 9:18-18 bold color 6
+ 16:1-12 bold color 2
+ 16:13-18 bold italic color 6
+(ended with 0)

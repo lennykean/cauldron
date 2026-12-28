@@ -1,0 +1,182 @@
+.access {
+  container-type: inline-size;
+  margin: 0 -16px;
+  --columns: minmax(110px, 170px) minmax(0, 1fr) minmax(0, 150px) repeat(3, 66px);
+}
+
+.heads,
+.row {
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: start;
+  padding: 0 16px;
+}
+
+.heads {
+  position: sticky;
+  /* The page leaves this much above everything. */
+  top: -14px;
+  z-index: 1;
+  padding-block: 4px;
+  background: var(--ground);
+  color: var(--faint);
+  font-size: var(--small);
+  text-align: center;
+}
+
+.heads > .used {
+  grid-column: 3;
+  text-align: left;
+}
+
+.access section {
+  padding: 7px 0 9px;
+  border-top: 1px solid var(--line);
+}
+
+.access h2 {
+  padding: 0 16px 2px;
+}
+
+.row {
+  min-height: 28px;
+  padding-block: 4px;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row > * {
+  min-width: 0;
+}
+
+.what,
+.row > code {
+  padding-right: 12px;
+  overflow: hidden;
+  color: var(--strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row > code {
+  line-height: 20px;
+}
+
+/* It says what the line does not cover, so all of it has to be there. */
+.covers {
+  padding-right: 16px;
+  color: var(--soft);
+}
+
+.row > .used {
+  padding-right: 12px;
+  overflow: hidden;
+  color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  max-width: 720px;
+  padding: 0 16px 3px;
+  color: var(--soft);
+}
+
+.running {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: top;
+  margin-right: 14px;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.state {
+  display: grid;
+  place-items: center;
+}
+
+/* A little more than the circle, so that nobody has to aim. */
+.state label {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.state input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+  cursor: inherit;
+}
+
+.state label:hover input {
+  border-color: var(--text);
+}
+
+.state input:checked {
+  border: 4.5px solid var(--strong);
+}
+
+.state input:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Somebody has to answer first. */
+.state [data-asked] input {
+  border: 2px solid var(--wait);
+}
+
+@container (min-width: 1000px) {
+  .heads,
+  .row {
+    grid-template-columns: minmax(130px, 220px) minmax(0, 1fr) minmax(0, 230px) repeat(3, 74px);
+  }
+}
+
+@container (max-width: 700px) {
+  .heads,
+  .row {
+    grid-template-columns: minmax(100px, 150px) minmax(0, 1fr) repeat(3, 62px);
+  }
+
+  .heads > span:nth-child(2) {
+    grid-column: 3;
+  }
+
+  .heads > .used,
+  .row > .used {
+    display: none;
+  }
+
+  /* What was refused has no states. */
+  .row > code + .covers {
+    grid-column: 2 / -1;
+  }
+}
+
+/* What a line covers goes below it. */
+@container (max-width: 560px) {
+  .heads,
+  .row {
+    grid-template-columns: minmax(0, 1fr) repeat(3, 66px);
+  }
+
+  .heads > span:nth-child(2) {
+    grid-column: 2;
+  }
+
+  .row > .covers {
+    grid-column: 1 / -1;
+    order: 1;
+    padding-right: 0;
+  }
+}

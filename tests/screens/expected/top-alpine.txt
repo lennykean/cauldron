@@ -1,0 +1,22 @@
+=== start
+|/ #
+(cursor 1:5)
+=== type "top -d 100\r"
+|Mem: NK used, NK free, NK shrd, NK buff, NK cached
+|CPU: N% usr N% sys N% nic N% idle N% io N% irq N% sirq
+|Load average: N/ N
+|  PID  PPID USER     STAT   RSS %RSS CPU %CPU COMMAND
+|PID 1 root     STAT top -d 100
+|PID 0 root     STAT sh
+(cursor 6:1)
+ 4:1-53 inverse
+=== type "q"
+|Mem: NK used, NK free, NK shrd, NK buff, NK cached
+|CPU: N% usr N% sys N% nic N% idle N% io N% irq N% sirq
+|Load average: N/ N
+|  PID  PPID USER     STAT   RSS %RSS CPU %CPU COMMAND
+|PID 1 root     STAT top -d 100
+|PID 0 root     STAT sh
+|/ #
+(cursor 7:5)
+ 4:1-53 inverse

@@ -1,0 +1,155 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 30 ms (43f236)
+PHP 8.6.1 (cli) (built: Dec 17 2026 14:45:59) (ZTS)
+Copyright © The PHP Group and Contributors
+Built by https://github.com/docker-library/php
+Zend Engine v4.6.1, Copyright © Zend by Perforce
+    with Zend OPcache v8.6.1, Copyright ©, by Zend by Perforce
+
+=== print: 200 ms (a576a1)
+hello
+
+=== modules: 80 ms (a231dc)
+[PHP Modules]
+Core
+ctype
+curl
+date
+dom
+fileinfo
+filter
+hash
+iconv
+json
+lexbor
+libxml
+mysqlnd
+openssl
+pcre
+PDO
+pdo_sqlite
+Phar
+posix
+random
+readline
+Reflection
+session
+SimpleXML
+sodium
+SPL
+sqlite3
+standard
+tokenizer
+uri
+xml
+xmlreader
+xmlwriter
+Zend OPcache
+zlib
+
+[Zend Modules]
+Zend OPcache
+
+
+=== error: exit 255, 110 ms (f9f41c)
+
+Fatal error: Uncaught RuntimeException: nobody catches this in Command line code:1
+Stack trace:
+#0 {main}
+  thrown in Command line code on line 1
+
+=== syntax-check: 30 ms (76b5d2)
+
+Parse error: syntax error, unexpected token ";" in x.php on line 1
+Errors parsing x.php
+255
+
+=== basics: exit 3, 30 ms (3eca2b)
+HELLO A Few Words cba 3 03.14|ab   |ff
+[
+    {
+        "name": "Ann",
+        "age": 30
+    },
+    {
+        "name": "Bob",
+        "age": null
+    },
+    "H",
+    "ä\/",
+    1
+]
+array(1) {
+  ["a"]=>
+  array(3) {
+    [0]=>
+    int(1)
+    [1]=>
+    float(2.5)
+    [2]=>
+    NULL
+  }
+}
+NULL
+1,4,9,16,25 25
+1 3 large a2 b44
+DivisionByZeroError: Division by zero
+finally
+0=0 1=10 2=20 end 9223372036854775807 0.3 1 -3 3
+982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1 999008199 eJxLTExMBAADzgGF 8
+1970-01-01 2025-03-01T12:00:00+00:00
+3 14 three
+file false file_get_contents(): Failed to open stream: No such file or directory
+from a shell
+last 3
+THROUGH A PROCESS 0
+over TCP
+42
+--- stderr
+to standard error
+
+=== server: 240 ms (ff97f3)
+HTTP/1.1 200 OK\r
+X-Test: yes\r
+GET /path {"a":"1"} [] 1
+POST /post [] {"b":"2","c":["3"]} 1
+static
+GET / [] [] 1
+GET / [] [] 2
+143
+--- stderr
+Terminated
+
+=== fork: 40 ms (6a02f6)
+no pcntl
+Linux
+
+=== jit: 1220 ms (465a5d)
+196418
+41538
+1000 124999750000
+1.070795644
+900000 9dff3479548c346bbeeeab2c23af22fd
+
+=== interactive: 270 ms (63bb7e)
+Interactive shell
+
+php > echo 6 * 7, "\n";
+42
+php > $x = 3; echo $x, "\n";
+3
+php > 
+\ No newline at the end
+
+=== start: 2260 ms (237c3c)
+
+=== compute: 1460 ms (9738d8)
+196418
+41538
+1000 124999750000
+1.070795644
+900000 9dff3479548c346bbeeeab2c23af22fd
+

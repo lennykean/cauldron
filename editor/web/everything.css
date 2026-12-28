@@ -1,0 +1,30 @@
+/* There is no VS Code here, so it has none of its colors. These are the same. */
+:root { color-scheme: light dark; }
+body { margin: 0; background: light-dark(#ffffff, #1f1f1f); color: light-dark(#1f1f1f, #cccccc); font: 14px/1.5 system-ui, sans-serif; }
+main { max-width: 38em; margin: 12vh auto; padding: 0 1em; }
+h1 { font-size: 22px; }
+h2 { margin: 2em 0 0; font-size: 15px; }
+p { margin: 0.5em 0 1em; }
+progress { width: 100%; }
+a { color: light-dark(#005fb8, #4daafc); }
+#state { white-space: pre-line; }
+#state:empty { display: none; }
+#state[data-bad] { color: light-dark(#a1260d, #f48771); }
+#retry { margin-inline-end: 4px; }
+#question { display: inline-flex; gap: 8px; }
+#question[hidden] { display: none; }
+#question + p { margin-top: 2em; }
+
+button {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: light-dark(#005fb8, #0078d4);
+  color: #ffffff;
+  font: inherit;
+
+  &:hover { background: light-dark(#0258a8, #026ec1); }
+  &:focus-visible { outline: 1px solid #0078d4; outline-offset: 2px; }
+  &#replace { background: light-dark(#a1260d, #b3261e); }
+  &.other { background: light-dark(#e5e5e5, #313131); color: inherit; }
+}

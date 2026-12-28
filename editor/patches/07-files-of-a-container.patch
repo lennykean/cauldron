@@ -1,0 +1,192 @@
+Let `file:` lead to the files of a container.
+
+VS Code's web version uses it for folders of the PC that somebody opened with the browser. Here, a built-in
+extension registers it instead, so that what programs in the container print and send fits without a
+translation. The window can get the user's home, and a name of its own for what it remembers.
+
+diff --git a/src/vs/base/common/path.ts b/src/vs/base/common/path.ts
+index c61fa58..6926003 100644
+--- a/src/vs/base/common/path.ts
++++ b/src/vs/base/common/path.ts
+@@ -79,7 +79,8 @@ function validateString(value: string, name: string) {
+ 	}
+ }
+ 
+-const platformIsWin32 = (process.platform === 'win32');
++// These are paths of containers, on whatever PC the browser runs.
++const platformIsWin32 = false;
+ 
+ function isPathSeparator(code: number | undefined) {
+ 	return code === CHAR_FORWARD_SLASH || code === CHAR_BACKWARD_SLASH;
+diff --git a/src/vs/base/common/labels.ts b/src/vs/base/common/labels.ts
+index df52f32..baca88f 100644
+--- a/src/vs/base/common/labels.ts
++++ b/src/vs/base/common/labels.ts
+@@ -5,7 +5,8 @@
+ 
+ import { hasDriveLetter, toSlashes } from './extpath.js';
+ import { posix, sep, win32 } from './path.js';
+-import { isMacintosh, isWindows, OperatingSystem, OS } from './platform.js';
++import { isWindows, OperatingSystem, OS } from './containerPlatform.js';
++import { isMacintosh, isWindows as isWindowsPC } from './platform.js';
+ import { extUri, extUriIgnorePathCase } from './resources.js';
+ import { rtrim, startsWithIgnoreCase } from './strings.js';
+ import { URI } from './uri.js';
+@@ -443,7 +444,7 @@ export function mnemonicButtonLabel(label: string, forceDisableMnemonics?: boole
+ 	}
+ 
+ 	let withMnemonic: string;
+-	if (isWindows) {
++	if (isWindowsPC) {
+ 		withMnemonic = label.replace(/&&|&/g, m => m === '&' ? '&&' : '&');
+ 	} else {
+ 		withMnemonic = label.replace(/&&/g, '_');
+diff --git a/src/vs/platform/dnd/browser/dnd.ts b/src/vs/platform/dnd/browser/dnd.ts
+index 7f85395..c841dea 100644
+--- a/src/vs/platform/dnd/browser/dnd.ts
++++ b/src/vs/platform/dnd/browser/dnd.ts
+@@ -183,7 +183,7 @@ interface IFileTransferData {
+ async function extractFilesDropData(accessor: ServicesAccessor, event: DragEvent): Promise<IFileTransferData[]> {
+ 
+ 	// Try to extract via `FileSystemHandle`
+-	if (WebFileSystemAccess.supported(mainWindow)) {
++	if (WebFileSystemAccess.supported(mainWindow) && accessor.get(IFileService).getProvider(Schemas.file) instanceof HTMLFileSystemProvider) {
+ 		const items = event.dataTransfer?.items;
+ 		if (items) {
+ 			return extractFileTransferData(accessor, items);
+diff --git a/src/vs/workbench/browser/web.main.ts b/src/vs/workbench/browser/web.main.ts
+index 6ddf8a1..a085217 100644
+--- a/src/vs/workbench/browser/web.main.ts
++++ b/src/vs/workbench/browser/web.main.ts
+@@ -62,11 +62,9 @@ import { WorkspaceTrustEnablementService, WorkspaceTrustManagementService } from
+ import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '../../platform/workspace/common/workspaceTrust.js';
+ import { CanonicalUriService } from '../services/workspaces/common/canonicalUriService.js';
+ import { ICanonicalUriService } from '../../platform/workspace/common/canonicalUri.js';
+-import { HTMLFileSystemProvider } from '../../platform/files/browser/htmlFileSystemProvider.js';
+ import { IOpenerService } from '../../platform/opener/common/opener.js';
+ import { mixin, safeStringify } from '../../base/common/objects.js';
+ import { IndexedDB } from '../../base/browser/indexedDB.js';
+-import { WebFileSystemAccess } from '../../platform/files/browser/webFileSystemAccess.js';
+ import { IProgressService } from '../../platform/progress/common/progress.js';
+ import { DelayedLogChannel } from '../services/output/common/delayedLogChannel.js';
+ import { dirname, joinPath } from '../../base/common/resources.js';
+@@ -561,10 +559,7 @@ export class BrowserMain extends Disposable {
+ 		}
+ 		fileService.registerProvider(Schemas.vscodeUserData, userDataProvider);
+ 
+-		// Local file access (if supported by browser)
+-		if (WebFileSystemAccess.supported(mainWindow)) {
+-			fileService.registerProvider(Schemas.file, new HTMLFileSystemProvider(indexedDB, handlesStore, logService));
+-		}
++		// `file:` is for the files of a container. A built-in extension registers it.
+ 
+ 		// In-memory
+ 		fileService.registerProvider(Schemas.tmp, new InMemoryFileSystemProvider());
+@@ -642,7 +637,7 @@ export class BrowserMain extends Disposable {
+ 			}
+ 		}
+ 
+-		const configurationCache = new ConfigurationCache([Schemas.file, Schemas.vscodeUserData, Schemas.tmp] /* Cache all non native resources */, environmentService, fileService);
++		const configurationCache = new ConfigurationCache([Schemas.vscodeUserData, Schemas.tmp] /* Cache all non native resources. The files of a container are none */, environmentService, fileService);
+ 		const workspaceService = new WorkspaceService({ remoteAuthority: this.configuration.remoteAuthority, configurationCache }, environmentService, userDataProfileService, userDataProfilesService, fileService, remoteAgentService, uriIdentityService, logService, policyService);
+ 
+ 		try {
+@@ -682,7 +677,9 @@ export class BrowserMain extends Disposable {
+ 
+ 		// Single-folder workspace
+ 		if (workspace && isFolderToOpen(workspace)) {
+-			return getSingleFolderWorkspaceIdentifier(workspace.folderUri);
++			// Two containers can have the same folder. Each one keeps its own tabs and breakpoints.
++			const { id } = workspace as { id?: string };
++			return { ...getSingleFolderWorkspaceIdentifier(workspace.folderUri), ...(id && { id }) };
+ 		}
+ 
+ 		// Empty window workspace
+diff --git a/src/vs/workbench/contrib/debug/browser/linkDetector.ts b/src/vs/workbench/contrib/debug/browser/linkDetector.ts
+index 022f9ca..04b9eb7 100644
+--- a/src/vs/workbench/contrib/debug/browser/linkDetector.ts
++++ b/src/vs/workbench/contrib/debug/browser/linkDetector.ts
+@@ -10,6 +10,7 @@ import { KeyCode } from '../../../../base/common/keyCodes.js';
+ import { DisposableStore } from '../../../../base/common/lifecycle.js';
+ import { Schemas } from '../../../../base/common/network.js';
+ import * as osPath from '../../../../base/common/path.js';
++import { isWindows } from '../../../../base/common/containerPlatform.js';
+ import * as platform from '../../../../base/common/platform.js';
+ import { URI } from '../../../../base/common/uri.js';
+ import { localize } from '../../../../nls.js';
+@@ -35,7 +36,7 @@ const WIN_PATH = new RegExp(`(${WIN_ABSOLUTE_PATH.source}|${WIN_RELATIVE_PATH.so
+ const POSIX_PATH = /((?:\~|\.+)?(?:\/[\w\s\.@\-\(\)\[\]{}!#$%^&'`~+=]+)+)/;
+ // Support both ":line 123" and ":123:45" formats for line/column numbers
+ const LINE_COLUMN = /(?::(?:line\s+)?([\d]+))?(?::([\d]+))?/;
+-const PATH_LINK_REGEX = new RegExp(`${platform.isWindows ? WIN_PATH.source : POSIX_PATH.source}${LINE_COLUMN.source}`, 'g');
++const PATH_LINK_REGEX = new RegExp(`${isWindows ? WIN_PATH.source : POSIX_PATH.source}${LINE_COLUMN.source}`, 'g');
+ const LINE_COLUMN_REGEX = /:(?:line\s+)?([\d]+)(?::([\d]+))?$/;
+ 
+ const MAX_LENGTH = 2000;
+@@ -54,7 +55,7 @@ const MAX_LENGTH = 2000;
+ export function fileLinkToUri(uri: URI, pathSeparator: string): URI {
+ 	const fsPath = uri.fsPath;
+ 	return URI.file(osPath.normalize(
+-		((pathSeparator === osPath.posix.sep) && platform.isWindows) ? fsPath.replace(/\\/g, osPath.posix.sep) : fsPath
++		((pathSeparator === osPath.posix.sep) && isWindows) ? fsPath.replace(/\\/g, osPath.posix.sep) : fsPath
+ 	));
+ }
+ 
+diff --git a/src/vs/workbench/services/dialogs/browser/fileDialogService.ts b/src/vs/workbench/services/dialogs/browser/fileDialogService.ts
+index 1d7cc22..7635b86 100644
+--- a/src/vs/workbench/services/dialogs/browser/fileDialogService.ts
++++ b/src/vs/workbench/services/dialogs/browser/fileDialogService.ts
+@@ -294,7 +294,8 @@ export class FileDialogService extends AbstractFileDialogService implements IFil
+ 	}
+ 
+ 	private shouldUseSimplified(scheme: string): boolean {
+-		return ![Schemas.file, Schemas.vscodeUserData, Schemas.tmp].includes(scheme);
++		// The browser's own dialogs show the files of the PC, and `file:` is for those of a container.
++		return ![Schemas.vscodeUserData, Schemas.tmp].includes(scheme);
+ 	}
+ }
+ 
+diff --git a/src/vs/workbench/services/path/browser/pathService.ts b/src/vs/workbench/services/path/browser/pathService.ts
+index ac35093..131030c 100644
+--- a/src/vs/workbench/services/path/browser/pathService.ts
++++ b/src/vs/workbench/services/path/browser/pathService.ts
+@@ -6,7 +6,7 @@
+ import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+ import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
+ import { IPathService, AbstractPathService } from '../common/pathService.js';
+-import { URI } from '../../../../base/common/uri.js';
++import { URI, UriComponents } from '../../../../base/common/uri.js';
+ import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
+ import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
+ import { dirname } from '../../../../base/common/resources.js';
+@@ -34,6 +34,11 @@ function guessLocalUserHome(environmentService: IWorkbenchEnvironmentService, co
+ 	// we have to come up with a synthetic location derived from the
+ 	// environment.
+ 
++	const { userHome } = (environmentService as { options?: { userHome?: UriComponents } }).options ?? {};
++	if (userHome) {
++		return URI.revive(userHome);
++	}
++
+ 	const workspace = contextService.getWorkspace();
+ 
+ 	const firstFolder = workspace.folders.at(0);
+diff --git a/src/vs/workbench/services/search/browser/searchService.ts b/src/vs/workbench/services/search/browser/searchService.ts
+index 6d047cb..11e495a 100644
+--- a/src/vs/workbench/services/search/browser/searchService.ts
++++ b/src/vs/workbench/services/search/browser/searchService.ts
+@@ -37,13 +37,10 @@ export class RemoteSearchService extends SearchService {
+ 		@ILogService logService: ILogService,
+ 		@IExtensionService extensionService: IExtensionService,
+ 		@IFileService fileService: IFileService,
+-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+ 		@IUriIdentityService uriIdentityService: IUriIdentityService,
+ 	) {
+ 		super(modelService, editorService, telemetryService, logService, extensionService, fileService, uriIdentityService);
+-		const searchProvider = this.instantiationService.createInstance(LocalFileSearchWorkerClient);
+-		this.registerSearchResultProvider(Schemas.file, SearchProviderType.file, searchProvider);
+-		this.registerSearchResultProvider(Schemas.file, SearchProviderType.text, searchProvider);
++		// The extension with the files also searches in them.
+ 	}
+ }
+ 

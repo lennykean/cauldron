@@ -1,0 +1,21 @@
+The files of a window are in a container, and the top of the explorer says in which one.
+
+diff --git a/src/vs/workbench/contrib/files/browser/views/explorerView.ts b/src/vs/workbench/contrib/files/browser/views/explorerView.ts
+--- a/src/vs/workbench/contrib/files/browser/views/explorerView.ts
++++ b/src/vs/workbench/contrib/files/browser/views/explorerView.ts
+@@ -4,6 +4,7 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
+ import * as nls from '../../../../../nls.js';
++import { whereFolderIs } from '../../../../../code/browser/chromeExtension/about-folder.js';
+ import { URI } from '../../../../../base/common/uri.js';
+ import { Sequencer } from '../../../../../base/common/async.js';
+ import * as perf from '../../../../../base/common/performance.js';
+@@ -328,6 +329,7 @@
+ 		const setHeader = () => {
+ 			titleElement.textContent = this.name;
+ 			this.updateTitle(this.name);
++			this.updateTitleDescription(this.contextService.getWorkbenchState() === WorkbenchState.FOLDER ? whereFolderIs() : undefined);
+ 			this.ariaHeaderLabel = nls.localize('explorerSection', "Explorer Section: {0}", this.name);
+ 			titleElement.setAttribute('aria-label', this.ariaHeaderLabel);
+ 		};

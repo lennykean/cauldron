@@ -1,0 +1,206 @@
+# docker run, create and start, and how containers end.
+
+$ docker run --rm alpine echo hi
+  hi
+$ docker run --rm alpine sh -c 'echo out; echo err >&2; exit 3' 2> err; echo "[$?]"; cat err
+  out
+[3]
+  err
+$ docker run --rm alpine no-such-program
+  docker: Error response from daemon: exec: "no-such-program": executable file not found in $PATH
+  
+  Run 'docker run --help' for more information
+[127]
+$ docker run --rm alpine /etc 2>&1 | sed 's/is a directory: //'
+  docker: Error response from daemon: exec: "/etc": permission denied
+  
+  Run 'docker run --help' for more information
+$ docker run --rm no-such-image-here:1 true 2>&1 | head -1
+  Unable to find image 'no-such-image-here:1' locally
+$ echo "through a pipe" | docker run --rm -i alpine cat
+  through a pipe
+$ printf 'one\ntwo\n' | docker run --rm -i alpine sh -c 'while read line; do echo "$line!"; done'
+  one!
+  two!
+$ docker run --rm -e COLOR=red -e EMPTY= -w /srv/app --hostname box alpine sh -c 'echo $COLOR-$EMPTY-; pwd; hostname'
+  red--
+  /srv/app
+  box
+$ docker run --rm -u 1000:2000 alpine id
+  uid=1000 gid=2000 groups=2000
+$ docker run --rm -u nobody alpine id
+  uid=65534(nobody) gid=65534(nobody) groups=65534(nobody)
+$ docker run --rm -w /tmp alpine ls -ld /tmp
+  drwxrwxrwt  2 root  root  4096 <date> /tmp
+$ docker run --rm --entrypoint echo alpine from the entry point
+  from the entry point
+$ docker run --rm --tmpfs /cache:size=1m alpine sh -c 'mount | grep /cache | cut -d" " -f1-3'
+  tmpfs on /cache
+$ docker run --rm --add-host db:10.0.0.5 alpine sh -c 'grep db /etc/hosts'
+  10.0.0.5	db
+$ docker run --rm --dns-search example.org --dns-option ndots:3 --dns-option timeout:1 alpine grep -E '^(search|options)' /etc/resolv.conf
+  search example.org
+  options ndots:3 timeout:1
+$ docker run --rm --read-only --tmpfs /cache alpine sh -c 'touch /cache/x /dev/shm/x && echo fine; touch /x; touch /etc/hosts'
+  fine
+  touch: /x: Read-only file system
+  touch: /etc/hosts: Read-only file system
+[1]
+$ docker run --rm --ulimit nofile=100:200 --ulimit core=-1 alpine sh -c 'ulimit -n; ulimit -Hn; ulimit -c'
+  100
+  200
+  unlimited
+$ docker run --rm --ulimit nofile=200:100 alpine true
+  invalid argument "nofile=200:100" for "--ulimit" flag: ulimit soft limit must be less than or equal to hard limit: 200 > 100
+  
+  Usage:  docker run [OPTIONS] IMAGE [COMMAND] [ARG...]
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --pids-limit 3 alpine sh -c 'cat /sys/fs/cgroup/pids.max; sleep 1 & sleep 1 & sleep 1; echo not here'
+  3
+  sh: line 0: can't fork: Resource temporarily unavailable
+[2]
+$ docker run --rm --cpuset-cpus 0,2 alpine sh -c 'nproc; cat /sys/fs/cgroup/cpuset.cpus; grep Cpus_allowed_list /proc/self/status'
+  2
+  0,2
+  Cpus_allowed_list:	0,2
+$ docker run --rm --cpuset-cpus 0-x alpine true
+  docker: Error response from daemon: Invalid value 0-x for cpuset cpus: invalid format: 0-x
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --read-only -w /new/folder alpine pwd
+  /new/folder
+$ docker run --rm --cap-add NET_ADMIN --cap-drop chown --security-opt no-new-privileges alpine sh -c 'grep -E "^Cap|^NoNew" /proc/self/status; touch /x; chown 5 /x'
+  CapInh:	0000000000000000
+  CapPrm:	00000000a80435fa
+  CapEff:	00000000a80435fa
+  CapBnd:	00000000a80435fa
+  CapAmb:	0000000000000000
+  NoNewPrivs:	1
+  chown: /x: Operation not permitted
+[1]
+$ docker run --rm --cap-drop ALL --cap-add setuid --user 1000 alpine grep ^Cap /proc/self/status
+  CapInh:	0000000000000000
+  CapPrm:	0000000000000000
+  CapEff:	0000000000000000
+  CapBnd:	0000000000000080
+  CapAmb:	0000000000000000
+$ docker run --rm --cap-add nothing alpine true
+  docker: Error response from daemon: invalid CapAdd: unknown capability: "CAP_NOTHING"
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --sysctl net.core.somaxconn=1024 alpine cat /proc/sys/net/core/somaxconn /proc/sys/net/ipv4/ip_unprivileged_port_start
+  1024
+  0
+$ docker run --rm --group-add 10 --group-add video alpine id
+  uid=0(root) gid=0(root) groups=0(root),0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),10(wheel),11(floppy),20(dialout),26(tape),27(video),27(video)
+$ docker run --rm --group-add nobody-here alpine id
+  docker: Error response from daemon: Unable to find group nobody-here: no matching entries in group file
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --shm-size 1m alpine df /dev/shm
+  Filesystem  1K-blocks  Used Available Use% Mounted on
+  shm  1024  0  1024  0% /dev/shm
+$ docker run --rm alpine sh -c 'ls / | wc -l; (sleep 0.1; echo late) & wait; echo waited'
+  17
+  late
+  waited
+$ docker run --rm alpine sh -c 'ls -la /.dockerenv; cat /proc/self/cmdline | tr "\0" " "; echo; ls -l /etc/mtab | sed "s/.*mtab/mtab/"'
+  -rwxr-xr-x  1 root  root  0 <date> /.dockerenv
+  cat /proc/self/cmdline
+  mtab -> /proc/mounts
+
+# A program without a handler for the signal only ends if something passes it on.
+$ docker run -d --name $n-init --init alpine sleep 1000 > /dev/null; docker stop $n-init; docker inspect --format '{{.State.ExitCode}}' $n-init
+  init
+  143
+$ docker run -d --name $n-first alpine sleep 1000 > /dev/null; docker stop -t 1 $n-first; docker inspect --format '{{.State.ExitCode}}' $n-first
+  first
+  137
+
+# With a name, and in the background.
+$ docker run -d --name $n-web alpine sleep 1000 > id; wc -c < id | tr -d ' '
+  65
+$ docker run --name $n-web alpine true
+  docker: Error response from daemon: Conflict. The container name "/web" is already in use by container "<id>". You have to remove (or rename) that container to be able to reuse that name.
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker ps --filter name=$n --format '{{.Names}} {{.Image}} {{.Command}} {{.State}}'
+  web alpine "sleep 1000" running
+$ docker stop -t 0 $n-web
+  web
+$ docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' $n-web
+  exited 137
+$ docker start $n-web
+  web
+$ docker rm $n-web
+  Error response from daemon: cannot remove container "web": container is running: stop the container before removing or force remove
+[1]
+$ docker rm -f $n-web
+  web
+$ docker rm $n-web
+  Error response from daemon: No such container: web
+[1]
+
+# One that cannot start. The container stays, and says why.
+$ docker run --name $n-missing alpine no-such-program
+  docker: Error response from daemon: exec: "no-such-program": executable file not found in $PATH
+  
+  Run 'docker run --help' for more information
+[127]
+$ docker inspect --format '{{.State.Status}} {{.State.ExitCode}} {{.State.Error}}' $n-missing
+  created 127 exec: "no-such-program": executable file not found in $PATH
+$ docker start $n-missing
+  Error response from daemon: exec: "no-such-program": executable file not found in $PATH
+  failed to start containers: missing
+[1]
+$ docker wait $n-missing
+  127
+$ docker rm $n-missing
+  missing
+
+# Files that are there, but are no programs.
+$ docker run --name $n-files alpine sh -c 'echo "echo hi" > /bin/script; echo "#!/no/shell" > /lost; chmod +x /bin/script /lost'
+$ docker commit $n-files $n-image > /dev/null; docker rm $n-files
+  files
+$ docker run --rm $n-image script
+  exec /bin/script: exec format error
+[255]
+$ docker run --rm $n-image /lost 2> /dev/null
+[255]
+$ docker run --rm $n-image sh -c 'script; /lost' 2> /dev/null
+  hi
+[127]
+$ docker rmi $n-image > /dev/null
+
+$ docker run --name $n-locked --read-only alpine sh -c 'touch /x; tail -1 /etc/hosts | wc -w'
+  touch: /x: Read-only file system
+  2
+$ docker start -a $n-locked
+  touch: /x: Read-only file system
+  2
+$ docker rm $n-locked
+  locked
+
+# In two steps. The files of the container stay.
+$ docker create --name $n-kept alpine sh -c 'echo again >> /root/file; cat /root/file; exit 4' > /dev/null
+$ docker start -a $n-kept
+  again
+[4]
+$ docker start -a $n-kept
+  again
+  again
+[4]
+$ docker logs $n-kept
+  again
+  again
+  again
+$ docker wait $n-kept
+  4
+$ docker rm $n-kept
+  kept

@@ -1,0 +1,211 @@
+[typing]
+typed "hello\n"
+  read "hello\n"
+  shown "hello\r\n"
+typed "hello\r"
+  read "hello\n"
+  shown "hello\r\n"
+typed "\n"
+  read "\n"
+  shown "\r\n"
+[lines]
+OUT
+0 to read
+IN|OUT, 21 to read
+"unfi"
+"nished line\n"
+"next\n"
+EAGAIN
+[waiting_for_a_line]
+typing the rest
+"now\n"
+exit 0
+[erase]
+typed "abc\x7f\x7fd\n"
+  read "ad\n"
+  shown "abc\b \b\b \bd\r\n"
+typed "\x7f\n"
+  read "\n"
+  shown "\r\n"
+typed "a\x01\x7fb\n"
+  read "ab\n"
+  shown "a^A\b \b\b \bb\r\n"
+typed "abc\b\x7f\n"
+  read "ab\x7f\n"
+  shown "abc\b \b^?\r\n"
+[erase_words_and_lines]
+typed "one two\x17three\n"
+  read "one three\n"
+  shown "one two\b \b\b \b\b \bthree\r\n"
+typed "one two  \x17three\n"
+  read "one three\n"
+  shown "one two  \b \b\b \b\b \b\b \b\b \bthree\r\n"
+typed "wrong\x15right\n"
+  read "right\n"
+  shown "wrong\b \b\b \b\b \b\b \b\b \bright\r\n"
+typed "ab\x12c\n"
+  read "abc\n"
+  shown "ab^R\r\nabc\r\n"
+[erase_utf8]
+typed "x\xc3\xa4\x7fy\n"
+  read "xy\n"
+  shown "x\xc3\xa4\b \by\r\n"
+typed "x\xe2\x82\xac\x7fy\n"
+  read "xy\n"
+  shown "x\xe2\x82\xac\b \by\r\n"
+typed "x\xc3\xa4\x7fy\n"
+  read "x\xc3y\n"
+  shown "x\xc3\xa4\b \by\r\n"
+[literal_next]
+typed "a\x16\x03b\n"
+  read "a\x03b\n"
+  shown "a^\b^Cb\r\n"
+typed "a\x16\x7f\x16\x04b\n"
+  read "a\x7f\x04b\n"
+  shown "a^\b^?^\b^Db\r\n"
+typed "one two\x17\x16b\n"
+  read "one two\x17\x16b\n"
+  shown "one two^W^Vb\r\n"
+[end_of_file]
+typed "\x04"
+  read ""
+  shown ""
+typed "more\n"
+  read "more\n"
+  shown "more\r\n"
+typed "ab\x04"
+  read "ab"
+  shown "ab"
+typed "ab\x04\x04"
+  read "ab"
+  read ""
+  shown "ab"
+typed "a\nb\n\x04c\n"
+  read "a\n"
+  read "b\n"
+  read ""
+  read "c\n"
+  shown "a\r\nb\r\nc\r\n"
+[other_ends_of_lines]
+typed "one;two\n"
+  read "one;"
+  read "two\n"
+  shown "one;two\r\n"
+[echo]
+typed "\x01\x1b[A\t.\n"
+  read "\x01\x1b[A\t.\n"
+  shown "^A^[[A\t.\r\n"
+ECHO off, as for a password:
+typed "secret\n"
+  read "secret\n"
+  shown ""
+with ECHONL:
+typed "secret\n"
+  read "secret\n"
+  shown "\r\n"
+without ECHOCTL:
+typed "\x01\x1b[A\n"
+  read "\x01\x1b[A\n"
+  shown "\x01\x1b[A\r\n"
+without ECHOE and ECHOK:
+typed "ab\x7fc\n"
+  read "ac\n"
+  shown "ab\x7fc\r\n"
+[output]
+"one\r\ntwo\r\r\n\tthree\r\n"
+without ONLCR:
+"one\ntwo\r\n"
+ONLCR without OPOST:
+"one\ntwo\r\n"
+with tabs as spaces:
+"        one     two\r\n"
+[input_flags]
+without ICRNL:
+typed "a\rb\n"
+  read "a\rb\n"
+  shown "a^Mb\r\n"
+with IGNCR:
+typed "a\rb\n"
+  read "ab\n"
+  shown "ab\r\n"
+with ICRNL again:
+typed "a\rb\n"
+  read "a\n"
+  read "b\n"
+  shown "a\r\nb\r\n"
+[raw]
+typed "ab"
+  read "ab"
+  shown ""
+typed "\r\n\x03\x04\x1a\x7f\x15\x16\x11\x13\xc3\xa4"
+  read "\r\n\x03\x04\x1a\x7f\x15\x16\x11\x13\xc3\xa4"
+  shown ""
+256 bytes, right: 1
+256 bytes, right: 1
+[no_minimum]
+OUT
+""
+IN|OUT
+"abc"
+""
+[only_time]
+"", waited long enough
+IN|OUT
+"abc"
+[minimum]
+after 3 bytes: OUT
+2 fit: "ab"
+two more
+"cdefg"
+exit 0
+[minimum_and_time]
+"abc", waited long enough
+IN|OUT
+"abcdef"
+[typed_too_early]
+OUT
+IN|OUT
+"ls"
+IN|OUT
+IN|OUT
+"cat"
+" file\n"
+[flush]
+IN|OUT
+tcflush(pty.slave, TCIFLUSH) = 0
+OUT
+typed "new\n"
+  read "new\n"
+  shown "old\r\nnew\r\n"
+IN|OUT
+tcsetattr(pty.slave, TCSAFLUSH, &settings) = 0
+OUT
+typed "new\n"
+  read "new\n"
+  shown "old\r\noldnew\r\n"
+tcflush(pty.slave, TCIOFLUSH) = 0
+tcflush(pty.slave, 99) = EINVAL
+[stopped_output]
+after ^S: nothing
+write(pty.slave, "hello", 5) = EAGAIN
+after ^Q: OUT
+write(pty.slave, "hello", 5) = 5
+"hello"
+tcflow(pty.slave, TCOOFF) = 0
+write(pty.slave, "hello", 5) = EAGAIN
+tcflow(pty.slave, TCOON) = 0
+write(pty.slave, "hello", 5) = 5
+"hello"
+typed "\x13\x11\n"
+  read "\x13\x11\n"
+  shown "^S^Q\r\n"
+[stopped_writer]
+after ^S: nothing
+nothing arrives: ""
+exit 0
+"finally\r\n"
+[long_line]
+4096 bytes, the last one is "\n"
+typed "next\n"
+  read "next\n"
+  shown ""

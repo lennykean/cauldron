@@ -1,0 +1,7 @@
+[room_between_heaps]
+0 of 6 are refused
+0 pages are wrong
+in the child: 0, afterwards: 0
+again: 0 1
+at the end: 0
+done

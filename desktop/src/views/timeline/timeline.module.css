@@ -1,0 +1,98 @@
+.view {
+  position: relative;
+  display: grid;
+  height: 100%;
+}
+
+.wide {
+  /* With more, the times would be too far from the words. */
+  grid-template-columns: clamp(380px, 44%, 600px) minmax(0, 1fr);
+}
+
+/* Next to the terminal. */
+.low {
+  grid-template-columns: clamp(230px, 41%, 600px) minmax(0, 1fr);
+}
+
+.narrow {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.past {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The thread. */
+.past > :last-child {
+  flex: 1;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 10px;
+}
+
+.header h1 {
+  flex: 1;
+}
+
+.narrow .header {
+  padding: 8px 12px 6px;
+}
+
+/* The title of the side bar or the panel says it already. */
+.said,
+.narrow .header h1,
+.low .header h1 {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.low .header {
+  padding: 4px;
+}
+
+.narrow .header button:first-of-type {
+  flex: 1;
+  justify-content: center;
+}
+
+.trouble {
+  margin-bottom: 14px;
+}
+
+.past > .trouble {
+  margin: 0 12px 10px;
+}
+
+.trouble > p {
+  color: var(--bad-text);
+}
+
+.pane {
+  min-width: 0;
+  overflow: auto;
+  container: pane / inline-size;
+}
+
+.wide .pane,
+.low .pane {
+  border-left: 1px solid var(--line);
+  padding: 14px 24px 24px;
+}
+
+.low .pane {
+  padding: 10px 20px 14px;
+}
+
+.narrow .pane {
+  max-height: min(58vh, 460px);
+  border-top: 1px solid var(--edge);
+  padding: 10px 12px 14px;
+}

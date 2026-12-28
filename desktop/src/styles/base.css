@@ -1,0 +1,133 @@
+@import './tokens.css';
+
+/*
+ * Commissioner, licensed under the SIL Open Font License. This file has one weight, with the axes
+ * FLAR and VOLM at 100, and only Latin letters.
+ */
+@font-face {
+  font-family: Flared;
+  src: url('./commissioner-flared.woff2') format('woff2');
+  font-weight: 500;
+  font-display: block;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* The ground stays clear, because a view in the side bar stands on another color. */
+body {
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font: 400 var(--normal) / 20px var(--font);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+pre {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  color: var(--strong);
+  font: 500 var(--title) / 28px var(--display);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  color: var(--strong);
+  font-size: var(--normal);
+  font-weight: 600;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: inherit;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--vscode-textLink-activeForeground, var(--link));
+  text-decoration: underline;
+}
+
+code,
+pre {
+  font-family: var(--mono);
+  font-size: var(--small);
+  color: inherit;
+  background: none;
+  padding: 0;
+}
+
+svg {
+  display: block;
+  flex: none;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
+}
+
+::placeholder {
+  color: var(--vscode-input-placeholderForeground, var(--faint));
+  opacity: 1;
+}
+
+[popover] {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

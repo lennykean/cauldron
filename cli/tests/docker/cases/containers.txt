@@ -1,0 +1,136 @@
+@file env.txt A=1\n
+docker ps
+docker create --name c1 -l a=b -p 8080:80 -p 9000-9002:9000-9002 -v vol:/vol alpine sh -c 'echo out; echo err >&2; sleep 1000'
+docker ps
+docker ps -a
+docker ps -aq
+docker ps -aq --no-trunc
+docker ps -a --no-trunc
+docker ps -l
+docker ps -n 1
+docker ps -a -s
+docker ps -a --format json
+docker ps -a --format '{{json .}}'
+docker ps -a --format '{{.ID}} {{.Names}} {{.Image}} {{.Command}} {{.State}} {{.Ports}} {{.Mounts}} {{.LocalVolumes}} {{.Networks}} {{.Labels}} {{.Label "a"}} {{.Size}} {{.Platform}}'
+docker ps -a --format 'table {{.Names}}\t{{.Status}}\t{{.RunningFor}}'
+docker ps -a --format 'table {{.Names}}' --no-trunc
+docker ps -a --format '{{.Names}}\n{{.ID}}'
+docker ps -a --format '{{range split .Names ","}}{{.}}{{end}} {{truncate .Image 3}} {{pad .Image 1 2}}|{{join (split .Image "p") "-"}} {{upper .State}} {{title .State}}'
+docker ps -a --filter name=c1 --filter status=created -q
+docker ps -a --filter label=a=b --filter ancestor=alpine --format '{{.Names}}'
+docker ps -a --filter volume=vol --filter network=bridge --format '{{.Names}}'
+docker ps -a --filter exited=0
+docker ps -a --filter name=nope
+docker ps --filter status=created --format '{{.Names}}'
+docker start c1
+docker start c1
+docker start nope c1
+docker ps
+docker ps --format '{{.Ports}}'
+docker container ls --no-trunc --format '{{.Command}}'
+docker port c1
+docker port c1 80
+docker port c1 80/tcp
+docker port c1 81
+docker port nope
+docker logs c1
+docker logs c1 2>/dev/null
+docker logs -t --tail 1 c1
+docker logs --tail 0 c1
+docker logs -n 5 --details c1
+docker logs --since 1h c1
+docker logs --until 1h c1
+docker logs --since 2020-01-01 --until 2021-01-01T10:00:00Z c1
+docker logs --since 2020-01-01T10:00:00.5 c1
+docker logs nope
+docker top c1
+docker top c1 -o pid,comm
+docker top nope
+docker inspect c1
+docker inspect -s c1 --format '{{.SizeRw}} {{.SizeRootFs}}'
+docker inspect c1 c1 nope --format '{{.Name}}'
+docker inspect c1 --format '{{.State.Status}} {{.State.Running}} {{.State.ExitCode}} {{.Config.Image}} {{.HostConfig.RestartPolicy.Name}} {{.Config.Cmd}} {{.Config.Env}}'
+docker inspect c1 --format '{{json .Config}}'
+docker inspect c1 --format '{{.Config}}'
+docker inspect c1 --format '{{.HostConfig}}'
+docker inspect c1 --format '{{.Mounts}} {{.State}}'
+docker inspect c1 --format '{{range $p, $conf := .NetworkSettings.Ports}}{{$p}} -> {{(index $conf 0).HostPort}} {{end}}'
+docker inspect c1 --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'
+docker inspect c1 --format '{{(index (index .NetworkSettings.Ports "80/tcp") 0).HostPort}}'
+docker inspect c1 --format '{{.Nope}}'
+docker inspect c1 --format '{{.State.Nope}}'
+docker inspect c1 --format '{{.config.Image}}'
+docker inspect c1 --format '{{if eq .State.Status "running"}}yes{{else}}no{{end}} {{len .Mounts}} {{.LogPath}}'
+docker inspect c1 --format '{{.HostConfig.Memory}} {{.HostConfig.PidsLimit}} {{.HostConfig.OomKillDisable}} {{.HostConfig.Binds}}'
+docker inspect c1 --format '{{with .State}}{{.Pid}}{{end}} {{and true .Name}} {{or false 0 "x"}} {{not true}} {{print 1 2 "a" "b" 3}} {{println .Name}}'
+docker container inspect c1 --format '{{.Created}} {{.Image}}'
+docker container inspect --size c1 --format '{{.Name}}'
+docker container inspect nope
+docker rename c1 c2
+docker rename c2 c2
+docker rename nope x
+docker rename c2 'a b'
+docker pause c2
+docker ps --format '{{.Status}} {{.State}}'
+docker pause c2
+docker unpause c2
+docker unpause c2 nope
+docker update --memory 64m --memory-swap 128m --cpus 0.5 --restart on-failure:2 c2
+docker update --restart foo c2
+docker update nope
+docker update --pids-limit 50 --cpu-shares 100 nope c2
+docker update c2
+docker exec c2 echo hello
+docker exec c2 sh -c 'echo err >&2; exit 5'
+docker exec c2 nope
+docker exec -d c2 touch /new
+docker exec -e A=2 -e B --env-file env.txt -w /tmp -u nobody c2 sh -c 'echo $A $B; pwd; id -u'
+docker exec --privileged c2 true
+docker exec nope true
+@input hello\n
+docker exec -i c2 cat
+docker exec -t c2 tty
+docker exec -it c2 tty
+docker diff c2
+docker commit c2 image1
+docker commit -a me -m 'a message' -c 'CMD ["ls"]' -c 'ENV X=y' c2 image2:tag
+docker commit --no-pause c2
+docker commit -p=false c2 image3
+docker commit nope x
+docker commit c2 'UPPER'
+docker image inspect image2:tag --format '{{.Author}} {{.Comment}} {{.Config.Cmd}} {{.Config.Env}}'
+docker stats --no-stream --format '{{.Name}} {{.ID}}' c2
+docker stats --no-stream nope
+docker kill -s USR1 c2
+docker kill nope
+docker stop -t 0 c2
+docker stop c2
+docker stop nope c2
+docker stop --time 1 c2
+docker exec c2 true
+docker pause c2
+docker top c2
+docker port c2
+docker ps -a --format '{{.Status}}|{{.Ports}}'
+docker wait c2
+docker wait c2 nope
+docker restart -t 0 c2
+docker restart nope
+docker rm c2
+docker rm -f c2
+docker rm c2
+docker rm -f nope
+docker rm nope
+docker run -d --name c3 alpine sleep 1000
+docker rm c3
+docker kill c3
+docker rm -v c3
+docker create --name c4 alpine
+docker create --name c5 --link c4:x alpine
+docker rm --link c5/x
+docker container prune -f --filter label=nope
+@input y\n
+docker container prune
+docker container prune -f
+docker container prune --filter until=1h --filter foo=bar -f
+docker volume rm vol

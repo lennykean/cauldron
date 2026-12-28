@@ -1,0 +1,77 @@
+/*
+ * Everything neutral comes from the theme of VS Code, so that the views belong to it. What is ours
+ * are the colors for what happens. Heat is CPU time and nothing else, teal is an answer on its way
+ * back, and madder red is a failure. The three stay apart for color-blind people too, and there is
+ * one set for dark themes and one for light ones. On light ground, hotter is darker.
+ */
+
+:root {
+  --font: var(--vscode-font-family, system-ui, sans-serif);
+  --mono: var(--vscode-editor-font-family, ui-monospace, Menlo, monospace);
+  /* Only for the few big titles. Its flared endings are the one thing that VS Code does not have. */
+  --display: Flared, var(--vscode-font-family, sans-serif);
+
+  --tiny: 11px;
+  --small: 12px;
+  --normal: 13px;
+  --large: 15px;
+  --title: 22px;
+
+  --round: 4px;
+  --quick: 90ms;
+  --calm: 220ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+body {
+  --pole: #fff;
+
+  --ground: var(--vscode-editor-background);
+  --text: var(--vscode-foreground);
+  --strong: color-mix(in oklab, var(--vscode-foreground) 50%, var(--pole));
+  --soft: var(--vscode-descriptionForeground);
+  --faint: color-mix(in oklab, var(--vscode-foreground) 62%, var(--vscode-editor-background));
+
+  /* High contrast themes have a color for all borders. */
+  --line: var(--vscode-contrastBorder, color-mix(in srgb, var(--vscode-foreground) 12%, transparent));
+  --edge: var(--vscode-contrastBorder, color-mix(in srgb, var(--vscode-foreground) 30%, transparent));
+  --raised: color-mix(in srgb, var(--vscode-foreground) 4%, transparent);
+  --hover: var(--vscode-list-hoverBackground, color-mix(in srgb, var(--vscode-foreground) 10%, transparent));
+  --chosen: var(--vscode-list-inactiveSelectionBackground, color-mix(in srgb, var(--vscode-foreground) 18%, transparent));
+  --press: color-mix(in srgb, var(--vscode-foreground) 16%, transparent);
+  --focus: var(--vscode-focusBorder);
+  --link: var(--vscode-textLink-foreground);
+  --popup: var(--vscode-menu-background, var(--vscode-editorWidget-background));
+  --shadow: 0 6px 22px var(--vscode-widget-shadow, rgb(0 0 0 / 0.3));
+
+  --heat-0: oklch(0.56 0.008 60);
+  --heat-1: oklch(0.6 0.115 46);
+  --heat-2: oklch(0.7 0.165 56);
+  --heat-3: oklch(0.82 0.155 76);
+  --heat-4: oklch(0.95 0.085 98);
+  --reply: oklch(0.7 0.105 185);
+  /* A container that runs, as in the editor's list. */
+  --good: var(--vscode-testing-iconPassed, #73c991);
+  --bad: oklch(0.63 0.21 16);
+  --bad-text: oklch(0.73 0.16 16);
+  /* Something waits for an answer. */
+  --wait: #e0b97f;
+}
+
+/* Also vscode-high-contrast-light. */
+body[data-vscode-theme-kind$='light'] {
+  --pole: #000;
+
+  --heat-0: oklch(0.68 0.008 60);
+  /* It ends in brown, because dark red looks like a failure. */
+  --heat-1: oklch(0.74 0.12 74);
+  --heat-2: oklch(0.7 0.155 62);
+  --heat-3: oklch(0.6 0.155 54);
+  --heat-4: oklch(0.48 0.125 52);
+  --reply: oklch(0.53 0.105 172);
+  /* Most light themes keep the green of the dark ones, which is too pale on white. */
+  --good: oklch(from var(--vscode-testing-iconPassed, #73c991) min(l, 0.6) max(c, 0.13) h);
+  --bad: oklch(0.53 0.21 20);
+  --bad-text: oklch(0.49 0.2 20);
+  --wait: #a8741a;
+}

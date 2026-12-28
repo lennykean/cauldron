@@ -1,0 +1,182 @@
+.table {
+  display: grid;
+  align-content: start;
+  /* Not the longest text decides, but what the columns need at least. */
+  min-width: min-content;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.head,
+.row,
+.group {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 28px;
+  background: var(--ground);
+  color: var(--faint);
+  font-size: var(--small);
+  box-shadow: inset 0 -1px var(--line);
+}
+
+.cell {
+  min-width: 0;
+  padding: 0 14px 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.right {
+  text-align: right;
+  justify-self: stretch;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  color: inherit;
+}
+
+.sort:hover {
+  color: var(--text);
+}
+
+.sort svg {
+  opacity: 0;
+}
+
+.sort:hover svg {
+  opacity: 0.5;
+}
+
+.sorted {
+  color: var(--soft);
+}
+
+.sorted svg {
+  opacity: 1 !important;
+}
+
+.right .sort {
+  flex-direction: row-reverse;
+}
+
+.row {
+  position: relative;
+  height: 28px;
+  color: var(--soft);
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.selected,
+.selected:hover {
+  background: var(--vscode-list-activeSelectionBackground, var(--chosen));
+  color: var(--vscode-list-activeSelectionForeground, var(--strong));
+}
+
+.pick {
+  display: grid;
+  place-content: center;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* The box to select a row takes the place of its mark. */
+.pick label {
+  display: none;
+}
+
+.pick > :first-child {
+  display: grid;
+}
+
+.row:hover .pick > :first-child,
+.picking .pick > :first-child,
+.pick:focus-within > :first-child {
+  display: none;
+}
+
+.row:hover .pick label,
+.picking .pick label,
+.pick:focus-within label {
+  display: grid;
+}
+
+.group {
+  height: 34px;
+  padding-top: 8px;
+  box-shadow: inset 0 -1px var(--line);
+}
+
+.group > div {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+}
+
+.actions {
+  position: sticky;
+  right: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-right: 8px;
+  background: inherit;
+}
+
+.actions > * {
+  opacity: 0;
+}
+
+/* Without a column of their own, they lie on top of the last one. */
+.tight .actions {
+  justify-self: end;
+  width: max-content;
+  height: 100%;
+  align-items: center;
+  padding-left: 6px;
+  pointer-events: none;
+}
+
+.tight .row:is(:hover, :focus-within) .actions,
+.tight .actions:has([data-stays]) {
+  background:
+    linear-gradient(var(--hover), var(--hover)),
+    var(--ground);
+  pointer-events: auto;
+}
+
+.row:hover .actions > *,
+.row:focus-within .actions > *,
+.actions > [data-stays] {
+  opacity: 1;
+}
+
+.bulk {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 12px;
+  grid-column: 1 / -1;
+  color: var(--text);
+}
+
+.bulk > span {
+  margin-right: 8px;
+}

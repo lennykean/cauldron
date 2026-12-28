@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- What a webview of VS Code looks like from the inside. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      /* VS Code puts these into every webview. The views have to cope with them. */
+      body {
+        background-color: transparent;
+        color: var(--vscode-editor-foreground);
+        font-family: var(--vscode-font-family);
+        font-weight: var(--vscode-font-weight);
+        font-size: var(--vscode-font-size);
+        margin: 0;
+        padding: 0 20px;
+      }
+      a, a code { color: var(--vscode-textLink-foreground); }
+      code { font-family: monospace; color: var(--vscode-textPreformat-foreground); background-color: var(--vscode-textPreformat-background); padding: 1px 3px; border-radius: 4px; }
+    </style>
+    <script>
+      window.acquireVsCodeApi = () => ({ postMessage: (message) => parent.postMessage(message, location.origin) });
+      window.parent.prepare?.(window);
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/webview.tsx"></script>
+  </body>
+</html>

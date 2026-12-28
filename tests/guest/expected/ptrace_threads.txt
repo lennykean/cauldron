@@ -1,0 +1,136 @@
+[new_thread]
+stopped by SIGTRAP with event clone: clone
+it is another thread: 1
+the new one: stopped by SIGSTOP: SIGSTOP, SI_USER from somebody
+the new one has ended: 1
+exit 42
+[new_thread_of_a_seized_one]
+stopped by SIGTRAP with event clone: clone
+the new one: stopped by SIGTRAP with event stop: stop
+the new one has ended: 1
+exit 42
+[breakpoint_in_every_thread]
+stopped by SIGTRAP with event clone
+the new one: stopped by SIGTRAP: a breakpoint
+at the place: 1, with 1
+stopped by SIGTRAP: a step
+the new one has ended: 1
+stopped by SIGTRAP with event clone
+the new one: stopped by SIGTRAP: a breakpoint
+at the place: 1, with 2
+stopped by SIGTRAP: a step
+the new one has ended: 1
+stopped by SIGTRAP with event clone
+the new one: stopped by SIGTRAP: a breakpoint
+at the place: 1, with 3
+stopped by SIGTRAP: a step
+the new one has ended: 1
+stopped by SIGTRAP with event clone
+the new one: stopped by SIGTRAP: a breakpoint
+at the place: 1, with 4
+stopped by SIGTRAP: a step
+the new one has ended: 1
+exit 20
+[threads_that_are_there]
+4 threads
+ptrace(PTRACE_ATTACH, all[i], NULL, NULL) = 0
+stopped by SIGSTOP: SIGSTOP, SI_KERNEL
+3 run
+ptrace(PTRACE_ATTACH, all[i], NULL, NULL) = 0
+stopped by SIGSTOP: SIGSTOP, SI_KERNEL
+2 run
+ptrace(PTRACE_ATTACH, all[i], NULL, NULL) = 0
+stopped by SIGSTOP: SIGSTOP, SI_KERNEL
+1 run
+ptrace(PTRACE_ATTACH, all[i], NULL, NULL) = 0
+stopped by SIGSTOP: SIGSTOP, SI_KERNEL
+0 run
+1 run
+stopped by SIGSTOP: SIGSTOP, SI_TKILL from here
+0 run
+killed by SIGTERM
+[stop_all_of_them]
+3 run
+stopped by SIGTRAP with event stop
+stopped by SIGTRAP with event stop
+stopped by SIGTRAP with event stop
+stopped by SIGTRAP with event stop
+0 run
+stopped by SIGTRAP: a step
+0 run
+stopped by SIGSTOP
+stopped by SIGSTOP with event stop
+stopped by SIGSTOP with event stop
+stopped by SIGSTOP with event stop
+stopped by SIGSTOP with event stop
+killed by SIGKILL
+killed by SIGKILL
+killed by SIGKILL
+killed by SIGKILL
+[end_of_a_thread]
+waitpid(child, NULL, WNOHANG | __WALL) = 0
+stopped by SIGTERM
+killed by SIGTERM
+killed by SIGTERM
+exit 6
+waitpid(child, NULL, WNOHANG | __WALL) = 0
+stopped by SIGTERM
+killed by SIGTERM
+[end_with_threads]
+stopped by SIGUSR1
+exit 9
+exit 9
+[detach_with_threads]
+ptrace(PTRACE_DETACH, new, NULL, NULL) = 0
+ptrace(PTRACE_DETACH, child, NULL, NULL) = 0
+exit 8
+[fork_as_an_event]
+stopped by SIGTRAP with event fork: fork
+the new one: stopped by SIGSTOP: SIGSTOP, SI_USER from somebody
+it has the same registers, but for the result: 0
+only there: 1
+the new one: stopped by SIGTRAP: a breakpoint
+the new one: exit 8
+stopped by SIGCHLD
+its child: exit 8
+exit 0
+[children_of_their_own]
+stopped by SIGCHLD
+its child: exit 8
+exit 0
+[vfork_as_an_event]
+stopped by SIGTRAP with event vfork: vfork
+the new one: stopped by SIGSTOP: SIGSTOP, SI_USER from somebody
+waitpid(child, NULL, WNOHANG | __WALL) = 0
+the new one: stopped by SIGTRAP with event exec: exec
+stopped by SIGTRAP with event vfork done: vfork done
+about the same child: 1
+hello from the child
+the new one: exit 3
+stopped by SIGCHLD
+its child: exit 3
+exit 0
+[vfork_without_events]
+hello from the child
+stopped by SIGCHLD
+its child: exit 3
+exit 0
+[spawn]
+hello from a spawned one
+the other one: exit 3
+the first one: exit 5
+vfork: 1, exec: 1, vfork done: 1
+[exec_in_a_thread]
+stopped by SIGTRAP with event clone: clone
+stopped by SIGTRAP with event exec: exec
+it had the number of the new one: 1
+hello from another thread
+exit 3
+ptrace(PTRACE_CONT, new, NULL, NULL) = ESRCH
+[process_1]
+1
+ptrace(PTRACE_ATTACH, service, NULL, NULL) = 0
+stopped by SIGSTOP: SIGSTOP, SI_KERNEL
+stopped by SIGTERM: SIGTERM, SI_USER from here
+ptrace(PTRACE_DETACH, service, NULL, NULL) = 0
+the debugger: exit 0

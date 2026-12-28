@@ -1,0 +1,86 @@
+# Builds whose files the engine gets as an archive. Docker's client does it like this without BuildKit.
+# buildx.txt has command lines for BuildKit, and tests/build what it prints during a build.
+@env DOCKER_BUILDKIT=0
+@file ok/Dockerfile FROM alpine AS first
+@| ARG WHO=nobody
+@| WORKDIR /app
+@| COPY . .
+@| RUN echo hello $WHO; ls -A /app
+@| FROM alpine
+@| LABEL a=b
+@| COPY --from=first /app /app
+@| CMD ["cat", "/app/src/a.txt"]
+@file ok/src/a.txt a
+@file ok/src/deep/b.txt b
+@file ok/node_modules/x/x.js x
+@file ok/x.log log
+@file ok/.dockerignore node_modules
+@| *.log
+@file fail/Dockerfile FROM alpine
+@| RUN echo before; echo problem >&2; exit 17
+@file wrong/Dockerfile FROM alpine
+@| RUNN echo x
+@file little/Dockerfile FROM alpine
+@| COPY . /all
+@| RUN ls -A /all /all/sub
+@file little/.dockerignore *
+@| !sub/two
+@file little/one 1
+@file little/sub/two 2
+@file little/sub/three 3
+@file other/docker/Dockerfile.dev FROM alpine
+@| COPY f /f
+@file other/f f
+@file nothing/readme there is no Dockerfile
+
+docker pull -q alpine
+docker build ok
+docker build ok
+docker build -t one -t two:x ok
+docker build -q ok
+docker build -qt three ok
+docker images --format '{{.Repository}}:{{.Tag}}' | sort
+docker run --rm one
+docker build --build-arg WHO=me ok
+docker build --build-arg NOPE=me ok
+WHO=variable docker build --build-arg WHO --build-arg NOPE ok
+docker build --target first ok
+docker build --target nope ok
+docker build --label x=y --label z -t labels ok
+docker inspect labels --format '{{json .Config.Labels}}'
+docker build --no-cache little
+docker build --network none --add-host a:1.2.3.4 --shm-size 100m little
+docker build --platform linux/arm64 little
+docker build --platform nope/x little
+docker build --pull=false --rm --force-rm little
+docker build --iidfile id.txt little > /dev/null; sed 's/:.*//' id.txt
+docker image build little
+docker builder build little
+
+# Where the Dockerfile and the files are. If they are apart, Docker counts a little less than it sends.
+docker build -f other/docker/Dockerfile.dev other
+cd other; docker build -f docker/Dockerfile.dev .
+cd other/docker; docker build -f Dockerfile.dev ..
+@differs
+docker build -f little/Dockerfile other
+printf 'FROM alpine\nRUN echo from stdin\n' | docker build -
+@differs
+printf 'FROM alpine\nCOPY f /f2\n' | docker build -f - other
+@differs
+printf 'FROM alpine\nCOPY sub /s\n' | docker build -f - little
+tar -c -C other . | docker build -f docker/Dockerfile.dev -
+tar -cz -C little . | docker build -t from-archive -
+
+# What goes wrong.
+docker build fail
+docker build -q fail
+docker build --rm=false fail
+docker build wrong
+docker build nothing
+docker build nope
+docker build ok/Dockerfile
+docker build -f nope other
+docker build -f - -
+printf '' | docker build -
+docker history --format '{{.CreatedBy}}' one
+docker rmi one two:x three labels from-archive | grep -v sha256 | sort

@@ -1,0 +1,110 @@
+Copy and move with the provider itself between all schemes that one object has registered.
+
+`container:`, `volume:` and the `file:` of a project are one file system of ours. VS Code sees one provider for each scheme,
+and copies between them by itself: only contents, so permissions and links get lost, and it moves a folder file by file.
+Nobody else can become a part of such a family, because it has to be the same object.
+
+diff --git a/src/vs/platform/files/common/fileService.ts b/src/vs/platform/files/common/fileService.ts
+index 6b4402e..3b68d98 100644
+--- a/src/vs/platform/files/common/fileService.ts
++++ b/src/vs/platform/files/common/fileService.ts
+@@ -830,6 +830,8 @@ export class FileService extends Disposable implements IFileService {
+ 			throw new Error(localize('atomicMoveUnsupported', "The file system provider does not support atomic rename."));
+ 		}
+ 
++		const isOneProvider = sourceProvider === targetProvider || (sourceProvider.family !== undefined && sourceProvider.family === targetProvider.family);
++
+ 		// validation
+ 		const { exists, isSameResourceWithDifferentPathCase, targetStat } = await this.doValidateMoveCopy(sourceProvider, source, targetProvider, target, mode, overwrite, atomic);
+ 
+@@ -861,7 +863,7 @@ export class FileService extends Disposable implements IFileService {
+ 		if (mode === 'copy') {
+ 
+ 			// same provider with fast copy: leverage copy() functionality
+-			if (sourceProvider === targetProvider && hasFileFolderCopyCapability(sourceProvider)) {
++			if (isOneProvider && hasFileFolderCopyCapability(sourceProvider)) {
+ 				await sourceProvider.copy(source, target, { overwrite });
+ 			}
+ 
+@@ -894,7 +896,7 @@ export class FileService extends Disposable implements IFileService {
+ 		else {
+ 
+ 			// same provider: leverage rename() functionality
+-			if (sourceProvider === targetProvider) {
++			if (isOneProvider) {
+ 				if (atomicProvider) {
+ 					await atomicProvider.renameFileAtomic(source, target, { overwrite });
+ 				} else {
+diff --git a/src/vs/platform/files/common/files.ts b/src/vs/platform/files/common/files.ts
+index 5f0f03d..7bc7e06 100644
+--- a/src/vs/platform/files/common/files.ts
++++ b/src/vs/platform/files/common/files.ts
+@@ -695,6 +695,9 @@ export interface IFileSystemProvider {
+ 	readonly capabilities: FileSystemProviderCapabilities;
+ 	readonly onDidChangeCapabilities: Event<void>;
+ 
++	/** The same number for all schemes of one provider. It can move and copy between them. */
++	readonly family?: number;
++
+ 	readonly onDidChangeFile: Event<readonly IFileChange[]>;
+ 	readonly onDidWatchError?: Event<string>;
+ 	watch(resource: URI, opts: IWatchOptions): IDisposable;
+diff --git a/src/vs/workbench/api/browser/mainThreadFileSystem.ts b/src/vs/workbench/api/browser/mainThreadFileSystem.ts
+index ebdbeb4..6a254f1 100644
+--- a/src/vs/workbench/api/browser/mainThreadFileSystem.ts
++++ b/src/vs/workbench/api/browser/mainThreadFileSystem.ts
+@@ -39,8 +39,8 @@ export class MainThreadFileSystem implements MainThreadFileSystemShape {
+ 		this._fileProvider.dispose();
+ 	}
+ 
+-	async $registerFileSystemProvider(handle: number, scheme: string, capabilities: FileSystemProviderCapabilities, readonlyMessage?: IMarkdownString): Promise<void> {
+-		this._fileProvider.set(handle, new RemoteFileSystemProvider(this._fileService, scheme, capabilities, readonlyMessage, handle, this._proxy));
++	async $registerFileSystemProvider(handle: number, scheme: string, capabilities: FileSystemProviderCapabilities, readonlyMessage?: IMarkdownString, family?: number): Promise<void> {
++		this._fileProvider.set(handle, new RemoteFileSystemProvider(this._fileService, scheme, capabilities, readonlyMessage, handle, this._proxy, family));
+ 	}
+ 
+ 	$unregisterProvider(handle: number): void {
+@@ -197,7 +197,8 @@ class RemoteFileSystemProvider implements IFileSystemProviderWithFileReadWriteCa
+ 		capabilities: FileSystemProviderCapabilities,
+ 		public readonly readOnlyMessage: IMarkdownString | undefined,
+ 		private readonly _handle: number,
+-		private readonly _proxy: ExtHostFileSystemShape
++		private readonly _proxy: ExtHostFileSystemShape,
++		readonly family?: number
+ 	) {
+ 		this.capabilities = capabilities;
+ 		this._registration = fileService.registerProvider(scheme, this);
+diff --git a/src/vs/workbench/api/common/extHost.protocol.ts b/src/vs/workbench/api/common/extHost.protocol.ts
+index e76696f..2e44edf 100644
+--- a/src/vs/workbench/api/common/extHost.protocol.ts
++++ b/src/vs/workbench/api/common/extHost.protocol.ts
+@@ -2076,7 +2076,7 @@ export interface IFileChangeDto {
+ }
+ 
+ export interface MainThreadFileSystemShape extends IDisposable {
+-	$registerFileSystemProvider(handle: number, scheme: string, capabilities: files.FileSystemProviderCapabilities, readonlyMessage?: IMarkdownString): Promise<void>;
++	$registerFileSystemProvider(handle: number, scheme: string, capabilities: files.FileSystemProviderCapabilities, readonlyMessage?: IMarkdownString, family?: number): Promise<void>;
+ 	$unregisterProvider(handle: number): void;
+ 	$onFileSystemChange(handle: number, resource: IFileChangeDto[]): void;
+ 
+diff --git a/src/vs/workbench/api/common/extHostFileSystem.ts b/src/vs/workbench/api/common/extHostFileSystem.ts
+index f4aa982..5428439 100644
+--- a/src/vs/workbench/api/common/extHostFileSystem.ts
++++ b/src/vs/workbench/api/common/extHostFileSystem.ts
+@@ -144,6 +144,7 @@ export class ExtHostFileSystem implements ExtHostFileSystemShape {
+ 		}
+ 
+ 		const handle = this._handlePool++;
++		const family = [...this._fsProvider].find(([, other]) => other === provider)?.[0] ?? handle;
+ 		this._linkProvider.add(scheme);
+ 		this._registeredSchemes.add(scheme);
+ 		this._fsProvider.set(handle, provider);
+@@ -177,7 +178,7 @@ export class ExtHostFileSystem implements ExtHostFileSystemShape {
+ 			};
+ 		}
+ 
+-		this._proxy.$registerFileSystemProvider(handle, scheme, capabilities, readOnlyMessage).catch(err => {
++		this._proxy.$registerFileSystemProvider(handle, scheme, capabilities, readOnlyMessage, family).catch(err => {
+ 			console.error(`FAILED to register filesystem provider of ${extension.identifier.value}-extension for the scheme ${scheme}`);
+ 			console.error(err);
+ 		});

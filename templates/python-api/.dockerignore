@@ -1,0 +1,7 @@
+.devcontainer
+.env
+.git
+.venv
+.vscode
+**/__pycache__
+*.md

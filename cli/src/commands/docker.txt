@@ -1,0 +1,839 @@
+# The commands that Docker has, too. The texts come from the help of Docker's client (Apache 2.0).
+#
+#   == NAME, OTHER NAME, ...     how the command can be called. Names without a space are commands
+#                                of their own in Docker, and all others are aliases of the first.
+#   group                        it only has commands below it
+#   usage ...                    what follows the name in the help, with \n and \t
+#   args 1..2                    how many arguments it takes
+#   flags before arguments       everything after the first argument belongs to a program
+#   also NAME                    another name, which the help does not mention
+#   one name                     the help calls it by the first name, whatever the user has typed
+#   include @NAME                also has the flags of that block
+#   short ...                    for the list of commands, if it is not the first line of the text
+#   -s --long TYPE:CHECK  ...    a flag. See flags.rs for the types, and checks.rs for the checks
+#   {hidden}, {same: FLAG}, {deprecated: ...}, {api: 1.48}, {windows}, {experimental}
+#                                what is special about it. All but `api` hide it from the help
+#   $format, $format-table       texts that many commands share
+#   $Docker, $docker             the name of the program, with and without a capital letter
+
+== @global
+
+  --config string  Location of client config files (default "$config")
+  -c --context string  Name of the context to use to connect to the daemon (overrides DOCKER_HOST env var and default context set with "docker context use")
+  -D --debug  Enable debug mode
+  -H --host string:once  Daemon socket to connect to
+  -l --log-level string  Set the logging level ("debug", "info", "warn", "error", "fatal") (default "info")
+  --tls  Use TLS; implied by --tlsverify
+  --tlscacert string  Trust certs signed only by this CA (default "$config/ca.pem")
+  --tlscert string  Path to TLS certificate file (default "$config/cert.pem")
+  --tlskey string  Path to TLS key file (default "$config/key.pem")
+  --tlsverify  Use TLS and verify the remote
+  -v --version  Print version information and quit
+
+== @container
+
+  --add-host list:extra-host  Add a custom host-to-IP mapping (host:ip)
+  --annotation map  Add an annotation to the container (passed through to the OCI runtime) (default map[])
+  -a --attach list:stream  Attach to STDIN, STDOUT or STDERR
+  --blkio-weight uint16  Block IO (relative weight), between 10 and 1000, or 0 to disable (default 0)
+  --blkio-weight-device list:weight  Block IO weight (relative device weight) (default [])
+  --cap-add list  Add Linux capabilities
+  --cap-drop list  Drop Linux capabilities
+  --cgroup-parent string  Optional parent cgroup for the container
+  --cgroupns string  Cgroup namespace to use (host|private)
+    | 'host':    Run the container in the Docker host's cgroup namespace
+    | 'private': Run the container in its own private cgroup namespace
+    | '':        Use the cgroup namespace as configured by the
+    |            default-cgroupns-mode option on the daemon (default)
+  --cidfile string  Write the container ID to the file
+  --cpu-count int  {windows} CPU count (Windows only)
+  --cpu-percent int  {windows} CPU percent (Windows only)
+  --cpu-period int  Limit CPU CFS (Completely Fair Scheduler) period
+  --cpu-quota int  Limit CPU CFS (Completely Fair Scheduler) quota
+  --cpu-rt-period int  Limit CPU real-time period in microseconds
+  --cpu-rt-runtime int  Limit CPU real-time runtime in microseconds
+  -c --cpu-shares int  CPU shares (relative weight)
+  --cpus decimal  Number of CPUs
+  --cpuset-cpus string  CPUs in which to allow execution (0-3, 0,1)
+  --cpuset-mems string  MEMs in which to allow execution (0-3, 0,1)
+  --device list  Add a host device to the container
+  --device-cgroup-rule list:device-rule  Add a rule to the cgroup allowed devices list
+  --device-read-bps list:rate  Limit read rate (bytes per second) from a device (default [])
+  --device-read-iops list:operations  Limit read rate (IO per second) from a device (default [])
+  --device-write-bps list:rate  Limit write rate (bytes per second) to a device (default [])
+  --device-write-iops list:operations  Limit write rate (IO per second) to a device (default [])
+  --disable-content-trust  {deprecated: support for docker content trust was removed} Skip image verification (deprecated) (default true)
+  --dns list:ip  Set custom DNS servers
+  --dns-opt list  {same: dns-option} Set DNS options
+  --dns-option list  Set DNS options
+  --dns-search list:domain  Set custom DNS search domains
+  --domainname string  Container NIS domain name
+  --entrypoint string  Overwrite the default ENTRYPOINT of the image
+  -e --env list:env  Set environment variables
+  --env-file list  Read in a file of environment variables
+  --expose list  Expose a port or a range of ports
+  --gpus gpu-request  GPU devices to add to the container ('all' to pass all GPUs)
+  --group-add list  Add additional groups to join
+  --health-cmd string  Command to run to check health
+  --health-interval duration  Time between running the check (ms|s|m|h) (default 0s)
+  --health-retries int  Consecutive failures needed to report unhealthy
+  --health-start-interval duration  Time between running the check during the start period (ms|s|m|h) (default 0s)
+  --health-start-period duration  Start period for the container to initialize before starting health-retries countdown (ms|s|m|h) (default 0s)
+  --health-timeout duration  Maximum time to allow one check to run (ms|s|m|h) (default 0s)
+  --help  Print usage
+  -h --hostname string  Container host name
+  --init  Run an init inside the container that forwards signals and reaps processes
+  -i --interactive  Keep STDIN open even if not attached
+  --io-maxbandwidth bytes  {windows} Maximum IO bandwidth limit for the system drive (Windows only)
+  --io-maxiops uint  {windows} Maximum IOps limit for the system drive (Windows only)
+  --ip ip  IPv4 address (e.g., 172.30.100.104)
+  --ip6 ip  IPv6 address (e.g., 2001:db8::33)
+  --ipc string  IPC mode to use
+  --isolation string  Container isolation technology
+  --kernel-memory bytes  {deprecated: and no longer supported by the kernel} Kernel memory limit (deprecated)
+  -l --label list:label  Set meta data on a container
+  --label-file list  Read in a line delimited file of labels
+  --link list:link  Add link to another container
+  --link-local-ip list  Container IPv4/IPv6 link-local addresses
+  --log-driver string  Logging driver for the container
+  --log-opt list  Log driver options
+  --mac-address string  Container MAC address (e.g., 92:d0:c6:0a:29:33)
+  -m --memory bytes  Memory limit
+  --memory-reservation bytes  Memory soft limit
+  --memory-swap bytes:swap  Swap limit equal to memory plus swap: '-1' to enable unlimited swap
+  --memory-swappiness int  Tune container memory swappiness (0 to 100) (default -1)
+  --mount mount  Attach a filesystem mount to the container
+  --name string  Assign a name to the container
+  --net network  {same: network} Connect a container to a network
+  --net-alias list  {same: network-alias} Add network-scoped alias for the container
+  --network network  Connect a container to a network
+  --network-alias list  Add network-scoped alias for the container
+  --no-healthcheck  Disable any container-specified HEALTHCHECK
+  --oom-kill-disable  Disable OOM Killer
+  --oom-score-adj int  Tune host's OOM preferences (-1000 to 1000)
+  --pid string  PID namespace to use
+  --pids-limit int  Tune container pids limit (set -1 for unlimited)
+  --platform string  Set platform if server is multi-platform capable
+  --privileged  Give extended privileges to this container
+  -p --publish list  Publish a container's port(s) to the host
+  -P --publish-all  Publish all exposed ports to random ports
+  -q --quiet  Suppress the pull output
+  --read-only  Mount the container's root filesystem as read only
+  --restart string  Restart policy to apply when a container exits (default "no")
+  --rm  Automatically remove the container and its associated anonymous volumes when it exits
+  --runtime string  Runtime to use for this container
+  --security-opt list  Security Options
+  --shm-size bytes  Size of /dev/shm
+  --stop-signal string  Signal to stop the container
+  --stop-timeout int  Timeout (in seconds) to stop a container
+  --storage-opt list  Storage driver options for the container
+  --sysctl map:sysctl  Sysctl options (default map[])
+  --tmpfs list  Mount a tmpfs directory
+  -t --tty  Allocate a pseudo-TTY
+  --ulimit ulimit  Ulimit options (default [])
+  --use-api-socket  Bind mount Docker API socket and required auth
+  -u --user string  Username or UID (format: <name|uid>[:<group|gid>])
+  --userns string  User namespace to use
+  --uts string  UTS namespace to use
+  -v --volume list  Bind mount a volume
+  --volume-driver string  Optional volume driver for the container
+  --volumes-from list  Mount volumes from the specified container(s)
+  -w --workdir string  Working directory inside the container
+
+== buildx
+group
+also builder
+usage [OPTIONS] COMMAND
+Manage builds
+
+  --builder string  Override the configured builder instance (default "default")
+  -D --debug  Enable debug logging
+
+== buildx build, build, builder build, image build, buildx b
+also builder b
+one name
+usage [OPTIONS] PATH | URL | -
+args 1
+short Build an image from a Dockerfile
+Start a build
+
+  --add-host strings  Add a custom host-to-IP mapping (format: "host:ip")
+  --allow stringArray  Allow extra privileged entitlement (e.g., "network.host", "security.insecure", "device")
+  --annotation stringArray  Add annotation to the image
+  --attest stringArray  Attestation parameters (format: "type=sbom,generator=image")
+  --build-arg stringArray  Set build-time variables
+  --build-context stringArray  Additional build contexts (e.g., name=path)
+  --builder string  Override the configured builder instance (default "default")
+  --cache-from stringArray  External cache sources (e.g., "user/app:cache", "type=local,src=path/to/dir")
+  --cache-to stringArray  Cache export destinations (e.g., "user/app:cache", "type=local,dest=path/to/dir")
+  --call string  Set method for evaluating build ("check", "outline", "targets") (default "build")
+  --cgroup-parent string  Set the parent cgroup for the "RUN" instructions during build
+  --check  Shorthand for "--call=check"
+  --compress  {hidden} Compress the build context using gzip
+  --cpu-period int  {hidden} Limit the CPU CFS (Completely Fair Scheduler) period
+  --cpu-quota int  {hidden} Limit the CPU CFS (Completely Fair Scheduler) quota
+  -c --cpu-shares int  {hidden} CPU shares (relative weight)
+  --cpuset-cpus string  {hidden} CPUs in which to allow execution ("0-3", "0,1")
+  --cpuset-mems string  {hidden} MEMs in which to allow execution ("0-3", "0,1")
+  -D --debug  Enable debug logging
+  -f --file string  Name of the Dockerfile (default: "PATH/Dockerfile")
+  --force-rm  {hidden} Always remove intermediate containers
+  --iidfile string  Write the image ID to a file
+  --isolation string  {hidden} Container isolation technology
+  --label stringArray  Set metadata for an image
+  --load  Shorthand for "--output=type=docker"
+  -m --memory string  {hidden} Memory limit
+  --memory-swap string  {hidden} Swap limit equal to memory plus swap: "-1" to enable unlimited swap
+  --metadata-file string  Write build result metadata to a file
+  --network string  Set the networking mode for the "RUN" instructions during build (default "default")
+  --no-cache  Do not use cache when building the image
+  --no-cache-filter stringArray  Do not cache specified stages
+  -o --output stringArray  Output destination (format: "type=local,dest=path")
+  --platform stringArray  Set target platform for build
+  --policy stringArray  Policy configuration (format: "filename=path[,filename=path][,reset=true|false][,disabled=true|false][,strict=true|false][,log-level=level]")
+  --progress string  Set type of progress output ("auto", "none",  "plain", "quiet", "rawjson", "tty"). Use plain to show container output (default "auto")
+  --provenance string  Shorthand for "--attest=type=provenance"
+  --pull  Always attempt to pull all referenced images
+  --push  Shorthand for "--output=type=registry,unpack=false"
+  -q --quiet  Suppress the build output and print image ID on success
+  --rm  {hidden} Remove intermediate containers after a successful build (default true)
+  --sbom string  Shorthand for "--attest=type=sbom"
+  --secret stringArray  Secret to expose to the build (format: "id=mysecret[,src=/local/secret]")
+  --security-opt strings  {hidden} Security options
+  --shm-size bytes  Shared memory size for build containers
+  --squash  {hidden} Squash newly built layers into a single new layer
+  --ssh stringArray  SSH agent socket or keys to expose to the build (format: "default|<id>[=<socket>|<key>[,<key>]]")
+  -t --tag stringArray  Image identifier (format: "[registry/]repository[:tag]")
+  --target string  Set the target build stage to build
+  --ulimit ulimit  Ulimit options (default [])
+
+== buildx du
+also builder du
+usage
+args 0
+Disk usage
+
+  --builder string  Override the configured builder instance (default "default")
+  -D --debug  Enable debug logging
+  --filter filter  Provide filter values
+  --format string  Format the output
+  --timeout duration  Override the default timeout for loading builder status (default 20s)
+  --verbose  Shorthand for "--format=pretty"
+
+== buildx prune
+also builder prune
+usage
+args 0
+Remove build cache
+
+  -a --all  Include internal/frontend images
+  --builder string  Override the configured builder instance (default "default")
+  -D --debug  Enable debug logging
+  --filter filter  Provide filter values
+  -f --force  Do not prompt for confirmation
+  --max-used-space bytes  Maximum amount of disk space allowed to keep for cache
+  --min-free-space bytes  Target amount of free disk space after pruning
+  --reserved-space bytes  Amount of disk space always allowed to keep for cache
+  --timeout duration  Override the default timeout for loading builder status (default 20s)
+  --verbose  Provide a more verbose output
+
+== buildx version
+also builder version
+usage
+args 0
+Show buildx version information
+
+  --builder string  Override the configured builder instance (default "default")
+  -D --debug  Enable debug logging
+
+== container
+group
+Manage containers
+
+== container attach, attach
+usage [OPTIONS] CONTAINER
+args 1
+Attach local standard input, output, and error streams to a running container
+
+  --detach-keys string  Override the key sequence for detaching a container
+  --no-stdin  Do not attach STDIN
+  --sig-proxy  Proxy all received signals to the process (default true)
+
+== container commit, commit
+usage [OPTIONS] CONTAINER [REPOSITORY[:TAG]]
+args 1..2
+flags before arguments
+Create a new image from a container's changes
+
+  -a --author string  Author (e.g., "John Hannibal Smith <hannibal@a-team.com>")
+  -c --change list  Apply Dockerfile instruction to the created image
+  -m --message string  Commit message
+  --no-pause  Disable pausing container during commit
+  -p --pause  {deprecated: and enabled by default. Use --no-pause to disable pausing during commit.} Pause container during commit (deprecated: use --no-pause instead) (default true)
+
+== container cp, cp
+usage [OPTIONS] CONTAINER:SRC_PATH DEST_PATH|-\n\tdocker cp [OPTIONS] SRC_PATH|- CONTAINER:DEST_PATH
+args 2
+Copy files/folders between a container and the local filesystem
+
+Use '-' as the source to read a tar archive from stdin
+and extract it to a directory destination in a container.
+Use '-' as the destination to stream a tar archive of a
+container source to stdout.
+
+  -a --archive  Archive mode (copy all uid/gid information)
+  -L --follow-link  Always follow symlinks in SRC_PATH
+  -q --quiet  Suppress progress output during copy. Progress output is automatically suppressed if no terminal is attached
+
+== container create, create
+usage [OPTIONS] IMAGE [COMMAND] [ARG...]
+args 1..
+flags before arguments
+include @container
+Create a new container
+
+  --pull string  Pull image before creating ("always", "|missing", "never") (default "missing")
+
+== container diff, diff
+usage CONTAINER
+args 1
+Inspect changes to files or directories on a container's filesystem
+
+== container exec, exec
+usage [OPTIONS] CONTAINER COMMAND [ARG...]
+args 2..
+flags before arguments
+Execute a command in a running container
+
+  -d --detach  Detached mode: run command in the background
+  --detach-keys string  Override the key sequence for detaching a container
+  -e --env list:env  Set environment variables
+  --env-file list  Read in a file of environment variables
+  -i --interactive  Keep STDIN open even if not attached
+  --privileged  Give extended privileges to the command
+  -t --tty  Allocate a pseudo-TTY
+  -u --user string  Username or UID (format: "<name|uid>[:<group|gid>]")
+  -w --workdir string  Working directory inside the container
+
+== container export, export
+usage [OPTIONS] CONTAINER
+args 1
+Export a container's filesystem as a tar archive
+
+  -o --output string  Write to a file, instead of STDOUT
+
+== container inspect
+usage [OPTIONS] CONTAINER [CONTAINER...]
+args 1..
+Display detailed information on one or more containers
+
+  -f --format string  $format
+  -s --size  Display total file sizes
+
+== container kill, kill
+usage [OPTIONS] CONTAINER [CONTAINER...]
+args 1..
+Kill one or more running containers
+
+  -s --signal string  Signal to send to the container
+
+== container logs, logs
+usage [OPTIONS] CONTAINER
+args 1
+Fetch the logs of a container
+
+  --details  Show extra details provided to logs
+  -f --follow  Follow log output
+  --since string  Show logs since timestamp (e.g. "2013-01-02T13:23:37Z") or relative (e.g. "42m" for 42 minutes)
+  -n --tail string  Number of lines to show from the end of the logs (default "all")
+  -t --timestamps  Show timestamps
+  --until string  Show logs before a timestamp (e.g. "2013-01-02T13:23:37Z") or relative (e.g. "42m" for 42 minutes)
+
+== container ls, container list, container ps, ps
+usage [OPTIONS]
+args 0
+List containers
+
+  -a --all  Show all containers (default shows just running)
+  -f --filter filter  Filter output based on conditions provided
+  --format string  $format-table
+  -n --last int  Show n last created containers (includes all states) (default -1)
+  -l --latest  Show the latest created container (includes all states)
+  --no-trunc  Don't truncate output
+  -q --quiet  Only display container IDs
+  -s --size  Display total file sizes
+
+== container pause, pause
+usage CONTAINER [CONTAINER...]
+args 1..
+Pause all processes within one or more containers
+
+== container port, port
+usage CONTAINER [PRIVATE_PORT[/PROTO]]
+args 1..2
+List port mappings or a specific mapping for the container
+
+== container prune
+usage [OPTIONS]
+args 0
+Remove all stopped containers
+
+  --filter filter  Provide filter values (e.g. "until=<timestamp>")
+  -f --force  Do not prompt for confirmation
+
+== container rename, rename
+usage CONTAINER NEW_NAME
+args 2
+Rename a container
+
+== container restart, restart
+usage [OPTIONS] CONTAINER [CONTAINER...]
+args 1..
+Restart one or more containers
+
+  -s --signal string  Signal to send to the container
+  --time int  {deprecated: use --timeout instead} {same: timeout} Seconds to wait before killing the container (deprecated: use --timeout)
+  -t --timeout int  Seconds to wait before killing the container
+
+== container rm, container remove, rm
+usage [OPTIONS] CONTAINER [CONTAINER...]
+args 1..
+Remove one or more containers
+
+  -f --force  Force the removal of a running container (uses SIGKILL)
+  -l --link  Remove the specified link
+  -v --volumes  Remove anonymous volumes associated with the container
+
+== container run, run
+usage [OPTIONS] IMAGE [COMMAND] [ARG...]
+args 1..
+flags before arguments
+include @container
+Create and run a new container from an image
+
+  -d --detach  Run container in background and print container ID
+  --detach-keys string  Override the key sequence for detaching a container
+  --pull string  Pull image before running ("always", "missing", "never") (default "missing")
+  --sig-proxy  Proxy received signals to the process (default true)
+
+== container start, start
+usage [OPTIONS] CONTAINER [CONTAINER...]
+args 1..
+Start one or more stopped containers
+
+  -a --attach  Attach STDOUT/STDERR and forward signals
+  --checkpoint string  {experimental} Restore from this checkpoint
+  --checkpoint-dir string  {experimental} Use a custom checkpoint storage directory
+  --detach-keys string  Override the key sequence for detaching a container
+  -i --interactive  Attach container's STDIN
+
+== container stats, stats
+usage [OPTIONS] [CONTAINER...]
+args 0..
+Display a live stream of container(s) resource usage statistics
+
+  -a --all  Show all containers (default shows just running)
+  --format string  $format-table
+  --no-stream  Disable streaming stats and only pull the first result
+  --no-trunc  Do not truncate output
+
+== container stop, stop
+usage [OPTIONS] CONTAINER [CONTAINER...]
+args 1..
+Stop one or more running containers
+
+  -s --signal string  Signal to send to the container
+  --time int  {deprecated: use --timeout instead} {same: timeout} Seconds to wait before killing the container (deprecated: use --timeout)
+  -t --timeout int  Seconds to wait before killing the container
+
+== container top, top
+usage CONTAINER [ps OPTIONS]
+args 1..
+flags before arguments
+Display the running processes of a container
+
+== container unpause, unpause
+usage CONTAINER [CONTAINER...]
+args 1..
+Unpause all processes within one or more containers
+
+== container update, update
+usage [OPTIONS] CONTAINER [CONTAINER...]
+args 1..
+Update configuration of one or more containers
+
+  --blkio-weight uint16  Block IO (relative weight), between 10 and 1000, or 0 to disable (default 0)
+  --cpu-period int  Limit CPU CFS (Completely Fair Scheduler) period
+  --cpu-quota int  Limit CPU CFS (Completely Fair Scheduler) quota
+  --cpu-rt-period int  Limit the CPU real-time period in microseconds
+  --cpu-rt-runtime int  Limit the CPU real-time runtime in microseconds
+  -c --cpu-shares int  CPU shares (relative weight)
+  --cpus decimal  Number of CPUs
+  --cpuset-cpus string  CPUs in which to allow execution (0-3, 0,1)
+  --cpuset-mems string  MEMs in which to allow execution (0-3, 0,1)
+  --kernel-memory bytes  {deprecated: and no longer supported by the kernel} Kernel memory limit (deprecated)
+  -m --memory bytes  Memory limit
+  --memory-reservation bytes  Memory soft limit
+  --memory-swap bytes:swap  Swap limit equal to memory plus swap: -1 to enable unlimited swap
+  --pids-limit int  Tune container pids limit (set -1 for unlimited)
+  --restart string  Restart policy to apply when a container exits
+
+== container wait, wait
+usage CONTAINER [CONTAINER...]
+args 1..
+Block until one or more containers stop, then print their exit codes
+
+== context
+group
+short Manage contexts
+Show the default context. For another engine, use --host or DOCKER_HOST.
+
+== context inspect
+usage [OPTIONS] [CONTEXT] [CONTEXT...]
+Display detailed information on one or more contexts
+
+  -f --format string  $format
+
+== context ls, context list
+usage [OPTIONS]
+args 0
+List contexts
+
+  --format string  $format-table
+  -q --quiet  Only show context names
+
+== context show
+args 0
+Print the name of the current context
+
+== image
+group
+Manage images
+
+== image history, history
+usage [OPTIONS] IMAGE
+args 1
+Show the history of an image
+
+  --format string  $format-table
+  -H --human  Print sizes and dates in human readable format (default true)
+  --no-trunc  Don't truncate output
+  --platform string  {api: 1.48} Show history for the given platform. Formatted as "os[/arch[/variant]]" (e.g., "linux/amd64")
+  -q --quiet  Only show image IDs
+
+== image import, import
+usage [OPTIONS] file|URL|- [REPOSITORY[:TAG]]
+args 1..
+Import the contents from a tarball to create a filesystem image
+
+  -c --change list  Apply Dockerfile instruction to the created image
+  -m --message string  Set commit message for imported image
+  --platform string  Set platform if server is multi-platform capable
+
+== image inspect
+usage [OPTIONS] IMAGE [IMAGE...]
+args 1..
+Display detailed information on one or more images
+
+  -f --format string  $format
+  --platform string  {api: 1.49} Inspect a specific platform of the multi-platform image.
+    | If the image or the server is not multi-platform capable, the command will error out if the platform does not match.
+    | 'os[/arch[/variant]]': Explicit platform (eg. linux/amd64)
+
+== image load, load
+usage [OPTIONS]
+args 0
+Load an image from a tar archive or STDIN
+
+  -i --input string  Read from tar archive file, instead of STDIN
+  --platform strings  {api: 1.48} Load only the given platform(s). Formatted as a comma-separated list of "os[/arch[/variant]]" (e.g., "linux/amd64,linux/arm64/v8").
+  -q --quiet  Suppress the load output
+
+== image ls, image list, images
+usage [OPTIONS] [REPOSITORY[:TAG]]
+args ..1
+List images
+
+  -a --all  Show all images (default hides intermediate and dangling images)
+  --digests  Show digests
+  -f --filter filter  Filter output based on conditions provided
+  --format string  $format-table
+  --no-trunc  Don't truncate output
+  -q --quiet  Only show image IDs
+  --tree  {api: 1.47} List multi-platform images as a tree (EXPERIMENTAL)
+
+== image prune
+usage [OPTIONS]
+args 0
+Remove unused images
+
+  -a --all  Remove all unused images, not just dangling ones
+  --filter filter  Provide filter values (e.g. "until=<timestamp>")
+  -f --force  Do not prompt for confirmation
+
+== image pull, pull
+usage [OPTIONS] NAME[:TAG|@DIGEST]
+args 1
+Download an image from a registry
+
+  -a --all-tags  Download all tagged images in the repository
+  --disable-content-trust  {deprecated: support for docker content trust was removed} Skip image verification (deprecated) (default true)
+  --platform string  Set platform if server is multi-platform capable
+  -q --quiet  Suppress verbose output
+
+== image push, push
+usage [OPTIONS] NAME[:TAG]
+args 1
+Upload an image to a registry
+
+  -a --all-tags  Push all tags of an image to the repository
+  --disable-content-trust  {deprecated: support for docker content trust was removed} Skip image verification (deprecated) (default true)
+  --platform string  {api: 1.46} Push a platform-specific manifest as a single-platform image to the registry.
+    | Image index won't be pushed, meaning that other manifests, including attestations won't be preserved.
+    | 'os[/arch[/variant]]': Explicit platform (eg. linux/amd64)
+  -q --quiet  Suppress verbose output
+
+== image rm, image remove, rmi
+also image rmi
+usage [OPTIONS] IMAGE [IMAGE...]
+args 1..
+Remove one or more images
+
+  -f --force  Force removal of the image
+  --no-prune  Do not delete untagged parents
+  --platform strings  {api: 1.50} Remove only the given platform variant. Formatted as "os[/arch[/variant]]" (e.g., "linux/amd64")
+
+== image save, save
+usage [OPTIONS] IMAGE [IMAGE...]
+args 1..
+Save one or more images to a tar archive (streamed to STDOUT by default)
+
+  -o --output string  Write to a file, instead of STDOUT
+  --platform strings  {api: 1.48} Save only the given platform(s). Formatted as a comma-separated list of "os[/arch[/variant]]" (e.g., "linux/amd64,linux/arm64/v8")
+
+== image tag, tag
+usage SOURCE_IMAGE[:TAG] TARGET_IMAGE[:TAG]
+args 2
+flags before arguments
+Create a tag TARGET_IMAGE that refers to SOURCE_IMAGE
+
+== network
+group
+Manage networks
+
+== network connect
+usage [OPTIONS] NETWORK CONTAINER
+args 2
+Connect a container to a network
+
+  --alias strings  Add network-scoped alias for the container
+  --driver-opt strings  driver options for the network
+  --gw-priority int  Highest gw-priority provides the default gateway. Accepts positive and negative values.
+  --ip ip  IPv4 address (e.g., "172.30.100.104")
+  --ip6 ip  IPv6 address (e.g., "2001:db8::33")
+  --link list:link  Add link to another container
+  --link-local-ip ipSlice  Add a link-local address for the container (default [])
+
+== network create
+usage [OPTIONS] NETWORK
+args 1
+Create a network
+
+  --attachable  Enable manual container attachment
+  --aux-address map  Auxiliary IPv4 or IPv6 addresses used by Network driver (default map[])
+  --config-from string  The network from which to copy the configuration
+  --config-only  Create a configuration only network
+  -d --driver string  Driver to manage the Network (default "bridge")
+  --gateway ipSlice  IPv4 or IPv6 Gateway for the master subnet (default [])
+  --ingress  Create swarm routing-mesh network
+  --internal  Restrict external access to the network
+  --ip-range ipNetSlice  Allocate container ip from a sub-range (default [])
+  --ipam-driver string  IP Address Management Driver (default "default")
+  --ipam-opt map  Set IPAM driver specific options (default map[])
+  --ipv4  Enable or disable IPv4 address assignment (default true)
+  --ipv6  Enable or disable IPv6 address assignment
+  --label list:label  Set metadata on a network
+  -o --opt map  Set driver specific options (default map[])
+  --scope string  Control the network's scope
+  --subnet strings  Subnet in CIDR format that represents a network segment
+
+== network disconnect
+usage [OPTIONS] NETWORK CONTAINER
+args 2
+Disconnect a container from a network
+
+  -f --force  Force the container to disconnect from a network
+
+== network inspect
+usage [OPTIONS] NETWORK [NETWORK...]
+args 1..
+Display detailed information on one or more networks
+
+  -f --format string  $format
+  -v --verbose  Verbose output for diagnostics
+
+== network ls, network list
+usage [OPTIONS]
+args 0
+List networks
+
+  -f --filter filter  Provide filter values (e.g. "driver=bridge")
+  --format string  $format-table
+  --no-trunc  Do not truncate the output
+  -q --quiet  Only display network IDs
+
+== network prune
+usage [OPTIONS]
+args 0
+Remove all unused networks
+
+  --filter filter  Provide filter values (e.g. "until=<timestamp>")
+  -f --force  Do not prompt for confirmation
+
+== network rm, network remove
+usage NETWORK [NETWORK...]
+args 1..
+Remove one or more networks
+
+  -f --force  Do not error if the network does not exist
+
+== volume
+group
+Manage volumes
+
+== volume create
+usage [OPTIONS] [VOLUME]
+args ..1
+Create a volume
+
+  --availability string  {hidden} Cluster Volume availability ("active", "pause", "drain") (default "active")
+  -d --driver string  Specify volume driver name (default "local")
+  --group string  {hidden} Cluster Volume group (cluster volumes)
+  --label list:label  Set metadata for a volume
+  --limit-bytes bytes  {hidden} Minimum size of the Cluster Volume in bytes
+  --name string  {hidden} Specify volume name
+  -o --opt map  Set driver specific options (default map[])
+  --required-bytes bytes  {hidden} Maximum size of the Cluster Volume in bytes
+  --scope string  {hidden} Cluster Volume access scope ("single", "multi") (default "single")
+  --secret map  {hidden} Cluster Volume secrets
+  --sharing string  {hidden} Cluster Volume access sharing ("none", "readonly", "onewriter", "all") (default "none")
+  --topology-preferred list  {hidden} A topology that the Cluster Volume would be preferred in
+  --topology-required list  {hidden} A topology that the Cluster Volume must be accessible from
+  --type string  {hidden} Cluster Volume access type ("mount", "block") (default "block")
+
+== volume inspect
+usage [OPTIONS] VOLUME [VOLUME...]
+args 1..
+Display detailed information on one or more volumes
+
+  -f --format string  $format
+
+== volume ls, volume list
+usage [OPTIONS]
+args 0
+List volumes
+
+  --cluster  {hidden} Display only cluster volumes, and use cluster volume list formatting
+  -f --filter filter  Provide filter values (e.g. "dangling=true")
+  --format string  $format-table
+  -q --quiet  Only display volume names
+
+== volume prune
+usage [OPTIONS]
+args 0
+Remove unused local volumes
+
+  -a --all  Remove all unused volumes, not just anonymous ones
+  --filter filter  Provide filter values (e.g. "label=<label>")
+  -f --force  Do not prompt for confirmation
+
+== volume rm, volume remove
+usage [OPTIONS] VOLUME [VOLUME...]
+args 1..
+short Remove one or more volumes
+Remove one or more volumes. You cannot remove a volume that is in use by a container.
+
+  -f --force  Force the removal of one or more volumes
+
+== system
+group
+Manage $Docker
+
+== system df
+usage [OPTIONS]
+args 0
+Show docker disk usage
+
+  --format string  $format-table
+  -v --verbose  Show detailed information on space usage
+
+== system events, events
+usage [OPTIONS]
+args 0
+Get real time events from the server
+
+  -f --filter filter  Filter output based on conditions provided
+  --format string  $format
+  --since string  Show all events created since timestamp
+  --until string  Stream events until this timestamp
+
+== system info, info
+usage [OPTIONS]
+args 0
+Display system-wide information
+
+  -f --format string  $format
+
+== system prune
+usage [OPTIONS]
+args 0
+Remove unused data
+
+  -a --all  Remove all unused images not just dangling ones
+  --filter filter  Provide filter values (e.g. "label=<key>=<value>")
+  -f --force  Do not prompt for confirmation
+  --volumes  Prune anonymous volumes
+
+== inspect
+usage [OPTIONS] NAME|ID [NAME|ID...]
+args 1..
+Return low-level information on Docker objects
+
+  -f --format string  $format
+  -s --size  Display total file sizes if the type is container
+  --type string  Only inspect objects of the given type
+
+== login
+usage [OPTIONS] [SERVER]
+args ..1
+short Authenticate to a registry
+Authenticate to a registry.
+Defaults to Docker Hub if no server is specified.
+
+  -p --password string  Password or Personal Access Token (PAT)
+  --password-stdin  Take the Password or Personal Access Token (PAT) from stdin
+  -u --username string  Username
+
+== logout
+usage [SERVER]
+args ..1
+short Log out from a registry
+Log out from a registry.
+If no server is specified, the default is defined by the daemon.
+
+== search
+usage [OPTIONS] TERM
+args 1
+Search Docker Hub for images
+
+  -f --filter filter  Filter output based on conditions provided
+  --format string  Pretty-print search using a Go template
+  --limit int  Max number of search results
+  --no-trunc  Don't truncate output
+
+== version
+usage [OPTIONS]
+args 0
+Show the $Docker version information
+
+  -f --format string  $format

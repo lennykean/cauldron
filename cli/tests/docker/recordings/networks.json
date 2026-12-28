@@ -1,0 +1,2753 @@
+{
+  "client": "Docker version 29.5.0, build 98f1464960",
+  "steps": [
+    {
+      "line": "docker network create n1",
+      "code": 0,
+      "out": [
+        "6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:30 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Name": "n1",
+              "Driver": "bridge",
+              "Scope": "",
+              "IPAM": {
+                "Driver": "default",
+                "Options": {},
+                "Config": []
+              },
+              "Internal": false,
+              "Attachable": false,
+              "Ingress": false,
+              "ConfigOnly": false,
+              "ConfigFrom": null,
+              "Options": {},
+              "Labels": {}
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:37 GMT\r\nContent-Length: 87\r\nConnection: close\r\n\r\n{\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Warning\":\"\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create n1",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: network with name n1 already exists\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:38 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Name": "n1",
+              "Driver": "bridge",
+              "Scope": "",
+              "IPAM": {
+                "Driver": "default",
+                "Options": {},
+                "Config": []
+              },
+              "Internal": false,
+              "Attachable": false,
+              "Ingress": false,
+              "ConfigOnly": false,
+              "ConfigFrom": null,
+              "Options": {},
+              "Labels": {}
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 409 Conflict\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:38 GMT\r\nContent-Length: 50\r\nConnection: close\r\n\r\n{\"message\":\"network with name n1 already exists\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network ls",
+      "code": 0,
+      "out": [
+        "NETWORK ID     NAME      DRIVER    SCOPE\n",
+        "2411c92d64e4   bridge    bridge    local\n",
+        "c749c37a48dc   host      host      local\n",
+        "6ba193397a95   n1        bridge    local\n",
+        "830a9e6ea6d9   none      null      local\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:38 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:38 GMT\r\nContent-Length: 1911\r\nConnection: close\r\n\r\n[{\"Name\":\"none\",\"Id\":\"830a9e6ea6d92ee2672660d14c58ae23d4aae512f5af222361e8476a7fa2b606\",\"Created\":\"2026-12-23T21:47:28.086710263Z\",\"Scope\":\"local\",\"Driver\":\"null\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":null},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}},{\"Name\":\"host\",\"Id\":\"c749c37a48dc9070fcfa9dc8443a4c99aefce96a10d0b3c0a005e711b151a75a\",\"Created\":\"2026-12-23T21:47:28.136829882Z\",\"Scope\":\"local\",\"Driver\":\"host\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":null},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}},{\"Name\":\"bridge\",\"Id\":\"2411c92d64e4f0f1eecb5a762790383cdc71bc48ac3cbdda48806bb179d8c26e\",\"Created\":\"2026-12-23T21:47:28.156136479Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":[{\"Subnet\":\"172.18.0.0/16\",\"Gateway\":\"172.18.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.default_bridge\":\"true\",\"com.docker.network.bridge.enable_icc\":\"true\",\"com.docker.network.bridge.enable_ip_masquerade\":\"true\",\"com.docker.network.bridge.host_binding_ipv4\":\"0.0.0.0\",\"com.docker.network.bridge.name\":\"docker0\",\"com.docker.network.driver.mtu\":\"1500\"},\"Labels\":{}},{\"Name\":\"n1\",\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Created\":\"2026-12-23T22:49:30.295832242Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}}]\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network ls --no-trunc --format '{{.Name}} {{.Driver}} {{.Scope}} {{.Internal}} {{.IPv4}} {{.IPv6}} {{.Labels}}'",
+      "code": 0,
+      "out": [
+        "bridge bridge local false true false \n",
+        "host host local false true false \n",
+        "n1 bridge local false true false \n",
+        "none null local false true false \n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:38 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:38 GMT\r\nContent-Length: 1911\r\nConnection: close\r\n\r\n[{\"Name\":\"none\",\"Id\":\"830a9e6ea6d92ee2672660d14c58ae23d4aae512f5af222361e8476a7fa2b606\",\"Created\":\"2026-12-23T21:47:28.086710263Z\",\"Scope\":\"local\",\"Driver\":\"null\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":null},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}},{\"Name\":\"host\",\"Id\":\"c749c37a48dc9070fcfa9dc8443a4c99aefce96a10d0b3c0a005e711b151a75a\",\"Created\":\"2026-12-23T21:47:28.136829882Z\",\"Scope\":\"local\",\"Driver\":\"host\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":null},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}},{\"Name\":\"bridge\",\"Id\":\"2411c92d64e4f0f1eecb5a762790383cdc71bc48ac3cbdda48806bb179d8c26e\",\"Created\":\"2026-12-23T21:47:28.156136479Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":[{\"Subnet\":\"172.18.0.0/16\",\"Gateway\":\"172.18.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.default_bridge\":\"true\",\"com.docker.network.bridge.enable_icc\":\"true\",\"com.docker.network.bridge.enable_ip_masquerade\":\"true\",\"com.docker.network.bridge.host_binding_ipv4\":\"0.0.0.0\",\"com.docker.network.bridge.name\":\"docker0\",\"com.docker.network.driver.mtu\":\"1500\"},\"Labels\":{}},{\"Name\":\"n1\",\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Created\":\"2026-12-23T22:49:30.295832242Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}}]\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network list -f name=n1 -q",
+      "code": 0,
+      "out": [
+        "6ba193397a95\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:38 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks",
+            "query": {
+              "filters": [
+                "{\"name\":{\"n1\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:38 GMT\r\nContent-Length: 428\r\nConnection: close\r\n\r\n[{\"Name\":\"n1\",\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Created\":\"2026-12-23T22:49:30.295832242Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}}]\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network ls -f driver=host --format json",
+      "code": 0,
+      "out": [
+        "{\"CreatedAt\":\"2026-12-23 21:47:28.136829882 +0000 UTC\",\"Driver\":\"host\",\"ID\":\"c749c37a48dc\",\"IPv4\":\"true\",\"IPv6\":\"false\",\"Internal\":\"false\",\"Labels\":\"\",\"Name\":\"host\",\"Scope\":\"local\"}\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:39 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks",
+            "query": {
+              "filters": [
+                "{\"driver\":{\"host\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:40 GMT\r\nContent-Length: 383\r\nConnection: close\r\n\r\n[{\"Name\":\"host\",\"Id\":\"c749c37a48dc9070fcfa9dc8443a4c99aefce96a10d0b3c0a005e711b151a75a\",\"Created\":\"2026-12-23T21:47:28.136829882Z\",\"Scope\":\"local\",\"Driver\":\"host\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":null},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}}]\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network ls -f type=custom",
+      "code": 0,
+      "out": [
+        "NETWORK ID     NAME      DRIVER    SCOPE\n",
+        "6ba193397a95   n1        bridge    local\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:40 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks",
+            "query": {
+              "filters": [
+                "{\"type\":{\"custom\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:40 GMT\r\nContent-Length: 428\r\nConnection: close\r\n\r\n[{\"Name\":\"n1\",\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Created\":\"2026-12-23T22:49:30.295832242Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}}]\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network ls -f type=foo",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: invalid value for filter 'type': must be 'builtin' or 'custom'\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:40 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks",
+            "query": {
+              "filters": [
+                "{\"type\":{\"foo\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 400 Bad Request\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:40 GMT\r\nContent-Length: 77\r\nConnection: close\r\n\r\n{\"message\":\"invalid value for filter 'type': must be 'builtin' or 'custom'\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network ls -f foo=bar",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: invalid filter 'foo'\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:40 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks",
+            "query": {
+              "filters": [
+                "{\"foo\":{\"bar\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 400 Bad Request\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:40 GMT\r\nContent-Length: 35\r\nConnection: close\r\n\r\n{\"message\":\"invalid filter 'foo'\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network ls --filter name=n1 --format 'table {{.ID}}\\t{{.Name}}\\t{{.CreatedAt}}'",
+      "code": 0,
+      "out": [
+        "NETWORK ID     NAME      CREATED AT\n",
+        "6ba193397a95   n1        2026-12-23 22:49:30.295832242 +0000 UTC\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:40 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks",
+            "query": {
+              "filters": [
+                "{\"name\":{\"n1\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:41 GMT\r\nContent-Length: 428\r\nConnection: close\r\n\r\n[{\"Name\":\"n1\",\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Created\":\"2026-12-23T22:49:30.295832242Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{}}]\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create --subnet 10.9.0.0/16 --gateway 10.9.0.1 --ip-range 10.9.1.0/24 --aux-address a=10.9.0.5 --opt com.docker.network.bridge.name=br9 --label x=y --internal n2",
+      "code": 0,
+      "out": [
+        "fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:42 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Name": "n2",
+              "Driver": "bridge",
+              "Scope": "",
+              "IPAM": {
+                "Driver": "default",
+                "Options": {},
+                "Config": [
+                  {
+                    "Subnet": "10.9.0.0/16",
+                    "IPRange": "10.9.1.0/24",
+                    "Gateway": "10.9.0.1",
+                    "AuxiliaryAddresses": {
+                      "a": "10.9.0.5"
+                    }
+                  }
+                ]
+              },
+              "Internal": true,
+              "Attachable": false,
+              "Ingress": false,
+              "ConfigOnly": false,
+              "ConfigFrom": null,
+              "Options": {
+                "com.docker.network.bridge.name": "br9"
+              },
+              "Labels": {
+                "x": "y"
+              }
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:47 GMT\r\nContent-Length: 87\r\nConnection: close\r\n\r\n{\"Id\":\"fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\",\"Warning\":\"\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create -d bridge --ipv6 --subnet fd00:9::/64 --attachable n3",
+      "code": 0,
+      "out": [
+        "54d19f7b6112c1219d769558b74bcbbee44d2f8a2605c822c607270f632420e1\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:48 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Name": "n3",
+              "Driver": "bridge",
+              "Scope": "",
+              "EnableIPv6": true,
+              "IPAM": {
+                "Driver": "default",
+                "Options": {},
+                "Config": [
+                  {
+                    "Subnet": "fd00:9::/64"
+                  }
+                ]
+              },
+              "Internal": false,
+              "Attachable": true,
+              "Ingress": false,
+              "ConfigOnly": false,
+              "ConfigFrom": null,
+              "Options": {},
+              "Labels": {}
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:57 GMT\r\nContent-Length: 87\r\nConnection: close\r\n\r\n{\"Id\":\"54d19f7b6112c1219d769558b74bcbbee44d2f8a2605c822c607270f632420e1\",\"Warning\":\"\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create --subnet 10.10.0.0/16 --subnet 10.11.0.0/16 n4",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: bridge driver doesn't support multiple subnets\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:58 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Name": "n4",
+              "Driver": "bridge",
+              "Scope": "",
+              "IPAM": {
+                "Driver": "default",
+                "Options": {},
+                "Config": [
+                  {
+                    "Subnet": "10.10.0.0/16"
+                  },
+                  {
+                    "Subnet": "10.11.0.0/16"
+                  }
+                ]
+              },
+              "Internal": false,
+              "Attachable": false,
+              "Ingress": false,
+              "ConfigOnly": false,
+              "ConfigFrom": null,
+              "Options": {},
+              "Labels": {}
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 403 Forbidden\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:49:58 GMT\r\nContent-Length: 61\r\nConnection: close\r\n\r\n{\"message\":\"bridge driver doesn't support multiple subnets\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create --subnet foo n4",
+      "code": 1,
+      "out": [],
+      "err": [
+        "netip.ParsePrefix(\"foo\"): no '/'\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:49:59 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create --gateway 10.9.0.1 n4",
+      "code": 1,
+      "out": [],
+      "err": [
+        "every ip-range or gateway must have a corresponding subnet\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:00 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create --subnet 10.10.0.0/16 --gateway 10.12.0.1 n4",
+      "code": 1,
+      "out": [],
+      "err": [
+        "no matching subnet for gateway 10.12.0.1\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:01 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create -d nope n4",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: plugin \"nope\" not found\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:01 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Name": "n4",
+              "Driver": "nope",
+              "Scope": "",
+              "IPAM": {
+                "Driver": "default",
+                "Options": {},
+                "Config": []
+              },
+              "Internal": false,
+              "Attachable": false,
+              "Ingress": false,
+              "ConfigOnly": false,
+              "ConfigFrom": null,
+              "Options": {},
+              "Labels": {}
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:16 GMT\r\nContent-Length: 40\r\nConnection: close\r\n\r\n{\"message\":\"plugin \\\"nope\\\" not found\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create --scope swarm n4",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: cannot create a swarm scoped network when swarm is not active\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:16 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Name": "n4",
+              "Driver": "bridge",
+              "Scope": "swarm",
+              "IPAM": {
+                "Driver": "default",
+                "Options": {},
+                "Config": []
+              },
+              "Internal": false,
+              "Attachable": false,
+              "Ingress": false,
+              "ConfigOnly": false,
+              "ConfigFrom": null,
+              "Options": {},
+              "Labels": {}
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 403 Forbidden\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:16 GMT\r\nContent-Length: 76\r\nConnection: close\r\n\r\n{\"message\":\"cannot create a swarm scoped network when swarm is not active\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create --config-only n5",
+      "code": 0,
+      "out": [
+        "eccb3a3b79a057cdfb17123d50b42acdf5ebf8483a164b72c9c8cc85a261b6ba\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:17 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Name": "n5",
+              "Driver": "bridge",
+              "Scope": "",
+              "IPAM": {
+                "Driver": "default",
+                "Options": {},
+                "Config": []
+              },
+              "Internal": false,
+              "Attachable": false,
+              "Ingress": false,
+              "ConfigOnly": true,
+              "ConfigFrom": null,
+              "Options": {},
+              "Labels": {}
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:17 GMT\r\nContent-Length: 87\r\nConnection: close\r\n\r\n{\"Id\":\"eccb3a3b79a057cdfb17123d50b42acdf5ebf8483a164b72c9c8cc85a261b6ba\",\"Warning\":\"\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create --config-from n5 n6",
+      "code": 0,
+      "out": [
+        "a58a48297e69474c15a14277c6ed8c7bac8fe7164b02c60ed9b84de7e9b3471f\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:17 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Name": "n6",
+              "Driver": "bridge",
+              "Scope": "",
+              "IPAM": {
+                "Driver": "default",
+                "Options": {},
+                "Config": []
+              },
+              "Internal": false,
+              "Attachable": false,
+              "Ingress": false,
+              "ConfigOnly": false,
+              "ConfigFrom": {
+                "Network": "n5"
+              },
+              "Options": {},
+              "Labels": {}
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nContent-Length: 87\r\nConnection: close\r\n\r\n{\"Id\":\"a58a48297e69474c15a14277c6ed8c7bac8fe7164b02c60ed9b84de7e9b3471f\",\"Warning\":\"\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker network create' requires 1 argument\n",
+        "\n",
+        "Usage:  docker network create [OPTIONS] NETWORK\n",
+        "\n",
+        "Run 'docker network create --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network create a b",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker network create' requires 1 argument\n",
+        "\n",
+        "Usage:  docker network create [OPTIONS] NETWORK\n",
+        "\n",
+        "Run 'docker network create --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network inspect n1",
+      "code": 0,
+      "out": [
+        "[\n",
+        "    {\n",
+        "        \"Name\": \"n1\",\n",
+        "        \"Id\": \"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\n",
+        "        \"Created\": \"2026-12-23T22:49:30.295832242Z\",\n",
+        "        \"Scope\": \"local\",\n",
+        "        \"Driver\": \"bridge\",\n",
+        "        \"EnableIPv4\": true,\n",
+        "        \"EnableIPv6\": false,\n",
+        "        \"IPAM\": {\n",
+        "            \"Driver\": \"default\",\n",
+        "            \"Options\": {},\n",
+        "            \"Config\": [\n",
+        "                {\n",
+        "                    \"Subnet\": \"172.19.0.0/16\",\n",
+        "                    \"Gateway\": \"172.19.0.1\"\n",
+        "                }\n",
+        "            ]\n",
+        "        },\n",
+        "        \"Internal\": false,\n",
+        "        \"Attachable\": false,\n",
+        "        \"Ingress\": false,\n",
+        "        \"ConfigFrom\": {\n",
+        "            \"Network\": \"\"\n",
+        "        },\n",
+        "        \"ConfigOnly\": false,\n",
+        "        \"Options\": {},\n",
+        "        \"Labels\": {},\n",
+        "        \"Containers\": {},\n",
+        "        \"Status\": {\n",
+        "            \"IPAM\": {\n",
+        "                \"Subnets\": {\n",
+        "                    \"172.19.0.0/16\": {\n",
+        "                        \"IPsInUse\": 3,\n",
+        "                        \"DynamicIPsAvailable\": 65533\n",
+        "                    }\n",
+        "                }\n",
+        "            }\n",
+        "        }\n",
+        "    }\n",
+        "]\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nContent-Length: 533\r\nConnection: close\r\n\r\n{\"Name\":\"n1\",\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Created\":\"2026-12-23T22:49:30.295832242Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.19.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533}}}}}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network inspect n2",
+      "code": 0,
+      "out": [
+        "[\n",
+        "    {\n",
+        "        \"Name\": \"n2\",\n",
+        "        \"Id\": \"fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\",\n",
+        "        \"Created\": \"2026-12-23T22:49:42.248224375Z\",\n",
+        "        \"Scope\": \"local\",\n",
+        "        \"Driver\": \"bridge\",\n",
+        "        \"EnableIPv4\": true,\n",
+        "        \"EnableIPv6\": false,\n",
+        "        \"IPAM\": {\n",
+        "            \"Driver\": \"default\",\n",
+        "            \"Options\": {},\n",
+        "            \"Config\": [\n",
+        "                {\n",
+        "                    \"Subnet\": \"10.9.0.0/16\",\n",
+        "                    \"IPRange\": \"10.9.1.0/24\",\n",
+        "                    \"Gateway\": \"10.9.0.1\",\n",
+        "                    \"AuxiliaryAddresses\": {\n",
+        "                        \"a\": \"10.9.0.5\"\n",
+        "                    }\n",
+        "                }\n",
+        "            ]\n",
+        "        },\n",
+        "        \"Internal\": true,\n",
+        "        \"Attachable\": false,\n",
+        "        \"Ingress\": false,\n",
+        "        \"ConfigFrom\": {\n",
+        "            \"Network\": \"\"\n",
+        "        },\n",
+        "        \"ConfigOnly\": false,\n",
+        "        \"Options\": {\n",
+        "            \"com.docker.network.bridge.name\": \"br9\"\n",
+        "        },\n",
+        "        \"Labels\": {\n",
+        "            \"x\": \"y\"\n",
+        "        },\n",
+        "        \"Containers\": {},\n",
+        "        \"Status\": {\n",
+        "            \"IPAM\": {\n",
+        "                \"Subnets\": {\n",
+        "                    \"10.9.0.0/16\": {\n",
+        "                        \"IPsInUse\": 4,\n",
+        "                        \"DynamicIPsAvailable\": 256\n",
+        "                    }\n",
+        "                }\n",
+        "            }\n",
+        "        }\n",
+        "    }\n",
+        "]\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n2"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nContent-Length: 631\r\nConnection: close\r\n\r\n{\"Name\":\"n2\",\"Id\":\"fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\",\"Created\":\"2026-12-23T22:49:42.248224375Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"10.9.0.0/16\",\"IPRange\":\"10.9.1.0/24\",\"Gateway\":\"10.9.0.1\",\"AuxiliaryAddresses\":{\"a\":\"10.9.0.5\"}}]},\"Internal\":true,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.name\":\"br9\"},\"Labels\":{\"x\":\"y\"},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"10.9.0.0/16\":{\"IPsInUse\":4,\"DynamicIPsAvailable\":256}}}}}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network inspect n2 n3 nope",
+      "code": 1,
+      "out": [
+        "[\n",
+        "    {\n",
+        "        \"Name\": \"n2\",\n",
+        "        \"Id\": \"fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\",\n",
+        "        \"Created\": \"2026-12-23T22:49:42.248224375Z\",\n",
+        "        \"Scope\": \"local\",\n",
+        "        \"Driver\": \"bridge\",\n",
+        "        \"EnableIPv4\": true,\n",
+        "        \"EnableIPv6\": false,\n",
+        "        \"IPAM\": {\n",
+        "            \"Driver\": \"default\",\n",
+        "            \"Options\": {},\n",
+        "            \"Config\": [\n",
+        "                {\n",
+        "                    \"Subnet\": \"10.9.0.0/16\",\n",
+        "                    \"IPRange\": \"10.9.1.0/24\",\n",
+        "                    \"Gateway\": \"10.9.0.1\",\n",
+        "                    \"AuxiliaryAddresses\": {\n",
+        "                        \"a\": \"10.9.0.5\"\n",
+        "                    }\n",
+        "                }\n",
+        "            ]\n",
+        "        },\n",
+        "        \"Internal\": true,\n",
+        "        \"Attachable\": false,\n",
+        "        \"Ingress\": false,\n",
+        "        \"ConfigFrom\": {\n",
+        "            \"Network\": \"\"\n",
+        "        },\n",
+        "        \"ConfigOnly\": false,\n",
+        "        \"Options\": {\n",
+        "            \"com.docker.network.bridge.name\": \"br9\"\n",
+        "        },\n",
+        "        \"Labels\": {\n",
+        "            \"x\": \"y\"\n",
+        "        },\n",
+        "        \"Containers\": {},\n",
+        "        \"Status\": {\n",
+        "            \"IPAM\": {\n",
+        "                \"Subnets\": {\n",
+        "                    \"10.9.0.0/16\": {\n",
+        "                        \"IPsInUse\": 4,\n",
+        "                        \"DynamicIPsAvailable\": 256\n",
+        "                    }\n",
+        "                }\n",
+        "            }\n",
+        "        }\n",
+        "    },\n",
+        "    {\n",
+        "        \"Name\": \"n3\",\n",
+        "        \"Id\": \"54d19f7b6112c1219d769558b74bcbbee44d2f8a2605c822c607270f632420e1\",\n",
+        "        \"Created\": \"2026-12-23T22:49:49.521951722Z\",\n",
+        "        \"Scope\": \"local\",\n",
+        "        \"Driver\": \"bridge\",\n",
+        "        \"EnableIPv4\": true,\n",
+        "        \"EnableIPv6\": true,\n",
+        "        \"IPAM\": {\n",
+        "            \"Driver\": \"default\",\n",
+        "            \"Options\": {},\n",
+        "            \"Config\": [\n",
+        "                {\n",
+        "                    \"Subnet\": \"fd00:9::/64\",\n",
+        "                    \"Gateway\": \"fd00:9::1\"\n",
+        "                },\n",
+        "                {\n",
+        "                    \"Subnet\": \"172.20.0.0/16\",\n",
+        "                    \"Gateway\": \"172.20.0.1\"\n",
+        "                }\n",
+        "            ]\n",
+        "        },\n",
+        "        \"Internal\": false,\n",
+        "        \"Attachable\": true,\n",
+        "        \"Ingress\": false,\n",
+        "        \"ConfigFrom\": {\n",
+        "            \"Network\": \"\"\n",
+        "        },\n",
+        "        \"ConfigOnly\": false,\n",
+        "        \"Options\": {},\n",
+        "        \"Labels\": {},\n",
+        "        \"Containers\": {},\n",
+        "        \"Status\": {\n",
+        "            \"IPAM\": {\n",
+        "                \"Subnets\": {\n",
+        "                    \"172.20.0.0/16\": {\n",
+        "                        \"IPsInUse\": 3,\n",
+        "                        \"DynamicIPsAvailable\": 65533\n",
+        "                    },\n",
+        "                    \"fd00:9::/64\": {\n",
+        "                        \"IPsInUse\": 2,\n",
+        "                        \"DynamicIPsAvailable\": 18446744073709551614\n",
+        "                    }\n",
+        "                }\n",
+        "            }\n",
+        "        }\n",
+        "    }\n",
+        "]\n"
+      ],
+      "err": [
+        "Error response from daemon: network nope not found\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n2"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nContent-Length: 631\r\nConnection: close\r\n\r\n{\"Name\":\"n2\",\"Id\":\"fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\",\"Created\":\"2026-12-23T22:49:42.248224375Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"10.9.0.0/16\",\"IPRange\":\"10.9.1.0/24\",\"Gateway\":\"10.9.0.1\",\"AuxiliaryAddresses\":{\"a\":\"10.9.0.5\"}}]},\"Internal\":true,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.name\":\"br9\"},\"Labels\":{\"x\":\"y\"},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"10.9.0.0/16\":{\"IPsInUse\":4,\"DynamicIPsAvailable\":256}}}}}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n3"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:18 GMT\r\nContent-Length: 650\r\nConnection: close\r\n\r\n{\"Name\":\"n3\",\"Id\":\"54d19f7b6112c1219d769558b74bcbbee44d2f8a2605c822c607270f632420e1\",\"Created\":\"2026-12-23T22:49:49.521951722Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":true,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"fd00:9::/64\",\"Gateway\":\"fd00:9::1\"},{\"Subnet\":\"172.20.0.0/16\",\"Gateway\":\"172.20.0.1\"}]},\"Internal\":false,\"Attachable\":true,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.20.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533},\"fd00:9::/64\":{\"IPsInUse\":2,\"DynamicIPsAvailable\":18446744073709551614}}}}}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/nope"
+          },
+          "answer": [
+            {
+              "requests": 4,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 37\r\nConnection: close\r\n\r\n{\"message\":\"network nope not found\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network inspect -v bridge",
+      "code": 0,
+      "out": [
+        "[\n",
+        "    {\n",
+        "        \"Name\": \"bridge\",\n",
+        "        \"Id\": \"2411c92d64e4f0f1eecb5a762790383cdc71bc48ac3cbdda48806bb179d8c26e\",\n",
+        "        \"Created\": \"2026-12-23T21:47:28.156136479Z\",\n",
+        "        \"Scope\": \"local\",\n",
+        "        \"Driver\": \"bridge\",\n",
+        "        \"EnableIPv4\": true,\n",
+        "        \"EnableIPv6\": false,\n",
+        "        \"IPAM\": {\n",
+        "            \"Driver\": \"default\",\n",
+        "            \"Options\": null,\n",
+        "            \"Config\": [\n",
+        "                {\n",
+        "                    \"Subnet\": \"172.18.0.0/16\",\n",
+        "                    \"Gateway\": \"172.18.0.1\"\n",
+        "                }\n",
+        "            ]\n",
+        "        },\n",
+        "        \"Internal\": false,\n",
+        "        \"Attachable\": false,\n",
+        "        \"Ingress\": false,\n",
+        "        \"ConfigFrom\": {\n",
+        "            \"Network\": \"\"\n",
+        "        },\n",
+        "        \"ConfigOnly\": false,\n",
+        "        \"Options\": {\n",
+        "            \"com.docker.network.bridge.default_bridge\": \"true\",\n",
+        "            \"com.docker.network.bridge.enable_icc\": \"true\",\n",
+        "            \"com.docker.network.bridge.enable_ip_masquerade\": \"true\",\n",
+        "            \"com.docker.network.bridge.host_binding_ipv4\": \"0.0.0.0\",\n",
+        "            \"com.docker.network.bridge.name\": \"docker0\",\n",
+        "            \"com.docker.network.driver.mtu\": \"1500\"\n",
+        "        },\n",
+        "        \"Labels\": {},\n",
+        "        \"Containers\": {},\n",
+        "        \"Status\": {\n",
+        "            \"IPAM\": {\n",
+        "                \"Subnets\": {\n",
+        "                    \"172.18.0.0/16\": {\n",
+        "                        \"IPsInUse\": 3,\n",
+        "                        \"DynamicIPsAvailable\": 65533\n",
+        "                    }\n",
+        "                }\n",
+        "            }\n",
+        "        }\n",
+        "    }\n",
+        "]\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/bridge",
+            "query": {
+              "verbose": [
+                "true"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 828\r\nConnection: close\r\n\r\n{\"Name\":\"bridge\",\"Id\":\"2411c92d64e4f0f1eecb5a762790383cdc71bc48ac3cbdda48806bb179d8c26e\",\"Created\":\"2026-12-23T21:47:28.156136479Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":[{\"Subnet\":\"172.18.0.0/16\",\"Gateway\":\"172.18.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.default_bridge\":\"true\",\"com.docker.network.bridge.enable_icc\":\"true\",\"com.docker.network.bridge.enable_ip_masquerade\":\"true\",\"com.docker.network.bridge.host_binding_ipv4\":\"0.0.0.0\",\"com.docker.network.bridge.name\":\"docker0\",\"com.docker.network.driver.mtu\":\"1500\"},\"Labels\":{},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.18.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533}}}}}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network inspect bridge -f '{{json .IPAM.Config}}'",
+      "code": 0,
+      "out": [
+        "[{\"Subnet\":\"172.18.0.0/16\",\"Gateway\":\"172.18.0.1\"}]\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/bridge"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 828\r\nConnection: close\r\n\r\n{\"Name\":\"bridge\",\"Id\":\"2411c92d64e4f0f1eecb5a762790383cdc71bc48ac3cbdda48806bb179d8c26e\",\"Created\":\"2026-12-23T21:47:28.156136479Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":[{\"Subnet\":\"172.18.0.0/16\",\"Gateway\":\"172.18.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.default_bridge\":\"true\",\"com.docker.network.bridge.enable_icc\":\"true\",\"com.docker.network.bridge.enable_ip_masquerade\":\"true\",\"com.docker.network.bridge.host_binding_ipv4\":\"0.0.0.0\",\"com.docker.network.bridge.name\":\"docker0\",\"com.docker.network.driver.mtu\":\"1500\"},\"Labels\":{},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.18.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533}}}}}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network inspect n2 -f '{{range .IPAM.Config}}{{.Subnet}} {{.Gateway}} {{.IPRange}} {{.AuxiliaryAddresses}}{{end}}'",
+      "code": 0,
+      "out": [
+        "10.9.0.0/16 10.9.0.1 10.9.1.0/24 map[a:10.9.0.5]\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n2"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 631\r\nConnection: close\r\n\r\n{\"Name\":\"n2\",\"Id\":\"fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\",\"Created\":\"2026-12-23T22:49:42.248224375Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"10.9.0.0/16\",\"IPRange\":\"10.9.1.0/24\",\"Gateway\":\"10.9.0.1\",\"AuxiliaryAddresses\":{\"a\":\"10.9.0.5\"}}]},\"Internal\":true,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.name\":\"br9\"},\"Labels\":{\"x\":\"y\"},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"10.9.0.0/16\":{\"IPsInUse\":4,\"DynamicIPsAvailable\":256}}}}}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network inspect n2 -f '{{.Internal}} {{.Attachable}} {{.Ingress}} {{.EnableIPv6}} {{.Options}} {{.Labels}} {{.ConfigFrom}}'",
+      "code": 0,
+      "out": [
+        "true false false false map[com.docker.network.bridge.name:br9] map[x:y] {}\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n2"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 631\r\nConnection: close\r\n\r\n{\"Name\":\"n2\",\"Id\":\"fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\",\"Created\":\"2026-12-23T22:49:42.248224375Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"10.9.0.0/16\",\"IPRange\":\"10.9.1.0/24\",\"Gateway\":\"10.9.0.1\",\"AuxiliaryAddresses\":{\"a\":\"10.9.0.5\"}}]},\"Internal\":true,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.name\":\"br9\"},\"Labels\":{\"x\":\"y\"},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"10.9.0.0/16\":{\"IPsInUse\":4,\"DynamicIPsAvailable\":256}}}}}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network inspect n2 -f '{{.Foo}}'",
+      "code": 1,
+      "out": [
+        "\n"
+      ],
+      "err": [
+        "template parsing error: template: :1:2: executing \"\" at <.Foo>: map has no entry for key \"Foo\"\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n2"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 631\r\nConnection: close\r\n\r\n{\"Name\":\"n2\",\"Id\":\"fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\",\"Created\":\"2026-12-23T22:49:42.248224375Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"10.9.0.0/16\",\"IPRange\":\"10.9.1.0/24\",\"Gateway\":\"10.9.0.1\",\"AuxiliaryAddresses\":{\"a\":\"10.9.0.5\"}}]},\"Internal\":true,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.name\":\"br9\"},\"Labels\":{\"x\":\"y\"},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"10.9.0.0/16\":{\"IPsInUse\":4,\"DynamicIPsAvailable\":256}}}}}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network inspect",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker network inspect' requires at least 1 argument\n",
+        "\n",
+        "Usage:  docker network inspect [OPTIONS] NETWORK [NETWORK...]\n",
+        "\n",
+        "See 'docker network inspect --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker inspect n1 --format '{{.Name}} {{.Scope}}'",
+      "code": 0,
+      "out": [
+        "n1 local\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /containers/n1/json"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 36\r\nConnection: close\r\n\r\n{\"message\":\"No such container: n1\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /images/n1/json"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 39\r\nConnection: close\r\n\r\n{\"message\":\"No such image: n1:latest\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n1"
+          },
+          "answer": [
+            {
+              "requests": 4,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 533\r\nConnection: close\r\n\r\n{\"Name\":\"n1\",\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Created\":\"2026-12-23T22:49:30.295832242Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.19.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533}}}}}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker inspect --type network n1 -f '{{.Driver}}'",
+      "code": 0,
+      "out": [
+        "bridge\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nContent-Length: 533\r\nConnection: close\r\n\r\n{\"Name\":\"n1\",\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Created\":\"2026-12-23T22:49:30.295832242Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.19.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533}}}}}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker create --name c1 --network n1 alpine true",
+      "code": 0,
+      "out": [
+        "78086e506d378089cf2418159fb4d34d138c8ebd2924dbe7c05239ccead27dcf\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /containers/create",
+            "query": {
+              "name": [
+                "c1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Hostname": "",
+              "Domainname": "",
+              "User": "",
+              "AttachStdin": false,
+              "AttachStdout": true,
+              "AttachStderr": true,
+              "Tty": false,
+              "OpenStdin": false,
+              "StdinOnce": false,
+              "Env": null,
+              "Cmd": [
+                "true"
+              ],
+              "Image": "alpine",
+              "Volumes": {},
+              "WorkingDir": "",
+              "Entrypoint": null,
+              "Labels": {},
+              "HostConfig": {
+                "Binds": null,
+                "ContainerIDFile": "",
+                "LogConfig": {
+                  "Type": "",
+                  "Config": {}
+                },
+                "NetworkMode": "n1",
+                "PortBindings": {},
+                "RestartPolicy": {
+                  "Name": "no",
+                  "MaximumRetryCount": 0
+                },
+                "AutoRemove": false,
+                "VolumeDriver": "",
+                "VolumesFrom": null,
+                "ConsoleSize": [
+                  0,
+                  0
+                ],
+                "CapAdd": null,
+                "CapDrop": null,
+                "CgroupnsMode": "",
+                "Dns": null,
+                "DnsOptions": [],
+                "DnsSearch": [],
+                "ExtraHosts": null,
+                "GroupAdd": null,
+                "IpcMode": "",
+                "Cgroup": "",
+                "Links": null,
+                "OomScoreAdj": 0,
+                "PidMode": "",
+                "Privileged": false,
+                "PublishAllPorts": false,
+                "ReadonlyRootfs": false,
+                "SecurityOpt": null,
+                "UTSMode": "",
+                "UsernsMode": "",
+                "ShmSize": 0,
+                "Isolation": "",
+                "CpuShares": 0,
+                "Memory": 0,
+                "NanoCpus": 0,
+                "CgroupParent": "",
+                "BlkioWeight": 0,
+                "BlkioWeightDevice": [],
+                "BlkioDeviceReadBps": [],
+                "BlkioDeviceWriteBps": [],
+                "BlkioDeviceReadIOps": [],
+                "BlkioDeviceWriteIOps": [],
+                "CpuPeriod": 0,
+                "CpuQuota": 0,
+                "CpuRealtimePeriod": 0,
+                "CpuRealtimeRuntime": 0,
+                "CpusetCpus": "",
+                "CpusetMems": "",
+                "Devices": [],
+                "DeviceCgroupRules": null,
+                "DeviceRequests": null,
+                "MemoryReservation": 0,
+                "MemorySwap": 0,
+                "MemorySwappiness": -1,
+                "OomKillDisable": false,
+                "PidsLimit": 0,
+                "Ulimits": [],
+                "CpuCount": 0,
+                "CpuPercent": 0,
+                "IOMaximumIOps": 0,
+                "IOMaximumBandwidth": 0,
+                "MaskedPaths": null,
+                "ReadonlyPaths": null
+              },
+              "NetworkingConfig": {
+                "EndpointsConfig": {}
+              }
+            }
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nContent-Length: 88\r\nConnection: close\r\n\r\n{\"Id\":\"78086e506d378089cf2418159fb4d34d138c8ebd2924dbe7c05239ccead27dcf\",\"Warnings\":[]}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network connect n2 c1",
+      "code": 0,
+      "out": [],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/n2/connect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "c1",
+              "EndpointConfig": {
+                "IPAMConfig": {},
+                "Links": null,
+                "Aliases": [],
+                "DriverOpts": {},
+                "GwPriority": 0,
+                "NetworkID": "",
+                "EndpointID": "",
+                "Gateway": "",
+                "IPAddress": "",
+                "MacAddress": "",
+                "IPPrefixLen": 0,
+                "IPv6Gateway": "",
+                "GlobalIPv6Address": "",
+                "GlobalIPv6PrefixLen": 0,
+                "DNSNames": null
+              }
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network connect --ip 10.9.1.7 --alias web --alias www --link c1:other --driver-opt a=b n3 c1",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: invalid endpoint settings:\n",
+        "no configured subnet contains IP address 10.9.1.7\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/n3/connect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "c1",
+              "EndpointConfig": {
+                "IPAMConfig": {
+                  "IPv4Address": "10.9.1.7"
+                },
+                "Links": [
+                  "c1:other"
+                ],
+                "Aliases": [
+                  "web",
+                  "www"
+                ],
+                "DriverOpts": {
+                  "a": "b"
+                },
+                "GwPriority": 0,
+                "NetworkID": "",
+                "EndpointID": "",
+                "Gateway": "",
+                "IPAddress": "",
+                "MacAddress": "",
+                "IPPrefixLen": 0,
+                "IPv6Gateway": "",
+                "GlobalIPv6Address": "",
+                "GlobalIPv6PrefixLen": 0,
+                "DNSNames": null
+              }
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 400 Bad Request\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nContent-Length: 92\r\nConnection: close\r\n\r\n{\"message\":\"invalid endpoint settings:\\nno configured subnet contains IP address 10.9.1.7\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network connect --ip 10.9.1.7 n2 c1",
+      "code": 0,
+      "out": [],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/n2/connect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "c1",
+              "EndpointConfig": {
+                "IPAMConfig": {
+                  "IPv4Address": "10.9.1.7"
+                },
+                "Links": null,
+                "Aliases": [],
+                "DriverOpts": {},
+                "GwPriority": 0,
+                "NetworkID": "",
+                "EndpointID": "",
+                "Gateway": "",
+                "IPAddress": "",
+                "MacAddress": "",
+                "IPPrefixLen": 0,
+                "IPv6Gateway": "",
+                "GlobalIPv6Address": "",
+                "GlobalIPv6PrefixLen": 0,
+                "DNSNames": null
+              }
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network disconnect n2 c1",
+      "code": 0,
+      "out": [],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/n2/disconnect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "c1",
+              "Force": false
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network connect --ip 10.9.1.7 --alias web --alias www n2 c1",
+      "code": 0,
+      "out": [],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:20 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/n2/connect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "c1",
+              "EndpointConfig": {
+                "IPAMConfig": {
+                  "IPv4Address": "10.9.1.7"
+                },
+                "Links": null,
+                "Aliases": [
+                  "web",
+                  "www"
+                ],
+                "DriverOpts": {},
+                "GwPriority": 0,
+                "NetworkID": "",
+                "EndpointID": "",
+                "Gateway": "",
+                "IPAddress": "",
+                "MacAddress": "",
+                "IPPrefixLen": 0,
+                "IPv6Gateway": "",
+                "GlobalIPv6Address": "",
+                "GlobalIPv6PrefixLen": 0,
+                "DNSNames": null
+              }
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker inspect c1 --format '{{json .NetworkSettings.Networks.n2}}'",
+      "code": 0,
+      "out": [
+        "{\"IPAMConfig\":{\"IPv4Address\":\"10.9.1.7\"},\"Links\":null,\"Aliases\":[\"web\",\"www\"],\"DriverOpts\":{},\"GwPriority\":0,\"NetworkID\":\"\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":[\"c1\",\"web\",\"www\",\"78086e506d37\"]}\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /containers/c1/json"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\nf56\r\n{\"Id\":\"78086e506d378089cf2418159fb4d34d138c8ebd2924dbe7c05239ccead27dcf\",\"Created\":\"2026-12-23T22:50:20.014782545Z\",\"Path\":\"true\",\"Args\":[],\"State\":{\"Status\":\"created\",\"Running\":false,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":0,\"ExitCode\":0,\"Error\":\"\",\"StartedAt\":\"0001-01-01T00:00:00Z\",\"FinishedAt\":\"0001-01-01T00:00:00Z\"},\"Image\":\"sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e\",\"ResolvConfPath\":\"\",\"HostnamePath\":\"\",\"HostsPath\":\"\",\"LogPath\":\"\",\"Name\":\"/c1\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":null,\"ContainerIDFile\":\"\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"n1\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":0,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":null,\"OomKillDisable\":false,\"PidsLimit\":null,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[],\"Config\":{\"Hostname\":\"78086e506d37\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"true\"],\"Image\":\"alpine\",\"Volumes\":null,\"WorkingDir\":\"/\",\"Entrypoint\":null,\"Labels\":{}},\"NetworkSettings\":{\"SandboxID\":\"\",\"SandboxKey\":\"\",\"Ports\":{},\"Networks\":{\"n1\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null},\"n2\":{\"IPAMConfig\":{\"IPv4Address\":\"10.9.1.7\"},\"Links\":null,\"Aliases\":[\"web\",\"www\"],\"DriverOpts\":{},\"GwPriority\":0,\"NetworkID\":\"\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":[\"c1\",\"web\",\"www\",\"78086e506d37\"]}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:b5ac4df5e99669dffdfe70f57cf3002dc86c84de66424814811c8c035428ed4a\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-12-16T01:13:19Z\",\"org.opencontainers.image.revision\":\"147b9428e1d7883705f06daa898840309583b54e\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#147b9428e1d7883705f06daa898840309583b54e:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.25.1\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker inspect c1 --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}} {{$net.IPAddress}} {{$net.Aliases}}",
+      "code": 2,
+      "out": [],
+      "err": [
+        "/bin/sh: -c: line 0: unexpected EOF while looking for matching `''\n",
+        "/bin/sh: -c: line 1: syntax error: unexpected end of file\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "{{end}}'",
+      "code": 2,
+      "out": [],
+      "err": [
+        "/bin/sh: -c: line 0: unexpected EOF while looking for matching `''\n",
+        "/bin/sh: -c: line 1: syntax error: unexpected end of file\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker network connect nope c1",
+      "code": 0,
+      "out": [],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/nope/connect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "c1",
+              "EndpointConfig": {
+                "IPAMConfig": {},
+                "Links": null,
+                "Aliases": [],
+                "DriverOpts": {},
+                "GwPriority": 0,
+                "NetworkID": "",
+                "EndpointID": "",
+                "Gateway": "",
+                "IPAddress": "",
+                "MacAddress": "",
+                "IPPrefixLen": 0,
+                "IPv6Gateway": "",
+                "GlobalIPv6Address": "",
+                "GlobalIPv6PrefixLen": 0,
+                "DNSNames": null
+              }
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network connect n1 nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: No such container: nope\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/n1/connect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "nope",
+              "EndpointConfig": {
+                "IPAMConfig": {},
+                "Links": null,
+                "Aliases": [],
+                "DriverOpts": {},
+                "GwPriority": 0,
+                "NetworkID": "",
+                "EndpointID": "",
+                "Gateway": "",
+                "IPAddress": "",
+                "MacAddress": "",
+                "IPPrefixLen": 0,
+                "IPv6Gateway": "",
+                "GlobalIPv6Address": "",
+                "GlobalIPv6PrefixLen": 0,
+                "DNSNames": null
+              }
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nContent-Length: 38\r\nConnection: close\r\n\r\n{\"message\":\"No such container: nope\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network connect n1",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker network connect' requires 2 arguments\n",
+        "\n",
+        "Usage:  docker network connect [OPTIONS] NETWORK CONTAINER\n",
+        "\n",
+        "Run 'docker network connect --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network connect --ip foo n1 c1",
+      "code": 125,
+      "out": [],
+      "err": [
+        "invalid argument \"foo\" for \"--ip\" flag: failed to parse IP: \"foo\"\n",
+        "\n",
+        "Usage:  docker network connect [OPTIONS] NETWORK CONTAINER\n",
+        "\n",
+        "Run 'docker network connect --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network disconnect n1 nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: No such container: nope\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/n1/disconnect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "nope",
+              "Force": false
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nContent-Length: 38\r\nConnection: close\r\n\r\n{\"message\":\"No such container: nope\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network disconnect -f n1 c1",
+      "code": 0,
+      "out": [],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/n1/disconnect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "c1",
+              "Force": true
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:21 GMT\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network disconnect n1 c1",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: container 78086e506d378089cf2418159fb4d34d138c8ebd2924dbe7c05239ccead27dcf is not connected to the network n1\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:22 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/n1/disconnect",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Container": "c1",
+              "Force": false
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 500 Internal Server Error\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:22 GMT\r\nContent-Length: 124\r\nConnection: close\r\n\r\n{\"message\":\"container 78086e506d378089cf2418159fb4d34d138c8ebd2924dbe7c05239ccead27dcf is not connected to the network n1\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network rm n1 nope n2",
+      "code": 1,
+      "out": [
+        "n1\n",
+        "n2\n"
+      ],
+      "err": [
+        "Error response from daemon: network nope not found\n",
+        "exit status 1\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:22 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:22 GMT\r\nContent-Length: 533\r\nConnection: close\r\n\r\n{\"Name\":\"n1\",\"Id\":\"6ba193397a95a04429cc80353ceb5006adbf2399b4a2d07511df87862b8cc7f5\",\"Created\":\"2026-12-23T22:49:30.295832242Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.19.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533}}}}}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /networks/n1"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:23 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/nope"
+          },
+          "answer": [
+            {
+              "requests": 4,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:23 GMT\r\nContent-Length: 37\r\nConnection: close\r\n\r\n{\"message\":\"network nope not found\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /networks/nope"
+          },
+          "answer": [
+            {
+              "requests": 5,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:23 GMT\r\nContent-Length: 37\r\nConnection: close\r\n\r\n{\"message\":\"network nope not found\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n2"
+          },
+          "answer": [
+            {
+              "requests": 6,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:23 GMT\r\nContent-Length: 631\r\nConnection: close\r\n\r\n{\"Name\":\"n2\",\"Id\":\"fd72947712a62830b574dee2c19dca125773b0110f8604f0c9792542838ad313\",\"Created\":\"2026-12-23T22:49:42.248224375Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"10.9.0.0/16\",\"IPRange\":\"10.9.1.0/24\",\"Gateway\":\"10.9.0.1\",\"AuxiliaryAddresses\":{\"a\":\"10.9.0.5\"}}]},\"Internal\":true,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.name\":\"br9\"},\"Labels\":{\"x\":\"y\"},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"10.9.0.0/16\":{\"IPsInUse\":4,\"DynamicIPsAvailable\":256}}}}}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /networks/n2"
+          },
+          "answer": [
+            {
+              "requests": 7,
+              "text": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network rm bridge",
+      "code": 1,
+      "out": [],
+      "err": [
+        "Error response from daemon: bridge is a pre-defined network and cannot be removed\n",
+        "exit status 1\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/bridge"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nContent-Length: 828\r\nConnection: close\r\n\r\n{\"Name\":\"bridge\",\"Id\":\"2411c92d64e4f0f1eecb5a762790383cdc71bc48ac3cbdda48806bb179d8c26e\",\"Created\":\"2026-12-23T21:47:28.156136479Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":null,\"Config\":[{\"Subnet\":\"172.18.0.0/16\",\"Gateway\":\"172.18.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{\"com.docker.network.bridge.default_bridge\":\"true\",\"com.docker.network.bridge.enable_icc\":\"true\",\"com.docker.network.bridge.enable_ip_masquerade\":\"true\",\"com.docker.network.bridge.host_binding_ipv4\":\"0.0.0.0\",\"com.docker.network.bridge.name\":\"docker0\",\"com.docker.network.driver.mtu\":\"1500\"},\"Labels\":{},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.18.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533}}}}}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /networks/bridge"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 403 Forbidden\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nContent-Length: 68\r\nConnection: close\r\n\r\n{\"message\":\"bridge is a pre-defined network and cannot be removed\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network rm -f nope",
+      "code": 0,
+      "out": [],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/nope"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nContent-Length: 37\r\nConnection: close\r\n\r\n{\"message\":\"network nope not found\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /networks/nope"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nContent-Length: 37\r\nConnection: close\r\n\r\n{\"message\":\"network nope not found\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network rm",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker network rm' requires at least 1 argument\n",
+        "\n",
+        "Usage:  docker network rm NETWORK [NETWORK...]\n",
+        "\n",
+        "See 'docker network rm --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker rm c1",
+      "code": 0,
+      "out": [
+        "c1\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /containers/c1"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network remove n2 n3",
+      "code": 1,
+      "out": [
+        "n3\n"
+      ],
+      "err": [
+        "Error response from daemon: network n2 not found\n",
+        "exit status 1\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n2"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nContent-Length: 35\r\nConnection: close\r\n\r\n{\"message\":\"network n2 not found\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /networks/n2"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nContent-Length: 35\r\nConnection: close\r\n\r\n{\"message\":\"network n2 not found\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /networks/n3"
+          },
+          "answer": [
+            {
+              "requests": 4,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:24 GMT\r\nContent-Length: 650\r\nConnection: close\r\n\r\n{\"Name\":\"n3\",\"Id\":\"54d19f7b6112c1219d769558b74bcbbee44d2f8a2605c822c607270f632420e1\",\"Created\":\"2026-12-23T22:49:49.521951722Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":true,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"fd00:9::/64\",\"Gateway\":\"fd00:9::1\"},{\"Subnet\":\"172.20.0.0/16\",\"Gateway\":\"172.20.0.1\"}]},\"Internal\":false,\"Attachable\":true,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.20.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533},\"fd00:9::/64\":{\"IPsInUse\":2,\"DynamicIPsAvailable\":18446744073709551614}}}}}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /networks/n3"
+          },
+          "answer": [
+            {
+              "requests": 5,
+              "text": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:27 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network prune",
+      "code": 0,
+      "out": [
+        "WARNING! This will remove all custom networks not used by at least one container.\n",
+        "Are you sure you want to continue? [y/N] "
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:27 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network prune",
+      "code": 0,
+      "out": [
+        "WARNING! This will remove all custom networks not used by at least one container.\n",
+        "Are you sure you want to continue? [y/N] Deleted Networks:\n",
+        "n6\n",
+        "\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:27 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/prune"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:28 GMT\r\nContent-Length: 27\r\nConnection: close\r\n\r\n{\"NetworksDeleted\":[\"n6\"]}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network prune -f --filter until=24h",
+      "code": 0,
+      "out": [],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:28 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /networks/prune",
+            "query": {
+              "filters": [
+                "{\"until\":{\"24h\":true}}"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Wed, 23 Dec 2026 22:50:29 GMT\r\nContent-Length: 25\r\nConnection: close\r\n\r\n{\"NetworksDeleted\":null}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network prune --filter foo -f",
+      "code": 125,
+      "out": [],
+      "err": [
+        "invalid argument \"foo\" for \"--filter\" flag: bad format of filter (expected name=value)\n",
+        "\n",
+        "Usage:  docker network prune [OPTIONS]\n",
+        "\n",
+        "Run 'docker network prune --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:29 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network prune x",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker network prune' accepts no arguments\n",
+        "\n",
+        "Usage:  docker network prune [OPTIONS]\n",
+        "\n",
+        "Run 'docker network prune --help' for more information\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:29 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker network",
+      "code": 0,
+      "out": [],
+      "err": [
+        "Usage:  docker network COMMAND\n",
+        "\n",
+        "Manage networks\n",
+        "\n",
+        "Commands:\n",
+        "  connect     Connect a container to a network\n",
+        "  create      Create a network\n",
+        "  disconnect  Disconnect a container from a network\n",
+        "  inspect     Display detailed information on one or more networks\n",
+        "  ls          List networks\n",
+        "  prune       Remove all unused networks\n",
+        "  rm          Remove one or more networks\n",
+        "\n",
+        "Run 'docker network COMMAND --help' for more information on a command.\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Wed, 23 Dec 2026 22:50:29 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

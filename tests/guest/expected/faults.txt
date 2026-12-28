@@ -1,0 +1,46 @@
+[null_pointer]
+*(volatile char *)null: SIGSEGV, SEGV_MAPERR, address 0
+*(volatile short *)(null + 2): SIGSEGV, SEGV_MAPERR, address 0x2
+*(volatile int *)(null + 24): SIGSEGV, SEGV_MAPERR, address 0x18
+*(volatile long *)(null + 4088): SIGSEGV, SEGV_MAPERR, address 0xff8
+*(volatile char *)(null + 0xffff): SIGSEGV, SEGV_MAPERR, address 0xffff
+*(volatile char *)null = 1: SIGSEGV, SEGV_MAPERR, address 0
+*(volatile long *)(null + 16) = 1: SIGSEGV, SEGV_MAPERR, address 0x10
+__atomic_fetch_add((int *)(null + 8), 1, __ATOMIC_SEQ_CST): SIGSEGV, SEGV_MAPERR, address 0x8
+__atomic_exchange_n((long *)(null + 32), 1, __ATOMIC_SEQ_CST): SIGSEGV, SEGV_MAPERR, address 0x20
+*(volatile double *)(null + 40): SIGSEGV, SEGV_MAPERR, address 0x28
+no_function(): SIGSEGV, SEGV_MAPERR, address 0
+[no_such_address]
+*(volatile char *)far: SIGSEGV, SEGV_MAPERR, address 0x123456789000
+*(volatile long *)(far + 8) = 1: SIGSEGV, SEGV_MAPERR, address 0x123456789008
+__atomic_fetch_add((int *)(far + 4), 1, __ATOMIC_SEQ_CST): SIGSEGV, SEGV_MAPERR, address 0x123456789004
+*(volatile double *)(far + 16): SIGSEGV, SEGV_MAPERR, address 0x123456789010
+((void (*)(void))(uintptr_t)far)(): SIGSEGV, SEGV_MAPERR, address 0x123456789000
+[nothing_is_written]
+*(volatile int *)(null + 64) = 1234: SIGSEGV, SEGV_MAPERR, address 0x40
+say("read %d", *(volatile int *)(null + 64)): SIGSEGV, SEGV_MAPERR, address 0x40
+[many_times]
+1000 of 1000
+[after_many_rounds]
+complete: 4999950045
+add_all(list, LENGTH + 10): SIGSEGV, SEGV_MAPERR, address 0
+added: 100000
+add_all(list, LENGTH + 10): SIGSEGV, SEGV_MAPERR, address 0
+added: 100000
+add_all(list, LENGTH + 10): SIGSEGV, SEGV_MAPERR, address 0
+added: 100000
+complete again: 4999950045
+[own_stack]
+*(volatile int *)null: SIGSEGV, SEGV_MAPERR, address 0
+*(volatile int *)null: SIGSEGV, SEGV_MAPERR, address 0
+[thread]
+*(volatile int *)(null + 12): SIGSEGV, SEGV_MAPERR, address 0xc
+the thread went on
+[without_a_handler]
+reading: killed by SIGSEGV
+writing: killed by SIGSEGV
+calling: killed by SIGSEGV
+far away: killed by SIGSEGV
+[blocked]
+blocked: killed by SIGSEGV
+ignored: killed by SIGSEGV

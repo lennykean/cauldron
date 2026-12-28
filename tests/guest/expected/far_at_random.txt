@@ -1,0 +1,12 @@
+[seed_1]
+wrong: 0, room for nearly all: 1
+[seed_2]
+wrong: 0, room for nearly all: 1
+[seed_3]
+wrong: 0, room for nearly all: 1
+[seed_4]
+wrong: 0, room for nearly all: 1
+[seed_5]
+wrong: 0, room for nearly all: 1
+[seed_6]
+wrong: 0, room for nearly all: 1

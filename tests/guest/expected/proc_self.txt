@@ -1,0 +1,112 @@
+[number]
+/proc/self is a link to the process: 1
+/proc/thread-self is a link to the thread: 1
+[exe]
+exe is the program: 1
+[exe_after_it_was_removed]
+exe /copy (deleted)
+read_bytes("/proc/self/exe", start, 4) = 4
+\x7fELF
+exit 0
+[folders]
+cwd: 1
+a file in it: content
+after it was removed: /folder (deleted)
+root: /
+[open_files]
+a file: /file
+a file that was removed: /gone (deleted)
+a folder: /usr/lib
+a file that has a new name: /new
+a pipe with its number: 1 1
+nothing: ENOENT
+[special_files]
+a socket with its number: 1
+eventfd: anon_inode:[eventfd]
+epoll: anon_inode:[eventpoll]
+memfd: /memfd:some name (deleted)
+[list_of_open_files]
+found 2, the list itself 1, wrong 0, dots 2
+access("/proc/self/fd/77", F_OK) = ENOENT
+[fdinfo]
+pos 7
+read and write 1, append 1, close on exec 1
+mnt_id is a number: 1
+[open_again]
+read(again, text, 3) = 3
+read 012
+write(again, "x", 1) = 1
+lseek(fd, 0, SEEK_CUR) = 4
+012x456789
+012x456789
+open(path, O_RDONLY) = ENOENT
+[open_a_pipe_again]
+read(reader, text, sizeof text) = 7
+read one two
+read(reader, text, 1) = 0
+[open_a_socket_again]
+open(path, O_RDWR) = ENXIO
+[standard_files]
+/dev/fd: /proc/self/fd
+/dev/stdin: /proc/self/fd/0
+/dev/stdout: /proc/self/fd/1
+/dev/stderr: /proc/self/fd/2
+from the pipe
+[arguments]
+cmdline any name.@show..two words.
+environ A=1.B=x y.
+comm proc_self
+exit 0
+[changed_arguments]
+server.@title.working.rest.
+exit 0
+[titles]
+stat has the places: 1 1 1 1
+title server: longer than the arguments.
+child server: its child, with a title that is even longer.
+parent server: longer than the arguments.
+child short..................
+new.@title.working.
+exit 0
+[name]
+proc_self
+prctl(PR_SET_NAME, "a name that is too long") = 0
+a name that is , a name that is 
+shorter, shorter
+[stat]
+odd) name (
+52 fields
+pid 1, state R, parent 1, group 1, session 1, terminal 0
+nice 0, threads 1
+started 1, pages in memory 1, not more than its size 1
+[status]
+numbers: 1 1 1
+State R (running)
+TracerPid 0
+Uid 0\x090\x090\x090
+Gid 0\x090\x090\x090
+Umask 0027
+SigPnd 0000000000000000
+ShdPnd 0000000000000000
+CapInh 0000000000000000
+CapPrm 00000000a80425fb
+CapEff 00000000a80425fb
+CapBnd 00000000a80425fb
+CapAmb 0000000000000000
+NoNewPrivs 0
+Seccomp 2
+VmPeak: 1 kB
+VmSize: 1 kB
+VmHWM: 1 kB
+VmRSS: 1 kB
+VmData: 1 kB
+VmStk: 1 kB
+[signals]
+has a handler 1, ignored 1, blocked 0
+blocked 1, waiting for the process 1, for the thread 0
+blocked 0, waiting 0
+ignored 0
+[memory_in_use]
+7 numbers, in memory 1, not more than all of it 1
+more after using more: 1
+less after giving it back: 1

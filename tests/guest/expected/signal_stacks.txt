@@ -1,0 +1,39 @@
+[errors]
+at the start: flags 2, size 0, at the right place: 1
+change(&(stack_t){.ss_sp = small, .ss_size = sizeof small}, NULL) = ENOMEM
+change(&(stack_t){.ss_sp = small, .ss_size = 1 << 20, .ss_flags = 4}, NULL) = EINVAL
+change((void *)8, NULL) = EFAULT
+change(NULL, (void *)8) = EFAULT
+change(&(stack_t){.ss_sp = enough, .ss_size = SIZE, .ss_flags = SS_ONSTACK}, NULL) = 0
+change(&(stack_t){.ss_sp = enough, .ss_size = SIZE, .ss_flags = SS_DISABLE}, NULL) = 0
+at the end: flags 2, size 0, at the right place: 1
+[use_it]
+before: flags 0, size 65536, at the right place: 1
+SIGUSR1 is on the other stack: 1
+inside: flags 1, size 65536, at the right place: 1
+SIGUSR1 is on the other stack: 0
+inside: flags 0, size 65536, at the right place: 1
+after: flags 0, size 65536, at the right place: 1
+[change_inside]
+change(&(stack_t){.ss_flags = SS_DISABLE}, NULL) = EPERM
+change(&(stack_t){.ss_sp = own, .ss_size = SIZE}, NULL) = EPERM
+after: flags 0, size 65536, at the right place: 1
+[nested]
+inner: on the other stack 1, below the outer one 1
+outer: on the other stack 1
+inner: on the other stack 1, below the outer one 1
+outer: on the other stack 1
+[give_up_inside]
+before: flags 80000000, size 65536, at the right place: 1
+SIGUSR1 is on the other stack: 1
+inside: flags 2, size 0, at the right place: 1
+after: flags 80000000, size 65536, at the right place: 1
+[jump_out]
+after jumping out: flags 0, size 65536, at the right place: 1
+after jumping out: flags 0, size 65536, at the right place: 1
+after jumping out: flags 0, size 65536, at the right place: 1
+[processes_and_programs]
+child: flags 0, size 65536, at the right place: 1
+child: exit 0
+[no_room]
+child: killed by SIGSEGV

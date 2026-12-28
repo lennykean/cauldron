@@ -1,0 +1,13 @@
+#!/bin/sh
+# rustdoc with our standard library.
+here=$(cd "$(dirname "$0")/.." && pwd)
+real=$(dirname "$(cat "$here/rustc-path")")/rustdoc
+case " $* " in
+  *" -vV "*) exec "$real" -vV ;;
+  *" --test "*)
+    # It stops with an error inside of rustdoc for a target that is not built into it.
+    echo "The examples in the documentation are not tested: rustdoc cannot do that for wosix" >&2
+    exit
+    ;;
+esac
+exec "$real" --sysroot "$here" -Zunstable-options "$@"

@@ -1,0 +1,23 @@
+[both_directions_at_once]
+sent 10000000, received 10000000, right: 1
+sent 10000000, received 10000000, right: 1
+[between_processes]
+server sent 10000000, received 10000000
+exit 0
+client sent 10000000, received 10000000
+[slow_reader]
+it waits: 1
+read 6000000
+writer: exit 0
+[large_file]
+received 5000000
+exit 0
+sent 5000000
+[proxy]
+received 3000000
+proxy: exit 0
+[answer_before_the_end]
+sent 5000000
+read "413 too large"
+read the end
+server: exit 0

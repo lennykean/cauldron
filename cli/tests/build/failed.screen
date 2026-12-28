@@ -1,0 +1,26 @@
+[+] Building 0.0s (6/8)
+ => [internal] load build definition from Dockerfile                       1.4s
+ => => transferring dockerfile: 250B                                       1.0s
+ => [internal] load metadata for docker.io/library/alpine:latest           3.1s
+ => [internal] load .dockerignore                                          1.5s
+ => => transferring context: 2B                                            0.4s
+ => CACHED [broken 1/2] FROM docker.io/library/alpine:latest@sha256:deacd  2.3s
+ => => resolve docker.io/library/alpine:latest@sha256:deacde40308b959536d  2.1s
+ => CANCELED [slow 2/2] RUN sleep 20                                      29.3s
+ => ERROR [broken 2/2] RUN for i in $(seq 12); do echo line $i; done; sl  23.0s
+------
+ > [broken 2/2] RUN for i in $(seq 12); do echo line $i; done; sleep 1; echo problem >&2; exit 17:
+15.25 line 1
+15.25 line 2
+15.25 line 3
+15.25 line 4
+15.25 line 5
+15.25 line 6
+15.25 line 7
+15.25 line 8
+15.25 line 9
+15.25 line 10
+15.25 line 11
+15.25 line 12
+16.64 problem
+------

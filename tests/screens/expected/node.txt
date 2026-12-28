@@ -1,0 +1,324 @@
+=== start
+|Welcome
+|Type ".help" for more information.
+|>
+(cursor 3:3)
+=== type "1 + 1\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|>
+(cursor 5:3)
+ 4:1-1 color 3
+=== type "[1, 2, 3].ma"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map
+|[Function: map]
+(cursor 5:15)
+ 4:1-1 color 3
+ 5:15-15 color 8
+ 6:1-15 color 8
+=== type "\t"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map
+|[Function: map]
+(cursor 5:16)
+ 4:1-1 color 3
+ 6:1-15 color 8
+=== type "((x) => x * 2)\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|>
+(cursor 7:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+=== type "function f() {\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+||
+(cursor 8:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+=== type "return \"text\"\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+||
+(cursor 9:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+=== type "}\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+|| }
+|undefined
+|>
+(cursor 11:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+ 10:1-9 color 8
+=== type "f()\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+|| }
+|undefined
+|> f()
+|'text'
+|>
+(cursor 13:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+ 10:1-9 color 8
+ 12:1-6 color 2
+=== type "\u001b[A"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+|| }
+|undefined
+|> f()
+|'text'
+|> f()
+|'text'
+(cursor 13:6)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+ 10:1-9 color 8
+ 12:1-6 color 2
+ 14:1-6 color 8
+=== type "\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+|| }
+|undefined
+|> f()
+|'text'
+|> f()
+|'text'
+|>
+(cursor 15:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+ 10:1-9 color 8
+ 12:1-6 color 2
+ 14:1-6 color 2
+=== type "process.stdout.columns\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+|| }
+|undefined
+|> f()
+|'text'
+|> f()
+|'text'
+|> process.stdout.columns
+|80
+|>
+(cursor 17:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+ 10:1-9 color 8
+ 12:1-6 color 2
+ 14:1-6 color 2
+ 16:1-2 color 3
+=== type "await Promise.resolve({ a: [1, { b: 2 }] })\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+|| }
+|undefined
+|> f()
+|'text'
+|> f()
+|'text'
+|> process.stdout.columns
+|80
+|> await Promise.resolve({ a: [1, { b: 2 }] })
+|{ a: [ 1, { b: 2 } ] }
+|>
+(cursor 19:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+ 10:1-9 color 8
+ 12:1-6 color 2
+ 14:1-6 color 2
+ 16:1-2 color 3
+ 18:8-8 color 3
+ 18:16-16 color 3
+=== type "throw new Error(\"x\")\r"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+|| }
+|undefined
+|> f()
+|'text'
+|> f()
+|'text'
+|> process.stdout.columns
+|80
+|> await Promise.resolve({ a: [1, { b: 2 }] })
+|{ a: [ 1, { b: 2 } ] }
+|> throw new Error("x")
+|Uncaught Error: x
+|>
+(cursor 21:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+ 10:1-9 color 8
+ 12:1-6 color 2
+ 14:1-6 color 2
+ 16:1-2 color 3
+ 18:8-8 color 3
+ 18:16-16 color 3
+=== type "\u0003"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+|| }
+|undefined
+|> f()
+|'text'
+|> f()
+|'text'
+|> process.stdout.columns
+|80
+|> await Promise.resolve({ a: [1, { b: 2 }] })
+|{ a: [ 1, { b: 2 } ] }
+|> throw new Error("x")
+|Uncaught Error: x
+|>
+|(To exit, press Ctrl+C again or Ctrl+D or type .exit)
+|>
+(cursor 23:3)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+ 10:1-9 color 8
+ 12:1-6 color 2
+ 14:1-6 color 2
+ 16:1-2 color 3
+ 18:8-8 color 3
+ 18:16-16 color 3
+=== type "\u0003"
+|Welcome
+|Type ".help" for more information.
+|> 1 + 1
+|2
+|> [1, 2, 3].map((x) => x * 2)
+|[ 2, 4, 6 ]
+|> function f() {
+|| return "text"
+|| }
+|undefined
+|> f()
+|'text'
+|> f()
+|'text'
+|> process.stdout.columns
+|80
+|> await Promise.resolve({ a: [1, { b: 2 }] })
+|{ a: [ 1, { b: 2 } ] }
+|> throw new Error("x")
+|Uncaught Error: x
+|>
+|(To exit, press Ctrl+C again or Ctrl+D or type .exit)
+|>
+(cursor 24:1)
+ 4:1-1 color 3
+ 6:3-3 color 3
+ 6:6-6 color 3
+ 6:9-9 color 3
+ 10:1-9 color 8
+ 12:1-6 color 2
+ 14:1-6 color 2
+ 16:1-2 color 3
+ 18:8-8 color 3
+ 18:16-16 color 3
+(ended with 0)

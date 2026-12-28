@@ -1,0 +1,19 @@
+{
+  "name": "cauldron-server",
+  "private": true,
+  "type": "module",
+  "description": "Serves the page, and does for it what a web page cannot do itself. Runs without any packages",
+  "engines": {
+    "node": ">=25"
+  },
+  "scripts": {
+    "start": "node serve.ts",
+    "check": "tsc -p .",
+    "unit": "node --test \"test/*.test.ts\"",
+    "test": "npm run check && npm run unit"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "typescript": "^7.1.2"
+  }
+}

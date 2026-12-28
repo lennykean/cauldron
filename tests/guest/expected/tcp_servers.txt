@@ -1,0 +1,32 @@
+[http]
+HTTP/1.1 200 OK: <h1>Hello</h1>
+HTTP/1.1 200 OK: a=1&b=2
+HTTP/1.1 404 Not Found: not here
+HTTP/1.1 200 OK: <h1>Hello</h1>
+HTTP/1.1 200 OK: <h1>Hello</h1>
+the end
+server: exit 0
+[a_process_for_each]
+30 right answers
+server: exit 0
+[processes_that_accept]
+80 right answers
+killed by SIGTERM
+killed by SIGTERM
+killed by SIGTERM
+killed by SIGTERM
+[a_thread_for_each]
+60 answers, 60 were right
+[many_connections]
+at most 200 connections at once
+server: exit 0
+1000 right answers
+[connection_as_standard_input]
+read ONE
+read TWO
+read the end
+program: exit 0
+[listener_for_another_program]
+read "hello from the new program"
+read the end
+program: exit 0

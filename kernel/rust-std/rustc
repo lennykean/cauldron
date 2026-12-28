@@ -1,0 +1,44 @@
+#!/bin/sh
+# rustc with our standard library, and with what some crates need to work on wosix.
+# sysroot.sh puts it into the folder `bin` there.
+here=$(cd "$(dirname "$0")/.." && pwd)
+real=$(cat "$here/rustc-path")
+# macOS takes this variable away from scripts, but the tools that rustc starts need it.
+export DYLD_FALLBACK_LIBRARY_PATH="${real%/bin/rustc}/lib"
+
+if [ "$*" = -vV ]; then
+  # Cargo compiles everything again when this text changes.
+  "$real" -vV && exec echo "wosix-std: $(basename "$here")"
+fi
+words=$*
+crate=${words#*--crate-name }
+# Build scripts and macros are for this PC.
+case $words in
+  *"--target wasm32-wosix-linux-musl"*) crate=${crate%% *} ;;
+  *) crate= ;;
+esac
+case $crate in
+  libc)
+    # Everybody gets our version, whatever their Cargo.lock says: the published ones have the
+    # types of another C library for wasm32. A patch in Cargo.toml would do the same, but
+    # every package would need it, and the same version of libc.
+    for word; do
+      shift
+      case $word in
+        */libc-0.2.*/src/lib.rs) word=$(echo "$here"/lib/rustlib/src/rust/library/vendor/libc-0.2.*/src/lib.rs) ;;
+      esac
+      set -- "$@" "$word"
+    done
+    set -- "$@" --cfg musl_v1_2_3 --cfg musl32_time64 --cfg linux_time_bits64
+    ;;
+  rustix | linux_raw_sys)
+    # They have a set of constants for each processor. Our C library has those of riscv32.
+    set -- "$@" -Aexplicit_builtin_cfgs_in_flags --cfg 'target_arch="riscv32"'
+    ;;
+  mio | tokio)
+    # wosix has poll, but not epoll. `tokio` has to know that `mio` uses it.
+    set -- "$@" --cfg mio_unsupported_force_poll_poll --cfg mio_unsupported_force_waker_pipe
+    ;;
+esac
+# A panic ends the program, so every test gets a process of its own.
+exec "$real" --sysroot "$here" -Zunstable-options -Zpanic-abort-tests "$@"

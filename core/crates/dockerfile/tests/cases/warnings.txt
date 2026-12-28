@@ -1,0 +1,86 @@
+=== casing
+FROM alpine As Base
+run echo
+Copy a.txt /
+env A=1
+
+=== names
+FROM alpine AS scratch
+FROM alpine AS a
+FROM alpine AS a
+
+=== old-forms
+FROM alpine
+MAINTAINER x
+ENV A b
+LABEL c d
+CMD echo
+ENTRYPOINT echo
+CMD ["x"]
+HEALTHCHECK CMD true
+HEALTHCHECK CMD true
+
+=== unknown-variables
+FROM alpine
+ARG KNOWN
+ENV DEFINED=1
+LABEL a=$KNOWN b=$DEFINDE c=$NOTHING
+COPY $SORUCE /x/
+WORKDIR relative
+WORKDIR also
+
+=== variables-in-from --build-arg VERSION=latest
+ARG VERSION
+ARG TAG=latest
+FROM alpine$TGA AS a
+FROM alpine:${VERSION} AS b
+FROM --platform=$TARGETPLATFORM alpine AS c
+FROM --platform=linux/arm64 alpine AS d
+FROM --platform=linux/arm64 alpine AS build-arm64
+FROM alpine:$TAG
+
+=== secrets --build-arg API_KEY=x
+FROM alpine
+ARG API_KEY
+ENV PASSWORD=x PUBLIC_KEY=y tokenizer=z my_token=1
+
+=== ports
+FROM alpine
+EXPOSE 80/TCP 8080:80
+
+=== empty-lines
+FROM alpine
+RUN echo a \
+
+  && echo b \
+
+  && echo c
+
+=== ignored
+FROM alpine
+COPY ignored.txt /
+ADD ignored /x
+COPY a.txt /
+
+=== skipped-here
+FROM alpine
+# check=skip=JSONArgsRecommended
+CMD echo
+# check=skip=WorkdirRelativePath
+ENTRYPOINT echo
+
+=== descriptions
+# check=experimental=all
+FROM alpine
+# wrong comment
+ARG A=1
+# B is right
+ARG B=1
+
+# free
+FROM alpine AS b
+
+=== shell-is-set
+FROM alpine
+SHELL ["/bin/ash", "-c"]
+CMD echo

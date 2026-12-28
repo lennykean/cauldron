@@ -1,0 +1,36 @@
+#!/bin/sh
+# The C compiler for programs that run on wosix. Takes the options of clang.
+here=$(cd "$(dirname "$0")/.." && pwd)
+links=yes
+output=a.out
+previous=
+for option; do
+  [ "$previous" = -o ] && output=$option
+  previous=$option
+  case $option in
+    -c | -S | -E | -M | -MM | -fsyntax-only | -r | -nostdlib | --version | -v) links= ;;
+  esac
+done
+# setjmp and longjmp need wasm exceptions. Programs that do not use them are not
+# affected.
+# A number that is too large for an integer becomes the largest one, as on real CPUs.
+# C does not promise that, and without the option clang takes it for impossible. But
+# programs rely on it, for example awk when it prints infinity.
+set -- --target=wasm32-unknown-unknown -nostdinc -isystem "$here/include" \
+  -D__unix__=1 -D__wosix__=1 -mbulk-memory -mnontrapping-fptoint -fno-strict-float-cast-overflow \
+  -mexception-handling -mllvm -wasm-enable-sjlj "$@"
+if [ -n "$links" ]; then
+  # The stack comes first in memory. If a program uses it up, it then stops with
+  # an error, and does not overwrite its own data.
+  # Pointers to functions are numbers from 3 on. Otherwise a signal handler could
+  # be the same as SIG_IGN, which is 1, or as SIG_HOLD, which is 2.
+  set -- "$@" -nostdlib "$here/lib/crt1.o" -L"$here/lib" -lc -lcompiler-rt \
+    -Wl,--import-memory -Wl,--stack-first -Wl,-z,stack-size="${WOSIX_STACK_SIZE:-262144}" \
+    -Wl,--table-base=3 -Wl,--fatal-warnings
+fi
+clang "$@" || exit
+[ -n "$links" ] || exit 0
+# clang also runs wasm-opt, which puts functions into others. The function that takes the
+# stack down has to stay on its own, so a program with fork is linked again without that.
+if grep -q start_unwind "$output"; then clang --no-wasm-opt "$@" || exit; fi
+exec "$here/bin/wosix-fork" "$output"

@@ -1,0 +1,32 @@
+[opened_from_the_bottom]
+both_ends(pieces[i], MB, 'b') = 2
+both_ends(pieces[i], MB, 'b') = 2
+both_ends(later, 4 * MB, 'l') = 2
+still there: b b
+[opened_from_the_top]
+both_ends(later, 200 * MB, 'l') = 2
+memory[size - 1] = 116
+memory[size - 40 * MB] = 116
+memory[size - 40 * MB - 1] = 0
+both_ends(memory, size, 'a') = 2
+both_ends(later, 200 * MB, 'm') = 2
+[wishes]
+both_ends(memory, 520192, 'w') = 2
+both_ends(memory, 520192, 'w') = 2
+both_ends(memory, 520192, 'w') = 2
+both_ends(memory, 520192, 'w') = 2
+[the_same_wish_again]
+memory == wish = 1
+both_ends(memory, 8 * MB, 'g') = 2
+[only_there]
+memory == wish = 1
+both_ends(memory, MB, 'o') = 2
+mmap(wish, MB, RW, OWN | MAP_FIXED_NOREPLACE, -1, 0) == MAP_FAILED = 1
+File exists
+[a_large_one_only_there]
+memory == wish = 1
+both_ends(memory, 512 * MB, 'h') = 2
+[replaced]
+memory == (void *)0x80000000 = 1
+mmap(memory + 299 * MB, MB, RW, OWN | MAP_FIXED, -1, 0) == memory + 299 * MB = 1
+both_ends(memory + 299 * MB, MB, 'r') = 2

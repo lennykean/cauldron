@@ -1,0 +1,72 @@
+[numbers]
+127.0.0.1 80: 127.0.0.1 port 80
+::1 443: ::1 port 443
+192.0.2.7 (none): 192.0.2.7
+127.1 (none): 127.0.0.1
+localhost (none): EAI_NONAME
+::1 (none): EAI_NODATA
+[this_machine]
+(none) 80: 127.0.0.1 port 80
+(none) 80: ::1 port 80
+(none) 80: 0.0.0.0 port 80
+(none) 80: :: port 80
+(none) 80: 0.0.0.0 port 80, :: port 80
+(none) (none): EAI_NONAME
+[localhost]
+localhost 80: 127.0.0.1 port 80
+localhost 80: ::1 port 80
+localhost 80: ::1 port 80, 127.0.0.1 port 80
+ip6-localhost (none): ::1
+localhost (none): 127.0.0.1 (localhost)
+gethostbyname: 127.0.0.1
+[kinds_of_sockets]
+127.0.0.1 53: 127.0.0.1 port 53 type 1 protocol 6, 127.0.0.1 port 53 type 2 protocol 17
+[only_what_there_is]
+localhost 80: ::1 port 80, 127.0.0.1 port 80
+127.0.0.1 80: 127.0.0.1 port 80
+[services]
+127.0.0.1 http: 127.0.0.1 port 80
+127.0.0.1 https: 127.0.0.1 port 443
+127.0.0.1 domain: 127.0.0.1 port 53
+127.0.0.1 nonsense: EAI_SERVICE
+127.0.0.1 http: EAI_NONAME
+ssh: 22
+udp: 17
+[names_of_addresses]
+127.0.0.1 port 80: 0, localhost, http
+127.0.0.1 port 80: 0, 127.0.0.1, 80
+::1 port 443: 0, ::1, https
+192.0.2.7 port 9: 0, 192.0.2.7, discard
+[host_name]
+gethostname(name, sizeof name) = 0
+test, test, domain (none)
+/etc/hostname: test
+/proc/sys/kernel/hostname: test
+sethostname("other", 5) = EPERM
+setdomainname("other", 5) = EPERM
+[name_server]
+web.test 80: 10.1.2.3 port 80, 10.1.2.4 port 80
+web.test 80: 2001:db8::5 port 80
+v4.test 80: 10.9.9.9 port 80
+v4.test 80: EAI_NODATA
+alias.test (none): 10.1.2.3 (web.test), 10.1.2.4 (web.test)
+db (none): 10.9.9.9
+missing.test (none): EAI_NONAME
+localhost (none): 127.0.0.1
+[question_is_lost]
+lost.test (none): 10.5.5.5
+[broken_server]
+broken.test (none): EAI_AGAIN
+[answer_over_tcp]
+0, 40 addresses
+[name_from_the_server]
+0
+web.test
+0
+10.1.2.99
+EAI_NONAME
+[second_server]
+web.test (none): 10.1.2.3, 10.1.2.4
+[no_server]
+web.test (none): EAI_AGAIN
+web.test (none): EAI_AGAIN

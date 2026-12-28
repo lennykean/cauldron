@@ -1,0 +1,59 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/api",
+    "crates/compose",
+    "crates/dockerfile",
+    "crates/environments",
+    "crates/js",
+    "crates/logins",
+    "crates/runs",
+    "crates/screen",
+    "crates/server",
+    "crates/stand-ins",
+    "crates/stand-ins-web",
+    "crates/wci-core",
+    "crates/web",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+wci-api = { path = "crates/api" }
+wci-compose = { path = "crates/compose" }
+wci-core = { path = "crates/wci-core" }
+wci-dockerfile = { path = "crates/dockerfile" }
+wci-environments = { path = "crates/environments" }
+wci-js = { path = "crates/js" }
+wci-logins = { path = "crates/logins" }
+wci-runs = { path = "crates/runs" }
+wci-screen = { path = "crates/screen" }
+wci-stand-ins = { path = "crates/stand-ins" }
+futures = { version = "0.3", default-features = false, features = ["std", "async-await", "executor"] }
+js-sys = "0.3.107"
+serde_json = "1"
+sha2 = { version = "0.10", default-features = false }
+# The program `wasm-bindgen` has to have the same version.
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "0.4.80"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# The browser has to download this, and speed is not what the engine is about.
+[profile.web]
+inherits = "release"
+opt-level = "s"
+
+# While somebody works on the engine: `npm run build -- web --quick`.
+[profile.quick]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 16
+incremental = true

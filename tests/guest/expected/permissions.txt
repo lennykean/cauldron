@@ -1,0 +1,110 @@
+[files]
+owner: 777:rwx 700:rwx 70:--- 7:--- 640:rw- 604:rw- 421:r-- 444:r-- 222:-w- 111:--x 0:---
+group: 777:rwx 700:--- 70:rwx 7:--- 640:r-- 604:--- 421:-w- 444:r-- 222:-w- 111:--x 0:---
+also in the group: 777:rwx 700:--- 70:rwx 7:--- 640:r-- 604:--- 421:-w- 444:r-- 222:-w- 111:--x 0:---
+somebody else: 777:rwx 700:--- 70:--- 7:rwx 640:--- 604:r-- 421:--x 444:r-- 222:-w- 111:--x 0:---
+[folders]
+777: list 0, enter 0, stat 0, read 0, stat nothing ENOENT, create 0, delete 0
+755: list 0, enter 0, stat 0, read 0, stat nothing ENOENT, create EACCES, delete EACCES
+711: list EACCES, enter 0, stat 0, read 0, stat nothing ENOENT, create EACCES, delete EACCES
+744: list 0, enter EACCES, stat EACCES, read EACCES, stat nothing EACCES, create EACCES, delete EACCES
+722: list EACCES, enter EACCES, stat EACCES, read EACCES, stat nothing EACCES, create EACCES, delete EACCES
+700: list EACCES, enter EACCES, stat EACCES, read EACCES, stat nothing EACCES, create EACCES, delete EACCES
+[folder_on_the_way]
+opens("closed/open/file", O_RDONLY) = EACCES
+opens("closed/none/file", O_RDONLY) = EACCES
+opens("closed", O_RDONLY) = 0
+chmod("closed", 0700) = 0
+opens("closed/open/file", O_RDONLY) = 0
+[root]
+opens("file", O_RDWR) = 0
+access("file", R_OK | W_OK) = 0
+access("file", X_OK) = EACCES
+chmod("file", 0001) = 0
+access("file", X_OK) = 0
+opens("folder/new", O_WRONLY | O_CREAT) = 0
+access("folder", R_OK | W_OK | X_OK) = 0
+unlink("folder/new") = 0
+rmdir("folder") = 0
+unlink("file") = 0
+[opened_before]
+opens("log", O_RDONLY) = EACCES
+write(fd, " more", 5) = 5
+pread(fd, text, sizeof text, 0) = 12
+ftruncate(fd, 3) = 0
+fchmod(fd, 0666) = EPERM
+con
+[only_for_the_owner]
+chmod("file", 0777) = EPERM
+chown("file", 1002, -1) = EPERM
+utimensat(AT_FDCWD, "file", times, 0) = EPERM
+utimensat(AT_FDCWD, "file", NULL, 0) = 0
+utimensat(AT_FDCWD, "readable", NULL, 0) = EACCES
+truncate("readable", 0) = EACCES
+chmod("file", 0600) = 0
+utimensat(AT_FDCWD, "file", times, 0) = 0
+chown("file", 0, -1) = EPERM
+chown("file", -1, 1000) = 0
+chown("file", -1, 2000) = 0
+chown("file", -1, 3000) = EPERM
+[new_files]
+folder/file: 100644 1000:2000
+folder/inside: 40755 1000:2000
+folder/link: 120777 1000:2000
+[folder_for_a_group]
+folder: 42777 0:2000
+folder/file: 100644 1000:2000
+folder/inside: 42755 1000:2000
+[database_folder]
+chmod("data", 0700) = 0
+chown("data", OWNER, -1) = 0
+chmod("run", 03775) = 0
+chown("run", OWNER, OWNER) = 0
+data: 40700 1000:0
+run: 43775 1000:1000
+belongs to user: 1
+chmod("data", 0700) = 0
+chdir("data") = 0
+mkdir("base", 0777) = 0
+base: 40700 1000:1000
+PG_VERSION: 100600 1000:1000
+../run/lock: 100600 1000:1000
+chdir("data") = EACCES
+opens("run/lock", O_RDONLY) = EACCES
+[running_programs]
+exec of plain: EACCES
+started
+exec of plain: EACCES
+exec of private: EACCES
+exec of closed/program: EACCES
+opens("secret", O_RDONLY) = EACCES
+started
+[access_asks_for_the_real_user]
+opens("file", O_RDONLY) = 0
+access("file", R_OK) = EACCES
+faccessat(AT_FDCWD, "file", R_OK, 0) = EACCES
+[access_for_the_effective_user]
+faccessat(AT_FDCWD, "file", R_OK, AT_EACCESS) = 0
+faccessat(AT_FDCWD, "file", X_OK, AT_EACCESS) = EACCES
+faccessat(AT_FDCWD, "file", R_OK, AT_EACCESS) = EACCES
+[system_folders]
+opens("/etc/passwd", O_RDONLY) = 0
+opens("/etc/passwd", O_WRONLY) = EACCES
+opens("/etc/shadow", O_RDONLY) = EACCES
+opens("/etc/new", O_WRONLY | O_CREAT) = EACCES
+mkdir("/data", 0755) = EACCES
+unlink("/bin/busybox") = EACCES
+chdir("/root") = EACCES
+opens("/home/user/new", O_WRONLY | O_CREAT) = 0
+unlink("/home/user/new") = 0
+opens("/tmp/new", O_WRONLY | O_CREAT) = 0
+unlink("/tmp/new") = 0
+opens("/dev/shm/new", O_WRONLY | O_CREAT) = 0
+unlink("/dev/shm/new") = 0
+opens("/dev/null", O_RDWR) = 0
+opens("/dev/new", O_WRONLY | O_CREAT) = EACCES
+[standard_output]
+opens("/dev/stdout", O_WRONLY) = 0
+opens("/dev/stdout", O_WRONLY) = EACCES
+opens("/proc/self/fd/1", O_WRONLY) = EACCES
+write(1, "", 0) = 0

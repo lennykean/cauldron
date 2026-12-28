@@ -1,0 +1,25 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 50 ms (963857)
+mariadbd  Ver 13.1.2-MariaDB-ubu2604 for debian-linux-gnu on aarch64 (mariadb.org binary distribution)
+
+=== client-version: 30 ms (49c737)
+mariadb from 13.1.2-MariaDB, client 15.2 for debian-linux-gnu (aarch64) using  EditLine wrapper
+
+=== first-start: 66683 ms (70a9d0)
+CURRENT_USER()	DATABASE()	6 * 7
+joe@%	shop	42
+1
+Database
+information_schema
+mysql
+performance_schema
+shop
+sys
+0
+2
+--- stderr
+ERROR 1045 (28000): Access denied for user 'joe'@'127.0.0.1' (using password: YES)
+

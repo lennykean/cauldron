@@ -1,0 +1,81 @@
+[keys]
+| ready
+| ^Ckept
+| "kept\n", SIGINT 1, SIGQUIT 0, SIGTSTP 0
+| ready
+| ^\
+| "\n", SIGINT 1, SIGQUIT 1, SIGTSTP 0
+| ready
+| ^Z
+| "\n", SIGINT 1, SIGQUIT 1, SIGTSTP 1
+exit 0
+[keys_without_isig]
+| ready
+| ^C^Z^\
+| "\x03\x1a\x1c\n"
+exit 0
+[another_key_for_interrupt]
+| ready
+| q^C
+| "\x03\n", SIGINT 1
+exit 0
+[interrupt_ends_a_program]
+| ready
+killed by SIGINT
+| ready
+killed by SIGQUIT
+[suspend_without_a_shell]
+| ready
+| ^Zone
+| "one\n"
+| two
+| "two\n"
+exit 0
+[only_the_foreground_group]
+| ready
+| in the foreground: killed by SIGINT
+| in the background: SIGINT 0
+| exit 0
+exit 0
+[background_read]
+| stopped by SIGTTIN
+| ready
+| hello
+| "hello\n"
+| exit 0
+| SIGTTIN ignored: EIO
+| SIGTTIN blocked: EIO
+| exit 0
+exit 0
+[background_write]
+| from the background
+| exit 0
+| with TOSTOP: stopped by SIGTTOU
+| from the background
+| exit 0
+| SIGTTOU ignored
+| exit 0
+exit 0
+[background_settings]
+| tcgetattr works
+| stopped by SIGTTOU
+| killed by SIGKILL
+| stopped by SIGTTOU
+| killed by SIGKILL
+| tcsetpgrp works
+| SIGTTOU is pending: 0
+| exit 0
+exit 0
+[background_read_of_an_orphan]
+| EIO
+exit 0
+[window_size_changes]
+| 0 rows, 0 columns, SIGWINCH 0
+| ready
+| read(0, &byte, 1) = EINTR
+| 30 rows, 100 columns, SIGWINCH 1
+| ready
+| read(0, &byte, 1) = EINTR
+| 31 rows, 100 columns, SIGWINCH 2
+| ready
+exit 0

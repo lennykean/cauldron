@@ -1,0 +1,212 @@
+/* The page before a Compose file runs */
+
+.text,
+.file {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: var(--round);
+  background: var(--vscode-textCodeBlock-background, var(--raised));
+  color: var(--strong);
+  font: var(--small) / 18px var(--mono);
+  white-space: pre;
+  overflow: auto;
+}
+
+.text {
+  resize: vertical;
+}
+
+.text:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.file {
+  max-height: 320px;
+  user-select: text;
+}
+
+.needs {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-bottom: 6px;
+  color: var(--soft);
+}
+
+.head > span {
+  flex: 1 1 260px;
+}
+
+.head strong {
+  color: var(--strong);
+  font-weight: 500;
+}
+
+.need {
+  display: grid;
+  grid-template-columns: 18px minmax(120px, 200px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 34px;
+  padding: 3px 0;
+}
+
+.need > strong {
+  overflow: hidden;
+  color: var(--strong);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.give {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.give > label {
+  width: 230px;
+}
+
+.paste {
+  grid-column: 2 / -1;
+}
+
+.paste .text {
+  margin-bottom: 6px;
+}
+
+.mono,
+.said {
+  font-family: var(--mono);
+  font-size: var(--small);
+}
+
+.said {
+  color: var(--wait);
+}
+
+.soft {
+  color: var(--soft);
+}
+
+.table {
+  display: grid;
+  grid-template-columns: 14px minmax(90px, auto) minmax(110px, 1.2fr) minmax(110px, auto) minmax(0, 1.5fr) auto;
+  margin-bottom: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.table > * {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 33px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+.table .titles {
+  min-height: 28px;
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.table strong {
+  color: var(--strong);
+  font-weight: 400;
+}
+
+.table [data-cut] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.port {
+  color: var(--strong);
+}
+
+.right {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 26px;
+}
+
+.answer > .soft {
+  max-width: 78ch;
+  text-wrap: pretty;
+}
+
+.name {
+  width: 200px;
+}
+
+@container (max-width: 620px) {
+  .need {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+
+  .need > :nth-child(n + 3) {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .table > * > :nth-child(5) {
+    display: none;
+  }
+
+  .table {
+    grid-template-columns: 14px minmax(70px, auto) minmax(0, 1fr) auto auto;
+  }
+}
+
+.choices {
+  display: grid;
+  gap: 6px;
+}
+
+.choices > p {
+  margin: 0;
+}
+
+.choices > p > strong {
+  color: var(--strong);
+  font-weight: 500;
+}
+
+.choices > label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--strong);
+}
+
+.choices input {
+  margin: 0;
+  accent-color: var(--vscode-button-background);
+}

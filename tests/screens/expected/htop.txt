@@ -1,0 +1,121 @@
+=== start
+|$
+(cursor 1:3)
+=== type "mkdir -p ~/.config/htop; printf \"config_reader_min_version=3\\nheader_layout=two_50_50\\ncolumn_meters_0=Memory Swap\\ncolumn_meter_modes_0=1 1\\ncolumn_meters_1=Tasks LoadAverage Uptime\\ncolumn_meter_modes_1=2 2 2\\n\" >~/.config/htop/htoprc; clear\r"
+|$
+(cursor 1:3)
+=== type "htop -d 1000\r"
+|
+|meters
+|meters
+|meters
+|
+|  PID USER       PRI  NI  VIRT   RES  PRIV S  CPU%▽MEM%   TIME+  Command
+|PID root sh
+|PID root htop -d 1000
+|F1Help  F2Setup F3SearchF4FilterF5Tree  F6SortByF7Nice -F8Nice +F9Kill  F10Quit
+(cursor 24:80, second screen)
+ 6:1-45 color 0 on 2
+ 6:46-51 color 0 on 6
+ 6:52-72 color 0 on 2
+ 6:73-80 on 2
+ 24:3-8 color 0 on 6
+ 24:11-16 color 0 on 6
+ 24:19-24 color 0 on 6
+ 24:27-32 color 0 on 6
+ 24:35-40 color 0 on 6
+ 24:43-48 color 0 on 6
+ 24:51-56 color 0 on 6
+ 24:59-64 color 0 on 6
+ 24:67-72 color 0 on 6
+ 24:76-79 color 0 on 6
+ 24:80-80 on 6
+=== type "\u001bOP"
+|htop 3.5.3-3.5.3 - (C) 2004-2019 Hisham Muhammad. (C) 2020-2026 htop dev team.
+|Released under the GNU GPLv2+. See 'man' page for more info.
+|
+|meters
+|meters
+|meters
+|
+|Type and layout of header meters are configurable in the setup screen.
+|
+|Process state: R: running; S: sleeping; t: traced/stopped; Z: zombie; D: disk sl
+|eep
+|       #: hide/show header meters            S-Tab: switch to previous screen ta
+|b    Tab: switch to next screen tab          Space: tag process
+|  Arrows: scroll process list                    c: tag process and its children
+|  Digits: incremental PID search                 U: untag all processes
+|    F3 /: incremental name search             F9 k: kill process/tagged processe
+|s   F4 \: incremental name filtering          F7 ]: higher priority (root only)
+|meters
+|       p: toggle program path                    a: set CPU affinity
+|       m: toggle merged command                  e: show process environment
+|       Z: pause/resume process updates           i: set IO priority
+|       u: show processes of a single user        l: list open files with lsof
+|       H: hide/show user process threads         x: list file locks of process
+|       K: hide/show kernel threads               s: trace syscalls with strace
+(cursor 24:79, second screen)
+ 1:1-78 bold color 6
+ 2:1-60 bold color 6
+ 10:16-16 color 2
+ 10:28-28 bold color 8
+ 10:41-41 color 2
+ 10:60-60 bold color 1
+ 10:71-71 bold color 1
+ 12:7-10 bold color 6
+ 12:34-52 bold color 6
+ 13:2-10 bold color 6
+ 13:36-52 bold color 6
+ 14:1-10 bold color 6
+ 14:50-52 bold color 6
+ 15:1-10 bold color 6
+ 15:50-52 bold color 6
+ 16:1-10 bold color 6
+ 16:34-52 bold color 6
+ 17:2-10 bold color 6
+ 17:37-52 bold color 6
+ 19:7-10 bold color 6
+ 19:50-52 bold color 6
+ 20:7-10 bold color 6
+ 20:50-52 bold color 6
+ 21:7-10 bold color 6
+ 21:39-52 bold color 6
+ 22:7-10 bold color 6
+ 22:42-52 bold color 6
+ 23:7-10 bold color 6
+ 23:34-40 color 2
+ 23:41-52 bold color 6
+ 24:2-10 bold color 6
+ 24:28-34 color 2
+ 24:44-52 bold color 6
+=== type "q"
+|
+|meters
+|meters
+|meters
+|
+|  PID USER       PRI  NI  VIRT   RES  PRIV S  CPU%▽MEM%   TIME+  Command
+|PID root sh
+|PID root htop -d 1000
+|F1Help  F2Setup F3SearchF4FilterF5Tree  F6SortByF7Nice -F8Nice +F9Kill  F10Quit
+(cursor 24:80, second screen)
+ 6:1-45 color 0 on 2
+ 6:46-51 color 0 on 6
+ 6:52-72 color 0 on 2
+ 6:73-80 on 2
+ 24:3-8 color 0 on 6
+ 24:11-16 color 0 on 6
+ 24:19-24 color 0 on 6
+ 24:27-32 color 0 on 6
+ 24:35-40 color 0 on 6
+ 24:43-48 color 0 on 6
+ 24:51-56 color 0 on 6
+ 24:59-64 color 0 on 6
+ 24:67-72 color 0 on 6
+ 24:76-79 color 0 on 6
+ 24:80-80 on 6
+=== type "q"
+|$ htop -d 1000
+|$
+(cursor 2:3)

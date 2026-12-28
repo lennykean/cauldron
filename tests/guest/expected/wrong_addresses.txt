@@ -1,0 +1,10 @@
+[usual]
+wrong in the own memory: 0
+somewhere: 0, by calls: 0
+next to the own memory: 0, by calls: 0
+the secret is still right: yes
+[with_more_memory]
+wrong in the own memory: 0
+somewhere: 0, by calls: 0
+next to the own memory: 0, by calls: 0
+the secret is still right: yes

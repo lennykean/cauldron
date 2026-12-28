@@ -1,0 +1,157 @@
+{
+ "$schema": "https://json-schema.org/draft-07/schema",
+ "$id": "cauldron.json",
+ "title": ".cauldron",
+ "description": "What people need to work on this project. It is a Compose file with a few more words.",
+ "type": "object",
+ "properties": {
+  "dev": {
+   "description": "The container in which people work. It has the words of a service.",
+   "type": ["object", "null"],
+   "properties": {
+    "service": {
+     "description": "The service of the project to work in. This container takes its place: it has the same image, variables and volumes, and the others reach it by the name of the service.",
+     "type": "string"
+    },
+    "setup": {
+     "description": "Runs once in the folder of the project, when the container is new. A list runs one after the other.",
+     "$ref": "#/$defs/commands"
+    },
+    "features": {
+     "description": "What is added to the image, as in devcontainer.json: ghcr.io/devcontainers/features/node:1, or a folder of the project such as ./tools. Each with its options, or only with its version.",
+     "type": ["object", "null"],
+     "additionalProperties": {
+      "type": ["object", "string", "boolean", "null"],
+      "additionalProperties": { "type": ["string", "number", "boolean"] }
+     }
+    },
+    "feature_order": {
+     "description": "The features that come before the others.",
+     "type": "array",
+     "items": { "type": "string" }
+    },
+    "run": {
+     "description": "Runs each time that somebody opens the project, in a terminal of its own. A list runs all at once.",
+     "$ref": "#/$defs/commands"
+    }
+   }
+  },
+  "needs": {
+   "description": "What people have to bring along. Cauldron asks for it if it is missing.",
+   "type": ["object", "null"],
+   "properties": {
+    "env": {
+     "description": "Variables, each with what it is for. A secret value never stands here.",
+     "oneOf": [
+      { "type": "null" },
+      {
+       "type": "array",
+       "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+       "uniqueItems": true
+      },
+      {
+       "type": "object",
+       "patternProperties": { "^[A-Za-z_][A-Za-z0-9_]*$": { "$ref": "#/$defs/variable" } },
+       "additionalProperties": false
+      }
+     ]
+    },
+    "files": {
+     "description": "Files and folders of Cauldron's own home folder, each with what it is for: ~/.aws",
+     "oneOf": [
+      { "type": "null" },
+      {
+       "type": "array",
+       "items": { "type": "string", "pattern": "^(~/|/)." },
+       "uniqueItems": true
+      },
+      {
+       "type": "object",
+       "patternProperties": { "^(~/|/).": { "$ref": "#/$defs/file" } },
+       "additionalProperties": false
+      }
+     ]
+    }
+   },
+   "additionalProperties": false
+  },
+  "services": {
+   "type": ["object", "null"],
+   "patternProperties": {
+    "^[a-zA-Z0-9._-]+$": {
+     "properties": {
+      "start": {
+       "description": "on-demand: the container is made, but only runs when somebody starts it.",
+       "type": "string",
+       "enum": ["on-demand"]
+      }
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "commands": {
+   "oneOf": [
+    { "type": ["string", "null"] },
+    { "type": "array", "items": { "type": "string" } },
+    {
+     "description": "Commands with names.",
+     "type": "object",
+     "additionalProperties": { "type": "string" }
+    }
+   ]
+  },
+  "variable": {
+   "oneOf": [
+    { "type": ["string", "null"] },
+    {
+     "type": "object",
+     "properties": {
+      "why": {
+       "description": "What it is for, and where people get it.",
+       "type": "string"
+      },
+      "optional": {
+       "description": "Everything works without it, too.",
+       "type": "boolean"
+      },
+      "default": {
+       "description": "The value if people do not have another one.",
+       "type": ["string", "number", "boolean"]
+      }
+     },
+     "additionalProperties": false
+    }
+   ]
+  },
+  "file": {
+   "oneOf": [
+    { "type": ["string", "null"] },
+    {
+     "type": "object",
+     "properties": {
+      "why": {
+       "description": "What it is for.",
+       "type": "string"
+      },
+      "optional": {
+       "description": "Everything works without it, too.",
+       "type": "boolean"
+      },
+      "to": {
+       "description": "Where the container has it, if that is not the same place. ~ is the home folder of its user.",
+       "type": "string",
+       "pattern": "^(~/|/)."
+      },
+      "write": {
+       "description": "The project may change it. Otherwise it can only read it.",
+       "type": "boolean"
+      }
+     },
+     "additionalProperties": false
+    }
+   ]
+  }
+ }
+}

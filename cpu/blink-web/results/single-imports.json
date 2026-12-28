@@ -1,0 +1,39 @@
+{
+ "date": "2026-12-23T02:51:25.004Z",
+ "build": "single",
+ "compileMs": 16.580000013113022,
+ "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "rows": [
+  {
+   "id": "imports",
+   "title": "Python with 5 common imports, new container",
+   "nativeRuns": [
+    577463893,
+    480865256,
+    620669692,
+    588838883,
+    536964415,
+    607034646,
+    561504487
+   ],
+   "browserRuns": [
+    {
+     "id": "imports",
+     "ns": 57837539999.99165,
+     "exit": 0,
+     "ms": {
+      "instantiate": 6.604999989271164,
+      "files": 100.99500000476837,
+      "run": 57837.539999991655,
+      "worker": 15.360107421875
+     },
+     "memoryMB": 40
+    }
+   ],
+   "nativeNs": 577463893,
+   "browserNs": 57837539999.99165,
+   "memoryMB": 40,
+   "slowdown": 100.15784657897503
+  }
+ ]
+}

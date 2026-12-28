@@ -1,0 +1,27 @@
+[one_after_another_in_a_process]
+0 MB: wrong 0, strange 0
+40 MB: wrong 0, strange 0
+1200 MB: wrong 0, strange 0
+100 MB: wrong 0, strange 0
+0 MB: wrong 0, strange 0
+1900 MB: wrong 0, strange 0
+200 MB: wrong 0, strange 0
+700 MB: wrong 0, strange 0
+status: 0
+[one_process_after_another]
+0 MB: wrong 0, strange 0
+40 MB: wrong 0, strange 0
+1200 MB: wrong 0, strange 0
+100 MB: wrong 0, strange 0
+0 MB: wrong 0, strange 0
+1900 MB: wrong 0, strange 0
+200 MB: wrong 0, strange 0
+700 MB: wrong 0, strange 0
+0 MB: wrong 0, strange 0
+40 MB: wrong 0, strange 0
+1200 MB: wrong 0, strange 0
+100 MB: wrong 0, strange 0
+0 MB: wrong 0, strange 0
+1900 MB: wrong 0, strange 0
+200 MB: wrong 0, strange 0
+700 MB: wrong 0, strange 0

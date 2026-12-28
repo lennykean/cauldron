@@ -1,0 +1,35 @@
+--- a/blink/builtin.h	2026-12-22 17:20:31.346167900 -0800
++++ b/blink/builtin.h	2026-12-22 17:20:11.268463300 -0800
+@@ -240,6 +240,9 @@
+ #define CAN_64BIT 1
+ #elif LONG_BIT >= 64
+ #define CAN_64BIT 1
++#elif defined(__wasm__)
++// pointers have 32 bits, but 64-bit arithmetic and atomics are native
++#define CAN_64BIT 1
+ #else
+ #define CAN_64BIT 0
+ #endif
+--- a/blink/machine.h	2026-12-22 17:20:33.179216600 -0800
++++ b/blink/machine.h	2026-12-22 17:20:11.278102600 -0800
+@@ -122,7 +122,8 @@
+ #define HOSTPAGE_CONTAINER(e) DLL_CONTAINER(struct HostPage, elem, e)
+ 
+ #if defined(NOLINEAR) || defined(__SANITIZE_THREAD__) || \
+-    defined(__CYGWIN__) || defined(__NetBSD__) || defined(__FILC__)
++    defined(__CYGWIN__) || defined(__NetBSD__) || defined(__FILC__) || \
++    defined(__wasm__)
+ #define CanHaveLinearMemory() false
+ #else
+ #define CanHaveLinearMemory() CAN_64BIT
+--- a/blink/tunables.h	2026-12-22 17:20:33.194078800 -0800
++++ b/blink/tunables.h	2026-12-22 17:20:11.285736700 -0800
+@@ -16,7 +16,7 @@
+ #define LINUX_VERSION       MKVERSION(LINUX_MAJOR, LINUX_MINOR, LINUX_PATCH)
+ #define BLINK_VERSION       MKVERSION(BLINK_MAJOR, BLINK_MINOR, BLINK_PATCH)
+ 
+-#if CAN_64BIT
++#if CAN_64BIT && !defined(__wasm__)
+ // with linear memory, guest addresses are moved up by a random 4gb-aligned
+ // amount chosen once per process in InitMap(). this way the guest program
+ // can't collide with the blink executable, even if they're linked at the

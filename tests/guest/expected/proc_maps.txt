@@ -1,0 +1,40 @@
+[format]
+more than 3 lines 1, wrong 0
+[program]
+code: r-xp proc_maps
+constants: r-, in the program 1
+variables: rw-p proc_maps
+variables without a value: rw-p without a name
+the stack: rw-p [stack]
+environment: rw-p [stack]
+[heap]
+grew by 100000
+the last byte: rw-p [heap]
+behind it: none
+[anonymous]
+first page: rw-p
+only to read: r--p
+nothing allowed: ---p
+given back: none
+last page: rw-p
+[files]
+private: r--p /file name, offset 4096, file number 1
+shared: rw-s /file name, offset 0, file number 1
+after it was removed: /file name (deleted)
+[stacks]
+the stack of the main thread: 1
+the stack of a thread: rw-
+the C library knows where it is: 1
+[smaps]
+Size: at least 10 MB: 1
+Rss: at least 5 MB: 1
+Pss: at least 5 MB: 1
+Private_Dirty: at least 5 MB: 1
+Anonymous: at least 5 MB: 1
+[smaps_after_fork]
+Shared_Dirty: at least 5 MB: 1
+[path_across_pages]
+1 in the first page: 1
+6 in the first page: 1
+11 in the first page: 1
+16 in the first page: 1

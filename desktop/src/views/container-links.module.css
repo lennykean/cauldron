@@ -1,0 +1,18 @@
+.none {
+  min-height: 20px;
+  color: var(--faint);
+}
+
+.list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  color: var(--soft);
+}
+
+.list a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}

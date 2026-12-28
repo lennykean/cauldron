@@ -1,0 +1,304 @@
+/* In the look of VS Code's own dialogs: src/vs/base/browser/ui/dialog/dialog.css. Size, corners and shadow come from there. */
+
+.cauldron-dialog {
+  position: fixed;
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  border: none;
+  background: none;
+  overflow: visible;
+}
+
+/* Somebody works on behind it. */
+.cauldron-dialog.top,
+.cauldron-dialog.corner {
+  inset: 44px auto auto 50%;
+  margin: 0;
+  translate: -50% 0;
+}
+
+.cauldron-dialog.corner {
+  inset: auto 16px 32px auto;
+  translate: none;
+}
+
+.cauldron-dialog.top .monaco-dialog-box {
+  width: 560px;
+}
+
+.cauldron-dialog.corner .monaco-dialog-box {
+  width: 440px;
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+}
+
+/* It has the focus when nothing in it is to be pressed. */
+.cauldron-dialog.monaco-workbench:focus {
+  outline: none;
+}
+
+.cauldron-dialog::backdrop {
+  background: none;
+}
+
+.cauldron-dialog.middle::backdrop {
+  background: rgb(0 0 0 / 50%);
+}
+
+.cauldron-dialog .monaco-dialog-box {
+  box-sizing: border-box;
+  flex-direction: column;
+  width: 480px;
+  /* Also in a narrow window. VS Code's own dialogs are cut off there. */
+  min-width: 0;
+  max-width: calc(100vw - 32px);
+  padding: 20px;
+  border: 1px solid var(--vscode-editorWidget-border, transparent);
+  color: var(--vscode-editorWidget-foreground);
+  background: var(--vscode-editorWidget-background);
+  font-size: 13px;
+  line-height: 20px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.cauldron-dialog h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cauldron-dialog p {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.cauldron-dialog code {
+  font-family: var(--monaco-monospace-font);
+  font-size: 0.95em;
+}
+
+.cauldron-dialog blockquote {
+  max-height: 30vh;
+  margin: 8px 0;
+  padding: 2px 12px;
+  border-left: 3px solid var(--vscode-textBlockQuote-border);
+  background: var(--vscode-textBlockQuote-background);
+  font-family: var(--monaco-monospace-font);
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.cauldron-dialog .command {
+  max-height: 30vh;
+  margin: 8px 0 12px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--vscode-textCodeBlock-background);
+  font: 12px/1.5 var(--monaco-monospace-font);
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+/* Large enough to read it from one tab and type it in another. */
+.cauldron-dialog .code {
+  display: block;
+  margin: 8px 0 12px;
+  padding: 12px;
+  border-radius: 4px;
+  background: var(--vscode-textCodeBlock-background);
+  font: 600 24px/1.2 var(--monaco-monospace-font);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.cauldron-dialog .field {
+  display: block;
+  margin: 12px 0;
+}
+
+.cauldron-dialog .field .label {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.cauldron-dialog .field blockquote {
+  margin: 0 0 6px;
+  font-family: inherit;
+}
+
+.cauldron-dialog .field .abouts {
+  display: grid;
+  margin-top: 4px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.cauldron-dialog .field .abouts p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.cauldron-dialog .field .room {
+  visibility: hidden;
+}
+
+.cauldron-dialog .field select + input {
+  margin-top: 6px;
+}
+
+.cauldron-dialog .field .monaco-button {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+.cauldron-dialog .field .chosen {
+  color: var(--vscode-descriptionForeground);
+}
+
+.cauldron-dialog input,
+.cauldron-dialog select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--vscode-input-border, transparent);
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  font: inherit;
+}
+
+/* VS Code takes the arrow away, to draw its own. */
+.cauldron-dialog.monaco-workbench select {
+  appearance: auto;
+}
+
+.cauldron-dialog input:focus,
+.cauldron-dialog select:focus {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.cauldron-dialog .problem {
+  margin-top: 8px;
+  color: var(--vscode-errorForeground);
+}
+
+.cauldron-dialog:not(.locked) .wait {
+  display: none;
+}
+
+.cauldron-dialog.locked .wait {
+  color: var(--vscode-descriptionForeground);
+}
+
+.cauldron-dialog .progress {
+  margin-top: 8px;
+}
+
+.cauldron-dialog .progress::before {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid var(--vscode-progressBar-background);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: cauldron-dialog-turn 1s linear infinite;
+  content: '';
+}
+
+@keyframes cauldron-dialog-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cauldron-dialog .progress::before {
+    animation: none;
+  }
+}
+
+.cauldron-dialog .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.cauldron-dialog .monaco-button {
+  width: auto;
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  font-family: inherit;
+}
+
+.cauldron-dialog .monaco-button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+
+.cauldron-dialog .monaco-button.secondary {
+  color: var(--vscode-button-secondaryForeground);
+  background: var(--vscode-button-secondaryBackground);
+}
+
+.cauldron-dialog .monaco-button.secondary:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
+.cauldron-dialog button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+}
+
+/* VS Code's own tooltips stay behind a modal dialog, and the browser's do not open for the keyboard. */
+.cauldron-dialog [data-tip] {
+  position: relative;
+}
+
+.cauldron-dialog [data-tip]:is(:hover, :focus-visible)::after {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: 320px;
+  padding: 4px 8px;
+  border: 1px solid var(--vscode-editorHoverWidget-border, transparent);
+  border-radius: 3px;
+  color: var(--vscode-editorHoverWidget-foreground);
+  background: var(--vscode-editorHoverWidget-background);
+  font-weight: normal;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+  content: attr(data-tip);
+}
+
+/* On the left, away from the others. */
+.cauldron-dialog .link {
+  order: -1;
+  margin-right: auto;
+  padding: 0;
+  border: none;
+  color: var(--vscode-textLink-foreground);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cauldron-dialog .link:hover {
+  text-decoration: underline;
+}
+
+.cauldron-dialog .note {
+  margin: 12px 0 0;
+  color: var(--vscode-descriptionForeground);
+  font-size: 12px;
+  line-height: 18px;
+}

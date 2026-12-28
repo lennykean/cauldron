@@ -1,0 +1,105 @@
+[sendfile_to_pipe]
+sendfile(ends[1], fd, NULL, 4) = 4
+0123
+lseek(fd, 0, SEEK_CUR) = 4
+sendfile(ends[1], fd, &from, 100) = 4
+6789, next offset 10
+lseek(fd, 0, SEEK_CUR) = 4
+sendfile(ends[1], fd, &from, 100) = 0
+sendfile(ends[1], fd, NULL, 0) = 0
+[sendfile_to_socket]
+when it is full: EAGAIN
+received everything: 1, wrong 0
+sendfile(ends[0], fd, NULL, 1000) = 1000
+[sendfile_to_file]
+the last one: 0
+size 300000
+the same: 1
+sendfile(to, fd, NULL, 10) = 10
+size 300010
+[sendfile_from_proc]
+sendfile(ends[1], fd, NULL, 1 << 24) = 6
+sendfile(ends[1], fd, NULL, 1 << 24) = 0
+Linux\x0a
+[sendfile_from_pipe]
+sendfile(to[1], from[0], NULL, 100) = EINVAL
+sendfile(fd, from[0], NULL, 100) = EINVAL
+abc
+[two_into_one_pipe]
+write(to[1], "first", 5) = 5
+first
+moved 6: second
+[sendfile_errors]
+sendfile(others[1], ends[0], &from, 3) = ESPIPE
+sendfile(end, fd, NULL, 3) = EINVAL
+sendfile(others[1], to, NULL, 3) = EBADF
+sendfile(fd, fd, NULL, 3) = EBADF
+sendfile(999, fd, NULL, 3) = EBADF
+sendfile(others[1], 999, NULL, 3) = EBADF
+sendfile(others[1], fd, &negative, 3) = EINVAL
+[copy_file_range]
+copy_file_range(fd, NULL, to, NULL, 4, 0) = 4
+lseek(fd, 0, SEEK_CUR) = 4
+lseek(to, 0, SEEK_CUR) = 4
+copy_file_range(fd, &from, to, NULL, 100, 0) = 2
+copy_file_range(fd, &from, to, NULL, 100, 0) = 0
+next offset 10
+copy_file_range(fd, &from, to, &at, 3, 0) = 3
+next offsets 3 23
+lseek(fd, 0, SEEK_CUR) = 4
+lseek(to, 0, SEEK_CUR) = 6
+012389..............012
+[copy_file_range_large]
+copied 300000, the last one: 0
+the same: 1
+[copy_file_range_errors]
+copy_file_range(fd, NULL, to, NULL, 3, 1) = EINVAL
+copy_file_range(to, NULL, to, NULL, 3, 0) = EBADF
+copy_file_range(fd, NULL, fd, NULL, 3, 0) = EBADF
+copy_file_range(fd, NULL, end, NULL, 3, 0) = EBADF
+copy_file_range(fd, NULL, ends[1], NULL, 3, 0) = EINVAL
+copy_file_range(folder, NULL, to, NULL, 3, 0) = EISDIR
+copy_file_range(both, &from, both, &at, 3, 0) = EINVAL
+copy_file_range(both, &from, both, &at, 2, 0) = 2
+0101456789
+copy_file_range(fd, NULL, elsewhere, NULL, 3, 0) = EXDEV
+[splice_with_file]
+splice(fd, NULL, ends[1], NULL, 5, 0) = 5
+lseek(fd, 0, SEEK_CUR) = 5
+splice(ends[0], NULL, to, NULL, 3, 0) = 3
+splice(ends[0], NULL, to, NULL, 100, 0) = 2
+splice(fd, &from, ends[1], NULL, 100, 0) = 3
+next offset 10
+splice(fd, &from, ends[1], NULL, 100, 0) = 0
+splice(ends[0], NULL, to, &at, 100, 0) = 3
+next offset 15
+splice(ends[0], NULL, to, NULL, 6, SPLICE_F_NONBLOCK) = EAGAIN
+splice(ends[0], NULL, to, NULL, 6, 0) = 0
+01234.......789
+[splice_between_pipes_and_sockets]
+splice(a[0], NULL, b[1], NULL, 5, 0) = 5
+hello
+splice(a[0], NULL, sockets[0], NULL, 100, 0) = 6
+splice(sockets[1], NULL, b[1], NULL, 100, 0) = 6
+ world
+[splice_errors]
+splice(fd, NULL, to, NULL, 3, 0) = EINVAL
+splice(fd, NULL, ends[1], &from, 3, 0) = ESPIPE
+splice(ends[0], NULL, to, NULL, 3, 0) = EINVAL
+splice(ends[0], NULL, ends[1], NULL, 3, 0) = EINVAL
+splice(ends[1], NULL, to, NULL, 3, 0) = EBADF
+splice(fd, NULL, 999, NULL, 3, 0) = EBADF
+splice(fd, NULL, ends[1], NULL, 0, 0) = 0
+[tee]
+tee(a[0], b[1], 3, 0) = 3
+hel
+tee(a[0], b[1], 100, 0) = 5
+hello, hello
+tee(a[0], b[1], 100, SPLICE_F_NONBLOCK) = EAGAIN
+tee(a[0], a[1], 100, 0) = EINVAL
+tee(fd, b[1], 100, 0) = EINVAL
+tee(a[0], b[1], 100, 0) = 0
+[vmsplice]
+vmsplice(ends[1], from, 2, 0) = 7
+vmsplice(ends[0], &to, 1, 0) = 7
+one two

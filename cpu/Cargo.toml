@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+guest = { path = "crates/guest" }
+wasm = { path = "crates/wasm" }
+translate = { path = "crates/translate" }
+arm64 = { path = "crates/arm64" }
+x64 = { path = "crates/x64" }
+linux = { path = "crates/linux" }
+
+[profile.release]
+panic = "abort"
+opt-level = 3
+lto = true
+codegen-units = 1
+
+[profile.dev]
+opt-level = 1

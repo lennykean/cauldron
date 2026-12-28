@@ -1,0 +1,11 @@
+=== start
+|$
+(cursor 1:3)
+=== type "watch -n 100 -t \"echo watched; stty size\"\r"
+|watched
+|24 80
+(cursor 3:1, second screen)
+=== type "\u0003"
+|$ watch -n 100 -t "echo watched; stty size"
+|$
+(cursor 2:3)

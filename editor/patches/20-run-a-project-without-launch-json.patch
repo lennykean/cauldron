@@ -1,0 +1,31 @@
+Let one debugger decide what F5 runs in a project without a launch.json.
+
+VS Code asks which debugger to use, or whether to look for one in the Marketplace, if several fit the language of
+the open file, or none. The debugger with the type "cauldron" looks at the whole project instead, and then
+starts one of the others. It is in extension/debugging. Its package.json says which
+languages it knows. For any other one, a debugger that somebody has installed decides, as in any VS Code.
+
+diff --git a/src/vs/workbench/contrib/debug/browser/debugAdapterManager.ts b/src/vs/workbench/contrib/debug/browser/debugAdapterManager.ts
+--- a/src/vs/workbench/contrib/debug/browser/debugAdapterManager.ts
++++ b/src/vs/workbench/contrib/debug/browser/debugAdapterManager.ts
+@@ -342,6 +342,20 @@
+ 	}
+ 
+ 	async guessDebugger(gettingConfigurations: boolean): Promise<IGuessedDebugger | undefined> {
++		const project = this.debuggers.find(({ type, enabled }) => type === 'cauldron' && enabled);
++		const isKnown = () => {
++			const language = this.editorService.activeTextEditorLanguageId;
++			return !language || this.debuggers.some(one => one.enabled && one.interestedInLanguage(language));
++		};
++		// People press F5 while the extension for it is still being installed.
++		if (project && !isKnown() && await this.commandService.executeCommand('_cauldron.whenInstalled') === false) {
++			return undefined;
++		}
++		const language = this.editorService.activeTextEditorLanguageId;
++		if (project && (!language || project.interestedInLanguage(language) || !isKnown())) {
++			return { debugger: project };
++		}
++
+ 		const activeTextEditorControl = this.editorService.activeTextEditorControl;
+ 		let candidates: Debugger[] = [];
+ 		let languageLabel: string | null = null;

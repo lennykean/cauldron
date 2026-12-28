@@ -1,0 +1,81 @@
+[new_file]
+between before and after: 1
+all are the same: 1
+the next file is newer: 1
+[set_times]
+utimensat(AT_FDCWD, "file", times, 0) = 0
+file: read 1000000001.123456789, changed 1500000002.999999999
+utimensat(AT_FDCWD, "file", times, 0) = 0
+file: read 1000000001.123456789, changed 1600000003.000000000
+utimensat(AT_FDCWD, "file", times, 0) = 0
+file: read 1700000004.000000004, changed 1600000003.000000000
+futimens(fd, times) = 0
+file: read 1700000004.000000004, changed 1700000005.000000005
+utimes("file", old) = 0
+file: read 1200000000.123456000, changed 1300000000.654321000
+[set_to_now]
+utimensat(AT_FDCWD, "file", times, 0) = 0
+now: 1, not touched: 1
+utimensat(AT_FDCWD, "file", NULL, 0) = 0
+now: 1 1, the same: 1
+[far_away]
+file: read 0.000000001, changed 0.000000001
+file: read -86400.000000001, changed -86400.000000001
+file: read 2147483648.000000001, changed 2147483648.000000001
+file: read 4294967296.000000001, changed 4294967296.000000001
+file: read 7258118400.000000001, changed 7258118400.000000001
+[errors]
+utimensat(AT_FDCWD, "file", wrong, 0) = EINVAL
+utimensat(AT_FDCWD, "none", right, 0) = ENOENT
+utimensat(AT_FDCWD, "none", omit, 0) = 0
+futimens(999, right) = EBADF
+file: read 1000000000.000000000, changed 1000000000.000000000
+[of_links]
+utimensat(AT_FDCWD, "link", times, AT_SYMLINK_NOFOLLOW) = 0
+link: read 1100000000.000000000, changed 1200000000.000000000
+file: read 1000000000.000000000, changed 1000000000.000000000
+utimensat(AT_FDCWD, "link", times, 0) = 0
+file: read 1100000000.000000000, changed 1200000000.000000000
+[reading]
+pread(fd, text, 3, 0): atime
+reading it again: nothing
+reading it after a change: atime
+pread(fd, text, 3, 0): nothing
+facts("file"): nothing
+[writing]
+write(fd, "x", 1): mtime ctime
+write(fd, "", 0): nothing
+ftruncate(fd, 1): mtime ctime
+truncate("file", 5): mtime ctime
+truncate("file", 5): mtime ctime
+opens("file", O_WRONLY): nothing
+opens("file", O_WRONLY | O_TRUNC): mtime ctime
+opens("file", O_WRONLY | O_TRUNC): mtime ctime
+posix_fallocate(fd, 0, 100): mtime ctime
+[losing_rights]
+outcome(CHILD(MUST(setuid(1000)); MUST(truncate("file", 3)))): mtime ctime
+outcome(CHILD(MUST(setuid(1000)); int fd = MUST(open("file", O_WRONLY)); MUST(ftruncate(fd, 3)))): mtime ctime
+outcome(CHILD(MUST(setuid(1000)); int fd = MUST(open("file", O_WRONLY)); MUST(write(fd, "", 0)))): nothing
+outcome(CHILD(MUST(setuid(1000)); int fd = MUST(open("file", O_WRONLY)); MUST(write(fd, "x", 1)))): mtime ctime
+[changing_facts]
+chmod("file", 0600): ctime
+chmod("file", 0600): ctime
+chown("file", 1, 1): ctime
+chown("file", -1, -1): ctime
+utimensat(AT_FDCWD, "file", NULL, 0): atime mtime ctime
+link("file", "second"): ctime
+unlink("second"): ctime
+rename("file", "moved"); rename("moved", "file"): ctime
+[folders]
+write_file("folder/file", ""): mtime ctime
+write_file("folder/file", "abc"): nothing
+chmod("folder/file", 0600): nothing
+rename("folder/file", "folder/moved"): mtime ctime
+link("folder/moved", "folder/second"): mtime ctime
+unlink("folder/moved"): mtime ctime
+mkdir("folder/inside", 0755): mtime ctime
+write_file("folder/inside/file", ""): nothing
+rename("folder/second", "outside"): mtime ctime
+rename("outside", "folder/second"): mtime ctime
+rmdir("folder/none"): nothing
+rmdir("folder/inside"): mtime ctime

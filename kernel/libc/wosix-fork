@@ -1,0 +1,19 @@
+#!/bin/sh
+# Prepares a program that uses fork: it has to be able to take its stack down, see
+# wosix_fork.c. Other programs stay as they are.
+#   wosix-fork PROGRAM.wasm
+if grep -q start_unwind "$1"; then
+  set -- "$1" --asyncify --pass-arg=asyncify-ignore-imports -O2
+elif grep -q stop_unwind "$1"; then
+  # Nobody calls fork, so the linker has removed it. But it keeps everything that has an
+  # export, and so the start of the child is still there. It would need these imports.
+  set -- "$1" --remove-exports --pass-arg=remove-exports@wosix_forked \
+    --remove-imports --pass-arg='remove-imports@asyncify*' \
+    --remove-imports --pass-arg=remove-imports@wosix_1.fork --remove-unused-module-elements
+else
+  exit 0
+fi
+# Names of functions stay, for stack traces.
+exec wasm-opt --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext \
+  --enable-mutable-globals --enable-exception-handling --enable-multivalue --enable-reference-types \
+  --strip-dwarf -g "$@" -o "$1"

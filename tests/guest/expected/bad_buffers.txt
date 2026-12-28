@@ -1,0 +1,102 @@
+[whole]
+none
+  read: EFAULT
+  write: EFAULT
+  read nothing: 0
+  read at the end of the file: 0
+  stat: EFAULT
+read
+  read: EFAULT
+  write: 10
+  read nothing: 0
+  read at the end of the file: 0
+  stat: EFAULT
+write
+  read: 10
+  write: 10
+  read nothing: 0
+  read at the end of the file: 0
+  stat: 0
+run
+  read: EFAULT
+  write: 10
+  read nothing: 0
+  read at the end of the file: 0
+  stat: EFAULT
+read and run
+  read: EFAULT
+  write: 10
+  read nothing: 0
+  read at the end of the file: 0
+  stat: EFAULT
+[files]
+write(fd, memory + HALF, PAGE) = 2048
+lseek(fd, 0, SEEK_CUR) = 2048
+lseek(fd, 0, SEEK_SET) = 0
+write(fd, memory, PAGE) = 4096
+lseek(fd, 0, SEEK_SET) = 0
+read(fd, memory + HALF, PAGE) = 2048
+lseek(fd, 0, SEEK_CUR) = 2048
+read(fd, memory + PAGE, 1) = EFAULT
+lseek(fd, 0, SEEK_CUR) = 2048
+write(fd, memory + HALF, PAGE) = 2048
+lseek(fd, 0, SEEK_CUR) = 2048
+lseek(fd, 0, SEEK_SET) = 0
+write(fd, memory, PAGE) = 4096
+lseek(fd, 0, SEEK_SET) = 0
+read(fd, memory + HALF, PAGE) = 2048
+lseek(fd, 0, SEEK_CUR) = 2048
+read(fd, memory + PAGE, 1) = EFAULT
+lseek(fd, 0, SEEK_CUR) = 2048
+[large]
+write(fd, memory, SIZE) = 200000
+pwrite(fd, memory + 5, SIZE - 5, 5) = 163835
+lseek(fd, 0, SEEK_END) = 200000
+ftruncate(fd, 1000) = 0
+pwrite(fd, memory + 1000, SIZE - 1000, 1000) = 162840
+lseek(fd, 0, SEEK_END) = 163840
+pread(fd, memory + 7, SIZE, 7) = 163833
+wrong bytes: 0
+write(fd, memory + GOOD - 3000, 10000) = 3000
+lseek(fd, 0, SEEK_END) = 166840
+[pieces]
+writev(fd, out, 3) = 15
+lseek(fd, 0, SEEK_SET) = 0
+readv(fd, in, 3) = 8
+abcdefgh
+readv(fd, bad, 2) = EFAULT
+writev(fd, bad, 2) = EFAULT
+readv(fd, (struct iovec *)(memory + PAGE - 16), 2) = EFAULT
+[sockets]
+send(messages[0], memory + HALF, PAGE, 0) = EFAULT
+recv(messages[1], memory, 10, MSG_DONTWAIT) = EAGAIN
+send(messages[0], memory, 100, 0) = 100
+recv(messages[1], memory + PAGE - 10, 100, MSG_DONTWAIT) = EFAULT
+send(stream[0], memory + PAGE, 100, 0) = EFAULT
+send(stream[0], memory, 100, 0) = 100
+recv(stream[1], memory + PAGE, 100, MSG_DONTWAIT) = EFAULT
+recv(stream[1], memory, 100, MSG_DONTWAIT) = 100
+[pipes]
+write(ends[1], memory + PAGE, 10) = EFAULT
+in the pipe: 0
+write(ends[1], memory, 10) = 10
+read(ends[0], memory + PAGE, 10) = EFAULT
+in the pipe: 10
+read(ends[0], memory, 10) = 10
+[texts]
+close(open(memory + PAGE - 5, O_WRONLY | O_CREAT, 0644)) = 0
+open(memory + PAGE - 4, O_RDONLY) = EFAULT
+unlink(memory + PAGE - 4) = EFAULT
+unlink("file") = 0
+readlink("/proc/self/exe", memory + PAGE - 2, 100) = EFAULT
+getcwd(memory + PAGE - 2, 100) ? 0 : -1 = EFAULT
+[structures]
+syscall(SYS_fstat, 0, memory + PAGE - 8) = EFAULT
+syscall(SYS_clock_gettime, CLOCK_REALTIME, memory + PAGE - 8) = EFAULT
+syscall(SYS_clock_gettime, CLOCK_REALTIME, memory + PAGE - 16) = 0
+syscall(SYS_uname, memory + PAGE - 65) = EFAULT
+syscall(SYS_pipe2, memory + PAGE - 4, 0) = EFAULT
+the next number is 3
+syscall(SYS_rt_sigprocmask, SIG_BLOCK, NULL, memory + PAGE, 8) = EFAULT
+syscall(SYS_wait4, child, memory + PAGE, 0, NULL) = EFAULT
+syscall(SYS_wait4, child, memory, 0, NULL) = ECHILD

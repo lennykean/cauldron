@@ -1,0 +1,91 @@
+# Docker's own Compose plugin.
+
+$ cat > compose.yaml <<'END'
+> services:
+>   db:
+>     image: alpine
+>     command: sh -c 'sleep 0.5; touch /tmp/ready; exec nc -lk -p 5432 -e echo row'
+>     healthcheck: { test: [CMD, test, -e, /tmp/ready], interval: 200ms, retries: 100 }
+>   web:
+>     image: alpine
+>     command: sh -c 'nc db 5432 < /dev/null; exec nc -lk -p 80 -e echo page'
+>     depends_on: { db: { condition: service_healthy } }
+>     ports: ["127.0.0.1::80"]
+>     volumes: [data:/data]
+>     environment: { COLOR: "${COLOR:-red}" }
+>     ulimits: { nofile: 100 }
+>     init: true
+>     stop_grace_period: 1s
+>   job:
+>     image: alpine
+>     command: echo done
+>     profiles: [tools]
+> volumes:
+>   data:
+> END
+$ export COMPOSE_PROJECT_NAME=$n-shop
+$ docker compose --progress quiet up -d
+$ docker compose ps --format '{{.Service}} {{.State}} {{.Health}}' | sort
+  db running healthy
+  web running
+$ docker compose ps -a -q | wc -l | tr -d ' '
+  2
+$ docker compose logs --no-color --no-log-prefix web
+  row
+$ docker compose exec -T web sh -c 'echo $COLOR; ulimit -n; echo kept > /data/file'
+  red
+  100
+$ docker compose port web 80
+  127.0.0.1:<port>
+$ nc 127.0.0.1 $(docker compose port web 80 | cut -d: -f2) < /dev/null
+  page
+$ docker compose --progress quiet run --rm job
+  done
+$ docker compose top web | grep -v docker-init | grep -c 'nc -lk'
+  1
+$ docker compose --progress quiet cp web:/data/file copied 2> /dev/null; cat copied
+  kept
+
+# Only what has changed gets a new container. The volume stays.
+$ docker inspect --format '{{.Id}}' $COMPOSE_PROJECT_NAME-db-1 $COMPOSE_PROJECT_NAME-web-1 > before
+$ COLOR=blue docker compose --progress quiet up -d
+$ docker inspect --format '{{.Id}}' $COMPOSE_PROJECT_NAME-db-1 $COMPOSE_PROJECT_NAME-web-1 | paste -d' ' before - | awk '{ print ($1 == $2) }'
+  1
+  0
+$ docker compose exec -T web sh -c 'echo $COLOR; cat /data/file'
+  blue
+  kept
+
+$ docker compose --progress quiet up -d --scale web=2 --no-recreate; docker compose ps --format '{{.Name}}' | sort
+  shop-db-1
+  shop-web-1
+  shop-web-2
+$ docker compose --progress quiet stop web; docker compose ps -a --format '{{.Service}} {{.State}} {{.ExitCode}}' | sort
+  db running 0
+  web exited 143
+  web exited 143
+$ docker compose --progress quiet start; docker compose --progress quiet restart db; docker compose ps --format '{{.Service}} {{.State}}' | sort
+  db running
+  web running
+  web running
+$ docker compose --progress quiet pause web; docker compose ps --format '{{.Service}} {{.State}}' --status paused; docker compose --progress quiet unpause web
+  web paused
+  web paused
+$ docker compose ls --filter name=$COMPOSE_PROJECT_NAME | awk '{ print $1, $2 }'
+  NAME STATUS
+  shop running(3)
+$ docker compose --progress quiet down
+$ docker compose ps -a -q; docker volume ls -q --filter name=$n
+  shop_data
+$ docker compose --progress quiet down -v; docker volume ls -q --filter name=$n; docker network ls -q --filter name=$n
+
+# In the foreground, until one of them ends.
+$ cat > compose.yaml <<'END'
+> services:
+>   first: { image: alpine, command: "sh -c 'echo first; sleep 0.5; exit 3'" }
+>   second: { image: alpine, command: "sh -c 'sleep 0.2; echo second; exec sleep 1000'", stop_grace_period: 0s }
+> END
+$ docker compose --progress quiet up --no-color --exit-code-from first --menu=false | grep '|' | sort
+  first-1  | first
+  second-1  | second
+$ docker compose --progress quiet down

@@ -1,0 +1,118 @@
+[server]
+bind_to(listener, "server") = 0
+listen(listener, 5) = 0
+SO_ACCEPTCONN 1
+poll: nothing
+connect_to(client, "server") = 0
+write(client, "question", 8) = 8
+poll: IN
+poll: nothing
+"question"
+write(accepted, "answer", 6) = 6
+"answer"
+the end
+unlink("server") = 0
+[names]
+accepted from: no name (2)
+listener: server\0 (9), peer: ENOTCONN
+client: no name (2), peer: server\0 (9)
+accepted: server\0 (9), peer: no name (2)
+accepted, when the client is gone: no name (2)
+accepted from: client\0 (9)
+accepted: server\0 (9), peer: client\0 (9)
+getsockname(client, (struct sockaddr *)&small.at, &small.length) = 0
+length 9, bytes cli.......
+pair: no name (2), peer: no name (2)
+[abstract_names]
+bind_to(listener, "@cauldron") = 0
+@cauldron (11)
+peer: @cauldron (11)
+access("@cauldron", F_OK) = ENOENT
+bind_to(other, "@cauldron") = EADDRINUSE
+connect_to(other, "@cauldro") = ECONNREFUSED
+connect_to(other, "@cauldron") = ECONNREFUSED
+bind_to(other, "@cauldron") = 0
+bind(fd, (struct sockaddr *)&zeros.at, zeros.length) = 0
+@a\0b\0 (7)
+bind(fd, (struct sockaddr *)&chosen.at, chosen.length) = 0
+length 8, digits: 5
+[bind_errors]
+bind_to(fd, "missing/socket") = ENOENT
+bind_to(fd, "file") = EADDRINUSE
+bind_to(fd, "file/socket") = ENOTDIR
+bind_to(fd, "taken") = 0
+bind_to(fd, "another") = EINVAL
+bind_to(other, "taken") = EADDRINUSE
+bind_to(other, "taken") = EADDRINUSE
+unlink("taken") = 0
+bind_to(other, "taken") = 0
+bind(fd, (struct sockaddr *)&longest.at, longest.length + 1) = EINVAL
+bind(fd, (struct sockaddr *)&longest.at, longest.length) = 0
+unlink(path) = 0
+bind(fd, (struct sockaddr *)&internet.at, internet.length) = EINVAL
+listen(fd, 5) = EINVAL
+[socket_file]
+lstat("server", &stat) = 0
+a socket: 1, permissions 750, size 0
+open("server", O_RDWR) = ENXIO
+chmod("server", 0600) = 0
+rename("server", "folder/moved") = 0
+connect_to(client, "link") = ENOENT
+connect_to(client, "link") = 0
+server\0 (9)
+unlink("folder/moved") = 0
+write(client, "x", 1) = 1
+connect_to(late, "folder/moved") = ENOENT
+[replaced_server]
+rename("server.new", "server") = 0
+old: IN, new: nothing
+old: IN, new: IN
+"early"
+[connect_errors]
+connect_to(fd, "nothing") = ENOENT
+connect_to(fd, "@nobody") = ECONNREFUSED
+an ordinary file: ECONNREFUSED
+a server that does not listen yet: ECONNREFUSED
+now it does: 0
+once more: EISCONN
+with a datagram socket: EPROTOTYPE
+with a seqpacket socket: EPROTOTYPE
+the server to itself: EINVAL
+the server is gone, its file is not: ECONNREFUSED
+accept without listen: EINVAL
+[accepting]
+accept(listener, NULL, NULL) = EAGAIN
+accept: O_NONBLOCK 0, descriptor flags 0
+accept4: O_NONBLOCK 1, descriptor flags 1
+accept4(listener, NULL, NULL, 1) = EINVAL
+"a"
+the end
+"b"
+the end
+"c"
+the end
+accept(listener, NULL, NULL) = EAGAIN
+[backlog]
+connect_to(clients[i], "server") = 0
+connect_to(clients[i], "server") = 0
+connect_to(clients[i], "server") = EAGAIN
+accepting one
+the waiting client: 0
+exit 0
+[closed_listener]
+poll: IN|OUT|ERR|HUP|RDHUP
+ECONNRESET
+the end
+send(client, "x", 1, MSG_NOSIGNAL) = EPIPE
+[waiting_to_accept]
+connecting
+"here I am"
+shutting down
+accept(listener, NULL, NULL) = EINVAL
+exit 0
+connect_to(late, "server") = ECONNREFUSED
+[several_servers]
+sum of the answers: 930
+exit 0
+exit 0
+exit 0

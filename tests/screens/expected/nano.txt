@@ -1,0 +1,452 @@
+=== start
+|$
+(cursor 1:3)
+=== type "nano /tmp/note\r"
+|  GNU nano 9.4                       /tmp/note
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|                                  [ New File ]
+|^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location
+|^X Exit      ^R Read File ^\ Replace   ^U Paste     ^J Justify   ^/ Go To Line
+(cursor 2:1, second screen)
+ 1:1-80 inverse
+ 22:35-46 inverse
+ 23:1-2 inverse
+ 23:14-15 inverse
+ 23:27-28 inverse
+ 23:40-41 inverse
+ 23:53-54 inverse
+ 23:66-67 inverse
+ 24:1-2 inverse
+ 24:14-15 inverse
+ 24:27-28 inverse
+ 24:40-41 inverse
+ 24:53-54 inverse
+ 24:66-67 inverse
+=== type "first line\rsecond line"
+|  GNU nano 9.4                       /tmp/note                        Modified
+|first line
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location
+|^X Exit      ^R Read File ^\ Replace   ^U Paste     ^J Justify   ^/ Go To Line
+(cursor 3:12, second screen)
+ 1:1-80 inverse
+ 23:1-2 inverse
+ 23:14-15 inverse
+ 23:27-28 inverse
+ 23:40-41 inverse
+ 23:53-54 inverse
+ 23:66-67 inverse
+ 24:1-2 inverse
+ 24:14-15 inverse
+ 24:27-28 inverse
+ 24:40-41 inverse
+ 24:53-54 inverse
+ 24:66-67 inverse
+=== type "\u001b[A"
+|  GNU nano 9.4                       /tmp/note                        Modified
+|first line
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location
+|^X Exit      ^R Read File ^\ Replace   ^U Paste     ^J Justify   ^/ Go To Line
+(cursor 2:11, second screen)
+ 1:1-80 inverse
+ 23:1-2 inverse
+ 23:14-15 inverse
+ 23:27-28 inverse
+ 23:40-41 inverse
+ 23:53-54 inverse
+ 23:66-67 inverse
+ 24:1-2 inverse
+ 24:14-15 inverse
+ 24:27-28 inverse
+ 24:40-41 inverse
+ 24:53-54 inverse
+ 24:66-67 inverse
+=== type "\u000b"
+|  GNU nano 9.4                       /tmp/note                        Modified
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location
+|^X Exit      ^R Read File ^\ Replace   ^U Paste     ^J Justify   ^/ Go To Line
+(cursor 2:1, second screen)
+ 1:1-80 inverse
+ 23:1-2 inverse
+ 23:14-15 inverse
+ 23:27-28 inverse
+ 23:40-41 inverse
+ 23:53-54 inverse
+ 23:66-67 inverse
+ 24:1-2 inverse
+ 24:14-15 inverse
+ 24:27-28 inverse
+ 24:40-41 inverse
+ 24:53-54 inverse
+ 24:66-67 inverse
+=== type "\u0015\u0015"
+|  GNU nano 9.4                       /tmp/note                        Modified
+|first line
+|first line
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location
+|^X Exit      ^R Read File ^\ Replace   ^U Paste     ^J Justify   ^/ Go To Line
+(cursor 4:1, second screen)
+ 1:1-80 inverse
+ 23:1-2 inverse
+ 23:14-15 inverse
+ 23:27-28 inverse
+ 23:40-41 inverse
+ 23:53-54 inverse
+ 23:66-67 inverse
+ 24:1-2 inverse
+ 24:14-15 inverse
+ 24:27-28 inverse
+ 24:40-41 inverse
+ 24:53-54 inverse
+ 24:66-67 inverse
+=== type "\u0017"
+|  GNU nano 9.4                       /tmp/note                        Modified
+|first line
+|first line
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|Search:
+|^G Help             M-C Case sensitive  M-B Backwards       ^P Older
+|^C Cancel           M-R Reg.expression  ^R Replace          ^N Newer
+(cursor 22:9, second screen)
+ 1:1-80 inverse
+ 22:1-80 inverse
+ 23:1-2 inverse
+ 23:21-23 inverse
+ 23:41-43 inverse
+ 23:61-62 inverse
+ 24:1-2 inverse
+ 24:21-23 inverse
+ 24:41-42 inverse
+ 24:61-62 inverse
+=== type "second\r"
+|  GNU nano 9.4                       /tmp/note                        Modified
+|first line
+|first line
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|                        [ This is the only occurrence ]
+|^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location
+|^X Exit      ^R Read File ^\ Replace   ^U Paste     ^J Justify   ^/ Go To Line
+(cursor 4:1, second screen)
+ 1:1-80 inverse
+ 22:25-55 inverse
+ 23:1-2 inverse
+ 23:14-15 inverse
+ 23:27-28 inverse
+ 23:40-41 inverse
+ 23:53-54 inverse
+ 23:66-67 inverse
+ 24:1-2 inverse
+ 24:14-15 inverse
+ 24:27-28 inverse
+ 24:40-41 inverse
+ 24:53-54 inverse
+ 24:66-67 inverse
+=== type "\u0007"
+|                               Main nano help text
+|
+| The nano editor is designed to emulate the functionality and ease-of-use
+| of the UW Pico text editor.  There are four main sections of the editor.
+| The top line shows the program version, the current filename being
+| edited, and whether or not the file has been modified.  Next is the main
+| editor window showing the file being edited.  The status line is the
+| third line from the bottom and shows important messages.  The bottom two
+| lines show the most commonly used shortcuts in the editor.
+|
+| Shortcuts are written as follows: Control-key sequences are notated with
+| a '^' and can be entered either by using the Ctrl key or pressing the Esc
+| key twice.  Meta-key sequences are notated with 'M-' and can be entered
+| using either the Alt, Cmd, or Esc key, depending on your keyboard setup.
+| Also, pressing Esc twice and then typing a three-digit decimal number
+| from 000 to 255 will enter the character with the corresponding value.
+| The following keystrokes are available in the main editor window.
+| Alternative keys are shown in parentheses:
+|
+|^G     (F1)      Display this help text
+|^X     (F2)      Close the current buffer / Exit from nano
+|
+|^L Refresh   ^F Where Is  M-B Previous ^P Prev Line ^Y Prev Page M-\ First Line
+|^X Close     ^B Where Was M-F Next     ^N Next Line ^V Next Page M-/ Last Line
+(cursor 2:1, second screen)
+ 1:1-80 inverse
+ 23:1-2 inverse
+ 23:14-15 inverse
+ 23:27-29 inverse
+ 23:40-41 inverse
+ 23:53-54 inverse
+ 23:66-68 inverse
+ 24:1-2 inverse
+ 24:14-15 inverse
+ 24:27-29 inverse
+ 24:40-41 inverse
+ 24:53-54 inverse
+ 24:66-68 inverse
+=== type "\u0018"
+|  GNU nano 9.4                       /tmp/note                        Modified
+|first line
+|first line
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|^G Help      ^O Write Out ^F Where Is  ^K Cut       ^T Execute   ^C Location
+|^X Exit      ^R Read File ^\ Replace   ^U Paste     ^J Justify   ^/ Go To Line
+(cursor 4:1, second screen)
+ 1:1-80 inverse
+ 23:1-2 inverse
+ 23:14-15 inverse
+ 23:27-28 inverse
+ 23:40-41 inverse
+ 23:53-54 inverse
+ 23:66-67 inverse
+ 24:1-2 inverse
+ 24:14-15 inverse
+ 24:27-28 inverse
+ 24:40-41 inverse
+ 24:53-54 inverse
+ 24:66-67 inverse
+=== resize 60x16
+|  GNU nano 9.4             /tmp/note              Modified
+|first line
+|first line
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|^G Help     ^O Write Out^F Where Is ^K Cut      ^T Execute
+|^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+(cursor 4:1, second screen)
+ 1:1-60 inverse
+ 15:1-2 inverse
+ 15:13-14 inverse
+ 15:25-26 inverse
+ 15:37-38 inverse
+ 15:49-50 inverse
+ 16:1-2 inverse
+ 16:13-14 inverse
+ 16:25-26 inverse
+ 16:37-38 inverse
+ 16:49-50 inverse
+=== type "\u000f"
+|  GNU nano 9.4             /tmp/note              Modified
+|first line
+|first line
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|Write to File: /tmp/note
+|^G Help        M-D DOS Format M-A Append     ^Q Discard buff
+|^C Cancel      M-B Backup FileM-P Prepend    ^T Browse
+(cursor 14:25, second screen)
+ 1:1-60 inverse
+ 14:1-60 inverse
+ 15:1-2 inverse
+ 15:16-18 inverse
+ 15:31-33 inverse
+ 15:46-47 inverse
+ 16:1-2 inverse
+ 16:16-18 inverse
+ 16:31-33 inverse
+ 16:46-47 inverse
+=== type "\r"
+|  GNU nano 9.4             /tmp/note
+|first line
+|first line
+|second line
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|                     [ Wrote 3 lines ]
+|^G Help     ^O Write Out^F Where Is ^K Cut      ^T Execute
+|^X Exit     ^R Read File^\ Replace  ^U Paste    ^J Justify
+(cursor 4:1, second screen)
+ 1:1-60 inverse
+ 14:22-38 inverse
+ 15:1-2 inverse
+ 15:13-14 inverse
+ 15:25-26 inverse
+ 15:37-38 inverse
+ 15:49-50 inverse
+ 16:1-2 inverse
+ 16:13-14 inverse
+ 16:25-26 inverse
+ 16:37-38 inverse
+ 16:49-50 inverse
+=== type "\u0018"
+|$ nano /tmp/note
+|$
+(cursor 2:3)
+=== type "cat /tmp/note\r"
+|$ nano /tmp/note
+|$ cat /tmp/note
+|first line
+|first line
+|second line
+|$
+(cursor 6:3)

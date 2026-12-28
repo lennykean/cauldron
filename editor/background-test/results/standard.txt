@@ -1,0 +1,69 @@
+02:17:25.657  Chrome for Testing is open (process 5448), "background" permission: yes
+02:17:46.161  windows: 1, ticks so far: 20
+02:17:47.434  last window closed
+02:18:58.319  70 s later: process still there, windows: none, tray icon: yes, ticks received while closed: 71
+02:18:58.476  window open again, records collected
+02:19:04.333  found 'Exit'
+pressed Exit
+{
+  "permission": true,
+  "quit": "menu",
+  "heardWhenLastWindowClosed": [
+    "tab: beforeunload +485 ms",
+    "tab: pagehide +486 ms",
+    "tab: visibilitychange +487 ms",
+    "service worker: tabs.onRemoved (window closing) +499 ms",
+    "service worker: tabs.onRemoved (window closing) +500 ms",
+    "service worker: windows.onRemoved (0 left) +538 ms"
+  ],
+  "keptRunning": true,
+  "windowsWhileClosed": "none",
+  "trayIcon": "yes",
+  "offscreenPageTimerWhileClosed": "71 of about 71, last one 0.8 s before reopening",
+  "workerHeardLiveWhileClosed": "71 of about 71",
+  "workerStarts": 1,
+  "workerCanShareMemory": true,
+  "ticksWhileClosed": "709 of about 709",
+  "longestGapWhileOpen": {
+    "ms": 111,
+    "at": "02:17:43.748"
+  },
+  "longestGapWhileClosed": {
+    "ms": 111,
+    "at": "02:18:46.248"
+  },
+  "longestGapOverall": {
+    "ms": 111,
+    "at": "02:17:43.748"
+  },
+  "speedOpen": 338,
+  "speedClosed": 341,
+  "writesToChromeStorageWhileClosed": "2 (one every 40 s)",
+  "serviceWorkerStartsWhileClosed": [
+    "02:18:45.708"
+  ],
+  "quitExit": 0,
+  "quitTook": "3066 ms",
+  "heardLiveDuringQuit": [
+    "tab: beforeunload +2811 ms",
+    "tab: pagehide +2820 ms",
+    "service worker: tabs.onRemoved (window closing) +2829 ms",
+    "tab: visibilitychange +2820 ms"
+  ],
+  "lastTickInFile": "+2853 ms after quitting",
+  "lastTickHeardLive": "+2156 ms",
+  "savedByServiceWorker": [
+    "tabs.onRemoved +2829 ms"
+  ],
+  "savedByOffscreenPage": [],
+  "allOffscreenEvents": [
+    "02:17:25.534 offscreen page started",
+    "02:17:25.537 pageshow",
+    "02:18:35.666 port to service worker closed",
+    "02:19:06.040 offscreen page started",
+    "02:19:06.043 pageshow"
+  ],
+  "autostartEntryAdded": false
+}
+
+Does the worker keep running after the last window closes, with the "background" permission? Yes.

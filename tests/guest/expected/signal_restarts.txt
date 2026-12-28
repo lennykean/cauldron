@@ -1,0 +1,49 @@
+[read_a_pipe]
+SA_RESTART: 1, handled 1
+without: EINTR, handled 1
+[write_to_a_pipe]
+SA_RESTART: 4096, handled 1
+without: EINTR, handled 1
+[write_a_part]
+write(ends[1], data, sizeof data) = 65536
+handled 1
+write(ends[1], data, sizeof data) = 65536
+handled 1
+[wait_for_a_child]
+SA_RESTART: the child, handled 1
+without: EINTR, handled 1
+[open_a_fifo]
+SA_RESTART: 0, handled 1
+without: EINTR, handled 1
+[lock_a_file]
+SA_RESTART: 0, handled 1
+without: EINTR, handled 1
+[futex]
+syscall(SYS_futex, &word, FUTEX_WAIT, 0, NULL, NULL, 0) = EINTR
+handled 1
+syscall(SYS_futex, &word, FUTEX_WAIT, 0, &limit, NULL, 0) = EINTR
+handled 1
+syscall(SYS_futex, &word, FUTEX_WAIT, 0, &limit, NULL, 0) = EINTR
+handled 1
+[sleeping]
+SA_RESTART: EINTR, handled 1
+without: EINTR, handled 1
+some time was left: 1
+clock_nanosleep: EINTR
+until a time: EINTR
+[poll_and_select]
+SA_RESTART: EINTR, handled 1
+without: EINTR, handled 1
+select(ends[0] + 1, &set, NULL, NULL, &(struct timeval){8, 0}) = EINTR
+[only_waiting_for_a_signal]
+pause() = EINTR
+sigsuspend(&none) = EINTR
+handled 1
+[ignored_signal]
+read(ends[0], &byte, 1) = 1
+read(ends[0], &byte, 1) = 1
+handled 0
+handled 1
+[handler_gives_what_it_waits_for]
+read(from_handler[0], &byte, 1) = 1
+got h

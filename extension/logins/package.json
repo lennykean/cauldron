@@ -1,0 +1,12 @@
+{
+  "name": "@cauldron/logins",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@cauldron/api-client": "file:../api-client"
+  }
+}

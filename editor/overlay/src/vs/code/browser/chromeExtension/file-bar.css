@@ -1,0 +1,36 @@
+.file-bar {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 34px;
+	padding: 0 12px;
+	border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder));
+	background: var(--vscode-editorWidget-background);
+	color: var(--vscode-editorWidget-foreground);
+	font-family: var(--monaco-font, inherit);
+	font-size: 13px;
+	line-height: 20px;
+}
+
+.file-bar > .codicon {
+	flex: none;
+	color: var(--vscode-descriptionForeground);
+}
+
+.file-bar > .text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	user-select: text;
+}
+
+.file-bar > .monaco-button {
+	flex: none;
+	width: auto;
+}
+
+/* Next to the text, and the last one at the right. */
+.file-bar > .text + .monaco-button {
+	margin-left: auto;
+}

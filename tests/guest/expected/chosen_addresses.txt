@@ -1,0 +1,61 @@
+[a_large_piece]
+its lower half: 0
+not zero: 0 0
+wrong: 0 0
+a a
+not zero after madvise: 0 0
+[taken]
+mmap(memory + 8 * MB, MB, PROT_READ, RESERVED, -1, 0) == MAP_FAILED = 1
+File exists
+mprotect(memory + SIZE, 4096, PROT_READ) = ENOMEM
+mmap(memory + 1, 4096, PROT_READ, RESERVED, -1, 0) == MAP_FAILED = 1
+Invalid argument
+[calls]
+writev(ends[1], pieces, 2) = 15
+read(ends[0], memory + 8192, 100) = 15
+through a pipe
+read(file, memory + 400, 5) = 5
+Name:
+write(ends[1], memory + MB, 1) = EFAULT
+sigaction(SIGUSR1, action, NULL) = 0
+sigaction(SIGUSR1, NULL, old) = 0
+ignored: 1
+[messages]
+sendmsg(ends[0], message, 0) = 10
+recvmsg(ends[1], message, 0) = 10
+a message, with a file: 1
+[a_file]
+the second page
+changed, and in the file: the second page
+the second page
+[threads]
+it got 7
+changed: 1
+8
+10
+[a_child]
+from the parent
+from the child
+from the parent
+[list_of_mappings]
+found: 1, in order: 1
+[marks_in_the_upper_bits]
+pieces: 8
+wrong: 0
+[large_pieces_from_the_top]
+pieces: 6
+wrong: 0
+[like_a_name]
+got == memory = 1
+write(ends[1], "to there", 9) = 9
+read(ends[0], memory + MB, 9) = 9
+to there
+[not_allowed]
+Segmentation fault
+Segmentation fault
+nothing happens
+Segmentation fault
+Segmentation fault
+[giving_it_back]
+mprotect(memory, 4096, PROT_READ) = ENOMEM
+there again

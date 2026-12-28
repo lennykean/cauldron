@@ -1,0 +1,122 @@
+# Files go into containers and come back. The container does not have to run for that. Its image is
+# a small one of our own, so that the recording stays small, too.
+@env COPYFILE_DISABLE=1
+@file a.txt hello\n
+mkdir -p root/etc root/tmp root/bin root/var/data; echo Cauldron > root/etc/name; echo one > root/var/data/1; ln -s ../etc/name root/var/name; ln -s data root/var/link; ln -s nowhere root/var/broken; ln -s /etc/name root/var/absolute; ln root/etc/name root/etc/same; chmod 1777 root/tmp; tar --no-xattrs -C root -cf root.tar etc tmp bin var; docker import root.tar files:1 > /dev/null
+docker create --name box files:1 /bin/x
+mkdir -p d/sub d/empty; echo one > d/one; echo two > d/sub/two; ln -s one d/link; chmod 600 d/one; find d | sort
+
+# From here to there.
+docker cp a.txt box:/tmp
+docker cp a.txt box:/tmp/
+docker cp ./a.txt box:/tmp/b.txt
+docker container cp a.txt box:tmp/c.txt
+docker cp a.txt box:relative.txt
+docker cp a.txt box:/tmp/new/b.txt
+docker cp a.txt box:/tmp/new/
+docker cp a.txt box:/etc/name
+docker cp a.txt box:/etc/name/x
+docker cp a.txt box:/etc/name/
+docker cp a.txt box:
+docker cp a.txt box:.
+docker cp a.txt box:/var/link
+docker cp a.txt box:/var/link/z.txt
+docker cp a.txt box:/var/name
+docker cp a.txt box:/var/broken
+docker cp nope box:/tmp
+docker cp a.txt/ box:/tmp
+docker cp a.txt nope:/tmp
+docker cp d box:/tmp
+docker cp d box:/tmp/e
+docker cp d/ box:/tmp/f
+docker cp d/. box:/tmp/g
+docker cp d/. box:/tmp
+docker cp d box:/tmp/new/e
+docker cp d box:/tmp/b.txt
+docker cp d/. box:/tmp/b.txt
+docker cp d/link box:/tmp/link1
+docker cp -L d/link box:/tmp/link2
+docker cp -L nope box:/tmp
+docker cp -a d box:/tmp/h
+docker cp -q a.txt box:/tmp
+docker cp --quiet=false a.txt box:/tmp
+docker cp --quiet=false d box:/tmp
+cd d/sub; docker cp . box:/tmp/i; docker cp .. box:/tmp/j
+mkdir 'with space'; echo 1 > 'with space/ä ö'; docker cp 'with space' box:/tmp
+touch 'a:b'; docker cp a:b box:/tmp; docker cp ./a:b box:/tmp
+ln -s nowhere broken; docker cp broken box:/tmp; docker cp -L broken box:/tmp
+
+# And back.
+docker cp box:/tmp out; find out | sort
+docker cp box:/tmp out; find out | sort | head -3
+docker cp box:/tmp/. out2; find out2 | sort | head -3
+docker cp box:/tmp/. out2/; find out2 | sort | head -3
+docker cp box:/tmp/b.txt .; cat b.txt
+docker cp box:tmp/b.txt new.txt; cat new.txt
+docker cp box:/tmp/b.txt nope/new.txt
+docker cp box:/tmp/b.txt nope/
+docker cp box:/tmp a.txt
+docker cp box:/tmp a.txt/x
+docker cp box:/nope .
+docker cp box:/etc/name/ .
+docker cp box:/etc/name/x .
+docker cp nope:/tmp .
+docker cp box:/var/name l1; readlink l1
+docker cp -L box:/var/name l2; cat l2
+docker cp box:/var/link l3; readlink l3
+docker cp -L box:/var/link l4; find l4 | sort
+docker cp box:/var/link/ l5; find l5 | sort
+docker cp box:/var/link/. l6; find l6 | sort
+docker cp box:/var/broken l7; readlink l7
+docker cp -L box:/var/broken l8
+docker cp box:/var/absolute la; readlink la
+docker cp -L box:/var/absolute lb; cat lb
+docker cp box:/var lc; find lc | sort
+docker cp box:/etc ld; ls -l ld | grep -c ' 2 '
+docker cp --archive box:/etc/name l9; cat l9
+docker cp 'box:/tmp/with space' .; ls 'with space'
+docker cp box:/ whole; ls whole
+docker cp --quiet=false box:/etc .
+
+# As an archive.
+docker cp box:/etc - | tar -tf -
+docker cp box:/etc/name - | tar -xOf -
+docker cp box:/etc/. - | tar -tf -
+docker cp -L box:/var/name - | tar -tf -
+docker cp box:/nope -
+tar --no-xattrs -cf - a.txt d | docker cp - box:/var; docker cp box:/var - | tar -tf - | sort
+tar --no-xattrs -cf - a.txt 2> /dev/null | docker cp - box:/nope
+tar --no-xattrs -cf - a.txt 2> /dev/null | docker cp - box:/etc/name
+tar --no-xattrs -czf - a.txt | docker cp - box:/etc; docker cp box:/etc - | tar -tf - | sort
+@input this is no archive
+docker cp - box:/tmp
+docker cp - box:/tmp
+docker cp - -
+docker cp - box:
+@terminal 24 80
+docker cp box:/etc/name -
+@terminal 24 80
+docker cp d box:/tmp/k
+@terminal 24 80
+docker cp a.txt box:/tmp
+@terminal 24 80
+docker cp box:/etc/name l10
+@terminal 24 80
+docker cp -q box:/etc/name l11
+
+# Everything at once.
+docker export box | tar -tf - | grep -v "/tmp/\|^tmp/" | sort
+docker export -o c.tar box; tar -tf c.tar | grep -c .
+docker export --output nope/c.tar box
+docker export nope
+@terminal 24 80
+docker export box
+docker export box > c2.tar; docker import c2.tar files:2 > /dev/null; docker create --name box3 files:2 x; docker cp box3:/etc/name -  | tar -xOf -
+docker diff box | head -4
+docker diff box3
+docker diff nope
+docker commit box files:3; docker create --name box4 files:3 x; docker cp box4:/tmp/b.txt - | tar -xOf -
+docker save files:1 | tar -tf - | grep -c .
+docker save files:1 files:2 -o both.tar; docker load -i both.tar
+docker rm box box3 box4
+docker cp box:/etc .

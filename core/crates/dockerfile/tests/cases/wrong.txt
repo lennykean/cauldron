@@ -1,0 +1,315 @@
+=== unknown-instruction
+FROM alpine
+RNU echo
+
+=== unknown-instruction-after-continuation
+FROM alpine
+RUN echo a \
+  && echo b
+FOO bar
+
+=== nothing-before-from
+RUN echo
+FROM alpine
+
+=== only-arguments
+ARG A=1
+
+=== comment-only
+# nothing here
+
+=== from-without-image
+FROM
+
+=== from-with-too-much
+FROM alpine AS a b
+
+=== from-without-as
+FROM alpine is a
+
+=== bad-stage-name
+FROM alpine AS 1st
+
+=== bad-stage-name-2
+FROM alpine AS a:b
+
+=== blank-image
+ARG NOTHING
+FROM $NOTHING
+
+=== upper-case-image
+FROM Alpine
+
+=== bad-image
+FROM alpine:a:b
+
+=== unknown-flag
+FROM alpine
+COPY --form=build a.txt /
+
+=== unknown-flag-of-run
+FROM alpine
+RUN --netwrok=none echo
+
+=== duplicate-flag
+FROM alpine
+COPY --chown=1 --chown=2 a.txt /
+
+=== flag-without-value
+FROM alpine
+COPY --chown a.txt /
+
+=== flag-that-is-no-switch
+FROM alpine
+COPY --link=maybe a.txt /
+
+=== flag-where-none-is-allowed
+FROM alpine
+ENV --a=b C=d
+
+=== copy-with-one-word
+FROM alpine
+COPY a.txt
+
+=== copy-to-here-document
+FROM alpine
+COPY a.txt <<EOF
+EOF
+
+=== copy-from-variable
+FROM alpine
+ARG X=alpine
+COPY --from=$X /etc/os-release /
+
+=== copy-from-stage-that-comes-later --target first
+FROM alpine AS first
+COPY --from=later /x /
+FROM alpine AS later
+
+=== copy-from-self
+FROM alpine AS me
+COPY --from=me /x /
+
+=== copy-in-a-circle
+FROM alpine AS a
+COPY --from=b /x /
+FROM alpine AS b
+COPY --from=a /x /
+
+=== copy-from-number
+FROM alpine
+COPY --from=7 /x /
+
+=== copy-url
+FROM alpine
+COPY https://example.com/file /
+
+=== copy-git
+FROM alpine
+COPY https://github.com/a/b.git /
+
+=== copy-missing
+FROM alpine
+COPY missing.txt /
+
+=== copy-missing-of-several
+FROM alpine
+COPY a.txt missing.txt /x/
+
+=== copy-missing-from-stage
+FROM alpine AS one
+FROM alpine
+COPY --from=one /missing /
+
+=== copy-bad-mode
+FROM alpine
+COPY --chmod=999 a.txt /
+
+=== copy-bad-mode-text
+FROM alpine
+COPY --chmod=foo a.txt /
+
+=== add-bad-checksum
+FROM alpine
+ADD --checksum=md5:1 https://example.com/file /
+
+=== add-checksum-of-file
+FROM alpine
+ADD --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 a.txt /
+
+=== missing-target --target nope
+FROM alpine AS node
+
+=== env-without-value
+FROM alpine
+ENV A
+
+=== env-blank-name
+FROM alpine
+ENV =a
+
+=== label-without-equals
+FROM alpine
+LABEL a=b c
+
+=== arg-blank-name
+FROM alpine
+ARG =a
+
+=== no-argument
+FROM alpine
+WORKDIR
+
+=== shell-without-json
+FROM alpine
+SHELL /bin/sh -c
+
+=== shell-empty
+FROM alpine
+SHELL []
+
+=== health-without-command
+FROM alpine
+HEALTHCHECK CMD
+
+=== health-with-none-and-more
+FROM alpine
+HEALTHCHECK NONE x
+
+=== health-unknown-kind
+FROM alpine
+HEALTHCHECK curl localhost
+
+=== health-short-interval
+FROM alpine
+HEALTHCHECK --interval=1us CMD true
+
+=== health-bad-time
+FROM alpine
+HEALTHCHECK --timeout=soon CMD true
+
+=== health-negative
+FROM alpine
+HEALTHCHECK --retries=-1 CMD true
+
+=== health-no-number
+FROM alpine
+HEALTHCHECK --retries=x CMD true
+
+=== bad-signal
+FROM alpine
+STOPSIGNAL SIGWHAT
+
+=== bad-port
+FROM alpine
+EXPOSE http
+
+=== bad-protocol
+FROM alpine
+EXPOSE 80/http
+
+=== bad-range
+FROM alpine
+EXPOSE 90-80
+
+=== empty-volume
+FROM alpine
+VOLUME [""]
+
+=== chained-trigger
+FROM alpine
+ONBUILD ONBUILD RUN x
+
+=== forbidden-trigger
+FROM alpine
+ONBUILD FROM alpine
+
+=== unclosed-variable
+FROM alpine
+ENV A=${B
+
+=== bad-variable
+FROM alpine
+ENV A=${B?message}
+
+=== bad-operator
+FROM alpine
+ENV A=${B!x}
+
+=== unclosed-quote
+FROM alpine
+ENV A="b
+
+=== unclosed-here-document
+FROM alpine
+RUN <<EOF
+echo
+
+=== mount-unknown-kind
+FROM alpine
+RUN --mount=type=cahce,target=/x true
+
+=== mount-unknown-key
+FROM alpine
+RUN --mount=type=cache,taget=/x true
+
+=== mount-without-value
+FROM alpine
+RUN --mount=target true
+
+=== mount-at-root
+FROM alpine
+RUN --mount=type=cache,target=/ true
+
+=== mount-from-variable
+FROM alpine
+RUN --mount=from=$X,target=/x true
+
+=== mount-secret-required
+FROM alpine
+RUN --mount=type=secret,id=key,required true
+
+=== bad-network
+FROM alpine
+RUN --network=some true
+
+=== bad-security
+FROM alpine
+RUN --security=loose true
+
+=== program-fails
+FROM alpine
+RUN echo out && echo err >&2 && exit 3
+
+=== program-missing
+FROM alpine
+RUN ["/no/such/program"]
+
+=== program-unknown-user
+FROM alpine
+USER nobodyatall
+RUN true
+
+=== bad-directive
+# escape=x
+FROM alpine
+
+=== directive-twice
+# escape=\
+# escape=`
+FROM alpine
+
+=== bad-check
+# check=nonsense
+FROM alpine
+
+=== warnings-are-errors
+# check=error=true
+FROM alpine
+MAINTAINER x
+
+=== bad-platform
+FROM --platform=linux/$X alpine
+
+=== empty-platform
+FROM --platform=$TRAGETPLATFORM alpine

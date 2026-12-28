@@ -1,0 +1,301 @@
+[without_connect]
+names: 0.0.0.0:0, ENOTCONN
+poll: OUT
+send: 5
+names: 0.0.0.0:ephemeral, ENOTCONN
+poll: IN OUT
+receive: "hello" from 127.0.0.1:client
+receive: EAGAIN
+send back: 4
+receive: "back" from 127.0.0.1:server
+[connected]
+connect(client, &to.any, size_of(&to)) = 0
+names: 127.0.0.1:client, 127.0.0.1:server
+send: 3
+receive: "one" from 127.0.0.1:client
+the stranger sends: 11
+the server sends: 3
+receive: "two" from 127.0.0.1:server
+receive: EAGAIN
+send to the stranger: 5
+receive: "three" from 127.0.0.1:client
+[packets_from_before_connect]
+connect(client, &peer.any, size_of(&peer)) = 0
+receive: "early" from 127.0.0.1:stranger
+[connect_again]
+connect(client, &to.any, size_of(&to)) = 0
+connect(client, &to.any, size_of(&to)) = 0
+names: 127.0.0.1:client, 127.0.0.2:second
+send: 1
+first: EAGAIN
+second: "x" from 127.0.0.1:client
+connect(client, &none.any, 16) = 0
+names: 0.0.0.0:0, ENOTCONN
+send: EDESTADDRREQ
+connect(client, &none.any, 16) = 0
+names: 127.0.0.1:0, ENOTCONN
+connect(client, &none.any, 16) = 0
+names: 127.0.0.1:client, ENOTCONN
+[destinations]
+no destination: EDESTADDRREQ
+port 0: EINVAL
+connect(fd, &to.any, 16) = 0
+IPv6: EAFNOSUPPORT
+sendto(fd, "x", 1, 0, &to.any, 15) = EINVAL
+sendto(fd, "x", 1, 0, &to.any, 0) = EINVAL
+sendto(fd, "x", 1, 0, &to.any, 16) = EAFNOSUPPORT
+sendto(fd, "x", 1, 0, &to.any, 16) = 1
+no way there: ENETUNREACH
+connect(fd, &to.any, 16) = ENETUNREACH
+broadcast: EACCES
+connect(fd, &to.any, 16) = EACCES
+broadcast without a network: ENETUNREACH
+no way there with IPv6: ENETUNREACH
+[send_to_any_address]
+send: 1
+receive: "x" from 127.0.0.1:client
+send: 1
+receive: "x" from [::1]:client
+[send_to_itself]
+connect(fd, &own.any, size_of(&own)) = 0
+send: 2
+receive: "me" from 127.0.0.1:own
+[empty_packets]
+sendto(client, "", 0, 0, &to.any, 16) = 0
+sendto(client, NULL, 0, 0, &to.any, 16) = 0
+poll: IN OUT
+FIONREAD: 0
+receive: "" from 127.0.0.1:client
+read(server, data, 4) = 0
+poll: OUT
+write(client, "", 0) = 0
+poll: IN OUT
+[cut_off]
+FIONREAD: 6
+recv(server, data, 3, 0) = 3
+recv(server, data, 3, MSG_TRUNC) = 6
+recv(server, NULL, 0, MSG_PEEK | MSG_TRUNC) = 6
+recvmsg(server, &message, 0) = 3
+cut off: yes
+recv(server, data, 0, 0) = 0
+receive: "abcdef" from 127.0.0.1:client
+receive: EAGAIN
+[peek]
+peek: "one"
+peek: "on"
+receive: "one" from 127.0.0.1:client
+receive: "two" from 127.0.0.1:client
+peek: EAGAIN
+[largest_packet]
+sendto(client, data, 65507, 0, &to.any, 16) = 65507
+sendto(client, data, 65508, 0, &to.any, 16) = EMSGSIZE
+sendto(client, data, 70000, 0, &to.any, 16) = EMSGSIZE
+recv(server, got, sizeof got, MSG_DONTWAIT) = 65507
+the same: yes
+recv(server, got, sizeof got, MSG_DONTWAIT) = EAGAIN
+sendto(client, data, 65527, 0, &to.any, 28) = 65527
+sendto(client, data, 65528, 0, &to.any, 28) = EMSGSIZE
+recv(server, got, sizeof got, MSG_DONTWAIT) = 65527
+[lost_packets]
+sent 100, received between 2 and 50: yes
+SO_ERROR: 0
+poll of the client: OUT
+[vectors]
+sendmsg(client, &message, 0) = 8
+sendmsg(client, &message, 0) = 0
+recvmsg: 8, parts "on" "et" "hree"
+from 127.0.0.1:client, size 16, flags 0
+receive: "" from 127.0.0.1:client
+[several_packets]
+sendmmsg(client, out, 3, 0) = 3
+lengths 2 0 6
+recvmmsg(server, in, 5, MSG_WAITFORONE, NULL) = 3
+lengths 2 0 4
+cut off: 0 0 1
+recvmmsg(server, in, 5, 0, &timeout) = 1
+recvmmsg(server, in, 5, MSG_DONTWAIT, &timeout) = EINVAL
+recvmmsg(server, in, 5, MSG_DONTWAIT, NULL) = EAGAIN
+sendmmsg(client, out, 3, 0) = 1
+sendmmsg(client, out + 1, 2, 0) = EFAULT
+[refused]
+connect(fd, &to.any, 16) = 0
+send: 1
+poll: OUT ERR
+receive: ECONNREFUSED
+poll: OUT
+receive: EAGAIN
+send: 1
+send: ECONNREFUSED
+send: 1
+SO_ERROR: ECONNREFUSED
+SO_ERROR: 0
+receive: EAGAIN
+[refused_with_ipv6]
+connect(fd, &to.any, 28) = 0
+send: 1
+poll: OUT ERR
+receive: ECONNREFUSED
+[refused_without_connect]
+send: 1
+poll: OUT
+SO_ERROR: 0
+send: 1
+[error_and_data]
+send: 1
+poll: IN OUT ERR
+receive: ECONNREFUSED
+receive: "data"
+[error_queue]
+send: 4
+poll: OUT ERR
+recvmsg: "lost" to 127.0.0.1:1, from the error queue: yes
+level 0, type 11: ECONNREFUSED, origin 2, type 3, code 3
+recvmsg(fd, &message, MSG_ERRQUEUE) = EAGAIN
+poll: OUT
+SO_ERROR: 0
+[bind_conflicts]
+127.0.0.1            127.0.0.1      EADDRINUSE
+127.0.0.1 A          127.0.0.1      EADDRINUSE
+127.0.0.1            127.0.0.1 A    EADDRINUSE
+127.0.0.1 A          127.0.0.1 A    works
+127.0.0.1 P          127.0.0.1 P    works
+127.0.0.1 P          127.0.0.1      EADDRINUSE
+127.0.0.1 A          127.0.0.1 P    EADDRINUSE
+127.0.0.1            127.0.0.2      works
+127.0.0.1            0.0.0.0        EADDRINUSE
+0.0.0.0              127.0.0.1      EADDRINUSE
+0.0.0.0 A            127.0.0.1 A    works
+0.0.0.0 P            127.0.0.1 P    works
+::                   0.0.0.0        EADDRINUSE
+:: A                 0.0.0.0 A      works
+:: 6                 0.0.0.0        works
+0.0.0.0              :: 6           works
+0.0.0.0              ::             EADDRINUSE
+127.0.0.1            ::             EADDRINUSE
+::1                  127.0.0.1      works
+::1                  ::             EADDRINUSE
+::ffff:127.0.0.1     127.0.0.1      EADDRINUSE
+::ffff:127.0.0.1     ::1            works
+[who_gets_it]
+0.0.0.0 A and 127.0.0.1 A: the second
+127.0.0.1 A and 0.0.0.0 A: the first
+127.0.0.1 A and 127.0.0.1 A: the second
+:: A and 0.0.0.0 A: the second
+0.0.0.0 A and :: A: the first
+0.0.0.0 A and 0.0.0.0 A: the second
+connected and later one: the connected one
+[reuse_port_shares_the_work]
+300 received, each has some: yes
+both packets of each sender go to the same server: yes
+[bind_errors]
+bind(fd, &at.any, 16) = EADDRNOTAVAIL
+bind(fd, &at.any, 16) = 0
+bind(fd, &at.any, 16) = EINVAL
+bind(fd, &at.any, 16) = 0
+bind(fd, &at.any, 16) = 0
+own name: 224.0.0.251:ephemeral
+bind(fd, &at.any, 16) = 0
+listen(fd, 1) = EOPNOTSUPP
+[both_families]
+send with IPv4: 4
+receive: "four" from [::ffff:127.0.0.1]:client
+send back: 4
+receive: "back" from 127.0.0.1:server
+to a plain IPv4 address: 5
+receive: "plain" from 127.0.0.1:server
+connect(server, &plain.any, 16) = 0
+names: [::ffff:127.0.0.1]:server, [::ffff:127.0.0.1]:client
+connect(server, &back.any, 28) = 0
+names: [::ffff:127.0.0.1]:server, [::ffff:127.0.0.1]:client
+from an address that is only IPv6: ENETUNREACH
+connect(server, &plain.any, 16) = EAFNOSUPPORT
+[shut_down]
+shutdown(fd, SHUT_RD) = ENOTCONN
+receive: EAGAIN
+shutdown(fd, SHUT_WR) = 0
+poll: OUT
+send: EPIPE
+shutdown(fd, SHUT_RD) = 0
+poll: IN OUT RDHUP HUP
+receive: EAGAIN
+shutdown(fd, 5) = EINVAL
+[timeouts]
+recv(fd, &byte, 1, 0) = EAGAIN
+waited: yes
+[wait_for_another_process]
+receive: "late", waited: yes
+exit 0
+[woken_by_a_shutdown]
+recv(fd, data, sizeof data, 0) = 0
+waited: yes
+exit 0
+[control_messages]
+recvmsg: "IP_PKTINFO"
+IP_PKTINFO: interface 1, address 127.0.0.5, header 127.0.0.5
+recvmsg: "IP_RECVTTL"
+level 0, type 2, 4 bytes: 33
+recvmsg: "IP_RECVTOS"
+level 0, type 1, 1 bytes: 32
+recvmsg: "SO_TIMESTAMP"
+time: 16 bytes, plausible: yes
+recvmsg: "SO_TIMESTAMPNS"
+time: 16 bytes, plausible: yes
+all at once:
+recvmsg: "x"
+IP_PKTINFO: interface 1, address 127.0.0.5, header 127.0.0.5
+level 0, type 2, 4 bytes: 33
+level 0, type 1, 1 bytes: 32
+[control_messages_with_ipv6]
+recvmsg: "six"
+IPV6_PKTINFO: interface 1, address ::1
+level 41, type 52, 4 bytes: 64
+level 41, type 67, 4 bytes: 0
+recvmsg: "four"
+IPV6_PKTINFO: interface 1, address ::ffff:127.0.0.1
+[choose_the_sender_address]
+sendmsg(server, &message, 0) = 1
+receive: "x" from 127.0.0.77:server
+sendmsg(server, &message, 0) = ENETUNREACH
+sendmsg(server, &message, 0) = EINVAL
+[multicast]
+setsockopt(server, IPPROTO_IP, IP_ADD_MEMBERSHIP, &group, sizeof group) = 0
+setsockopt(server, IPPROTO_IP, IP_ADD_MEMBERSHIP, &group, sizeof group) = EADDRINUSE
+setsockopt(client, IPPROTO_IP, IP_MULTICAST_IF, &interface, sizeof interface) = 0
+send: 12
+receive: "to the group" from 127.0.0.1:client
+send without a loop: 1
+receive: "x" from 127.0.0.1:client
+setsockopt(server, IPPROTO_IP, IP_DROP_MEMBERSHIP, &group, sizeof group) = 0
+setsockopt(server, IPPROTO_IP, IP_DROP_MEMBERSHIP, &group, sizeof group) = EADDRNOTAVAIL
+setsockopt(server, IPPROTO_IP, IP_ADD_MEMBERSHIP, &group, sizeof group) = EINVAL
+setsockopt(server, IPPROTO_IP, IP_ADD_MEMBERSHIP, &group, sizeof group) = ENODEV
+without a route: ENODEV
+[multicast_with_ipv6]
+setsockopt(server, IPPROTO_IPV6, IPV6_JOIN_GROUP, &group, sizeof group) = 0
+send: ENETUNREACH
+receive: EAGAIN
+setsockopt(server, IPPROTO_IPV6, IPV6_LEAVE_GROUP, &group, sizeof group) = 0
+setsockopt(server, IPPROTO_IPV6, IPV6_JOIN_GROUP, &group, sizeof group) = ENODEV
+[ping]
+sendto(fd, &echo, sizeof echo, 0, &to.any, 16) = 16
+its port is the id: yes
+poll: IN OUT
+receive: 16 bytes from 127.0.0.1:0
+type 0, code 0, sequence 1, data payload
+own id: yes
+the checksum is right: yes
+sendto(fd, &echo, sizeof echo, 0, &to.any, 16) = EINVAL
+sendto(fd, &echo, 4, 0, &to.any, 16) = EINVAL
+sendto(fd, &echo, sizeof echo, 0, &to.any, 16) = ENETUNREACH
+socket(AF_INET, SOCK_STREAM, IPPROTO_ICMP) = EPROTONOSUPPORT
+[ping_with_ipv6]
+sendto(fd, &echo, sizeof echo, 0, &to.any, 28) = 16
+receive: 16 bytes from [::1]:0
+type 129, sequence 5, data payload
+[ping_as_root]
+sendto(fd, &echo, sizeof echo, 0, &to.any, 16) = 16
+receive: 36 bytes from 127.0.0.1:0, version 4, header 20, ttl 64, protocol 1
+type 8, id 0x4321, data payload
+receive: 36 bytes from 127.0.0.1:0, version 4, header 20, ttl 64, protocol 1
+type 0, id 0x4321, data payload
+receive: EAGAIN

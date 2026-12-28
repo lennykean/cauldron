@@ -1,0 +1,194 @@
+Start daemons as new processes
+
+`gc --auto` goes on in the background, in a copy that fork() makes. Here, git starts the same
+command again, with a variable that tells it to begin where the first one stopped.
+
+--- a/builtin/gc.c
++++ b/builtin/gc.c
+@@ -635,7 +635,11 @@ int cmd_gc(int argc,
+ 	if (cfg.prune_expire && parse_expiry_date(cfg.prune_expire, &dummy))
+ 		die(_("failed to parse prune expiry value %s"), cfg.prune_expire);
+ 
+-	if (opts.auto_flag) {
++#ifdef __wosix__
++	if (is_daemon())
++		opts.detach = daemonized = 1;
++#endif
++	if (opts.auto_flag && !daemonized) {
+ 		struct odb_optimize_options optimize_opts = {
+ 			.strategy = ODB_OPTIMIZE_INCREMENTAL,
+ 			OPTIMIZE_FIELDS_FROM_GC_CONFIG(&cfg, 0),
+@@ -662,7 +666,7 @@ int cmd_gc(int argc,
+ 		}
+ 	}
+ 
+-	if (opts.detach > 0) {
++	if (opts.detach > 0 && !daemonized) {
+ 		ret = report_last_gc_error();
+ 		if (ret == 1) {
+ 			/* Last gc --auto failed. Skip this one. */
+@@ -1414,11 +1418,40 @@ static int maintenance_run_tasks(struct maintenance_run_opts *opts,
+ 	}
+ 	free(lock_path);
+ 
++#ifdef __wosix__
++	if (is_daemon()) {
++		auto_gc_hook_result = AUTO_GC_HOOK_RUN;
++		goto background;
++	}
++#endif
+ 	for (size_t i = 0; i < opts->tasks_nr; i++)
+ 		if (maybe_run_task(&tasks[opts->tasks[i]], r, opts, cfg,
+ 				   TASK_PHASE_FOREGROUND, &auto_gc_hook_result))
+ 			result = 1;
+ 
++#ifdef __wosix__
++	/*
++	 * The daemon is another process, which takes the lock again. Usually there is
++	 * nothing to do, and so no reason to start one.
++	 */
++	if (opts->detach > 0) {
++		int is_needed = !opts->auto_flag;
++
++		for (size_t i = 0; i < opts->tasks_nr && !is_needed; i++) {
++			const struct maintenance_task *task = &tasks[opts->tasks[i]];
++
++			is_needed = task->background && task->auto_condition &&
++				task->auto_condition(cfg);
++		}
++		if (is_needed && opts->auto_flag && auto_gc_hook_result == AUTO_GC_HOOK_UNDECIDED)
++			auto_gc_hook_result = run_hooks(r, "pre-auto-gc") ?
++				AUTO_GC_HOOK_SKIP : AUTO_GC_HOOK_RUN;
++		rollback_lock_file(&lk);
++		if (!is_needed || auto_gc_hook_result == AUTO_GC_HOOK_SKIP)
++			return result;
++	}
++#endif
++
+ 	/* Failure to daemonize is ok, we'll continue in foreground. */
+ 	if (opts->detach > 0) {
+ 		trace2_region_enter("maintenance", "detach", the_repository);
+@@ -1426,6 +1459,9 @@ static int maintenance_run_tasks(struct maintenance_run_opts *opts,
+ 		trace2_region_leave("maintenance", "detach", the_repository);
+ 	}
+ 
++#ifdef __wosix__
++background:
++#endif
+ 	for (size_t i = 0; i < opts->tasks_nr; i++)
+ 		if (maybe_run_task(&tasks[opts->tasks[i]], r, opts, cfg,
+ 				   TASK_PHASE_BACKGROUND, &auto_gc_hook_result))
+--- a/common-init.c
++++ b/common-init.c
+@@ -80,4 +80,7 @@ void init_git(const char **argv)
+ 
+ 	if (!strbuf_getcwd(&tmp))
+ 		tmp_original_cwd = strbuf_detach(&tmp, NULL);
++#ifdef __wosix__
++	first_cwd = xstrdup_or_null(tmp_original_cwd);
++#endif
+ }
+--- a/setup.c
++++ b/setup.c
+@@ -23,6 +23,10 @@
+ #include "trace.h"
+ #include "trace2.h"
+ #include "worktree.h"
++#ifdef __wosix__
++#include <spawn.h>
++#include <wosix.h>
++#endif
+ 
+ enum allowed_bare_repo {
+ 	ALLOWED_BARE_REPO_EXPLICIT = 0,
+@@ -2208,6 +2212,62 @@ void sanitize_stdfds(void)
+ 		close(fd);
+ }
+ 
++#ifdef __wosix__
++#define DAEMON_ENVIRONMENT "GIT_WOSIX_DAEMON"
++
++char *first_cwd;
++
++int is_daemon(void)
++{
++	static int result = -1;
++
++	if (result < 0) {
++		result = getenv(DAEMON_ENVIRONMENT) != NULL;
++		/* Not for the programs that this one starts. */
++		unsetenv(DAEMON_ENVIRONMENT);
++	}
++	return result;
++}
++
++/* fork() works on wosix too, but it would make all of git larger and slower. */
++int daemonize(void)
++{
++	posix_spawn_file_actions_t actions;
++	posix_spawnattr_t attr;
++	struct wosix_args_header *header;
++	struct strvec args = STRVEC_INIT, env = STRVEC_INIT;
++	size_t size = wosix_getargs(NULL, 0);
++	const char *text;
++
++	if (is_daemon())
++		return 0;
++
++	/* The arguments and variables that this process got, without what it has changed. */
++	header = xmalloc(size);
++	wosix_getargs(header, size);
++	text = (const char *)(header + 1);
++	for (size_t i = 0; i < header->args_count + header->env_count; i++) {
++		strvec_push(i < header->args_count ? &args : &env, text);
++		text += strlen(text) + 1;
++	}
++	strvec_push(&env, DAEMON_ENVIRONMENT "=1");
++
++	posix_spawn_file_actions_init(&actions);
++	if (first_cwd)
++		posix_spawn_file_actions_addchdir_np(&actions, first_cwd);
++	posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDWR, 0);
++	posix_spawn_file_actions_adddup2(&actions, 0, 1);
++	posix_spawn_file_actions_adddup2(&actions, 0, 2);
++	posix_spawnattr_init(&attr);
++	posix_spawnattr_setflags(&attr, POSIX_SPAWN_SETSID);
++	errno = posix_spawnp(NULL, args.v[0], &actions, &attr,
++			     (char *const *)args.v, (char *const *)env.v);
++	if (errno)
++		die_errno(_("cannot run %s"), args.v[0]);
++	exit(0);
++}
++
++#else
+ int daemonize(void)
+ {
+ #ifdef NO_POSIX_GOODIES
+@@ -2245,6 +2305,7 @@ int daemonize(void)
+ 	return 0;
+ #endif
+ }
++#endif /* __wosix__ */
+ 
+ struct template_dir_cb_data {
+ 	char *path;
+--- a/setup.h
++++ b/setup.h
+@@ -166,6 +166,17 @@ void sanitize_stdfds(void);
+  */
+ int daemonize(void);
+ 
++#ifdef __wosix__
++/* Where this process was at first, for daemonize(). */
++extern char *first_cwd;
++
++/*
++ * On wosix, daemonize() starts the same command again, and that one learns here that it
++ * is the second one. It has to skip what the first one has done before daemonize().
++ */
++int is_daemon(void);
++#endif
++
+ /*
+  * GIT_REPO_VERSION is the version we write by default. The
+  * _READ variant is the highest number we know how to

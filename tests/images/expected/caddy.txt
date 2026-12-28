@@ -1,0 +1,60 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 180 ms (353c6a)
+v2.11.9 h1:bhZtcRKQOq0fuLvEgCdPYvUxXyGn9kzjG4lh2332DTE=
+
+=== validate: 220 ms (f78b50)
+Valid configuration
+adapting config using caddyfile: bad:2: unrecognized directive: nonsense"}
+
+=== adapt: 150 ms (b7d2ef)
+{"apps":{"http":{"servers":{"srv0":{"listen":[":80"],"routes":[{"handle":[{"handler":"vars","root":"/usr/share/caddy"},{"handler":"file_server","hide":["/etc/caddy/Caddyfile"]}]}]}}}}}
+
+=== fmt: 250 ms (4691d6)
+:80 {
+	respond "x"
+}
+
+=== hash-password: 3090 ms (4aa32b)
+$2a$14$
+
+=== start: 610 ms (7a8596)
+<!DOCTYPE html>
+<html>
+<head>
+caddy ended with 0
+
+=== routes: 658 ms (0836c6)
+home GET /path 5
+      2 one /x 127.0.0.1
+      2 two /x 127.0.0.1
+same
+e071f707df7bbeee2a6a1eb48011ddd0  -
+2
+wget: server returned error: HTTP/1.1 404 Not Found
+caddy ended with 0
+
+=== reload: 270 ms (5852da)
+old
+new
+[":80"]
+caddy ended with 0
+
+=== file-server: 180 ms (074812)
+hello
+0
+
+=== respond: 3750 ms (c46bf9)
+fixed answer
+0
+
+=== tls: 10580 ms (beae8c)
+secure tls1.3
+caddy ended with 0
+
+=== requests: 16700 ms (454ee8)
+300
+caddy ended with 0
+

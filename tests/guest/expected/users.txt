@@ -1,0 +1,150 @@
+[identity]
+user 0 0 0, group 0 0 0
+getuid() = 0
+geteuid() = 0
+getgid() = 0
+getegid() = 0
+groups 0 0 1 2 3 4 6 10 11 20 26 27
+HOME /root
+[setuid]
+setuid(1000) = 0
+user 1000 1000 1000, group 0 0 0
+setuid(0) = EPERM
+seteuid(0) = EPERM
+setuid(1001) = EPERM
+setuid(1000) = 0
+groups 0 0 1 2 3 4 6 10 11 20 26 27
+user 0 0 0, group 0 0 0
+[seteuid]
+seteuid(1000) = 0
+user 0 1000 0, group 0 0 0
+seteuid(1001) = EPERM
+seteuid(0) = 0
+user 0 0 0, group 0 0 0
+seteuid(1000) = 0
+setuid(0) = 0
+user 0 0 0, group 0 0 0
+setuid(1000) = 0
+user 1000 1000 1000, group 0 0 0
+[setreuid]
+setreuid(1000, 0) = 0
+user 1000 0 0, group 0 0 0
+setreuid(0, 1000) = 0
+user 0 1000 1000, group 0 0 0
+setreuid(1000, 0) = 0
+setreuid(1000, 1000) = 0
+user 1000 1000 1000, group 0 0 0
+setreuid(0, -1) = EPERM
+setreuid(-1, 0) = EPERM
+setreuid(-1, -1) = 0
+[setresuid]
+setresuid(1000, 1001, 1002) = 0
+user 1000 1001 1002, group 0 0 0
+setresuid(1002, 1000, 1001) = 0
+user 1002 1000 1001, group 0 0 0
+seteuid(1001) = 0
+user 1002 1001 1001, group 0 0 0
+setresuid(-1, -1, 1003) = EPERM
+setresuid(-1, 0, -1) = EPERM
+setresuid(1002, 1002, 1002) = 0
+user 1002 1002 1002, group 0 0 0
+[setgid]
+setgid(2000) = 0
+user 0 0 0, group 2000 2000 2000
+setegid(1000) = 0
+user 0 0 0, group 2000 1000 2000
+setregid(5, 6) = 0
+user 0 0 0, group 5 6 6
+setresgid(7, 8, 9) = 0
+user 0 0 0, group 7 8 9
+setgid(0) = 0
+setresgid(7, 8, 9) = 0
+setuid(1000) = 0
+setgid(7) = 0
+user 1000 1000 1000, group 7 7 9
+setegid(9) = 0
+setgid(1000) = EPERM
+setresgid(-1, -1, 0) = EPERM
+[setgroups]
+setgroups(3, some) = 0
+groups 10 2000 3000
+getgroups(0, NULL) = 3
+getgroups(2, room) = EINVAL
+getgroups(negative, room) = EINVAL
+setgroups(65537, many) = EINVAL
+setgroups(0, NULL) = 0
+groups none
+[only_root_can_set_groups]
+setuid(1000) = 0
+setgroups(1, &one) = EPERM
+setgroups(0, NULL) = EPERM
+setgid(1000) = EPERM
+user 1000 1000 1000, group 0 0 0
+[names]
+user: 1000 1000 /home/user /bin/sh
+0 is root
+group 2000 is more
+group more has user
+nobody has this name: 1, 0
+getgrouplist("user", 1000, list, &count) = 2
+  1000
+  2000
+initgroups("user", 1000) = 0
+groups 1000 2000
+[become_somebody]
+initgroups("user", 1000) = 0
+setgid(user->pw_gid) = 0
+setuid(user->pw_uid) = 0
+setuid(0) = EPERM
+setgid(0) = EPERM
+user 1000 1000 1000, group 1000 1000 1000
+groups 1000 2000
+effective 0, permitted 0, inheritable 0
+secure 0
+[after_fork_and_exec]
+user 1000 1001 1002, group 1 2 3
+user 1000 1001 1001, group 1 2 2
+groups 2000
+effective 0, permitted 0, inheritable 0
+secure 1
+[setuid_root]
+user 1000 0 0, group 1000 1000 1000
+groups none
+effective a80425fb, permitted a80425fb, inheritable 0
+secure 1
+[setuid_somebody]
+as user 1000:
+user 1000 1001 1001, group 1000 1000 1000
+groups none
+effective 0, permitted 0, inheritable 0
+secure 1
+as root:
+user 0 1001 1001, group 0 0 0
+groups none
+effective 0, permitted a80425fb, inheritable 0
+secure 1
+[setgid_program]
+user 1000 1000 1000, group 1000 2000 2000
+groups none
+effective 0, permitted 0, inheritable 0
+secure 1
+[temporary_rights]
+user 1000 0 0, group 1000 1000 1000
+opens("/etc/shadow", O_RDONLY) = 0
+seteuid(getuid()) = 0
+opens("/etc/shadow", O_RDONLY) = EACCES
+seteuid(0) = 0
+opens("/etc/shadow", O_RDONLY) = 0
+setuid(getuid()) = 0
+user 1000 1000 1000, group 1000 1000 1000
+seteuid(0) = EPERM
+[signals_to_others]
+mine: 1
+kill(theirs, 0) = EPERM
+kill(theirs, SIGTERM) = EPERM
+kill(getppid(), 0) = EPERM
+kill(999999, 0) = ESRCH
+kill(theirs, 0) = 0
+[all_threads]
+the other thread: user 1000, group 1000
+user 1000 1000 1000, group 1000 1000 1000

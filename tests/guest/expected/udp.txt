@@ -1,0 +1,173 @@
+[exchange]
+server: 127.0.0.1, has a port: 1
+client: 0.0.0.0, port 0
+send_to(client, "question", at) = 8
+client: 0.0.0.0, has a port: 1
+"question"
+from 127.0.0.1, the client's port: 1
+send_to(server, "answer", from) = 6
+"answer"
+from the server, every byte is right: 1
+[kinds]
+SO_TYPE 2, SO_DOMAIN 2, SO_PROTOCOL 17, SO_ERROR 0
+SO_DOMAIN 10, SO_PROTOCOL 17, O_NONBLOCK 1, descriptor flags 1
+EAGAIN
+socket(AF_INET, SOCK_DGRAM, IPPROTO_TCP) = EPROTONOSUPPORT
+socket(AF_INET, SOCK_STREAM, IPPROTO_UDP) = EPROTONOSUPPORT
+[borders]
+send(client, "first", 5, 0) = 5
+writev(client, parts, COUNT(parts)) = 14
+send(client, "", 0, 0) = 0
+write(client, "last", 4) = 4
+"first"
+"second message"
+""
+"last"
+EAGAIN
+[too_little_room]
+FIONREAD 14
+recv(server, bytes, sizeof bytes, MSG_PEEK | MSG_TRUNC) = 14
+recvmsg(server, &message, 0) = 6
+a long, MSG_TRUNC 1
+"next"
+FIONREAD 0
+[events]
+OUT
+IN|OUT
+OUT
+OUT
+[connected]
+connect_to(client, own_address(server)) = 0
+client: 127.0.0.1, has a port: 1
+peer: 127.0.0.1, the server's port: 1
+send(client, "hello", 5, 0) = 5
+"hello"
+send_to(other, "spam", own) = 4
+send_to(server, "for you", own) = 7
+"for you"
+send_to(client, "aside", own_address(other)) = 5
+"aside"
+connect_to(client, own_address(other)) = 0
+the same port: 1
+write(client, "you now", 7) = 7
+"you now"
+connect_to(client, nobody) = 0
+client: 0.0.0.0, port 0
+getpeername(client, &peer.any, &length) = ENOTCONN
+write(client, "x", 1) = EDESTADDRREQ
+[nobody_there]
+send_to(client, "x", nobody) = 1
+send_to(client, "x", nobody) = 1
+EAGAIN
+send(client, "x", 1, 0) = 1
+poll: OUT|ERR
+ECONNREFUSED
+EAGAIN
+send(client, "x", 1, 0) = 1
+send(client, "x", 1, 0) = ECONNREFUSED
+send(client, "x", 1, 0) = 1
+SO_ERROR: ECONNREFUSED
+SO_ERROR: 0
+[send_errors]
+no address: EDESTADDRREQ
+port 0: EINVAL
+IPv6 address: EAFNOSUPPORT
+short address: EINVAL
+no network: ENETUNREACH
+connect without network: ENETUNREACH
+getpeername: ENOTCONN
+listen: EOPNOTSUPP
+accept: EOPNOTSUPP
+shutdown: ENOTCONN
+IPv6 without network: ENETUNREACH
+connect: ENETUNREACH
+[binding]
+the same address: EADDRINUSE
+all addresses: EADDRINUSE
+the same port on another address: 0
+twice: EINVAL
+"for the first one"
+"for the other one"
+not our address: EADDRNOTAVAIL
+the port is free again: 0
+[ipv6]
+server: ::1, scope 0, flow 0
+send_to(client, "question", at) = 8
+"question"
+from ::1
+send_to(server, "answer", from) = 6
+"answer"
+from the server, every byte is right: 1
+[both_families]
+IPV6_V6ONLY 0
+send_to(old, "IPv4", address("127.0.0.1", port)) = 4
+"IPv4"
+from ::ffff:127.0.0.1
+send_to(server, "answer", from) = 6
+"answer"
+from 127.0.0.1
+send_to(new, "IPv6", address("::1", port)) = 4
+"IPv6"
+from ::1
+the port for IPv4: EADDRINUSE
+set_option(server, IPPROTO_IPV6, IPV6_V6ONLY, 1) = 0
+the port for IPv4: 0
+sending to IPv4: ENETUNREACH
+[largest]
+send(client, data, families[i].most + 1, 0) = EMSGSIZE
+send(client, data, families[i].most, 0) = 65507
+65507, right: 1
+send(client, data, families[i].most + 1, 0) = EMSGSIZE
+send(client, data, families[i].most, 0) = 65527
+65527, right: 1
+[timeouts]
+select: 0, waited long enough
+SO_RCVTIMEO: EAGAIN, waited long enough
+[waiting]
+sending
+child: "to itself"
+shutting down
+child: ""
+exit 0
+[nobody_reads]
+sent 200
+IN|OUT
+received some: 1, not all: 1, the first ones: 1
+"more"
+[several_at_once]
+syscall(SYS_sendmmsg, clients[0], messages, 2, 0) = 2
+lengths 1 4
+recvmmsg(server, messages, 3, 0, NULL) = 3
+"A", name 16 bytes, from client A
+"AAAA", name 16 bytes, from client A
+"B", name 16 bytes, from client B
+[resolver_of_musl]
+A? to server 0: 2
+A? to server 1: 2
+A? to server 2: 2
+AAAA? to server 0: 5
+AAAA? to server 1: 5
+AAAA? to server 2: 5
+no answer yet: 0, waited long enough
+"A?"
+"AAAA?"
+asked from 127.0.0.1
+send_to(servers[1], "AAAA!", from) = 5
+send_to(servers[1], "A!", from) = 2
+poll(&one, 1, 5000) = 1
+"AAAA!"
+from server 1: 1
+poll(&one, 1, 5000) = 1
+"A!"
+from server 1: 1
+EAGAIN
+[resolver_of_glibc]
+poll: 1 OUT
+sent: 1, poll: ERR
+poll: 1 OUT
+sent 2: 2 and 5 bytes
+"A?"
+"AAAA?"
+poll: 1 IN
+FIONREAD 12
+"A! and AAAA!"

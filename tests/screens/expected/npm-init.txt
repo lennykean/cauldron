@@ -1,0 +1,204 @@
+=== start
+|$
+(cursor 1:3)
+=== type "mkdir /tmp/pkg; cd /tmp/pkg; clear; npm init\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+(cursor 11:21)
+=== type "\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+|version: (1.0.0)
+(cursor 12:18)
+=== type "2.0.0\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+|version: (1.0.0) 2.0.0
+|description:
+(cursor 13:14)
+=== type "something\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+|version: (1.0.0) 2.0.0
+|description: something
+|entry point: (index.js)
+(cursor 14:25)
+=== type "\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+|version: (1.0.0) 2.0.0
+|description: something
+|entry point: (index.js)
+|test command:
+(cursor 15:15)
+=== type "\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+|version: (1.0.0) 2.0.0
+|description: something
+|entry point: (index.js)
+|test command:
+|git repository:
+(cursor 16:17)
+=== type "\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+|version: (1.0.0) 2.0.0
+|description: something
+|entry point: (index.js)
+|test command:
+|git repository:
+|keywords:
+(cursor 17:11)
+=== type "\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+|version: (1.0.0) 2.0.0
+|description: something
+|entry point: (index.js)
+|test command:
+|git repository:
+|keywords:
+|author:
+(cursor 18:9)
+=== type "\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+|version: (1.0.0) 2.0.0
+|description: something
+|entry point: (index.js)
+|test command:
+|git repository:
+|keywords:
+|author:
+|license: (ISC)
+(cursor 19:16)
+=== type "\r"
+|This utility will walk you through creating a package.json file.
+|It only covers the most common items, and tries to guess sensible defaults.
+|
+|See `npm help init` for definitive documentation on these fields and exactly wha
+|t they do.
+|
+|Use `npm install <pkg>` afterwards to install a package and save it as a depende
+|ncy in the package.json file.
+|
+|Press ^C at any time to quit.
+|package name: (pkg)
+|version: (1.0.0) 2.0.0
+|description: something
+|entry point: (index.js)
+|test command:
+|git repository:
+|keywords:
+|author:
+|license: (ISC)
+|type: (commonjs)
+(cursor 20:18)
+=== type "\r"
+|entry point: (index.js)
+|test command:
+|git repository:
+|keywords:
+|author:
+|license: (ISC)
+|type: (commonjs)
+|About to write to /tmp/pkg/package.json:
+|
+|{
+|  "name": "pkg",
+|  "version": "2.0.0",
+|  "description": "something",
+|  "main": "index.js",
+|  "scripts": {
+|    "test": "echo \"Error: no test specified\" && exit 1"
+|  },
+|  "author": "",
+|  "license": "ISC",
+|  "type": "commonjs"
+|}
+|
+|
+|Is this OK? (yes)
+(cursor 24:19)

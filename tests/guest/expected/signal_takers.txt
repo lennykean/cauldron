@@ -1,0 +1,21 @@
+[processes_take_turns]
+sigsuspend: wrong numbers of signals: 0, killed by SIGKILL
+ppoll: wrong numbers of signals: 0, killed by SIGKILL
+pselect: wrong numbers of signals: 0, killed by SIGKILL
+epoll_pwait: wrong numbers of signals: 0, killed by SIGKILL
+sigprocmask: wrong numbers of signals: 0, killed by SIGKILL
+sigwaitinfo: wrong numbers of signals: 0, killed by SIGKILL
+signalfd: wrong numbers of signals: 0, killed by SIGKILL
+poll of a signalfd: wrong numbers of signals: 0, killed by SIGKILL
+[the_first_thread_blocks_it]
+wrong numbers of signals: 0
+[a_handler_blocks_it]
+wrong numbers of signals: 0
+[a_thread_ends]
+wrong numbers of signals: 0
+[each_signal_is_taken_once]
+sigtimedwait: exit 0, all taken: 1, not exactly once: 0
+epoll with a signalfd: exit 0, all taken: 1, not exactly once: 0
+handlers: exit 0, all taken: 1, not exactly once: 0
+sigtimedwait and signalfd: exit 0, all taken: 1, not exactly once: 0
+sigtimedwait and handlers: exit 0, all taken: 1, not exactly once: 0

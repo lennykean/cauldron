@@ -1,0 +1,49 @@
+[sizes]
+uint8_t: add 88 99
+  sub 99 76
+  and 76 70
+  or 70 7a
+  xor 7a 85
+  exchange 85 5
+  compare 0 5 5
+  compare 1 5 9
+  loop 1b
+  wraps to 0
+uint16_t: add 7788 8899
+  sub 8899 6676
+  and 6676 6070
+  or 6070 6a7a
+  xor 6a7a 9585
+  exchange 9585 5
+  compare 0 5 5
+  compare 1 5 9
+  loop 1b
+  wraps to 0
+uint32_t: add 55667788 55668899
+  sub 55668899 55666676
+  and 55666676 50606070
+  or 50606070 5a6a6a7a
+  xor 5a6a6a7a a5959585
+  exchange a5959585 5
+  compare 0 5 5
+  compare 1 5 9
+  loop 1b
+  wraps to 0
+uint64_t: add 1122334455667788 1122334455668899
+  sub 1122334455668899 1122334455666676
+  and 1122334455666676 1020304050606070
+  or 1020304050606070 1a2a3a4a5a6a6a7a
+  xor 1a2a3a4a5a6a6a7a e5d5c5b5a5959585
+  exchange e5d5c5b5a5959585 5
+  compare 0 5 5
+  compare 1 5 9
+  loop 1b
+  wraps to 0
+[sixteen_bytes]
+1 aaaa bbbb
+0 aaaa bbbb
+1 7 8
+[flags]
+0 1 0
+[between_threads]
+80000 80000 32 32 32 32

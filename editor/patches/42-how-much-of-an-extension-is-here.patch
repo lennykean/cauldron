@@ -1,0 +1,27 @@
+Say how much of an extension is here while it is installed.
+
+Only for large ones: "Installing 12 of 43 MB". See downloads.ts.
+
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts b/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
+index 03baa4e..3a63ad6 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
+@@ -4,5 +4,6 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { onDidDownload, wordsForDownload } from '../../../../code/browser/installedExtensions/downloads.js';
+ import './media/extensionActions.css';
+ import { localize, localize2 } from '../../../../nls.js';
+ import { IAction, Action, Separator, SubmenuAction, IActionChangeEvent } from '../../../../base/common/actions.js';
+@@ -772,9 +773,11 @@ export class InstallingLabelAction extends ExtensionAction {
+ 
+ 	constructor() {
+ 		super('extension.installing', InstallingLabelAction.LABEL, InstallingLabelAction.CLASS, false);
++		this._register(onDidDownload(id => id === this.extension?.identifier.id.toLowerCase() && this.update()));
+ 	}
+ 
+ 	update(): void {
++		this.label = this.extension && wordsForDownload(this.extension.identifier.id) || InstallingLabelAction.LABEL;
+ 		this.class = `${InstallingLabelAction.CLASS}${this.extension && this.extension.state === ExtensionState.Installing ? '' : ' hide'}`;
+ 	}
+ }

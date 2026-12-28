@@ -1,0 +1,41 @@
+Answer the conditions in the manifests of installed extensions as VS Code for the desktop does.
+
+They are made for it, and have the files and programs of a computer. Many leave out views, commands and debuggers where
+`isWeb` holds, because VS Code for the web has none of that. The window itself stays one in a browser.
+
+diff --git a/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts b/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+index b1e1c12..588b02d 100644
+--- a/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
++++ b/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { asOnDesktop } from '../../../../code/browser/installedExtensions/conditions.js';
+ import { INSTALLED_PLATFORM } from '../../../../code/browser/installedExtensions/desktop.js';
+ import { preparePictures, textsOf } from '../../../../code/browser/installedExtensions/filesOfFiles.js';
+ import { platformAt } from '../../../../code/browser/installedExtensions/packs.js';
+@@ -804,7 +805,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
+ 		return {
+ 			identifier: { id: webExtension.identifier.id, uuid: webExtension.identifier.uuid || uuid },
+ 			location: webExtension.location,
+-			manifest,
++			manifest: isBuiltin || !manifest.contributes ? manifest : { ...manifest, contributes: asOnDesktop(manifest.contributes) },
+ 			type,
+ 			isBuiltin,
+ 			readmeUrl: webExtension.readmeUri,
+diff --git a/src/vs/workbench/browser/contextkeys.ts b/src/vs/workbench/browser/contextkeys.ts
+--- a/src/vs/workbench/browser/contextkeys.ts
++++ b/src/vs/workbench/browser/contextkeys.ts
+@@ -4,4 +4,5 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { InstalledInBrowser } from '../../code/browser/installedExtensions/conditions.js';
+ import { Disposable } from '../../base/common/lifecycle.js';
+ import { IContextKeyService, IContextKey, setConstant as setConstantContextKey } from '../../platform/contextkey/common/contextkey.js';
+@@ -94,4 +95,5 @@
+ 
+ 		IsWebContext.bindTo(this.contextKeyService);
++		InstalledInBrowser.bindTo(this.contextKeyService);
+ 		IsMacNativeContext.bindTo(this.contextKeyService);
+ 		IsIOSContext.bindTo(this.contextKeyService);

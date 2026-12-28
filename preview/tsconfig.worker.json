@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "lib": ["ESNext", "WebWorker", "WebWorker.Iterable", "WebWorker.AsyncIterable"], "types": [] },
+  "include": ["src/worker.ts"],
+  "exclude": []
+}

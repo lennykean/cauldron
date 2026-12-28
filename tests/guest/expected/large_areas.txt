@@ -1,0 +1,44 @@
+[given_back_at_once]
+0 0, pages with something: 0
+wrong pages: 0
+pages with something: 0
+[written_in_between]
+*(volatile char *)middle = one: 0 0, pages with something: 0
+*(volatile char *)memory = one: 0 0, pages with something: 0
+((volatile char *)memory)[LENGTH - 1] = one: 0 0, pages with something: 0
+*(volatile uint64_t *)(middle - 4) = one: 0 0, pages with something: 0
+*(volatile double *)(middle + 8) = one: 0 0, pages with something: 0
+__atomic_fetch_add((int *)middle, one, __ATOMIC_SEQ_CST): 0 0, pages with something: 0
+__atomic_exchange_n((long *)middle, one, __ATOMIC_SEQ_CST): 0 0, pages with something: 0
+memset(middle, one, 3): 0 0, pages with something: 0
+memset(middle + 100, one, 5 * PAGE): 0 0, pages with something: 0
+memcpy(middle, "0123456789abcdef0123456789abcdef", 32): 0 0, pages with something: 0
+write_all(memory): 0 0, pages with something: 0
+[only_a_part_is_given_back]
+wrong pages: 0
+wrong pages: 2560
+[stays_after_other_calls]
+1, pages with something: 1
+16 bytes: from the kernel
+pages with something: 0
+pages with something in new memory: 0
+[a_child_has_a_copy]
+child: 1 2 3, pages with something: 2
+exit 0
+parent: 1 0, pages with something: 1
+[another_thread_writes]
+wrong pages: 0
+child, wrong pages: 0
+exit 0
+[several_threads_at_once]
+wrong pages: 0
+[closed_again]
+SEGV_ACCERR at 77
+SEGV_ACCERR at 77
+SEGV_ACCERR at 77
+SEGV_ACCERR at 77
+still there: 1
+[signals_in_between]
+lost: 0
+[opened_again_and_again]
+written: 100

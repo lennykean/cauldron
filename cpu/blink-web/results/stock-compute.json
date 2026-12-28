@@ -1,0 +1,348 @@
+{
+ "date": "2026-12-23T01:30:46.770Z",
+ "build": "stock",
+ "compileMs": 8.020000010728836,
+ "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "rows": [
+  {
+   "id": "alu",
+   "title": "Integer arithmetic",
+   "browserRuns": [
+    {
+     "id": "alu",
+     "ns": 985955000,
+     "exit": 0,
+     "ms": {
+      "worker": 28.215087890625,
+      "instantiate": 5.134999990463257,
+      "files": 0.39500001072883606,
+      "run": 994.1799999773502
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "alu",
+     "ns": 809755000,
+     "exit": 0,
+     "ms": {
+      "worker": 7.429931640625,
+      "instantiate": 4.290000021457672,
+      "files": 0.3449999988079071,
+      "run": 812.4099999964237
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "alu",
+     "ns": 811640000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.110107421875,
+      "instantiate": 3.939999997615814,
+      "files": 0.45499998331069946,
+      "run": 813.9050000011921
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "alu",
+     "ns": 842905000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.414794921875,
+      "instantiate": 4.214999973773956,
+      "files": 0.3500000238418579,
+      "run": 845.2349999845028
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "alu",
+     "ns": 774785000,
+     "exit": 0,
+     "ms": {
+      "worker": 7.77978515625,
+      "instantiate": 4.054999977350235,
+      "files": 0.33500000834465027,
+      "run": 776.8149999976158
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 811640000,
+   "memoryMB": 64
+  },
+  {
+   "id": "sieve",
+   "title": "Memory: prime sieve",
+   "browserRuns": [
+    {
+     "id": "sieve",
+     "ns": 431530000,
+     "exit": 0,
+     "ms": {
+      "worker": 6.914794921875,
+      "instantiate": 4.174999982118607,
+      "files": 0.42500001192092896,
+      "run": 438.375
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sieve",
+     "ns": 358985000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.18994140625,
+      "instantiate": 3.7750000059604645,
+      "files": 0.3700000047683716,
+      "run": 361.4650000035763
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sieve",
+     "ns": 358400000,
+     "exit": 0,
+     "ms": {
+      "worker": 7.875,
+      "instantiate": 3.7350000143051147,
+      "files": 0.3449999988079071,
+      "run": 360.41499999165535
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sieve",
+     "ns": 357345000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.23486328125,
+      "instantiate": 3.865000009536743,
+      "files": 0.3799999952316284,
+      "run": 359.34999999403954
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sieve",
+     "ns": 365960000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.7197265625,
+      "instantiate": 4.5799999833106995,
+      "files": 0.4399999976158142,
+      "run": 368.1350000202656
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 358985000,
+   "memoryMB": 64
+  },
+  {
+   "id": "fib",
+   "title": "Function calls: Fibonacci",
+   "browserRuns": [
+    {
+     "id": "fib",
+     "ns": 824000000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.02490234375,
+      "instantiate": 3.6700000166893005,
+      "files": 0.3499999940395355,
+      "run": 839.6850000023842
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "fib",
+     "ns": 1130770000,
+     "exit": 0,
+     "ms": {
+      "worker": 35.499755859375,
+      "instantiate": 3.780000001192093,
+      "files": 0.33000001311302185,
+      "run": 1133.8199999928474
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "fib",
+     "ns": 1438315000,
+     "exit": 0,
+     "ms": {
+      "worker": 10.14990234375,
+      "instantiate": 4.219999998807907,
+      "files": 0.3400000035762787,
+      "run": 1454.6500000059605
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "fib",
+     "ns": 1402945000,
+     "exit": 0,
+     "ms": {
+      "worker": 14.894775390625,
+      "instantiate": 23.575000017881393,
+      "files": 1.0999999940395355,
+      "run": 1406.8100000023842
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "fib",
+     "ns": 839855000,
+     "exit": 0,
+     "ms": {
+      "worker": 64.64990234375,
+      "instantiate": 5.469999998807907,
+      "files": 0.42500001192092896,
+      "run": 843.0149999856949
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 1130770000,
+   "memoryMB": 64
+  },
+  {
+   "id": "mandel",
+   "title": "Floating point: Mandelbrot",
+   "browserRuns": [
+    {
+     "id": "mandel",
+     "ns": 316225000,
+     "exit": 0,
+     "ms": {
+      "worker": 7.304931640625,
+      "instantiate": 4.2950000166893005,
+      "files": 0.32999998331069946,
+      "run": 323.830000013113
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "mandel",
+     "ns": 267375000,
+     "exit": 0,
+     "ms": {
+      "worker": 9.31982421875,
+      "instantiate": 3.9850000143051147,
+      "files": 0.3449999988079071,
+      "run": 270.46000000834465
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "mandel",
+     "ns": 273560000,
+     "exit": 0,
+     "ms": {
+      "worker": 9.974853515625,
+      "instantiate": 5,
+      "files": 0.47999998927116394,
+      "run": 276.50999999046326
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "mandel",
+     "ns": 268425000,
+     "exit": 0,
+     "ms": {
+      "worker": 9.824951171875,
+      "instantiate": 4.655000001192093,
+      "files": 0.3700000047683716,
+      "run": 270.7800000011921
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "mandel",
+     "ns": 281035000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.77001953125,
+      "instantiate": 3.8850000202655792,
+      "files": 0.3449999988079071,
+      "run": 283.5849999785423
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 273560000,
+   "memoryMB": 64
+  },
+  {
+   "id": "sort",
+   "title": "Sorting and searching",
+   "browserRuns": [
+    {
+     "id": "sort",
+     "ns": 1878595000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.94970703125,
+      "instantiate": 4.145000010728836,
+      "files": 0.5349999964237213,
+      "run": 1887.4099999964237
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sort",
+     "ns": 1518030000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.134765625,
+      "instantiate": 4.71000000834465,
+      "files": 0.4399999976158142,
+      "run": 1520.8050000071526
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sort",
+     "ns": 1550270000,
+     "exit": 0,
+     "ms": {
+      "worker": 7.35986328125,
+      "instantiate": 3.740000009536743,
+      "files": 0.33500000834465027,
+      "run": 1552.6200000047684
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sort",
+     "ns": 1538660000,
+     "exit": 0,
+     "ms": {
+      "worker": 9.35009765625,
+      "instantiate": 4.469999998807907,
+      "files": 0.35499998927116394,
+      "run": 1540.9350000023842
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sort",
+     "ns": 1797140000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.249755859375,
+      "instantiate": 4.909999996423721,
+      "files": 0.39000001549720764,
+      "run": 1799.4950000047684
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 1550270000,
+   "memoryMB": 64
+  }
+ ]
+}

@@ -1,0 +1,71 @@
+[both_ways]
+it begins with 0 0
+the child sees 1 2
+child: exit 0
+the parent sees 3 4 2
+munmap(numbers, SIZE) = 0
+[every_size]
+1: 88, 2: 8877, 4: 88776655, 8: 8877665544332211
+1: -120, 2: -30601, 4: -2005440939
+after writing: ccccccccbbbb22aa
+not aligned: 1234 56789abc def0123456789abc 1122334455667788 99aabbccddeeff00
+numbers: 1.5 -2.25
+[copies]
+wrong: 0
+strlen 262143, the first z: none
+[atomic_counters]
+uint8_t: 64, as expected: 1
+uint16_t: 40000, as expected: 1
+uint32_t: 40000, as expected: 1
+uint64_t: 40000, as expected: 1
+[atomic_changes]
+add f0f0
+sub f100
+or f0ff
+and f0ff
+xor ff
+exchange ffffff00
+compare 0 5
+compare 1 7
+[calls_with_it]
+write(fd, memory, strlen(memory)) = 18
+pread(fd, memory + 5000, 100, 8) = 10
+<from there>
+access(memory + 200, R_OK) = 0
+stat(memory + 200, stat_there) = 0
+size 18
+pwritev(fd, parts, 2, 0) = 13
+pread(fd, memory + 6000, 13, 0) = 13
+<written there>
+[wait_for_each_other]
+child: exit 0
+[mutex_between_processes]
+exit 0
+exit 0
+exit 0
+turn 0, sum 600
+[file_in_memory]
+the second mapping has <from the first>
+both have <through the file> <through the file>
+pread(fd, text, 16, PAGE) = 16
+the file has <from the second>
+the child wrote <child>
+munmap(two, PAGE) = 0
+still there: <from the second>
+munmap(one, 3 * PAGE) = 0
+[ordinary_file]
+msync(shared, PAGE, MS_SYNC) = 0
+the file has 012abc6789
+behind the end: 0
+munmap(shared, PAGE) = 0
+the file has 012abc67to
+[in_part]
+munmap(memory + PAGE, PAGE) = 0
+a c d
+msync(memory, 4 * PAGE, MS_SYNC) = ENOMEM
+munmap(memory, 4 * PAGE) = 0
+munmap(memory, 4 * PAGE) = 0
+[while_a_thread_runs]
+a new thread sees it: 1
+the others go on: 3
+child: exit 0

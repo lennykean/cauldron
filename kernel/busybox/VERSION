@@ -1,0 +1,4 @@
+# The BusyBox release that we build. Alpine 3.25.1 has the same.
+version=1.38.0
+url=https://distfiles.alpinelinux.org/distfiles/edge/busybox-1.38.0.tar.bz2
+sha256=34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2

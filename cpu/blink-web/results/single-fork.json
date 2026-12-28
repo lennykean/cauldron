@@ -1,0 +1,111 @@
+{
+ "date": "2026-12-23T02:50:20.953Z",
+ "build": "single",
+ "compileMs": 8.985000014305115,
+ "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "rows": [
+  {
+   "id": "forkexec",
+   "title": "A shell runs `/bin/true` 50 times",
+   "nativeRuns": [
+    27465178,
+    25726341,
+    24558877,
+    24031096,
+    24145481,
+    34822159,
+    27152399,
+    26061375,
+    24903230,
+    25367726,
+    26058224
+   ],
+   "browserRuns": [
+    {
+     "id": "forkexec",
+     "ns": 685930000.0071526,
+     "exit": 0,
+     "ms": {
+      "instantiate": 6.625,
+      "files": 17.530000001192093,
+      "run": 685.9300000071526,
+      "worker": 12.690185546875
+     },
+     "memoryMB": 16,
+     "forks": {
+      "count": 50,
+      "copyMs": 337.85999992489815
+     }
+    },
+    {
+     "id": "forkexec",
+     "ns": 620300000.0119209,
+     "exit": 0,
+     "ms": {
+      "instantiate": 3.7450000047683716,
+      "files": 12.734999984502792,
+      "run": 620.3000000119209,
+      "worker": 12.4599609375
+     },
+     "memoryMB": 16,
+     "forks": {
+      "count": 50,
+      "copyMs": 280.3050001859665
+     }
+    },
+    {
+     "id": "forkexec",
+     "ns": 651389999.9856949,
+     "exit": 0,
+     "ms": {
+      "instantiate": 4.515000015497208,
+      "files": 20.40999999642372,
+      "run": 651.3899999856949,
+      "worker": 11.385009765625
+     },
+     "memoryMB": 16,
+     "forks": {
+      "count": 50,
+      "copyMs": 303.63499996066093
+     }
+    },
+    {
+     "id": "forkexec",
+     "ns": 675700000.0178814,
+     "exit": 0,
+     "ms": {
+      "instantiate": 6.034999996423721,
+      "files": 15.759999990463257,
+      "run": 675.7000000178814,
+      "worker": 20.425048828125
+     },
+     "memoryMB": 16,
+     "forks": {
+      "count": 50,
+      "copyMs": 327.31500020623207
+     }
+    },
+    {
+     "id": "forkexec",
+     "ns": 652235000.0143051,
+     "exit": 0,
+     "ms": {
+      "instantiate": 3.719999998807907,
+      "files": 13.66499999165535,
+      "run": 652.2350000143051,
+      "worker": 11.090087890625
+     },
+     "memoryMB": 16,
+     "forks": {
+      "count": 50,
+      "copyMs": 297.92499992251396
+     }
+    }
+   ],
+   "nativeNs": 25726341,
+   "browserNs": 652235000.0143051,
+   "memoryMB": 16,
+   "slowdown": 25.352808625770184
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 250B 1.0s done
+#1 DONE 1.4s
+
+#2 [internal] load metadata for docker.io/library/alpine:latest
+#2 DONE 3.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.4s done
+#3 DONE 1.5s
+
+#4 [broken 1/2] FROM docker.io/library/alpine:latest@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+#4 resolve docker.io/library/alpine:latest@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e 2.1s done
+#4 CACHED
+
+#5 [broken 2/2] RUN for i in $(seq 12); do echo line $i; done; sleep 1; echo problem >&2; exit 17
+#5 15.25 line 1
+#5 15.25 line 2
+#5 15.25 line 3
+#5 15.25 line 4
+#5 15.25 line 5
+#5 15.25 line 6
+#5 15.25 line 7
+#5 15.25 line 8
+#5 15.25 line 9
+#5 15.25 line 10
+#5 15.25 line 11
+#5 15.25 line 12
+#5 16.64 problem
+#5 ERROR: process "/bin/sh -c for i in $(seq 12); do echo line $i; done; sleep 1; echo problem >&2; exit 17" did not complete successfully: exit code: 17
+
+#6 [slow 2/2] RUN sleep 20
+#6 CANCELED
+------
+ > [broken 2/2] RUN for i in $(seq 12); do echo line $i; done; sleep 1; echo problem >&2; exit 17:
+15.25 line 4
+15.25 line 5
+15.25 line 6
+15.25 line 7
+15.25 line 8
+15.25 line 9
+15.25 line 10
+15.25 line 11
+15.25 line 12
+16.64 problem
+------

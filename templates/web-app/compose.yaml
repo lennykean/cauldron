@@ -1,0 +1,63 @@
+# The app as it runs in production, on http://localhost:8080:
+#
+#   docker compose up --build
+#
+# To work on it, open the folder in a dev environment. That one has a database of its own.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment: &environment
+      DATABASE_URL: postgres://app:${POSTGRES_PASSWORD:-app}@db/app
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/health').then(({ ok }) => process.exit(ok ? 0 : 1))"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+  # Brings the tables up to date, and ends.
+  migrate:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    command: node src/migrate.ts
+    environment: *environment
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      # Through the network, because the server only listens there when it is ready.
+      test: pg_isready --host localhost --username app
+      interval: 30s
+      start_period: 30s
+      start_interval: 1s
+    restart: unless-stopped
+
+volumes:
+  db:

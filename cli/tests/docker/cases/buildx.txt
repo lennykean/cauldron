@@ -1,0 +1,61 @@
+# Wrong command lines for builds with BuildKit. A recording cannot answer what comes after them.
+@early
+@file ok/Dockerfile FROM alpine
+@file not-a-folder text
+docker build nope
+docker build not-a-folder
+docker build
+docker build a b
+docker build --nope ok
+docker build --shm-size x ok
+docker build --ulimit x ok
+docker build -t UPPER ok
+docker build -t a: ok
+docker build -t a -t b/UPPER:x ok
+docker build --add-host nope ok
+docker build -f - -
+docker build --no-cache --no-cache-filter x ok
+docker build --build-context a ok
+docker build --build-context a=nope ok
+docker build --build-context =ok ok
+docker build --secret id=x,src=nope ok
+docker build --secret src=x ok
+docker build --secret id ok
+docker build --secret type=vault,id=x ok
+docker build --secret id=x,nope=y ok
+docker build --output type=local ok
+docker build --output a=b,c ok
+docker build --output dest=x,a=b ok
+docker build --label =x ok
+docker build --build-arg =x ok
+docker build --progress nope ok
+docker build --progress tty ok
+docker build --progress plain -q ok
+docker build --builder nope ok
+docker build --iidfile /nope/x -q nope
+docker build --iidfile x -o out ok
+docker build --platform a/b/c/d nope
+docker image build
+docker image build nope
+docker builder build
+docker builder build --nope
+docker buildx build
+docker buildx build nope
+docker buildx b a b
+docker buildx build --nope ok
+@differs
+docker buildx nope
+docker buildx --nope
+docker buildx du nope
+docker buildx du --nope
+docker buildx prune --nope
+docker builder prune nope
+docker builder prune --nope
+@differs
+docker builder nope
+@differs
+docker buildx
+@differs
+docker builder
+@differs
+docker buildx version

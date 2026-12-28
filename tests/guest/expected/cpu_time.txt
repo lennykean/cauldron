@@ -1,0 +1,36 @@
+[process_and_thread]
+it goes on while we work: 1
+for the thread as well: 1
+it stands still while we sleep: 1
+[libc_clock]
+clock: 1
+[other_threads]
+pthread_getcpuclockid: 0
+we can see its time: 1
+the process has worked: 1
+this thread has not: 1
+[other_processes]
+own: 0
+the same as ours: 1
+missing: ESRCH
+a child: 0
+it has worked: 1
+exit 0
+after its end: EINVAL
+[rusage_of_ourselves]
+the process: 1, this thread: 1
+some memory was used: 1
+getrusage(5, &after) = EINVAL
+[rusage_of_children]
+nothing from a child that runs: 1
+exit 3, wait4: 1, all children: 1
+[times]
+100 ticks per second
+times goes on: 1
+we have worked: 1
+exit 0
+the child has worked: 1
+[in_proc]
+numbers: 4, own: 1, of children: 1
+[sleep_by_cpu_time]
+clock_nanosleep: 0, used by then: 1

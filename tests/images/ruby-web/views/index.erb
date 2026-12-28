@@ -1,0 +1,6 @@
+<!doctype html>
+<title>Notes</title>
+<h1>Hello <%= Rack::Utils.escape_html(session[:name] || "stranger") %></h1>
+<% @notes.each do |note| %>
+<p><b><%= Rack::Utils.escape_html(note["author"]) %></b>: <%= Rack::Utils.escape_html(note["text"]) %></p>
+<% end %>

@@ -1,0 +1,59 @@
+[network]
+lo: UP LOOPBACK RUNNING LOWER_UP, address 127.0.0.1, mask 255.0.0.0, broadcast none
+eth0: UP BROADCAST RUNNING MULTICAST LOWER_UP, address 10.213.77.3, mask 255.255.255.0, broadcast 10.213.77.255
+lo: UP LOOPBACK RUNNING LOWER_UP, address ::1, mask ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff, broadcast none
+link 1: lo, family 0, type 772, UP LOOPBACK RUNNING LOWER_UP
+mtu 65536, queue 1000, address of 6 bytes, made up: no, broadcast address of 6 bytes
+state 0, statistics: yes
+link 2: eth0, family 0, type 1, UP BROADCAST RUNNING MULTICAST LOWER_UP
+mtu 1500, queue 0, address of 6 bytes, made up: yes, broadcast address of 6 bytes
+state 6, statistics: yes
+done, part of several: yes
+address 127.0.0.1/8, local 127.0.0.1, broadcast none, label lo, on 1, scope 254, flags 0x80
+address 10.213.77.3/24, local 10.213.77.3, broadcast 10.213.77.255, label eth0, on 2, scope 0, flags 0x80
+done, part of several: yes
+route to none/0, through 10.213.77.1, from none, on 2, table 254, type 1, scope 0
+route to 10.213.77.0/24, through none, from 10.213.77.3, on 2, table 254, type 1, scope 253
+done, part of several: yes
+[talk]
+10.213.77.3:client to 10.213.77.2:7001
+IP_MTU 1500, TCP_MAXSEG 1448
+receive: "hello"
+receive: ""
+[much]
+sent 5000000, received 5000000, wrong 0
+[failures]
+a reset: ECONNRESET
+nobody listens: ECONNREFUSED
+somebody listens, but only on 127.0.0.1: ECONNREFUSED
+nobody has the address: EHOSTUNREACH
+connect(fd, &to.any, 16) = EINPROGRESS
+without waiting: IN OUT RDHUP ERR HUP
+SO_ERROR: EHOSTUNREACH
+[own_address]
+through its own address: 10.213.77.3:ephemeral to 10.213.77.3:own
+the same port on 127.0.0.1: ECONNREFUSED
+bind to the address of the server: EADDRNOTAVAIL
+from 127.0.0.1 to the server: EINVAL
+[packets]
+own name: 0.0.0.0:client
+receive: "one" from 10.213.77.2:7005
+connected: 10.213.77.3:client to 10.213.77.2:7005
+recv(fd, data, sizeof data, 0) = 1900
+nobody listens: ECONNREFUSED
+nobody has the address: 1
+an error within five seconds: no
+receive: EAGAIN
+with IP_RECVERR: 1
+an error within five seconds: yes
+receive: EHOSTUNREACH
+[ping]
+recvmsg(fd, &message, 0) = 16
+type 0, sequence 1, data payload, ttl 64
+[names]
+the server: 10.213.77.2
+itself: 10.213.77.3
+[the_server_ends]
+receive: "bye"
+poll: IN OUT RDHUP
+receive: end

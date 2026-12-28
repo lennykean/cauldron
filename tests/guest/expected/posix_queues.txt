@@ -1,0 +1,165 @@
+[order]
+flags 0, 0 of 10 messages, up to 8192 bytes each
+flags 0, 6 of 10 messages, up to 8192 bytes each
+priority 32767: the highest
+priority 5: 
+priority 1: first of 1
+priority 1: second of 1
+priority 1: third of 1
+priority 0: 0
+[attributes]
+flags 0, 0 of 3 messages, up to 20 bytes each
+mq_setattr(queue, &attributes, &old) = 0
+before: 0
+flags 0x800, 0 of 3 messages, up to 20 bytes each
+0x802
+closes on exec: 1
+mq_setattr(queue, &attributes, NULL) = EINVAL
+fcntl(queue, F_SETFL, 0) = 0
+flags 0, 0 of 3 messages, up to 20 bytes each
+flags 0x800, 0 of 3 messages, up to 20 bytes each
+mq_getattr(queue, &attributes) = EBADF
+mq_getattr(0, &attributes) = EBADF
+[sizes]
+10 messages, 8192 bytes: works
+1 messages, 1 bytes: works
+11 messages, 8192 bytes: EINVAL
+10 messages, 8193 bytes: EINVAL
+0 messages, 10 bytes: EINVAL
+10 messages, 0 bytes: EINVAL
+-1 messages, 10 bytes: EINVAL
+10 messages, -1 bytes: EINVAL
+9223372036854775807 messages, 9223372036854775807 bytes: EINVAL
+[limit_of_a_user]
+819200 819200
+9 queues, then EMFILE
+access("/dev/mqueue/queue9", F_OK) = ENOENT
+mq_open(name, O_CREAT | O_RDWR, 0600, NULL) = EMFILE
+1 messages, 904 bytes: works
+1 messages, 905 bytes: EMFILE
+[names]
+open_name("", O_CREAT | O_RDWR) = ENOENT
+open_name("/a", O_CREAT | O_RDWR) = EACCES
+open_name("a/b", O_CREAT | O_RDWR) = EACCES
+open_name(".", O_CREAT | O_RDWR) = EACCES
+open_name("..", O_RDONLY) = EACCES
+open_name(longest, O_CREAT | O_RDWR) = ENAMETOOLONG
+open_name(longest + 1, O_CREAT | O_RDWR) = 0
+remove_name(longest + 1) = 0
+open_name((char *)1, O_CREAT | O_RDWR) = EFAULT
+open_name("a", O_RDWR) = ENOENT
+open_name("a", O_CREAT | O_EXCL | O_RDWR) = 0
+open_name("a", O_CREAT | O_EXCL | O_RDWR) = EEXIST
+open_name("a", O_EXCL | O_RDWR) = 0
+open_name("a", O_CREAT | O_RDONLY) = 0
+open_name("a", O_ACCMODE) = EINVAL
+syscall(SYS_mq_open, "a", O_CREAT | O_RDWR, 0600, 1) = EFAULT
+remove_name("a") = 0
+remove_name("a") = ENOENT
+remove_name("") = ENOENT
+remove_name("a/b") = EACCES
+remove_name("..") = EACCES
+[errors]
+mq_receive(queue, data, 4, NULL) = EAGAIN
+mq_receive(queue, data, 3, NULL) = EMSGSIZE
+mq_receive(writer, data, 4, NULL) = EBADF
+mq_send(queue, "abcde", 5, 0) = EMSGSIZE
+mq_send(queue, "abcd", 4, 32768) = EINVAL
+mq_send(reader, "abcd", 4, 0) = EBADF
+mq_send(queue, (char *)1, 4, 0) = EFAULT
+mq_send(writer, "abcd", 4, 0) = 0
+mq_send(writer, "ef", 2, 0) = 0
+mq_send(writer, "g", 1, 0) = EAGAIN
+mq_receive(queue, (char *)1, 4, NULL) = EFAULT
+mq_receive(queue, data, 4, &priority) = 2
+efcd
+mq_receive(-1, data, 4, NULL) = EBADF
+mq_receive(1, data, 4, NULL) = EBADF
+syscall(SYS_mq_timedsend, queue, "", 0, 0, &(struct timespec){0, 1000000000}) = EINVAL
+syscall(SYS_mq_timedsend, queue, "", 0, 0, &(struct timespec){-1, 0}) = EINVAL
+syscall(SYS_mq_timedsend, queue, "", 0, 0, 1) = EFAULT
+syscall(SYS_mq_timedreceive, -1, data, 4, NULL, 1) = EFAULT
+write(queue, "abc", 3) = EINVAL
+[end_of_a_wait]
+mq_timedreceive(queue, data, sizeof data, NULL, &past) = ETIMEDOUT
+mq_timedreceive(queue, data, sizeof data, NULL, &soon) = ETIMEDOUT
+mq_timedsend(queue, "y", 1, 0, &soon) = ETIMEDOUT
+mq_timedreceive(queue, data, sizeof data, NULL, &past) = 1
+flags 0, 9 of 10 messages, up to 8192 bytes each
+[two_processes]
+125250, exit 0
+the child got a message
+exit 0
+[signals]
+ends: EINTR
+priority 0: after it
+goes on: after it
+[notices]
+ask_for_notice(queue, 5) = 0
+ask_for_notice(queue, 6) = EBUSY
+1 with code -3 and value 5, from itself
+no notice
+ask_for_notice(queue, 7) = 0
+no notice
+priority 0: 2
+priority 0: 3
+exit 0
+1 with code -3 and value 7, from another process
+priority 0: 4
+5
+exit 0
+no notice
+ask_for_notice(queue, 9) = EBUSY
+mq_notify(queue, NULL) = 0
+exit 0
+ask_for_notice(queue, 10) = EBUSY
+mq_notify(queue, NULL) = 0
+mq_notify(queue, NULL) = 0
+no notice
+priority 0: 6
+ask_for_notice(queue, 12) = 0
+mq_notify(queue, &(struct sigevent){.sigev_notify = SIGEV_NONE}) = 0
+ask_for_notice(queue, 13) = EBUSY
+mq_notify(queue, &(struct sigevent){.sigev_notify = SIGEV_SIGNAL, .sigev_signo = 65}) = EINVAL
+mq_notify(queue, &(struct sigevent){.sigev_notify = 9}) = EINVAL
+mq_notify(1, &(struct sigevent){.sigev_notify = SIGEV_NONE}) = EBADF
+mq_notify(-1, NULL) = EBADF
+[a_thread_for_a_notice]
+mq_notify(queue, &event) = 0
+priority 0: x
+syscall(SYS_mq_notify, queue, &event) = EINVAL
+syscall(SYS_mq_notify, queue, &event) = ENOTSOCK
+syscall(SYS_mq_notify, queue, &event) = EBADF
+syscall(SYS_mq_notify, queue, &event) = EFAULT
+syscall(SYS_mq_notify, queue, &event) = 0
+cookie.........................\x02
+syscall(SYS_mq_notify, queue, &event) = 0
+cookie.........................\x01
+[waiting_with_poll]
+empty: 0x4
+one: 0x5
+full: 0x1
+poll(&wanted, 1, 5000) = 1
+0x1, exit 0
+[files]
+empty
+queue
+mode 100600, 0 0, 80 bytes, 1 links
+QSIZE:0          NOTIFY:0     SIGNO:0     NOTIFY_PID:0     
+QSIZE:8          NOTIFY:0     SIGNO:0     NOTIFY_PID:0     
+priority 1: defgh
+priority 0: abc
+priority 0: through a file
+QSIZE:0
+mode 100640, 0 0, 80 bytes, 1 links
+ENOENT
+priority 0: nobody else finds it
+mq_unlink(NAME) = ENOENT
+flags 0, 0 of 10 messages, up to 8192 bytes each
+[other_users]
+mq_open(NAME, O_RDWR) = EACCES
+mq_open(NAME, O_WRONLY) = EACCES
+mq_open(NAME, O_CREAT | O_WRONLY, 0600, NULL) = EACCES
+remove_name("queue") = EPERM
+mode 100600, 1000 1000
+mq_unlink("/own") = 0

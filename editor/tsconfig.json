@@ -1,0 +1,16 @@
+{
+  "extends": "../extension/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": ["node", "vite/client"],
+    "allowJs": true,
+    // The page includes machine/ and core/web, and they are written without it.
+    "noUncheckedIndexedAccess": false,
+    "paths": {
+      "@cauldron/api-client": ["../extension/api-client/src/index.ts"],
+      "@cauldron/shared": ["../extension/shared/src/index.ts"]
+    }
+  },
+  "include": ["page/*.ts", "web/*.ts", "tests/*.ts", "../extension/container-tools/test/*-engine.test.ts"],
+  "exclude": []
+}

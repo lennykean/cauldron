@@ -1,0 +1,316 @@
+=== start
+|/ #
+(cursor 1:5)
+=== type "sleep 1000\r"
+|/ # sleep 1000
+(cursor 2:1)
+=== type "\u001a"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ #
+(cursor 3:5)
+=== type "jobs\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ #
+(cursor 5:5)
+=== type "bg\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ #
+(cursor 7:5)
+=== type "jobs\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ #
+(cursor 9:5)
+=== type "fg\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+(cursor 11:1)
+=== type "\u0003"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ #
+(cursor 12:5)
+=== type "echo $?\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ #
+(cursor 14:5)
+=== type "cat\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+(cursor 15:1)
+=== type "twice\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+(cursor 17:1)
+=== type "more\u0004"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+|moremore
+(cursor 17:9)
+=== type "\u0004"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+|moremore/ #
+(cursor 17:13)
+=== type "\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+|moremore/ #
+|/ #
+(cursor 18:5)
+=== type "cat\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+|moremore/ #
+|/ # cat
+(cursor 19:1)
+=== type "\u001c"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+|moremore/ #
+|/ # cat
+|^\Quit
+|/ #
+(cursor 20:5)
+=== type "sh -c \"kill -STOP $$; echo went on\"\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+|moremore/ #
+|/ # cat
+|^\Quit
+|/ # sh -c "kill -STOP $$; echo went on"
+|went on
+|/ #
+(cursor 22:5)
+=== type "fg\r"
+|/ # sleep 1000
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+|moremore/ #
+|/ # cat
+|^\Quit
+|/ # sh -c "kill -STOP $$; echo went on"
+|went on
+|/ # fg
+|sh: fg: No current job
+|/ #
+(cursor 24:5)
+=== type "kill -9 $$\r"
+|^Z[1]+  Stopped                    sleep 1000
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+|moremore/ #
+|/ # cat
+|^\Quit
+|/ # sh -c "kill -STOP $$; echo went on"
+|went on
+|/ # fg
+|sh: fg: No current job
+|/ # kill -9 $$
+|/ #
+(cursor 24:5)
+=== type "exit\r"
+|/ # jobs
+|[1]+  Stopped                    sleep 1000
+|/ # bg
+|[1] sleep 1000
+|/ # jobs
+|[1]+  Running                    sleep 1000
+|/ # fg
+|sleep 1000
+|^C
+|/ # echo $?
+|130
+|/ # cat
+|twice
+|twice
+|moremore/ #
+|/ # cat
+|^\Quit
+|/ # sh -c "kill -STOP $$; echo went on"
+|went on
+|/ # fg
+|sh: fg: No current job
+|/ # kill -9 $$
+|/ # exit
+(cursor 24:1)
+(ended with 0)

@@ -1,0 +1,28 @@
+# Listing the default context needs no running daemon.
+@env DOCKER_HOST=
+docker context ls --format '{{json .}}'
+docker context list --format json
+docker context ls
+docker context ls -q
+docker context list --quiet --format json
+docker context ls --format 'table {{.Name}}\t{{.DockerEndpoint}}'
+docker context ls --format '{{.Name}}:{{.Description}}:{{.DockerEndpoint}}:{{.Current}}:{{.Error}}'
+docker context ls --help
+docker context ls extra
+docker context ls --format '{{.NotAColumn}}'
+docker --host tcp://example.invalid:9000 context ls --format json
+docker --host tcp://example.invalid context ls --format json
+docker --context default context ls --format table
+docker context inspect
+docker context inspect default --format json
+docker context inspect --format '{{.Name}} {{.Endpoints.docker.Host}}'
+docker context inspect --help
+docker --host tcp://example.invalid:9000 context inspect default
+docker context show
+docker context show --help
+docker context show extra
+@env DOCKER_HOST=unix:///var/run/local.sock
+docker context ls --format '{{json .}}'
+docker context ls --quiet
+docker --host unix:///var/run/explicit.sock context ls --format json
+docker context show

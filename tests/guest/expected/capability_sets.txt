@@ -1,0 +1,126 @@
+[at_the_start]
+start: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+[versions]
+CALL(capget, &header, NULL) = 0
+0x20080522
+CALL(capget, &header, data) = EINVAL
+0x20080522
+CALL(capget, &header, data) = 0
+a80425fb a80425fb 0 55555555
+CALL(capget, &header, data) = 0
+a80425fb 0
+CALL(capget, &header, data) = 0
+a80425fb 0
+CALL(capget, &header, data) = ESRCH
+CALL(capget, &header, data) = EINVAL
+CALL(capget, &header, 8) = EFAULT
+CALL(capget, 8, data) = EFAULT
+CALL(capget, 8, NULL) = EFAULT
+CALL(capget, &header, NULL) = 0
+CALL(capget, &header, data) == 0 = 1
+[changing]
+set(ALL, ALL, 0) = 0
+set(ALL | 1ull << SYS_ADMIN, ALL, 0) = EPERM
+set(ALL, ALL | 1ull << SYS_ADMIN, 0) = EPERM
+set(0, ALL, 0) = 0
+nothing effective: effective 0000000000, permitted 00a80425fb, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+set(1 << CHOWN, ALL, 1 << CHOWN) = 0
+one inheritable: effective 0000000001, permitted 00a80425fb, inheritable 0000000001, bounding 00a80425fb, ambient 0000000000, bits 0
+set(0, ALL, 1 << NET_ADMIN) = EPERM
+set(0, 1 << CHOWN, 0) = 0
+one permitted: effective 0000000000, permitted 0000000001, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+set(0, ALL, 0) = EPERM
+set(1 << CHOWN, 1 << CHOWN, 1 << CHOWN | 1 << SETUID) = EPERM
+set(1 << CHOWN, 1 << CHOWN, 1 << CHOWN) = 0
+less: effective 0000000001, permitted 0000000001, inheritable 0000000001, bounding 00a80425fb, ambient 0000000000, bits 0
+CALL(capset, &header, 8) = EFAULT
+CALL(capset, &header, data) = EINVAL
+0x20080522
+CALL(capset, &first, old) = 0
+version 1: effective 0000000000, permitted 0000000000, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+[what_they_allow]
+CALL(setuid, 5) = EPERM
+CALL(setgid, 5) = 0
+CALL(setgid, 6) = EPERM
+CALL(setgroups, 0, 0) = EPERM
+CALL(setuid, 5) = 0
+another user: effective 0000000000, permitted 0000000000, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+open("theirs", O_RDONLY) = 3
+open("theirs", O_RDONLY) = EACCES
+chmod("theirs", 0644) = 0
+open("theirs", O_RDONLY) = 4
+chown("theirs", 6, 6) = 0
+chown("theirs", 7, 7) = EPERM
+chmod("theirs", 0600) = EPERM
+kill(getppid(), 0) = 0
+[bounding]
+prctl(PR_CAPBSET_READ, CHOWN, 0, 0, 0) = 1
+prctl(PR_CAPBSET_READ, SYS_ADMIN, 0, 0, 0) = 0
+prctl(PR_CAPBSET_READ, 40, 0, 0, 0) = 0
+prctl(PR_CAPBSET_READ, 41, 0, 0, 0) = EINVAL
+prctl(PR_CAPBSET_READ, -1, 0, 0, 0) = EINVAL
+prctl(PR_CAPBSET_DROP, CHOWN, 0, 0, 0) = 0
+prctl(PR_CAPBSET_DROP, 41, 0, 0, 0) = EINVAL
+dropped: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000000, bounding 00a80425fa, ambient 0000000000, bits 0
+prctl(PR_CAPBSET_DROP, SETUID, 0, 0, 0) = EPERM
+prctl(PR_CAPBSET_DROP, 41, 0, 0, 0) = EPERM
+[ambient]
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, CHOWN, 0, 0) = EPERM
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, CHOWN, 0, 0) = 0
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, SETUID, 0, 0) = 0
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, SYS_ADMIN, 0, 0) = EPERM
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, 41, 0, 0) = EINVAL
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, CHOWN, 1, 0) = EINVAL
+prctl(PR_CAP_AMBIENT, 9, CHOWN, 0, 0) = EINVAL
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL, 1, 0, 0) = EINVAL
+raised: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000081, bounding 00a80425fb, ambient 0000000081, bits 0
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_LOWER, SETUID, 0, 0) = 0
+lowered: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000081, bounding 00a80425fb, ambient 0000000001, bits 0
+no longer inheritable: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_CLEAR_ALL, 0, 0, 0) = 0
+cleared: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000001, bounding 00a80425fb, ambient 0000000000, bits 0
+[secure_bits]
+prctl(PR_SET_SECUREBITS, 1, 0, 0, 0) = 0
+prctl(PR_SET_SECUREBITS, 1 << 1 | 1, 0, 0, 0) = 0
+prctl(PR_SET_SECUREBITS, 0, 0, 0, 0) = EPERM
+prctl(PR_SET_SECUREBITS, 1 << 12, 0, 0, 0) = EPERM
+prctl(PR_SET_SECUREBITS, 1 << 1 | 1 | 1 << 2, 0, 0, 0) = 0
+no fixup: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 7
+CALL(setresuid, 5, 5, 5) = 0
+another user: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 7
+prctl(PR_SET_SECUREBITS, 3, 0, 0, 0) = 0
+prctl(PR_SET_KEEPCAPS, 2, 0, 0, 0) = EINVAL
+prctl(PR_SET_KEEPCAPS, 1, 0, 0, 0) = 0
+prctl(PR_GET_SECUREBITS, 0, 0, 0, 0) = 16
+prctl(PR_SET_SECUREBITS, 1 << 5, 0, 0, 0) = 0
+prctl(PR_SET_KEEPCAPS, 1, 0, 0, 0) = EPERM
+prctl(PR_SET_SECUREBITS, 1, 0, 0, 0) = EPERM
+prctl(PR_SET_SECUREBITS, 1 << 6, 0, 0, 0) = 0
+prctl(PR_CAP_AMBIENT, PR_CAP_AMBIENT_RAISE, CHOWN, 0, 0) = EPERM
+[across_exec]
+root: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+exit 0
+root with less: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+exit 0
+root with an inheritable one: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000001, bounding 00a80425fb, ambient 0000000000, bits 0
+exit 0
+root with a smaller bounding set: effective 00a80425fa, permitted 00a80425fa, inheritable 0000000000, bounding 00a80425fa, ambient 0000000000, bits 0
+exit 0
+another user: effective 0000000000, permitted 0000000000, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+exit 0
+another user who kept them: effective 0000000000, permitted 0000000000, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+exit 0
+another user with ambient ones: effective 0000000001, permitted 0000000001, inheritable 0000000003, bounding 00a80425fb, ambient 0000000001, bits 0
+exit 0
+no root: effective 0000000000, permitted 0000000000, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 1
+exit 0
+[set_user_id_programs]
+5 7 7, 0 8 8, secure 1
+now: effective 0000000000, permitted 0000000000, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+exit 0
+5 5 5, 0 0 0, secure 0
+now: effective 0000000000, permitted 0000000000, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+exit 0
+5 0 0, 0 0 0, secure 1
+now: effective 00a80425fb, permitted 00a80425fb, inheritable 0000000000, bounding 00a80425fb, ambient 0000000000, bits 0
+exit 0

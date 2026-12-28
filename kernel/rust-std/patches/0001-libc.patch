@@ -1,0 +1,109 @@
+The crate `libc`, for our musl port.
+
+For wasm32 it knows the types and calls of WALI, which are those of x86_64. Our port
+takes them from riscv32, which has 32-bit pointers and has only ever had 64-bit
+times. test/headers.ts compares the result with the headers of the port.
+
+--- vendor/libc-0.2.189/build.rs
++++ vendor/libc-0.2.189/build.rs
+@@ -154,6 +154,7 @@ fn main() {
+     // loongarch64, hexagon, ohos and pauthtest only exist with recent musl
+     if target_arch == "loongarch64"
+         || target_arch == "hexagon"
++        || env::var("CARGO_CFG_TARGET_VENDOR").as_deref() == Ok("wosix")
+         || target_env == "ohos"
+         || target_abi == "pauthtest"
+     {
+--- vendor/libc-0.2.189/src/new/musl/sched.rs
++++ vendor/libc-0.2.189/src/new/musl/sched.rs
+@@ -12,9 +12,9 @@ cfg_if! {
+                 pub sched_priority: c_int,
+ 
+                 __reserved1: Padding<c_int>,
+-                #[cfg(musl32_time64)]
++                #[cfg(musl_redir_time64)]
+                 __reserved2: Padding<[c_long; 4]>,
+-                #[cfg(not(musl32_time64))]
++                #[cfg(not(musl_redir_time64))]
+                 __reserved2: Padding<[__c_anon_sched_param__reserved2; 2]>,
+                 __reserved3: Padding<c_int>,
+             }
+--- vendor/libc-0.2.189/src/unix/linux_like/linux/arch/generic/mod.rs
++++ vendor/libc-0.2.189/src/unix/linux_like/linux/arch/generic/mod.rs
+@@ -62,7 +62,7 @@ cfg_if! {
+         pub const SO_SNDTIMEO: c_int = SO_SNDTIMEO_NEW;
+     } else if #[cfg(all(
+         linux_time_bits64,
+-        any(target_arch = "arm", target_arch = "x86"),
++        any(target_arch = "arm", target_arch = "x86", target_vendor = "wosix"),
+         any(target_env = "musl", target_env = "ohos")
+     ))] {
+         pub const SO_TIMESTAMP: c_int = 63;
+--- vendor/libc-0.2.189/src/unix/linux_like/linux/musl/b32/mod.rs
++++ vendor/libc-0.2.189/src/unix/linux_like/linux/musl/b32/mod.rs
+@@ -41,6 +41,9 @@ cfg_if! {
+     } else if #[cfg(any(target_arch = "riscv32"))] {
+         mod riscv32;
+         pub use self::riscv32::*;
++    } else if #[cfg(target_vendor = "wosix")] {
++        mod wosix;
++        pub use self::wosix::*;
+     } else {
+         // Unknown target_arch
+     }
+--- /dev/null
++++ vendor/libc-0.2.189/src/unix/linux_like/linux/musl/b32/wosix/mod.rs
+@@ -0,0 +1,21 @@
++//! wosix, with the musl port in kernel/libc of Cauldron.
++//!
++//! The port takes its types, constants and the numbers of calls from riscv32, the
++//! other 32-bit architecture that has only ever known 64-bit times.
++
++#[path = "../riscv32/mod.rs"]
++mod riscv32;
++pub use self::riscv32::*;
++use crate::prelude::*;
++
++s_no_extra_traits! {
++    #[repr(align(16))]
++    pub struct max_align_t {
++        priv_: [u8; 32],
++    }
++}
++
++// Newer architectures do without these. The port has them.
++pub const SYS_newfstatat: c_long = 79;
++pub const SYS_fstat: c_long = 80;
++pub const SYS_wait4: c_long = 260;
+--- vendor/libc-0.2.189/src/unix/linux_like/linux/musl/mod.rs
++++ vendor/libc-0.2.189/src/unix/linux_like/linux/musl/mod.rs
+@@ -900,7 +900,7 @@ cfg_if! {
+         target_arch = "riscv64",
+         target_arch = "loongarch64",
+         // musl-linux ABI for wasm32 follows b64 convention
+-        target_arch = "wasm32",
++        all(target_arch = "wasm32", not(target_vendor = "wosix")),
+     ))] {
+         mod b64;
+         pub use self::b64::*;
+@@ -910,7 +910,8 @@ cfg_if! {
+         target_arch = "powerpc",
+         target_arch = "hexagon",
+         target_arch = "riscv32",
+-        target_arch = "arm"
++        target_arch = "arm",
++        target_vendor = "wosix"
+     ))] {
+         mod b32;
+         pub use self::b32::*;
+--- vendor/libc-0.2.189/src/unix/linux_like/linux_l4re_shared.rs
++++ vendor/libc-0.2.189/src/unix/linux_like/linux_l4re_shared.rs
+@@ -963,7 +963,7 @@ pub const IPC_NOWAIT: c_int = 0o4000;
+ 
+ pub const IPC_RMID: c_int = 0;
+ pub const IPC_SET: c_int = 1;
+-pub const IPC_STAT: c_int = if cfg!(musl_redir_time64) { 0x102 } else { 2 };
++pub const IPC_STAT: c_int = if cfg!(any(musl_redir_time64, target_vendor = "wosix")) { 0x102 } else { 2 };
+ pub const IPC_INFO: c_int = 3;
+ 
+ pub const SHM_R: c_int = 0o400;

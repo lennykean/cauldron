@@ -1,0 +1,215 @@
+=== start
+|$
+(cursor 1:3)
+=== type "screen\r"
+|             Screen version 5.0.4 (build on 2026-12-22 03:30:31)
+|
+|
+|
+|
+|
+|
+|Habib Chowdhury
+|
+|
+|
+|This program is free software; you can redistribute it and/or modify it under
+|the terms of the GNU General Public License as published by the Free Software
+|Foundation; either version 3, or (at your option) any later version.
+|
+|This program is distributed in the hope that it will be useful, but WITHOUT ANY
+|WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+|PARTICULAR PURPOSE. See the GNU General Public License for more details.
+|
+|You should have received a copy of the GNU General Public License along with
+|this program (see the file COPYING); if not, see https://www.gnu.org/licenses/,
+|or contact Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
+|Boston, MA  02111-1301  USA.
+|                 [Press Space for next page or Return to end.]
+(cursor 2:1, second screen)
+=== type " "
+|             Screen version 5.0.4 (build on 2026-12-22 03:30:31)
+|
+|
+|
+|
+|
+|
+|Habib Chowdhury
+|
+|
+|
+|This program is free software; you can redistribute it and/or modify it under
+|the terms of the GNU General Public License as published by the Free Software
+|Foundation; either version 3, or (at your option) any later version.
+|
+|This program is distributed in the hope that it will be useful, but WITHOUT ANY
+|WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+|PARTICULAR PURPOSE. See the GNU General Public License for more details.
+|
+|You should have received a copy of the GNU General Public License along with
+|this program (see the file COPYING); if not, see https://www.gnu.org/licenses/,
+|or contact Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
+|Boston, MA  02111-1301  USA.
+|                 [Press Space for next page or Return to end.]
+(cursor 2:1, second screen)
+=== type "PS1=\"$ \"; clear; tty; stty size\r"
+|$
+(cursor 1:3, second screen)
+=== type "\u0001c"
+|$
+(cursor 1:3, second screen)
+=== type "\u0001\""
+| Num Name                                                                  Flags
+|
+|   0 sh
+|   1 sh                                                                        -
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|                   [Press ctrl-l to refresh; Return to end.]
+(cursor 4:1, second screen)
+ 4:1-80 inverse
+=== type "\r"
+|$
+(cursor 1:3, second screen)
+=== type "\u0001S"
+|$
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|   1 sh
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|  --
+(cursor 1:3, second screen)
+ 12:1-80 inverse
+ 24:1-80 inverse
+=== resize 100x30
+|
+|
+|
+|$
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|   1 sh
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|  --
+(cursor 4:3, second screen)
+ 15:1-100 inverse
+ 30:1-100 inverse
+=== type "\u0001Q"
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|$
+(cursor 20:3, second screen)
+=== type "\u0001d"
+|$ screen
+|[detached from N.pts-0.test]
+|$
+(cursor 3:3)
+=== type "clear; screen -r\r"
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|$
+(cursor 20:3, second screen)
+=== type "exit\r"
+|
+|
+|
+|
+|
+|
+|$
+(cursor 7:3, second screen)
+=== type "exit\r"
+|[screen is terminating]
+|$
+(cursor 2:3)

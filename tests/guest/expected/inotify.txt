@@ -1,0 +1,233 @@
+[write_a_file]
+inotify_add_watch(fd, ".", IN_ALL_EVENTS) = 1
+nothing:
+created:
+  1 CREATE file
+  1 OPEN file
+written twice:
+  1 MODIFY file
+written nothing:
+made shorter:
+  1 MODIFY file
+closed:
+  1 CLOSE_WRITE file
+opened and emptied:
+  1 OPEN file
+  1 MODIFY file
+deleted:
+  1 CLOSE_WRITE file
+  1 DELETE file
+[read_a_file]
+opened:
+  1 OPEN file
+read:
+  1 ACCESS file
+read at the end:
+asked about:
+closed:
+  1 CLOSE_NOWRITE file
+listed:
+  1 OPEN|ISDIR
+  1 ACCESS|ISDIR
+  1 CLOSE_NOWRITE|ISDIR
+[moves]
+a new name:
+  1 MOVED_FROM a, a cookie
+  1 MOVED_TO b, the same cookie
+over another file:
+  1 MOVED_FROM b, a cookie
+  1 MOVED_TO other, the same cookie
+out:
+  1 MOVED_FROM other, a cookie
+in:
+  1 MOVED_TO new, a cookie
+a folder:
+  1 MOVED_FROM|ISDIR folder, a cookie
+  1 MOVED_TO|ISDIR moved, the same cookie
+inotify_add_watch(fd, "out", IN_MOVE) = 2
+between two watched folders:
+  1 MOVED_FROM new, a cookie
+  2 MOVED_TO new, the same cookie
+[folders]
+a new folder:
+  1 CREATE|ISDIR sub
+a file in it:
+inotify_add_watch(fd, "sub", IN_CREATE | IN_DELETE) = 2
+another file, now watched:
+  2 CREATE other
+deleted:
+  2 DELETE file
+  2 DELETE other
+the folder is deleted:
+  2 IGNORED
+  1 DELETE|ISDIR sub
+other kinds of files:
+  1 CREATE link
+  1 CREATE fifo
+[attributes]
+permissions:
+  1 ATTRIB file
+times:
+  1 ATTRIB file
+owner:
+  1 ATTRIB file
+a second name:
+  1 CREATE second
+one name less:
+  1 DELETE second
+the folder itself:
+  1 ATTRIB|ISDIR
+[one_file]
+inotify_add_watch(fd, "file", IN_ALL_EVENTS & ~(IN_OPEN | IN_CLOSE)) = 1
+written:
+  1 MODIFY
+moved:
+  1 MOVE_SELF
+deleted, but still open:
+  1 ATTRIB
+written:
+  1 MODIFY
+closed:
+  1 DELETE_SELF
+  1 IGNORED
+inotify_rm_watch(fd, 1) = EINVAL
+[the_watched_folder_goes_away]
+moved:
+  1 MOVE_SELF
+a file in it:
+  1 CREATE file
+  1 OPEN file
+  1 CLOSE_WRITE file
+deleted:
+  1 DELETE file
+the folder is deleted:
+  1 DELETE_SELF
+  1 IGNORED
+a new one:
+inotify_add_watch(fd, "sub", IN_ALL_EVENTS) = 2
+[an_editor_saves]
+inotify_add_watch(fd, "file", IN_MODIFY | IN_ATTRIB | IN_MOVE_SELF | IN_DELETE_SELF) = 1
+inotify_add_watch(fd, ".", IN_CREATE | IN_MOVE | IN_CLOSE_WRITE | IN_DELETE) = 2
+saved:
+  2 CREATE file.tmp
+  2 CLOSE_WRITE file.tmp
+  2 MOVED_FROM file.tmp, a cookie
+  2 MOVED_TO file, the same cookie
+  1 ATTRIB
+  1 DELETE_SELF
+  1 IGNORED
+written in place:
+  2 CLOSE_WRITE file
+[masks]
+inotify_add_watch(fd, "file", IN_ATTRIB) = 1
+not asked for:
+inotify_add_watch(fd, "file", IN_CLOSE_WRITE) = 1
+replaced:
+  1 CLOSE_WRITE
+inotify_add_watch(fd, "file", IN_ATTRIB | IN_MASK_ADD) = 1
+added:
+  1 ATTRIB
+  1 CLOSE_WRITE
+inotify_add_watch(fd, "file", IN_ATTRIB | IN_MASK_CREATE) = EEXIST
+inotify_add_watch(fd, "link", IN_ATTRIB) = 1
+inotify_add_watch(fd, "link", IN_ATTRIB | IN_DONT_FOLLOW) = 2
+inotify_add_watch(fd, "file", IN_ATTRIB | IN_ONLYDIR) = ENOTDIR
+inotify_add_watch(fd, ".", IN_CREATE | IN_ONLYDIR | IN_ONESHOT) = 3
+only once:
+  3 CREATE one
+  3 IGNORED
+[remove_a_watch]
+inotify_add_watch(fd, ".", IN_CREATE | IN_DELETE) = 1
+inotify_rm_watch(fd, 1) = 0
+removed:
+  1 CREATE file
+  1 IGNORED
+inotify_rm_watch(fd, 1) = EINVAL
+inotify_rm_watch(fd, 77) = EINVAL
+inotify_add_watch(fd, ".", IN_CREATE) = 2
+[errors]
+non-blocking 1, close on exec 1
+inotify_init1(1) = EINVAL
+inotify_add_watch(fd, "missing", IN_CREATE) = ENOENT
+inotify_add_watch(fd, "", IN_CREATE) = ENOENT
+inotify_add_watch(fd, ".", 0) = EINVAL
+inotify_add_watch(999, ".", IN_CREATE) = EBADF
+inotify_add_watch(0, ".", IN_CREATE) = EINVAL
+inotify_rm_watch(0, 1) = EINVAL
+write(fd, "x", 1) = EBADF
+limits: 1 1 16384
+[sizes]
+read(fd, buffer, sizeof buffer) = EAGAIN
+ioctl(fd, FIONREAD, &bytes) = 0
+0 bytes
+ioctl(fd, FIONREAD, &bytes) = 0
+112 bytes
+read(fd, buffer, 16) = EINVAL
+read(fd, buffer, 31) = EINVAL
+read(fd, buffer, 32) = 32
+a, 16 bytes for the name
+read(fd, buffer, 32 + 47) = 48
+name with 18 bytes, 32 bytes for the name
+read(fd, buffer, sizeof buffer) = 32
+read(fd, buffer, sizeof buffer) = EAGAIN
+[other_ways_to_use_a_file]
+not opened:
+copied:
+  1 OPEN file
+  1 CREATE copy
+  1 OPEN copy
+  1 ACCESS file
+  1 MODIFY copy
+  1 CLOSE_NOWRITE file
+  1 CLOSE_WRITE copy
+listed from inside:
+  1 OPEN|ISDIR sub
+  1 ACCESS|ISDIR sub
+  1 CLOSE_NOWRITE|ISDIR sub
+exchanged:
+  1 MOVED_FROM file, a cookie
+  1 MOVED_TO copy, the same cookie
+  1 MOVED_FROM copy, a cookie
+  1 MOVED_TO file, the same cookie
+[a_program_starts]
+run:
+  1 OPEN program
+  1 CLOSE_NOWRITE program
+[deleted_but_open]
+deleted:
+  1 CREATE file
+  1 OPEN file
+  1 DELETE file
+the other one:
+  1 CREATE file
+  1 OPEN file
+  1 DELETE file
+closed:
+  1 CLOSE_WRITE file
+the other one:
+[two_watchers]
+inotify_add_watch(one, "file", IN_ATTRIB) = 1
+inotify_add_watch(two, ".", IN_ATTRIB) = 1
+inotify_add_watch(two, "file", IN_ATTRIB | IN_CLOSE_WRITE) = 2
+one:
+  1 ATTRIB
+two:
+  1 ATTRIB file
+  2 ATTRIB
+  2 CLOSE_WRITE
+two:
+  1 ATTRIB file
+  2 ATTRIB
+[waiting]
+nothing
+read: first
+exit 0
+epoll: 1, IN
+IN
+read: second
+nothing
+exit 0
+[too_many_events]
+16385 events, the last one: -1 Q_OVERFLOW
+then:
+  1 ATTRIB a

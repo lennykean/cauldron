@@ -1,0 +1,66 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 340 ms (263520)
+gcc (Alpine 15.2.0) 15.2.0
+GNU ld (GNU Binutils) 2.45.1
+GNU Make 4.4.1
+
+=== preprocess: 30 ms (6487bf)
+int x = 6 * 7;
+
+=== assembly: 420 ms (c22989)
+f:
+	lsl	w0, w0, 1
+	add	w0, w0, 1
+	ret
+
+=== hello: 100 ms (bb86ca)
+hello from C, with 2 arguments
+3
+
+=== static: exit 1, 2930 ms (f29e13)
+hello from C, with 0 arguments
+0
+
+=== threads: 1630 ms (04d9a1)
+500500 1000 0
+
+=== exceptions: 41560 ms (7a98ec)
+destroys level 0
+destroys level 1
+destroys level 2
+caught from the bottom
+out of range
+from a thread: 42
+a1 b2 3 7
+--- stderr
+exceptions.cpp: In function 'int main()':
+exceptions.cpp:29:31: warning: ignoring return value of 'constexpr std::vector<_Tp, _Alloc>::reference std::vector<_Tp, _Alloc>::at(size_type) [with _Tp = int; _Alloc = std::allocator<int>; reference = int&; size_type = long unsigned int]', declared with attribute 'nodiscard' [-Wunused-result]
+   29 |         std::vector<int>(3).at(5);
+      |         ~~~~~~~~~~~~~~~~~~~~~~^~~
+In file included from /usr/include/c++/15.2.0/vector:68,
+                 from exceptions.cpp:9:
+/usr/include/c++/15.2.0/bits/stl_vector.h:1313:7: note: declared here
+ 1313 |       at(size_type __n)
+      |       ^~
+
+=== make: 7990 ms (bdc20a)
+cc  -c -o four.o four.c
+cc  -c -o main.o main.c
+cc  -c -o one.o one.c
+cc  -c -o three.o three.c
+cc  -c -o two.o two.c
+cc -o program main.o one.o two.o three.o four.o
+printf 'int four(void) { return __LINE__ + sizeof "four"; }\n' > four.c
+printf 'int one(void) { return __LINE__ + sizeof "one"; }\n' > one.c
+printf 'int printf(const char *, ...);\nint one(void); int two(void); int three(void); int four(void);\nint main(void) { printf("%%d\\n", one() + two() + three() + four() + 0); }\n' > main.c
+printf 'int three(void) { return __LINE__ + sizeof "three"; }\n' > three.c
+printf 'int two(void) { return __LINE__ + sizeof "two"; }\n' > two.c
+23
+make: 'program' is up to date.
+cc  -c -o one.o one.c
+cc -o program main.o one.o two.o three.o four.o
+rm -f *.o main.c one.c two.c three.c four.c program
+

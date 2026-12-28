@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Reaction time</title>
+<script type="module">
+// For every placement: how long does it take from setting the flag to the check-in?
+import { changeProgram } from './library.js';
+import { report, reportErrors } from './report.js';
+reportErrors();
+const { programs, placements, ms } = JSON.parse(new URLSearchParams(location.search).get('options'));
+const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
+const tool = await WebAssembly.compile(await bytes('/build/loader.wasm'));
+const spawn = (role) => new Worker('./latency-worker.js', { type: 'module', name: role });
+const answer = (worker) => new Promise((resolve, reject) => {
+  worker.onmessage = ({ data }) => resolve(data);
+  worker.onerror = (event) => reject(new Error(event.message));
+});
+for (const program of programs) {
+  const original = await bytes(`/build/programs/${program}.wasm`);
+  for (const [name, options] of Object.entries(placements)) {
+    const module = await WebAssembly.compile(changeProgram(tool, original, `${options},flag=flags`).wasm);
+    const memory = new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true });
+    const runner = spawn('runner');
+    const ticker = spawn('ticker');
+    const result = answer(runner);
+    runner.postMessage({ module, memory, ms });
+    ticker.postMessage({ memory });
+    const { delays } = await result;
+    runner.terminate();
+    ticker.terminate();
+    await report({ program, placement: name, delays });
+  }
+}
+report({ done: true });
+</script>

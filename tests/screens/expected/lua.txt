@@ -1,0 +1,33 @@
+=== start
+|Lua
+|>
+(cursor 2:3)
+=== type "= 1 + 1\r"
+|Lua
+|> = 1 + 1
+|2
+|>
+(cursor 4:3)
+=== type "for i = 1, 3 do\r"
+|Lua
+|> = 1 + 1
+|2
+|> for i = 1, 3 do
+|>>
+(cursor 5:4)
+=== type "io.write(i, \" \") end\r"
+|Lua
+|> = 1 + 1
+|2
+|> for i = 1, 3 do
+|>> io.write(i, " ") end
+|1 2 3 >
+(cursor 6:9)
+=== type "\u0003"
+|Lua
+|> = 1 + 1
+|2
+|> for i = 1, 3 do
+|>> io.write(i, " ") end
+|1 2 3 > ^C
+(cursor 6:1)

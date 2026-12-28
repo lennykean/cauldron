@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Cost of fork</title>
+<script type="module">
+import { Kernel } from './kernel.js';
+import { load } from './loader.js';
+import { report, reportErrors } from './report.js';
+reportErrors();
+const { module } = await load('/build/programs/demo_fork_cost.wasm');
+for (const spares of [0, 11]) {
+  for (const megabytes of [0, 16, 64, 256]) {
+    const kernel = new Kernel({ spares });
+    await kernel.ready();
+    const process = kernel.start(module, { args: ['fork_cost', String(megabytes)] });
+    const code = await process.exited;
+    if (code !== 0) throw new Error(`exit code ${code}: ${process.output}`);
+    const children = [...kernel.processes.values()].filter((p) => p.parent === process.pid);
+    await report({
+      spares, megabytes,
+      parent: process.forkTimes.map((fork) => fork.ms),
+      child: children.map((p) => p.forkTimes[0].ms),
+      unwind: process.forks.map((fork) => fork.unwind),
+      copy: process.forks.map((fork) => fork.copy),
+    });
+    kernel.stopAll();
+  }
+}
+report({ done: true });
+</script>

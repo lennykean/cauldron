@@ -1,0 +1,9 @@
+/* Only screen readers have it. Nothing that is hidden in another way would be read. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

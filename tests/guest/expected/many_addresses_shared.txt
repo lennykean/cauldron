@@ -1,0 +1,11 @@
+[both]
+two addresses: 1
+wrong: 0, shared: a z
+the file: x y
+all of it: x e 0
+the last part: 1
+shared: 1
+the file: 1
+after the child: 0 s s 26
+25
+y 25

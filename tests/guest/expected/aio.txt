@@ -1,0 +1,115 @@
+[contexts]
+set_up(0, &context) = EINVAL
+set_up(10, &context) = 0
+it has a value: yes
+set_up(10, &same) = EINVAL
+another one: yes
+destroy(second) = 0
+destroy(context) = 0
+destroy(context) = EINVAL
+destroy(0) = EINVAL
+submit(0, 0, NULL) = EINVAL
+set_up(10, NULL) = EFAULT
+set_up(10, (void *)8) = EFAULT
+[limits]
+set_up(1 << 30, &context) = EINVAL
+set_up(65537, &context) = EAGAIN
+no context: yes
+set_up(40000, &context) = 0
+set_up(40000, &second) = EAGAIN
+destroy(context) = 0
+set_up(40000, &second) = 0
+destroy(second) = 0
+[reads_and_writes]
+read: event with 5
+data: world
+read at the end: event with 3
+read behind it: event with 0
+write: event with 6
+read in parts: event with 7
+data:  WO, RLD!
+write in parts: event with 5
+sync: event with 0
+data only: event with 0
+the file: HELLO WORLD!
+its position: 11
+[mistakes]
+no file: EBADF
+write to a reader: EBADF
+read from a writer: EBADF
+unknown: EINVAL
+negative position: EINVAL
+bad buffer: event with EFAULT
+reserved: EINVAL
+submit(context, -1, NULL) = EINVAL
+submit(context, 0, NULL) = 0
+submit(context, 1, (Request **)8) = EFAULT
+submit(context, 1, &nowhere) = EFAULT
+get_events(context, 2, 1, &event, NULL) = EINVAL
+get_events(context, -1, 1, &event, NULL) = EINVAL
+get_events(context, 0, 1, &event, &(struct timespec){0}) = 0
+get_events(context, 1, 1, &event, (void *)8) = EFAULT
+get_events(0, 1, 1, &event, (void *)8) = EFAULT
+get_events(0, 1, 1, &event, NULL) = EINVAL
+sync with a length: EINVAL
+unknown flags: EOPNOTSUPP
+a list that is not there: EFAULT
+a folder: EINVAL
+[cancel]
+syscall(SYS_io_cancel, context, &one, &event) = EINVAL
+get_events(context, 1, 1, &event, NULL) = 1
+syscall(SYS_io_cancel, context, &one, &event) = EINVAL
+syscall(SYS_io_cancel, 0, &one, &event) = EINVAL
+syscall(SYS_io_cancel, context, NULL, &event) = EFAULT
+[several_at_once]
+submit(context, 7, list) = 7
+7 events, for 7f: 0123456
+submit(context, 4, list) = 2
+get_events(context, 2, 8, events, NULL) = 2
+submit(context, 1, list + 2) = EINVAL
+[full]
+at least 8: yes, then EAGAIN
+all are there: yes
+again: event with 1
+[eventfd_tells]
+it counts 3
+get_events(context, 3, 3, events, NULL) = 3
+submit(context, 1, list) = EINVAL
+submit(context, 1, list) = EBADF
+[pipes]
+nothing to read: event with EAGAIN
+write: event with 5
+read: event with 5
+data: hello
+sync: EINVAL
+nobody reads: event with EPIPE
+[the_ring]
+magic a10a10a1, features 1 and 0, header of 32 bytes
+empty: yes, room for 5: yes
+in the ring: 4 for 42
+get_events(context, 1, 1, events, NULL) = 1
+empty: yes
+[waiting]
+get_events(context, 1, 1, events, &(struct timespec){.tv_nsec = 20000000}) = 0
+it waited: yes
+get_events(context, 1, 2, events, NULL) = 1
+[interrupted]
+get_events(context, 1, 1, &event, NULL) = EINTR
+[signal_mask]
+syscall(SYS_io_pgetevents, context, 1, 1, &event, &soon, NULL) = 0
+handled: 0
+syscall(SYS_io_pgetevents, context, 1, 1, &event, NULL, &mask) = EINTR
+handled: 1
+blocked again: yes
+syscall(SYS_io_pgetevents, context, 1, 1, &event, NULL, &mask) = EINVAL
+syscall(SYS_io_pgetevents, context, 1, 1, &event, NULL, (void *)8) = EFAULT
+[destroyed_while_waiting]
+get_events(context, 1, 1, &event, NULL) = EINVAL
+[fork_and_exec]
+  submit in the child: EINVAL
+  events in the child: EINVAL
+  destroy in the child: EINVAL
+  one of its own: event with 4
+get_events(context, 1, 1, &event, NULL) = 1
+the parent goes on: event with 4
+  after exec: EINVAL

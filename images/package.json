@@ -1,0 +1,29 @@
+{
+  "name": "cauldron-images",
+  "private": true,
+  "type": "module",
+  "description": "Unpacks the layers of Docker images, and stores what containers change",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "unit": "node scripts/tools.ts cargo test --workspace --exclude wci-fuse",
+    "compare": "npm run build -- wasm command && node test/compare.ts",
+    "browser": "npm run build -- wasm site && node test/browser.ts",
+    "push": "npm run build -- wasm command site && node test/push.ts",
+    "client": "npm run build -- wasm command && node test/client.ts",
+    "volume": "npm run build -- volumes && node test/volume.ts",
+    "crash": "npm run build -- wasm command volumes && node test/crash.ts",
+    "linux": "npm run build -- wasm && node test/linux.ts",
+    "sabotage": "node test/sabotage.ts",
+    "bench": "npm run build -- command volumes && node test/bench.ts",
+    "speed": "npm run build -- wasm site && node test/speed.ts",
+    "check": "node scripts/check.ts",
+    "test": "npm run check && npm run unit && npm run compare && npm run browser && npm run push && npm run volume && npm run crash"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/tar-stream": "^3.1.5",
+    "esbuild": "^0.28.2",
+    "tar-stream": "^3.3.0",
+    "typescript": "^7.1.2"
+  }
+}

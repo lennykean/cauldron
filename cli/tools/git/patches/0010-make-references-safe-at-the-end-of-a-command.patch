@@ -1,0 +1,128 @@
+Make the references safe at the end of a command
+
+After a power cut, the last commits could be gone: git makes no loose object and no reference safe
+unless somebody sets core.fsync. With core.fsync=reference, it calls fsync before the new reference
+gets its name, so the renaming can still be lost, and it does so for each reference on the way. We do
+it once at the end of the command, and by default. In our kernel, that also covers the objects.
+core.fsync=none still turns it off.
+
+--- a/write-or-die.h
++++ b/write-or-die.h
+@@ -35,6 +35,14 @@
+ 				   FSYNC_COMPONENTS_DERIVED_METADATA) & \
+ 				  ~FSYNC_COMPONENT_LOOSE_OBJECT)
+ 
++#ifdef __wosix__
++/* Costs one fsync for each command, see fsync_references_at_end. */
++#undef FSYNC_COMPONENTS_DEFAULT
++#define FSYNC_COMPONENTS_DEFAULT (FSYNC_COMPONENT_PACK | \
++				  FSYNC_COMPONENTS_DERIVED_METADATA | \
++				  FSYNC_COMPONENT_REFERENCE)
++#endif
++
+ #define FSYNC_COMPONENTS_COMMITTED (FSYNC_COMPONENTS_OBJECTS | \
+ 				    FSYNC_COMPONENT_REFERENCE)
+ 
+@@ -58,7 +66,20 @@
+ int fsync_component(enum fsync_component component, int fd);
+ void fsync_component_or_die(enum fsync_component component, int fd, const char *msg);
+ 
++#ifdef __wosix__
+ /*
++ * In our kernel, one fsync makes everything safe that was written to this file
++ * system until now. So git does it once, when a command has given all
++ * references their new values and holds no locks any more: a power cut then
++ * leaves neither half of the command nor its locks. `folder` is where the
++ * references are.
++ */
++void fsync_references_at_end(const char *folder);
++/* The end of a command. */
++void fsync_references_now(void);
++#endif
++
++/*
+  * A bitmask indicating which components of the repo should be fsynced.
+  */
+ extern enum fsync_component fsync_components;
+--- a/write-or-die.c
++++ b/write-or-die.c
+@@ -82,6 +82,35 @@
+ 	return 0;
+ }
+ 
++#ifdef __wosix__
++static char *changed_references;
++
++void fsync_references_at_end(const char *folder)
++{
++	if (changed_references && !strcmp(changed_references, folder))
++		return;
++	/* A command can work on several repositories, such as submodules. */
++	fsync_references_now();
++	changed_references = xstrdup(folder);
++}
++
++void fsync_references_now(void)
++{
++	int fd;
++
++	if (!changed_references)
++		return;
++	fd = open(changed_references, O_RDONLY | O_DIRECTORY);
++	FREE_AND_NULL(changed_references);
++	/* If the folder is gone, there is nothing left to make safe. */
++	if (fd < 0)
++		return;
++	if (fsync_component(FSYNC_COMPONENT_REFERENCE, fd) < 0)
++		warning_errno("could not make the new references safe");
++	close(fd);
++}
++#endif
++
+ void fsync_component_or_die(enum fsync_component component, int fd, const char *msg)
+ {
+ 	if (fsync_components & component)
+--- a/git.c
++++ b/git.c
+@@ -17,6 +17,7 @@
+ #include "shallow.h"
+ #include "trace.h"
+ #include "trace2.h"
++#include "write-or-die.h"
+ 
+ #define RUN_SETUP		(1<<0)
+ #define RUN_SETUP_GENTLY	(1<<1)
+@@ -508,6 +509,9 @@
+ 
+ 	validate_cache_entries(repo->index);
+ 	status = p->fn(argc, argv, prefix, no_repo ? NULL : repo);
++#ifdef __wosix__
++	fsync_references_now();
++#endif
+ 	validate_cache_entries(repo->index);
+ 
+ 	if (status)
+--- a/refs/files-backend.c
++++ b/refs/files-backend.c
+@@ -2066,7 +2066,9 @@
+ 	fd = get_lock_file_fd(&lock->lk);
+ 	if (write_in_full(fd, oid_to_hex(oid), refs->base.repo->hash_algo->hexsz) < 0 ||
+ 	    write_in_full(fd, &term, 1) < 0 ||
++#ifndef __wosix__
+ 	    fsync_component(FSYNC_COMPONENT_REFERENCE, get_lock_file_fd(&lock->lk)) < 0 ||
++#endif
+ 	    close_ref_gently(lock) < 0) {
+ 		strbuf_addf(err,
+ 			    "couldn't write '%s'", get_lock_file_path(&lock->lk));
+@@ -3386,6 +3388,11 @@
+ 		}
+ 	}
+ 
++#ifdef __wosix__
++	if (transaction->nr)
++		fsync_references_at_end(refs->gitcommondir);
++#endif
++
+ 	/*
+ 	 * Now that updates are safely completed, we can perform
+ 	 * deletes. First delete the reflogs of any references that

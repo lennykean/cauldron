@@ -1,0 +1,127 @@
+[reading]
+read(ends[0], text, sizeof text) = 3
+abc
+readv(ends[0], parts, 2) = 5
+ab cde
+read(ends[0], text, sizeof text) = 0
+[writing_a_lot]
+write(ends[1], data, A_LOT) = 400000
+400000 bytes arrived, in order
+writev(ends[1], parts, 3) = 400000
+400000 bytes arrived, in order
+[sending_a_lot]
+send(pair[1], data, A_LOT, 0) = 400000
+400000 bytes arrived, in order
+sendmsg(pair[1], &message, 0) = 400000
+400000 bytes arrived, in order
+[copying_a_lot]
+sendfile until 400000
+400000 bytes arrived, in order
+splice until 400000
+400000 bytes arrived, in order
+[receiving]
+recv(pair[0], received, 100000, MSG_WAITALL) = 100000
+the same: 1
+"hello"
+"datagram"
+[sending_a_list]
+sendmmsg(pair[1], list, MESSAGES, 0) = 4
+100000
+100000
+100000
+100000
+400000 bytes arrived, in order
+[receiving_a_list]
+recvmmsg(pair[0], list, MESSAGES, 0, NULL) = 4
+3: one
+3: two
+3: six
+3: ten
+recvmmsg(pair[0], list, MESSAGES, 0, &time) = 2
+left: 0
+[receiving_a_message]
+recvmsg(pair[0], &message, MSG_WAITALL) = 40000
+the same: 1, control 0, flags 0
+recv(pair[0], received, 40000, MSG_PEEK | MSG_WAITALL) = 10000
+recv(pair[0], received, 40000, MSG_WAITALL) = 40000
+the same: 1
+recvmsg(pair[0], &message, MSG_WAITALL) = 3
+control 24
+[sockets_with_a_time]
+receiving: EAGAIN, waited long enough
+sending: EAGAIN, waited long enough
+[connections]
+accepted
+connect_to(client, "socket") = 0
+[opening_a_fifo]
+read(fd, text, sizeof text) = 1
+read(fd, text, sizeof text) = 4
+[a_terminal]
+"half a line\n"
+waited long enough
+[sleeping]
+nanosleep(&IN_TIME, NULL) = 0, in time
+clock_nanosleep(CLOCK_REALTIME, 0, &IN_TIME, NULL) = 0, in time
+clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &until, NULL) = 0, in time
+clock_nanosleep(CLOCK_REALTIME, TIMER_ABSTIME, &until, NULL) = 0, in time
+50 short ones: waited long enough
+[waiting_in_vain]
+poll(&one, 1, TIME) = 0, in time
+ppoll(&one, 1, &IN_TIME, NULL) = 0, in time
+epoll_wait(set, &event, 1, TIME) = 0, in time
+pselect(0, NULL, NULL, NULL, &IN_TIME, NULL) = 0, in time
+select(0, NULL, NULL, NULL, &limit) = 0, in time
+left: 250000
+[waiting_for_events]
+poll(&one, 1, 9000) = 1
+IN
+epoll_wait(set, &event, 1, -1) = 1
+IN for 7
+select(ends[0] + 1, &files, NULL, NULL, &limit) = 1
+time is left: 0
+[files_for_events]
+read(fd, &number, 8) = 8
+5
+write(fd, &number, 8) = 8
+then 3
+read(fd, &number, 8) = 8, in time
+1 time
+read(fd, &info, sizeof info) = 128
+SIGUSR1
+created: new
+[alarms]
+five times SIGALRM, waited long enough
+[signals]
+pause() = EINTR
+1
+sigsuspend(&others) = EINTR
+2, blocked again: 1, the other one is pending: 0
+sigwaitinfo: SIGUSR1
+sigtimedwait(&set, NULL, &IN_TIME) = EAGAIN, in time
+[children]
+exit 4
+waitid(P_ALL, 0, &info, WEXITED) = 0
+5
+20 programs
+[futexes]
+futex(word, FUTEX_WAIT, 0, &IN_TIME, 0) = ETIMEDOUT, in time
+futex(word, FUTEX_WAIT_BITSET, 0, &until, FUTEX_BITSET_MATCH_ANY) = ETIMEDOUT, in time
+woken with 1
+[threads]
+2000 turns
+pthread_cond_timedwait(&condition, &mutex, &until) = 110, in time
+sem_timedwait(&semaphore, &until) = ETIMEDOUT, in time
+[file_locks]
+flock(own, LOCK_EX) = 0
+fcntl(fd, F_SETLKW, &all) = 0
+fcntl(own, F_OFD_SETLKW, &all) = 0
+[semaphores]
+semop(id, &down, 1) = 0
+1 is left
+semtimedop(id, &down, 1, &IN_TIME) = EAGAIN, in time
+semop(id, &down, 1) = EIDRM
+[messages]
+msgrcv(id, &message, sizeof message.text, 0, 0) = 10
+3: a message
+msgsnd(id, &message, sizeof message.text, 0) = 0
+as many as before: 1

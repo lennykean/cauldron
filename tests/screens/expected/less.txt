@@ -1,0 +1,753 @@
+=== start
+|$
+(cursor 1:3)
+=== type "i=1; while [ $i -le 200 ]; do echo \"line $i of the file\"; i=$((i + 1)); done >/tmp/long; printf \"%0100d end\\n\" 5 >>/tmp/long; clear\r"
+|$
+(cursor 1:3)
+=== type "less /tmp/long\r"
+|line 1 of the file
+|line 2 of the file
+|line 3 of the file
+|line 4 of the file
+|line 5 of the file
+|line 6 of the file
+|line 7 of the file
+|line 8 of the file
+|line 9 of the file
+|line 10 of the file
+|line 11 of the file
+|line 12 of the file
+|line 13 of the file
+|line 14 of the file
+|line 15 of the file
+|line 16 of the file
+|line 17 of the file
+|line 18 of the file
+|line 19 of the file
+|line 20 of the file
+|line 21 of the file
+|line 22 of the file
+|line 23 of the file
+|/tmp/long
+(cursor 24:10, second screen)
+ 24:1-9 inverse
+=== type " "
+|line 24 of the file
+|line 25 of the file
+|line 26 of the file
+|line 27 of the file
+|line 28 of the file
+|line 29 of the file
+|line 30 of the file
+|line 31 of the file
+|line 32 of the file
+|line 33 of the file
+|line 34 of the file
+|line 35 of the file
+|line 36 of the file
+|line 37 of the file
+|line 38 of the file
+|line 39 of the file
+|line 40 of the file
+|line 41 of the file
+|line 42 of the file
+|line 43 of the file
+|line 44 of the file
+|line 45 of the file
+|line 46 of the file
+|:
+(cursor 24:2, second screen)
+=== type "b"
+|line 1 of the file
+|line 2 of the file
+|line 3 of the file
+|line 4 of the file
+|line 5 of the file
+|line 6 of the file
+|line 7 of the file
+|line 8 of the file
+|line 9 of the file
+|line 10 of the file
+|line 11 of the file
+|line 12 of the file
+|line 13 of the file
+|line 14 of the file
+|line 15 of the file
+|line 16 of the file
+|line 17 of the file
+|line 18 of the file
+|line 19 of the file
+|line 20 of the file
+|line 21 of the file
+|line 22 of the file
+|line 23 of the file
+|:
+(cursor 24:2, second screen)
+=== type "\u001b[B"
+|line 2 of the file
+|line 3 of the file
+|line 4 of the file
+|line 5 of the file
+|line 6 of the file
+|line 7 of the file
+|line 8 of the file
+|line 9 of the file
+|line 10 of the file
+|line 11 of the file
+|line 12 of the file
+|line 13 of the file
+|line 14 of the file
+|line 15 of the file
+|line 16 of the file
+|line 17 of the file
+|line 18 of the file
+|line 19 of the file
+|line 20 of the file
+|line 21 of the file
+|line 22 of the file
+|line 23 of the file
+|line 24 of the file
+|:
+(cursor 24:2, second screen)
+=== type "\u001b[6~"
+|line 25 of the file
+|line 26 of the file
+|line 27 of the file
+|line 28 of the file
+|line 29 of the file
+|line 30 of the file
+|line 31 of the file
+|line 32 of the file
+|line 33 of the file
+|line 34 of the file
+|line 35 of the file
+|line 36 of the file
+|line 37 of the file
+|line 38 of the file
+|line 39 of the file
+|line 40 of the file
+|line 41 of the file
+|line 42 of the file
+|line 43 of the file
+|line 44 of the file
+|line 45 of the file
+|line 46 of the file
+|line 47 of the file
+|:
+(cursor 24:2, second screen)
+=== type "/line 7\r"
+|line 70 of the file
+|line 71 of the file
+|line 72 of the file
+|line 73 of the file
+|line 74 of the file
+|line 75 of the file
+|line 76 of the file
+|line 77 of the file
+|line 78 of the file
+|line 79 of the file
+|line 80 of the file
+|line 81 of the file
+|line 82 of the file
+|line 83 of the file
+|line 84 of the file
+|line 85 of the file
+|line 86 of the file
+|line 87 of the file
+|line 88 of the file
+|line 89 of the file
+|line 90 of the file
+|line 91 of the file
+|line 92 of the file
+|:
+(cursor 24:2, second screen)
+ 1:1-6 inverse
+ 2:1-6 inverse
+ 3:1-6 inverse
+ 4:1-6 inverse
+ 5:1-6 inverse
+ 6:1-6 inverse
+ 7:1-6 inverse
+ 8:1-6 inverse
+ 9:1-6 inverse
+ 10:1-6 inverse
+=== type "n"
+|line 71 of the file
+|line 72 of the file
+|line 73 of the file
+|line 74 of the file
+|line 75 of the file
+|line 76 of the file
+|line 77 of the file
+|line 78 of the file
+|line 79 of the file
+|line 80 of the file
+|line 81 of the file
+|line 82 of the file
+|line 83 of the file
+|line 84 of the file
+|line 85 of the file
+|line 86 of the file
+|line 87 of the file
+|line 88 of the file
+|line 89 of the file
+|line 90 of the file
+|line 91 of the file
+|line 92 of the file
+|line 93 of the file
+|:
+(cursor 24:2, second screen)
+ 1:1-6 inverse
+ 2:1-6 inverse
+ 3:1-6 inverse
+ 4:1-6 inverse
+ 5:1-6 inverse
+ 6:1-6 inverse
+ 7:1-6 inverse
+ 8:1-6 inverse
+ 9:1-6 inverse
+=== type "N"
+|line 70 of the file
+|line 71 of the file
+|line 72 of the file
+|line 73 of the file
+|line 74 of the file
+|line 75 of the file
+|line 76 of the file
+|line 77 of the file
+|line 78 of the file
+|line 79 of the file
+|line 80 of the file
+|line 81 of the file
+|line 82 of the file
+|line 83 of the file
+|line 84 of the file
+|line 85 of the file
+|line 86 of the file
+|line 87 of the file
+|line 88 of the file
+|line 89 of the file
+|line 90 of the file
+|line 91 of the file
+|line 92 of the file
+|:
+(cursor 24:2, second screen)
+ 1:1-6 inverse
+ 2:1-6 inverse
+ 3:1-6 inverse
+ 4:1-6 inverse
+ 5:1-6 inverse
+ 6:1-6 inverse
+ 7:1-6 inverse
+ 8:1-6 inverse
+ 9:1-6 inverse
+ 10:1-6 inverse
+=== type "100g"
+|line 100 of the file
+|line 101 of the file
+|line 102 of the file
+|line 103 of the file
+|line 104 of the file
+|line 105 of the file
+|line 106 of the file
+|line 107 of the file
+|line 108 of the file
+|line 109 of the file
+|line 110 of the file
+|line 111 of the file
+|line 112 of the file
+|line 113 of the file
+|line 114 of the file
+|line 115 of the file
+|line 116 of the file
+|line 117 of the file
+|line 118 of the file
+|line 119 of the file
+|line 120 of the file
+|line 121 of the file
+|line 122 of the file
+|:
+(cursor 24:2, second screen)
+=== type "G"
+|line 180 of the file
+|line 181 of the file
+|line 182 of the file
+|line 183 of the file
+|line 184 of the file
+|line 185 of the file
+|line 186 of the file
+|line 187 of the file
+|line 188 of the file
+|line 189 of the file
+|line 190 of the file
+|line 191 of the file
+|line 192 of the file
+|line 193 of the file
+|line 194 of the file
+|line 195 of the file
+|line 196 of the file
+|line 197 of the file
+|line 198 of the file
+|line 199 of the file
+|line 200 of the file
+|00000000000000000000000000000000000000000000000000000000000000000000000000000000
+|00000000000000000005 end
+|(END)
+(cursor 24:6, second screen)
+ 24:1-5 inverse
+=== type "-N\r"
+|    180 line 180 of the file
+|    181 line 181 of the file
+|    182 line 182 of the file
+|    183 line 183 of the file
+|    184 line 184 of the file
+|    185 line 185 of the file
+|    186 line 186 of the file
+|    187 line 187 of the file
+|    188 line 188 of the file
+|    189 line 189 of the file
+|    190 line 190 of the file
+|    191 line 191 of the file
+|    192 line 192 of the file
+|    193 line 193 of the file
+|    194 line 194 of the file
+|    195 line 195 of the file
+|    196 line 196 of the file
+|    197 line 197 of the file
+|    198 line 198 of the file
+|    199 line 199 of the file
+|    200 line 200 of the file
+|    201 000000000000000000000000000000000000000000000000000000000000000000000000
+|    201 0000000000000000000000000005 end
+|(END)
+(cursor 24:6, second screen)
+ 1:5-7 bold
+ 2:5-7 bold
+ 3:5-7 bold
+ 4:5-7 bold
+ 5:5-7 bold
+ 6:5-7 bold
+ 7:5-7 bold
+ 8:5-7 bold
+ 9:5-7 bold
+ 10:5-7 bold
+ 11:5-7 bold
+ 12:5-7 bold
+ 13:5-7 bold
+ 14:5-7 bold
+ 15:5-7 bold
+ 16:5-7 bold
+ 17:5-7 bold
+ 18:5-7 bold
+ 19:5-7 bold
+ 20:5-7 bold
+ 21:5-7 bold
+ 22:5-7 bold
+ 23:5-7 bold
+ 24:1-5 inverse
+=== type "-S\r"
+|    180 line 180 of the file
+|    181 line 181 of the file
+|    182 line 182 of the file
+|    183 line 183 of the file
+|    184 line 184 of the file
+|    185 line 185 of the file
+|    186 line 186 of the file
+|    187 line 187 of the file
+|    188 line 188 of the file
+|    189 line 189 of the file
+|    190 line 190 of the file
+|    191 line 191 of the file
+|    192 line 192 of the file
+|    193 line 193 of the file
+|    194 line 194 of the file
+|    195 line 195 of the file
+|    196 line 196 of the file
+|    197 line 197 of the file
+|    198 line 198 of the file
+|    199 line 199 of the file
+|    200 line 200 of the file
+|    201 00000000000000000000000000000000000000000000000000000000000000000000000>
+|~
+|(END)
+(cursor 24:6, second screen)
+ 1:5-7 bold
+ 2:5-7 bold
+ 3:5-7 bold
+ 4:5-7 bold
+ 5:5-7 bold
+ 6:5-7 bold
+ 7:5-7 bold
+ 8:5-7 bold
+ 9:5-7 bold
+ 10:5-7 bold
+ 11:5-7 bold
+ 12:5-7 bold
+ 13:5-7 bold
+ 14:5-7 bold
+ 15:5-7 bold
+ 16:5-7 bold
+ 17:5-7 bold
+ 18:5-7 bold
+ 19:5-7 bold
+ 20:5-7 bold
+ 21:5-7 bold
+ 22:5-7 bold
+ 22:80-80 inverse
+ 23:1-1 bold
+ 24:1-5 inverse
+=== type "g"
+|      1 line 1 of the file
+|      2 line 2 of the file
+|      3 line 3 of the file
+|      4 line 4 of the file
+|      5 line 5 of the file
+|      6 line 6 of the file
+|      7 line 7 of the file
+|      8 line 8 of the file
+|      9 line 9 of the file
+|     10 line 10 of the file
+|     11 line 11 of the file
+|     12 line 12 of the file
+|     13 line 13 of the file
+|     14 line 14 of the file
+|     15 line 15 of the file
+|     16 line 16 of the file
+|     17 line 17 of the file
+|     18 line 18 of the file
+|     19 line 19 of the file
+|     20 line 20 of the file
+|     21 line 21 of the file
+|     22 line 22 of the file
+|     23 line 23 of the file
+|:
+(cursor 24:2, second screen)
+ 1:7-7 bold
+ 2:7-7 bold
+ 3:7-7 bold
+ 4:7-7 bold
+ 5:7-7 bold
+ 6:7-7 bold
+ 7:7-7 bold
+ 7:9-14 inverse
+ 8:7-7 bold
+ 9:7-7 bold
+ 10:6-7 bold
+ 11:6-7 bold
+ 12:6-7 bold
+ 13:6-7 bold
+ 14:6-7 bold
+ 15:6-7 bold
+ 16:6-7 bold
+ 17:6-7 bold
+ 18:6-7 bold
+ 19:6-7 bold
+ 20:6-7 bold
+ 21:6-7 bold
+ 22:6-7 bold
+ 23:6-7 bold
+=== resize 50x12
+|      1 line 1 of the file
+|      2 line 2 of the file
+|      3 line 3 of the file
+|      4 line 4 of the file
+|      5 line 5 of the file
+|      6 line 6 of the file
+|      7 line 7 of the file
+|      8 line 8 of the file
+|      9 line 9 of the file
+|     10 line 10 of the file
+|     11 line 11 of the file
+|:
+(cursor 12:2, second screen)
+ 1:7-7 bold
+ 2:7-7 bold
+ 3:7-7 bold
+ 4:7-7 bold
+ 5:7-7 bold
+ 6:7-7 bold
+ 7:7-7 bold
+ 7:9-14 inverse
+ 8:7-7 bold
+ 9:7-7 bold
+ 10:6-7 bold
+ 11:6-7 bold
+=== resize 80x24
+|      1 line 1 of the file
+|      2 line 2 of the file
+|      3 line 3 of the file
+|      4 line 4 of the file
+|      5 line 5 of the file
+|      6 line 6 of the file
+|      7 line 7 of the file
+|      8 line 8 of the file
+|      9 line 9 of the file
+|     10 line 10 of the file
+|     11 line 11 of the file
+|     12 line 12 of the file
+|     13 line 13 of the file
+|     14 line 14 of the file
+|     15 line 15 of the file
+|     16 line 16 of the file
+|     17 line 17 of the file
+|     18 line 18 of the file
+|     19 line 19 of the file
+|     20 line 20 of the file
+|     21 line 21 of the file
+|     22 line 22 of the file
+|     23 line 23 of the file
+|:
+(cursor 24:2, second screen)
+ 1:7-7 bold
+ 2:7-7 bold
+ 3:7-7 bold
+ 4:7-7 bold
+ 5:7-7 bold
+ 6:7-7 bold
+ 7:7-7 bold
+ 7:9-14 inverse
+ 8:7-7 bold
+ 9:7-7 bold
+ 10:6-7 bold
+ 11:6-7 bold
+ 12:6-7 bold
+ 13:6-7 bold
+ 14:6-7 bold
+ 15:6-7 bold
+ 16:6-7 bold
+ 17:6-7 bold
+ 18:6-7 bold
+ 19:6-7 bold
+ 20:6-7 bold
+ 21:6-7 bold
+ 22:6-7 bold
+ 23:6-7 bold
+=== type "&line 1\r"
+|      1 line 1 of the file
+|     10 line 10 of the file
+|     11 line 11 of the file
+|     12 line 12 of the file
+|     13 line 13 of the file
+|     14 line 14 of the file
+|     15 line 15 of the file
+|     16 line 16 of the file
+|     17 line 17 of the file
+|     18 line 18 of the file
+|     19 line 19 of the file
+|    100 line 100 of the file
+|    101 line 101 of the file
+|    102 line 102 of the file
+|    103 line 103 of the file
+|    104 line 104 of the file
+|    105 line 105 of the file
+|    106 line 106 of the file
+|    107 line 107 of the file
+|    108 line 108 of the file
+|    109 line 109 of the file
+|    110 line 110 of the file
+|    111 line 111 of the file
+|& :
+(cursor 24:4, second screen)
+ 1:7-7 bold
+ 2:6-7 bold
+ 3:6-7 bold
+ 4:6-7 bold
+ 5:6-7 bold
+ 6:6-7 bold
+ 7:6-7 bold
+ 8:6-7 bold
+ 9:6-7 bold
+ 10:6-7 bold
+ 11:6-7 bold
+ 12:5-7 bold
+ 13:5-7 bold
+ 14:5-7 bold
+ 15:5-7 bold
+ 16:5-7 bold
+ 17:5-7 bold
+ 18:5-7 bold
+ 19:5-7 bold
+ 20:5-7 bold
+ 21:5-7 bold
+ 22:5-7 bold
+ 23:5-7 bold
+=== type "h"
+|      1
+|      2                    SUMMARY OF LESS COMMANDS
+|      3
+|      4       Commands marked with * may be preceded by a number, N.
+|      5       Notes in parentheses indicate the behavior if N is given.
+|      6       A key preceded by a caret indicates the Ctrl key; thus ^K is ctrl>
+|      7
+|      8   h  H                 Display this help.
+|      9   q  :q  Q  :Q  ZZ     Exit.
+|     10  ---------------------------------------------------------------------->
+|     11
+|     12                            MOVING
+|     13
+|     14   e  ^E  j  ^N  CR  *  Forward  one line   (or N lines).
+|     15   y  ^Y  k  ^K  ^P  *  Backward one line   (or N lines).
+|     16   J                 *  Forward  one line, but don't stop at end-of-file.
+|     17   K  Y              *  Backward one line, but don't stop at beginning-o>
+|     18   ESC-j             *  Forward  one file line (or N file lines).
+|     19   ESC-k             *  Backward one file line (or N file lines).
+|     20   f  ^F  ^V  SPACE  *  Forward  one window (or N lines).
+|     21   b  ^B  ESC-v      *  Backward one window (or N lines).
+|     22   z                 *  Forward  one window (and set window to N).
+|     23   w                 *  Backward one window (and set window to N).
+|HELP -- Press RETURN for more, or q when done
+(cursor 24:46, second screen)
+ 1:7-7 bold
+ 2:7-7 bold
+ 2:28-34 bold
+ 2:36-37 bold
+ 2:39-42 bold
+ 2:44-51 bold
+ 3:7-7 bold
+ 4:7-7 bold
+ 4:67-67 underline
+ 5:7-7 bold
+ 5:61-61 underline
+ 6:7-7 bold
+ 6:80-80 inverse
+ 7:7-7 bold
+ 8:7-7 bold
+ 9:7-7 bold
+ 10:6-7 bold
+ 10:80-80 inverse
+ 11:6-7 bold
+ 12:6-7 bold
+ 12:36-41 bold
+ 13:6-7 bold
+ 14:6-7 bold
+ 14:56-56 underline
+ 15:6-7 bold
+ 15:56-56 underline
+ 16:6-7 bold
+ 17:6-7 bold
+ 17:80-80 inverse
+ 18:6-7 bold
+ 18:59-59 underline
+ 19:6-7 bold
+ 19:59-59 underline
+ 20:6-7 bold
+ 20:56-56 underline
+ 21:6-7 bold
+ 21:56-56 underline
+ 22:6-7 bold
+ 22:71-71 underline
+ 23:6-7 bold
+ 23:71-71 underline
+ 24:1-45 inverse
+=== type "q"
+|      1 line 1 of the file
+|     10 line 10 of the file
+|     11 line 11 of the file
+|     12 line 12 of the file
+|     13 line 13 of the file
+|     14 line 14 of the file
+|     15 line 15 of the file
+|     16 line 16 of the file
+|     17 line 17 of the file
+|     18 line 18 of the file
+|     19 line 19 of the file
+|    100 line 100 of the file
+|    101 line 101 of the file
+|    102 line 102 of the file
+|    103 line 103 of the file
+|    104 line 104 of the file
+|    105 line 105 of the file
+|    106 line 106 of the file
+|    107 line 107 of the file
+|    108 line 108 of the file
+|    109 line 109 of the file
+|    110 line 110 of the file
+|    111 line 111 of the file
+|& /tmp/long
+(cursor 24:12, second screen)
+ 1:7-7 bold
+ 2:6-7 bold
+ 3:6-7 bold
+ 4:6-7 bold
+ 5:6-7 bold
+ 6:6-7 bold
+ 7:6-7 bold
+ 8:6-7 bold
+ 9:6-7 bold
+ 10:6-7 bold
+ 11:6-7 bold
+ 12:5-7 bold
+ 13:5-7 bold
+ 14:5-7 bold
+ 15:5-7 bold
+ 16:5-7 bold
+ 17:5-7 bold
+ 18:5-7 bold
+ 19:5-7 bold
+ 20:5-7 bold
+ 21:5-7 bold
+ 22:5-7 bold
+ 23:5-7 bold
+ 24:3-11 inverse
+=== type "q"
+|$ less /tmp/long
+|$
+(cursor 2:3)
+=== type "ls -l /bin | less\r"
+|total 3032
+|lrwxrwxrwx    1 root     root            N DATE arch -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE ash -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE base64 -> /bin/busybox
+|-rwxr-xr-x    1 root     root        N DATE bash
+|lrwxrwxrwx    1 root     root            N DATE bbconfig -> /bin/busybo
+|x
+|-rwxr-xr-x    1 root     root        N DATE busybox
+|lrwxrwxrwx    1 root     root            N DATE cat -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE chattr -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE chgrp -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE chmod -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE chown -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE cp -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE cttyhack -> /bin/busybo
+|x
+|lrwxrwxrwx    1 root     root            N DATE date -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE dd -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE df -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE dmesg -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE dnsdomainname -> /bin/b
+|usybox
+|lrwxrwxrwx    1 root     root            N DATE dumpkmap -> /bin/busybo
+|:
+(cursor 24:2, second screen)
+=== type "G"
+|lrwxrwxrwx    1 root     root            N DATE sed -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE setpriv -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE setserial -> /bin/busyb
+|ox
+|lrwxrwxrwx    1 root     root            N DATE sh -> /bin/busybox
+|-rwxr-xr-x    1 root     root         N DATE slabtop
+|lrwxrwxrwx    1 root     root            N DATE sleep -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE stat -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE stty -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE su -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE sync -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE tar -> /bin/busybox
+|-rwxr-xr-x    1 root     root         N DATE tload
+|lrwxrwxrwx    1 root     root            N DATE touch -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE true -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE umount -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE uname -> /bin/busybox
+|lrwxrwxrwx    1 root     root            N DATE usleep -> /bin/busybox
+|-rwxr-xr-x    1 root     root         N DATE vmstat
+|-rwxr-xr-x    1 root     root         N DATE w
+|-rwxr-xr-x    1 root     root         N DATE watch
+|-rwxr-xr-x    1 root     root         N DATE wdctl
+|lrwxrwxrwx    1 root     root            N DATE zcat -> /bin/busybox
+|(END)
+(cursor 24:6, second screen)
+ 24:1-5 inverse
+=== type "q"
+|$ less /tmp/long
+|$ ls -l /bin | less
+|$
+(cursor 3:3)

@@ -1,0 +1,6 @@
+:%s/old/new/g
+:g/^#/d
+:2,3sort!
+:$put ='last line'
+:w result
+:q!

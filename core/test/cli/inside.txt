@@ -1,0 +1,41 @@
+# The docker command inside a container, with the socket of the engine that runs it.
+# Needs docker:cli.
+
+$ docker run -d --name $n-cli -v /var/run/docker.sock:/var/run/docker.sock docker:cli sleep 1000 > /dev/null
+$ docker exec $n-cli docker version --format '{{.Server.Os}}/{{.Server.Arch}} {{.Server.APIVersion}}'
+  linux/arm64 1.53
+$ docker exec $n-cli docker ps --filter name=$n-cli --format '{{.Names}} {{.Image}} {{.Command}}'
+  cli docker:cli "docker-entrypoint.s…"
+$ docker exec $n-cli docker run --rm alpine echo from the inside
+  from the inside
+$ docker exec $n-cli sh -c 'echo piped | docker run --rm -i alpine cat'
+  piped
+$ docker exec $n-cli docker run --rm alpine no-such-program
+  docker: Error response from daemon: exec: "no-such-program": executable file not found in $PATH
+  
+  Run 'docker run --help' for more information
+[127]
+$ docker exec $n-cli docker run -d --name $n-inner alpine sh -c 'echo started; exec sleep 1000' | wc -c | tr -d ' '
+  65
+$ docker exec $n-cli docker logs $n-inner
+  started
+$ docker exec $n-cli docker exec -e COLOR=red $n-inner sh -c 'echo $COLOR; exit 5'
+  red
+[5]
+$ docker exec $n-cli sh -c "echo from the outer one > /file; docker cp -q /file $n-inner:/file"; docker exec $n-inner cat /file
+  from the outer one
+
+# A terminal in a terminal. The size arrives in the innermost one.
+$ $TERMINAL '# =>stty size\r;# =>exit 3\r' docker exec -it $n-cli docker run --rm -it alpine sh | sed 's/\\e\[6n//g'
+  / # stty size
+  24 80
+  / # exit 3
+
+$ docker exec $n-cli docker stop -t 0 $n-inner
+  inner
+$ docker exec $n-cli docker rm $n-inner
+  inner
+$ docker inspect --format '{{range .Mounts}}{{.Type}} {{.Source}} {{.Destination}}{{end}}' $n-cli
+  bind /var/run/docker.sock /var/run/docker.sock
+$ docker rm -f $n-cli
+  cli

@@ -1,0 +1,17 @@
+Say what an extension from the store can reach, in the question before the first one of a publisher.
+
+See overlay/src/vs/code/browser/installedExtensions for what keeps them there, and tests/stranger.test.mjs.
+
+diff --git a/src/vs/workbench/services/extensionManagement/common/extensionManagementService.ts b/src/vs/workbench/services/extensionManagement/common/extensionManagementService.ts
+index cb03e51..ea5f63b 100644
+--- a/src/vs/workbench/services/extensionManagement/common/extensionManagementService.ts
++++ b/src/vs/workbench/services/extensionManagement/common/extensionManagementService.ts
+@@ -930,6 +930,8 @@ export class ExtensionManagementService extends CommontExtensionManagementServic
+ 			customMessage.appendMarkdown(`$(${Codicon.unverified.id})&nbsp;${localize('allUnverifed', "All publishers are [**not** verified]({0}).", unverifiedLink)}`);
+ 		}
+ 
++		customMessage.appendText('\n');
++		customMessage.appendMarkdown(localize('reachOfExtensions', "An extension can use the files, programs and access of every project that you open while it is installed."));
+ 		customMessage.appendText('\n');
+ 		if (allPublishers.length > 1) {
+ 			customMessage.appendMarkdown(localize('message4', "{0} has no control over the behavior of third-party extensions, including how they manage your personal data. Proceed only if you trust the publishers.", this.productService.nameLong));

@@ -1,0 +1,23 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== hello: 448 ms (c42ae4)
+hello from Rust ["a", "b c"]
+
+=== everything: exit 4, 439 ms (37cbc8)
+13986000
+[0, 1, 2, 3, 4, 10, 11, 12, 13, 14, 20, 21, 22, 23, 24]
+true
+{"and": 1, "cat": 1, "dog": 1, "the": 2} 4
+true
+Err(ParseIntError { kind: InvalidDigit }) Err(TryFromIntError(PosOverflow))
+["one", "two"] 8 Err(NotFound)
+OVER TCP
+--- stderr
+panic: panicked at everything.rs:46:50:
+index out of bounds: the len is 3 but the index is 6
+
+=== compute: 842 ms (94b854)
+1.274224148
+

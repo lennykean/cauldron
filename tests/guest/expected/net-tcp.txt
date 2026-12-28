@@ -1,0 +1,669 @@
+[refused]
+connect(fd, &to.any, size_of(&to)) = ECONNREFUSED
+poll: OUT HUP
+SO_ERROR: 0
+own name: 0.0.0.0:ephemeral
+peer name: ENOTCONN
+receive: ENOTCONN
+send: EPIPE and SIGPIPE
+connect(fd, &to.any, size_of(&to)) = ECONNREFUSED
+[refused_then_connected]
+connect(fd, &to.any, size_of(&to)) = ECONNREFUSED
+connect(fd, &other.any, size_of(&other)) = 0
+peer name: 127.0.0.1:server
+[refused_later]
+connect(fd, &to.any, size_of(&to)) = EINPROGRESS
+poll: IN OUT RDHUP ERR HUP
+SO_ERROR: ECONNREFUSED
+SO_ERROR again: 0
+poll: IN OUT RDHUP HUP
+receive: end
+send: EPIPE and SIGPIPE
+connect(fd, &to.any, size_of(&to)) = ECONNABORTED
+receive: ENOTCONN
+receive: ENOTCONN
+[refused_later_and_connect_again]
+connect(fd, &to.any, size_of(&to)) = EINPROGRESS
+connect(fd, &to.any, size_of(&to)) = ECONNREFUSED
+connect(fd, &to.any, size_of(&to)) = EINPROGRESS
+send: ECONNREFUSED
+send: EPIPE and SIGPIPE
+[refused_on_ipv6]
+connect(fd, &to.any, size_of(&to)) = ECONNREFUSED
+[connect_without_waiting]
+connect(fd, &to.any, size_of(&to)) = EINPROGRESS
+poll: OUT
+SO_ERROR: 0
+peer name: 127.0.0.1:server
+connect(fd, &to.any, size_of(&to)) = 0
+connect(fd, &to.any, size_of(&to)) = EISCONN
+send: 5
+receive: "hello"
+[connect_and_send_at_once]
+connect(fd, &to.any, size_of(&to)) = EINPROGRESS
+send: 5
+receive: EAGAIN
+[connect_twice]
+connect(fd, &to.any, size_of(&to)) = 0
+connect(fd, &to.any, size_of(&to)) = EISCONN
+connect(fd, &other.any, size_of(&other)) = EISCONN
+peer name: 127.0.0.1:server
+[connect_to_itself]
+connect(fd, &own.any, size_of(&own)) = 0
+names: 127.0.0.1:own, 127.0.0.1:own
+send: 2
+receive: "me"
+receive: end
+[connect_to_any_address]
+listening on 0.0.0.0:server
+connect(fd, &to.any, size_of(&to)) = 0
+peer name: 127.0.0.1:server
+own name of the other end: 127.0.0.1:server
+[connect_to_bad_addresses]
+connect(fd, &to.any, 0) = EINVAL
+connect(fd, &to.any, 1) = EINVAL
+connect(fd, &to.any, 8) = EINVAL
+connect(fd, &to.any, 15) = EINVAL
+connect(fd, &to.any, -1) = EINVAL
+connect(fd, &to.any, sizeof(struct sockaddr_storage) + 1) = EINVAL
+connect(fd, NULL, 16) = EFAULT
+connect(fd, &wrong.any, 16) = EAFNOSUPPORT
+connect(fd, &wrong.any, 28) = EAFNOSUPPORT
+connect(fd, &wrong.any, 16) = ECONNREFUSED
+connect(fd, &to.any, 28) = 0
+with an IPv6 socket:
+connect(fd, &to.any, 16) = EINVAL
+connect(fd, &to.any, 28) = EAFNOSUPPORT
+connect(fd, &wrong.any, 23) = EINVAL
+connect(fd, &wrong.any, 24) = ECONNREFUSED
+[connect_without_a_network]
+connect(fd, &to.any, size_of(&to)) = ENETUNREACH
+connect(fd, &to.any, size_of(&to)) = ENETUNREACH
+poll: OUT HUP
+SO_ERROR: 0
+connect(fd, &to.any, size_of(&to)) = ENETUNREACH
+[connect_from_a_chosen_address]
+bind(fd, &from.any, size_of(&from)) = 0
+connect(fd, &to.any, size_of(&to)) = 0
+accept: 127.0.0.9:client
+client: 127.0.0.9:client to 127.0.0.7:server
+server: 127.0.0.7:server to 127.0.0.9:client
+[disconnect]
+connect(fd, &none.any, sizeof none.v4) = 0
+poll: OUT ERR HUP
+own name: 0.0.0.0:ephemeral
+peer name: ENOTCONN
+receive: ECONNRESET
+the other end:
+poll: IN OUT RDHUP ERR HUP
+receive: ECONNRESET
+connect(fd, &to.any, size_of(&to)) = 0
+peer name: 127.0.0.1:server
+[names]
+new: 0.0.0.0:0, ENOTCONN
+bound: 127.0.0.1:ephemeral, ENOTCONN
+listening: 127.0.0.1:ephemeral, ENOTCONN
+new: [::]:0, ENOTCONN
+client: 127.0.0.1:client to 127.0.0.1:server
+server: 127.0.0.1:server to 127.0.0.1:client
+after shutdown: 127.0.0.1:client to 127.0.0.1:server
+after the other end closed too: 127.0.0.1:client to ENOTCONN
+after a reset: 127.0.0.1:client to ENOTCONN
+[names_in_small_buffers]
+0 bytes: 0, size 16, wrote what fits
+1 bytes: 0, size 16, wrote what fits
+4 bytes: 0, size 16, wrote what fits
+16 bytes: 0, size 16, wrote what fits
+100 bytes: 0, size 16, wrote what fits
+getsockname(pair.client, &address.any, &size) = EINVAL
+getsockname(pair.client, &address.any, NULL) = EFAULT
+getsockname(pair.client, NULL, &size) = EFAULT
+getsockname(-1, &address.any, &size) = EBADF
+getsockname(0, &address.any, &size) = ENOTSOCK
+[bind_errors]
+bind(fd, &at.any, size_of(&at)) = EADDRNOTAVAIL
+bind(fd, &at.any, 15) = EINVAL
+bind(fd, &at.any, 0) = EINVAL
+bind(fd, NULL, 16) = EFAULT
+bind(fd, &at.any, 16) = EAFNOSUPPORT
+bind(fd, &at.any, 28) = EAFNOSUPPORT
+bind(fd, &at.any, 16) = EAFNOSUPPORT
+bind(fd, &at.any, 16) = 0
+own name: 0.0.0.0:ephemeral
+bind(fd, &at.any, 16) = EINVAL
+bind(fd, &at.any, 16) = EINVAL
+bind(fd, &at.any, 28) = EAFNOSUPPORT
+bind(fd, &at.any, 28) = 0
+own name: [::ffff:127.0.0.1]:ephemeral
+bind(pair.client, &at.any, 16) = EINVAL
+[bind_conflicts]
+127.0.0.1              127.0.0.1        EADDRINUSE
+127.0.0.1 A            127.0.0.1        EADDRINUSE
+127.0.0.1              127.0.0.1 A      EADDRINUSE
+127.0.0.1 A            127.0.0.1 A      works
+127.0.0.1 AL           127.0.0.1 A      EADDRINUSE
+127.0.0.1 AL           127.0.0.1 AL     EADDRINUSE
+127.0.0.1 A            127.0.0.1 AL     works
+127.0.0.1 P            127.0.0.1 P      works
+127.0.0.1 PL           127.0.0.1 PL     works
+127.0.0.1 PL           127.0.0.1 L      EADDRINUSE
+127.0.0.1 PL           127.0.0.1 AL     EADDRINUSE
+127.0.0.1 APL          127.0.0.1 APL    works
+127.0.0.1 APL          127.0.0.1 PL     works
+127.0.0.1              127.0.0.2        works
+127.0.0.1 L            127.0.0.2 L      works
+127.0.0.1              0.0.0.0          EADDRINUSE
+127.0.0.1 AL           0.0.0.0 AL       EADDRINUSE
+127.0.0.1 PL           0.0.0.0 PL       works
+0.0.0.0                127.0.0.1        EADDRINUSE
+0.0.0.0 A              127.0.0.1 A      works
+0.0.0.0 AL             127.0.0.1 AL     EADDRINUSE
+::                     0.0.0.0          EADDRINUSE
+:: A                   0.0.0.0 A        works
+:: AL                  0.0.0.0 AL       EADDRINUSE
+:: PL                  0.0.0.0 PL       works
+:: 6L                  0.0.0.0 L        works
+0.0.0.0 L              :: 6L            works
+0.0.0.0 L              :: L             EADDRINUSE
+0.0.0.0                ::               EADDRINUSE
+127.0.0.1 L            :: L             EADDRINUSE
+127.0.0.1 L            :: 6L            works
+:: L                   127.0.0.1 L      EADDRINUSE
+:: L                   ::1 L            EADDRINUSE
+:: 6L                  ::1 L            EADDRINUSE
+::1 L                  127.0.0.1 L      works
+::1 L                  0.0.0.0 L        works
+::ffff:127.0.0.1 L     127.0.0.1 L      EADDRINUSE
+::ffff:127.0.0.1 L     ::1 L            works
+[bind_after_a_restart]
+SO_REUSEADDR 0
+bind(listener, &at.any, size_of(&at)) = EADDRINUSE
+SO_REUSEADDR 1
+bind(listener, &at.any, size_of(&at)) = 0
+[ephemeral_ports]
+outside of the range: 0, twice: 0
+[listen_without_bind]
+listen(fd, 1) = 0
+own name: 0.0.0.0:ephemeral
+it works: 1
+[listen_errors]
+listen(listener, 5) = 0
+listen(listener, -1) = 0
+listen(-1, 1) = EBADF
+listen(1, 1) = ENOTSOCK
+listen(client, 1) = EINVAL
+listen(datagram, 1) = EOPNOTSUPP
+connect(listener, &to.any, size_of(&to)) = EISCONN
+accept still works: yes
+[dual_stack]
+connect(client, &to.any, size_of(&to)) = 0
+accept: [::ffff:127.0.0.1]:client, size 28
+server: [::ffff:127.0.0.1]:server to [::ffff:127.0.0.1]:client
+client: 127.0.0.1:client to 127.0.0.1:server
+connect(client, &to.any, size_of(&to)) = 0
+client: [::1]:server
+an IPv6 socket to an IPv4 server:
+connect(client, &to.any, size_of(&to)) = 0
+client: [::ffff:127.0.0.1]:client to [::ffff:127.0.0.1]:server
+accept: 127.0.0.1:client
+connect(client, &to.any, size_of(&to)) = ECONNREFUSED
+[only_ipv6]
+connect(client, &to.any, size_of(&to)) = ECONNREFUSED
+connect(client, &to.any, size_of(&to)) = ENETUNREACH
+[reuse_port_shares_the_work]
+150 accepted, each has some: yes
+[accept_errors]
+accept(fd, NULL, NULL) = EINVAL
+accept(fd, NULL, NULL) = EOPNOTSUPP
+accept(-1, NULL, NULL) = EBADF
+accept(fd, NULL, NULL) = ENOTSOCK
+accept(listener, NULL, NULL) = EAGAIN
+accept4(listener, NULL, NULL, 1) = EINVAL
+accept(listener, &address.any, &size) = EAGAIN
+poll: nothing
+poll with a client: IN
+accept(listener, &address.any, &size) = EINVAL
+accept(listener, &address.any, &size) = EAGAIN
+send to it: EPIPE and SIGPIPE
+receive: ENOTCONN
+[accept_flags]
+non-blocking: 0, closed on exec: 0, access 2
+non-blocking: 1, closed on exec: 0, access 2
+non-blocking: 0, closed on exec: 1, access 2
+non-blocking: 1, closed on exec: 1, access 2
+[accept_inherits_options]
+TCP_NODELAY: inherited
+TCP_KEEPIDLE: inherited
+TCP_KEEPINTVL: inherited
+TCP_KEEPCNT: inherited
+TCP_USER_TIMEOUT: inherited
+SO_KEEPALIVE: inherited
+SO_REUSEADDR: inherited
+SO_REUSEPORT: inherited
+SO_RCVBUF: inherited
+SO_SNDBUF: inherited
+SO_RCVLOWAT: inherited
+SO_PRIORITY: default
+SO_OOBINLINE: inherited
+IP_TOS: inherited
+IP_TTL: inherited
+SO_RCVTIMEO: 3
+SO_LINGER: 1 9
+[accept_after_the_client_left]
+send: 3
+accept: 127.0.0.1:ephemeral
+poll: IN OUT RDHUP
+receive: "bye"
+receive: end
+with a reset:
+send: 3
+poll of the listener: IN
+accept: 127.0.0.1:ephemeral
+poll: IN OUT RDHUP ERR HUP
+peer name: ENOTCONN
+receive: "bye"
+receive: ECONNRESET
+receive: end
+[listener_closes_with_waiting_clients]
+send: 5
+poll: IN OUT RDHUP ERR HUP
+receive: ECONNRESET
+receive: end
+send: EPIPE and SIGPIPE
+[full_backlog]
+connect(clients[i], &to.any, size_of(&to)) = EINPROGRESS
+connect(clients[i], &to.any, size_of(&to)) = EINPROGRESS
+connect(clients[i], &to.any, size_of(&to)) = EINPROGRESS
+connect(clients[i], &to.any, size_of(&to)) = EINPROGRESS
+client 0: OUT
+client 1: OUT
+client 2: nothing
+client 3: nothing
+the one that waits:
+connect(clients[2], &to.any, size_of(&to)) = EALREADY
+SO_ERROR: 0
+receive: EAGAIN
+send: EAGAIN
+own name: 127.0.0.1:ephemeral, peer name: ENOTCONN
+accept 0: works
+accept 1: works
+accept 2: works
+accept 3: works
+[smallest_backlog]
+client 0: OUT
+client 1: nothing
+[listener_closes_with_a_full_backlog]
+client 0: IN OUT RDHUP ERR HUP
+SO_ERROR: ECONNRESET
+client 1: IN OUT RDHUP ERR HUP
+SO_ERROR: ECONNREFUSED
+[exchange]
+poll: OUT
+receive: EAGAIN
+send: 4
+send: 3
+poll: IN OUT
+receive: "on"
+receive: "e two"
+send: 5
+read(pair.client, data, 3) = 3
+read(pair.client, data, sizeof data) = 2
+write(pair.client, "four", 4) = 4
+receive: "four"
+[nothing_to_send]
+send(pair.client, "", 0, 0) = 0
+write(pair.client, "", 0) = 0
+poll: OUT
+recv(pair.server, data, 0, MSG_DONTWAIT) = EAGAIN
+read(pair.server, data, 0) = 0
+recv(pair.server, data, 0, MSG_DONTWAIT) = 0
+receive: "x"
+[not_connected]
+poll: OUT HUP
+send: EPIPE and SIGPIPE
+receive: ENOTCONN
+read(fd, data, 1) = ENOTCONN
+write(fd, "x", 1) = EPIPE
+shutdown(fd, SHUT_WR) = ENOTCONN
+SO_ERROR: 0
+bound: OUT HUP
+receive: ENOTCONN
+sendto(fd, "x", 1, MSG_NOSIGNAL, &at.any, 16) = EPIPE
+broken_pipes = 0
+[peek]
+peek: "abc"
+peek: "abcdef"
+receive: "ab"
+peek: "cdef"
+receive: "cdef"
+peek: EAGAIN
+peek: end
+[throw_away]
+recv(pair.server, data, 4, MSG_TRUNC | MSG_DONTWAIT) = 4
+the buffer: -------
+receive: "ef"
+recv(pair.server, NULL, 100, MSG_TRUNC | MSG_DONTWAIT) = 2
+recv(pair.server, NULL, 100, MSG_TRUNC | MSG_DONTWAIT) = EAGAIN
+[wait_for_all]
+receive: "abcd"
+receive without waiting: "ef"
+receive until the end: "xy"
+receive until a timeout: "123", waited: yes
+[low_water_mark]
+poll with 2 of 4 bytes: OUT
+peek: "ab"
+poll with 4 of 4 bytes: IN OUT
+receive: "abcd"
+poll at the end: IN OUT RDHUP
+[vectors]
+writev(pair.client, from, 4) = 8
+sendmsg(pair.client, &message, 0) = 8
+recvmsg: 16, parts "on" "ethre" "eonethree"
+name: nothing, flags 0
+sendmsg(pair.client, &message, 0) = 0
+sendmsg(pair.client, &message, 0) = EMSGSIZE
+sendmsg(pair.client, &message, 0) = EFAULT
+receive: EAGAIN
+[several_messages]
+sendmmsg(pair.client, out, 3, 0) = 3
+lengths 2 3 1
+recvmmsg: 2, lengths 4 2
+recvmmsg(pair.server, in, 3, MSG_DONTWAIT, NULL) = EAGAIN
+sendmmsg(pair.client, out, 0, 0) = 0
+[full_buffers]
+then: EAGAIN
+more than 100 KB: yes
+poll: nothing
+SIOCOUTQ and FIONREAD are plausible: yes
+everything arrived: yes
+poll: OUT
+[small_buffers]
+between 2 and 100 KB: yes
+[sizes]
+ioctl(pair.server, FIONREAD, &count) = 0
+0
+ioctl(pair.server, FIONREAD, &count) = 0
+6
+4
+unsent: 0
+after the end: 4
+ioctl(listener, FIONREAD, &count) = EINVAL
+ioctl(listener, TIOCOUTQ, &count) = EINVAL
+ioctl(fd, FIONREAD, &count) = 0
+0
+ioctl(fd, 0x12345, &count) = ENOTTY
+ioctl(fd, TCGETS, &count) = ENOTTY
+ioctl(fd, FIONREAD, NULL) = EFAULT
+[urgent_data]
+recv(pair.server, &(char){0}, 1, MSG_OOB | MSG_DONTWAIT) = EINVAL
+send(pair.client, "abc", 3, 0) = 3
+send(pair.client, "X", 1, MSG_OOB) = 1
+send(pair.client, "def", 3, 0) = 3
+poll: IN PRI OUT
+at the mark: 0
+receive: "abc"
+at the mark: 1
+recv(pair.server, &urgent, 1, MSG_OOB) = 1
+urgent: X
+recv(pair.server, &urgent, 1, MSG_OOB) = EINVAL
+receive: "def"
+poll: OUT
+[urgent_data_in_line]
+send(pair.client, "abcX", 4, MSG_OOB) = 4
+send(pair.client, "def", 3, 0) = 3
+poll: IN PRI OUT
+waiting: 7
+recv(pair.server, &(char){0}, 1, MSG_OOB) = EINVAL
+receive: "abc"
+at the mark: 1, poll: IN PRI OUT
+receive: "Xdef"
+at the mark: 0, poll: OUT
+[urgent_data_that_nobody_takes]
+waiting: 2, poll: IN PRI OUT
+receive: "ab"
+waiting: 0, at the mark: 1, poll: PRI OUT
+receive: EAGAIN
+at the mark: 0, poll: OUT
+at the mark: 0, poll: IN OUT
+receive: "cd"
+at the mark: 0, poll: OUT
+recv(pair.server, &(char){0}, 1, MSG_OOB) = EINVAL
+[two_urgent_bytes]
+recv(pair.server, &urgent, 1, MSG_OOB) = 1
+urgent: Y
+receive: "abXcd"
+receive: "ef"
+receive: EAGAIN
+receive: "gh"
+poll: OUT
+[urgent_data_in_other_calls]
+select(pair.server + 1, NULL, NULL, &urgent_ones, &(struct timeval){0, 0}) = 1
+epoll_wait(epoll, &found, 1, 0) = 1
+epoll: PRI
+look: "ab"
+look at the urgent byte: "X"
+recv(pair.server, data, 0, MSG_OOB | MSG_PEEK) = 0
+recvmsg(pair.server, &message, MSG_OOB) = 1
+"X", flags 0x1
+recv(pair.server, data, 4, MSG_WAITALL) = 2
+look: "cd"
+at the mark: 1
+read: "cd"
+[urgent_data_at_the_end]
+poll: IN PRI OUT RDHUP
+receive: "ab"
+receive: "X"
+receive: end
+receive: end
+send(pair.client, "X", 1, MSG_OOB | MSG_NOSIGNAL) = EPIPE
+[signal_for_urgent_data]
+without an owner: 0
+fcntl(pair.server, F_SETOWN, getpid()) = 0
+a process: 1
+other data: 1
+fcntl(pair.server, F_SETOWN, -getpgrp()) = 0
+a group: 2
+fcntl(pair.server, F_SETOWN_EX, &owner) = 0
+a thread: 3
+ioctl(pair.server, FIOSETOWN, &nobody) = 0
+nobody: 3
+ioctl(pair.server, SIOCSPGRP, &itself) = 0
+ioctl(pair.server, SIOCGPGRP, &found) = 0
+the owner is this process: 1
+a process again: 4
+[more_will_follow]
+send(pair.client, "ab", 2, MSG_MORE) = 2
+send(pair.client, "cd", 2, 0) = 2
+receive: "abcd"
+send(pair.client, "ef", 2, MSG_MORE) = 2
+arrives by itself: yes
+receive: "ef"
+send(pair.client, "gh", 2, 0) = 2
+receive: "gh"
+[clean_close]
+poll: IN OUT RDHUP
+receive: "last"
+poll: IN OUT RDHUP
+receive: end
+receive: end
+SO_ERROR: 0
+first send: 1
+poll: IN OUT RDHUP ERR HUP
+receive: end
+second send: EPIPE and SIGPIPE
+poll: IN OUT RDHUP HUP
+third send: EPIPE and SIGPIPE
+SO_ERROR: 0
+receive: end
+[send_after_close_and_look_at_the_error]
+first send: 1
+SO_ERROR: EPIPE
+SO_ERROR: 0
+poll: IN OUT RDHUP HUP
+second send: EPIPE and SIGPIPE
+with MSG_NOSIGNAL: EPIPE
+peer name: ENOTCONN
+[close_with_unread_data]
+poll: IN OUT RDHUP ERR HUP
+receive: "for the server"
+receive: ECONNRESET
+poll: IN OUT RDHUP HUP
+receive: end
+send: EPIPE and SIGPIPE
+[send_after_a_reset]
+poll: IN OUT RDHUP ERR HUP
+first send: ECONNRESET
+second send: EPIPE and SIGPIPE
+receive: end
+poll: IN OUT RDHUP HUP
+[error_after_a_reset]
+SO_ERROR: ECONNRESET
+SO_ERROR: 0
+poll: IN OUT RDHUP HUP
+receive: "lost?"
+receive: end
+shutdown(pair.server, SHUT_WR) = ENOTCONN
+[reset_after_the_end]
+receive: end
+poll: IN OUT RDHUP ERR HUP
+SO_ERROR: EPIPE
+send: EPIPE and SIGPIPE
+[half_closed_for_writing]
+shutdown(pair.client, SHUT_WR) = 0
+client: OUT
+server: IN OUT RDHUP
+client sends: EPIPE and SIGPIPE
+server receives: "question"
+server receives: end
+server sends: 6
+client: IN OUT
+client receives: "answer"
+shutdown(pair.client, SHUT_WR) = 0
+client: IN OUT RDHUP HUP
+client receives: end
+shutdown(pair.client, SHUT_WR) = ENOTCONN
+shutdown(pair.client, SHUT_RD) = ENOTCONN
+[half_closed_for_reading]
+shutdown(pair.client, SHUT_RD) = 0
+client: IN OUT RDHUP
+server: OUT
+client receives: "before"
+client receives: end
+server sends: 5
+client: IN OUT RDHUP
+client receives: "after"
+client receives: end
+client sends: 5
+server receives: "still"
+server: OUT
+[shut_down_in_both_directions]
+shutdown(pair.client, SHUT_RDWR) = 0
+client: IN OUT RDHUP HUP
+server: IN OUT RDHUP
+client receives: end
+client sends: EPIPE and SIGPIPE
+server receives: end
+server sends: 5
+server: IN OUT RDHUP ERR HUP
+client: IN OUT RDHUP ERR HUP
+client receives: ECONNRESET
+server sends: EPIPE and SIGPIPE
+shutdown(pair.client, SHUT_RDWR) = ENOTCONN
+[both_ends_shut_down]
+client: IN OUT RDHUP HUP
+server: IN OUT RDHUP HUP
+client receives: end
+server receives: end
+client: IN OUT RDHUP HUP
+client sends: EPIPE and SIGPIPE
+SO_ERROR: 0 0
+[shutdown_errors]
+shutdown(fd, SHUT_RD) = ENOTCONN
+shutdown(fd, SHUT_RDWR) = ENOTCONN
+shutdown(fd, 3) = EINVAL
+shutdown(fd, -1) = EINVAL
+poll: IN OUT RDHUP HUP
+shutdown(-1, SHUT_RD) = EBADF
+shutdown(1, SHUT_RD) = ENOTSOCK
+shutdown(pair.client, 3) = EINVAL
+[shutdown_of_a_listener]
+shutdown(listener, SHUT_WR) = 0
+poll: IN
+shutdown(listener, SHUT_RD) = 0
+poll: OUT HUP
+accept(listener, NULL, NULL) = EINVAL
+the waiting client: IN OUT RDHUP ERR HUP
+connect(client, &to.any, size_of(&to)) = ECONNREFUSED
+listen(listener, 2) = 0
+connect(client, &to.any, size_of(&to)) = 0
+[linger]
+close(pair.client) = 0
+quick: yes
+receive: "data"
+receive: end
+[copies_keep_it_open]
+server: OUT
+send: 1
+server: IN OUT RDHUP
+[states]
+new: CLOSE
+listening: LISTEN
+connected: ESTABLISHED ESTABLISHED
+half closed: FIN_WAIT2 CLOSE_WAIT
+both: CLOSE CLOSE
+reset: CLOSE
+[connection_information]
+getsockopt(pair.client, IPPROTO_TCP, TCP_INFO, &info, &size) = 0
+size: plausible
+rtt: plausible
+mss: plausible
+window: plausible
+retransmits: 0
+getsockopt(pair.client, IPPROTO_TCP, TCP_INFO, &info, &size) = 0
+size: 8
+[timeouts]
+recv(pair.client, &byte, 1, 0) = EAGAIN
+waited: yes
+read(pair.client, &byte, 1) = EAGAIN
+waited: yes
+send: EAGAIN, after a part: yes
+waited: yes
+accept(listener, NULL, NULL) = EAGAIN
+waited: yes
+connect(second, &to.any, size_of(&to)) = EINPROGRESS
+waited: yes
+[server_in_another_process]
+receive: "HELLO"
+receive: "HELLO"
+receive: "HELLO"
+receive: "!"
+read(fd, data, sizeof data) = 0
+exit 0
+[wait_for_another_process]
+send: "late", waited: yes
+shutdown: "", waited: yes
+reset: ECONNRESET, waited: yes
+exit: "", waited: yes
+[poll_waits_for_another_process]
+send: 1, IN
+shutdown: 1, IN RDHUP
+reset: 1, IN RDHUP ERR HUP
+exit: 1, IN RDHUP
+[interrupted_by_a_signal]
+SA_RESTART 0, with a timeout: EINTR, signals 1
+SA_RESTART 0, without: EINTR, signals 1
+SA_RESTART 1, with a timeout: EINTR, signals 1
+SA_RESTART 1, without: 1, signals 1
+[large_transfer]
+4000000 bytes, 0 wrong
+exit 0
+[as_a_file]
+mode 140777, size 0, links 1, block size 4096
+another number than the other end: yes, same device: yes
+lseek(pair.client, 0, SEEK_CUR) = ESPIPE
+pread(pair.client, data, 1, 0) = ESPIPE
+pwrite(pair.client, "x", 1, 0) = ESPIPE
+ftruncate(pair.client, 0) = EINVAL
+fsync(pair.client) = EINVAL
+access 2
+non-blocking: yes, EAGAIN

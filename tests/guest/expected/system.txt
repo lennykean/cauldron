@@ -1,0 +1,89 @@
+[names]
+CALL(uname, &names) = 0
+Linux, domain (none)
+CALL(uname, 8) = EFAULT
+gethostname(name, sizeof name) = 0
+sethostname("other", 5) = EPERM
+CALL(sethostname, 8, 65) = EPERM
+CALL(setdomainname, "other", 5) = EPERM
+[memory_and_uptime]
+sysinfo(&info) = 0
+high 0 0, unit 1
+CALL(sysinfo, 8) = EFAULT
+[random]
+CALL(getrandom, bytes, 600, 0) = 600
+CALL(getrandom, bytes, 0, 0) = 0
+CALL(getrandom, bytes, 10, GRND_NONBLOCK) = 10
+CALL(getrandom, bytes, 10, GRND_RANDOM) = 10
+CALL(getrandom, bytes, 10, 4) = 10
+CALL(getrandom, bytes, 10, 6) = EINVAL
+CALL(getrandom, bytes, 10, 8) = EINVAL
+CALL(getrandom, 8, 10, 0) = EFAULT
+CALL(getrandom, large, 1 << 20, 0) = 1048576
+[not_allowed]
+mount: EPERM EPERM
+umount2: EPERM EPERM
+pivot_root: EPERM EPERM
+vhangup: EPERM EPERM
+quotactl: EPERM EPERM
+acct: EPERM EPERM
+unshare: EPERM EPERM
+kexec_load: EPERM EPERM
+init_module: EPERM EPERM
+delete_module: EPERM EPERM
+clock_settime: EPERM EPERM
+syslog: EPERM EPERM
+reboot: EPERM EPERM
+settimeofday: EPERM EPERM
+sethostname: EPERM EPERM
+setdomainname: EPERM EPERM
+add_key: EPERM EPERM
+request_key: EPERM EPERM
+keyctl: EPERM EPERM
+swapon: EPERM EPERM
+swapoff: EPERM EPERM
+mbind: EPERM EPERM
+get_mempolicy: EPERM EPERM
+set_mempolicy: EPERM EPERM
+migrate_pages: EPERM EPERM
+move_pages: EPERM EPERM
+perf_event_open: EPERM EPERM
+fanotify_init: EPERM EPERM
+open_by_handle_at: EPERM EPERM
+setns: EPERM EPERM
+kcmp: EPERM EPERM
+finit_module: EPERM EPERM
+bpf: EPERM EPERM
+userfaultfd: EPERM EPERM
+io_uring_setup: EPERM EPERM
+io_uring_enter: EPERM EPERM
+io_uring_register: EPERM EPERM
+open_tree: EPERM EPERM
+move_mount: EPERM EPERM
+fsopen: EPERM EPERM
+fsconfig: EPERM EPERM
+fsmount: EPERM EPERM
+fspick: EPERM EPERM
+pidfd_getfd: EPERM EPERM
+process_madvise: EPERM EPERM
+mount_setattr: EPERM EPERM
+quotactl_fd: EPERM EPERM
+set_mempolicy_home_node: EPERM EPERM
+[unknown]
+244: EPERM
+259: EPERM
+300: EPERM
+423: EPERM
+457: ENOSYS
+461: ENOSYS
+500: ENOSYS
+1000: ENOSYS
+100000: ENOSYS
+-1: ENOSYS
+[barriers]
+CALL(membarrier, 1, 0, 0) = 0
+CALL(membarrier, 1 << 3, 0, 0) = EPERM
+CALL(membarrier, 1 << 4, 0, 0) = 0
+CALL(membarrier, 1 << 3, 0, 0) = 0
+CALL(membarrier, 3, 0, 0) = EINVAL
+CALL(membarrier, 0, 1, 0) = EINVAL

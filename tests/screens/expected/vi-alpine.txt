@@ -1,0 +1,316 @@
+=== start
+|
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/new 1/1 100%
+(cursor 1:1, second screen)
+=== type "ihello"
+|hello
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|I /tmp/new 1/1 100%
+(cursor 1:6, second screen)
+=== type " vi\rsecond line"
+|hello vi
+|second line
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|I /tmp/new [Modified] 2/2 100%
+(cursor 2:12, second screen)
+=== type "\u001b"
+|hello vi
+|second line
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/new [Modified] 2/2 100%
+(cursor 2:11, second screen)
+=== type "kx"
+|hello v
+|second line
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/new [Modified] 1/2 50%
+(cursor 1:7, second screen)
+=== type "yyp"
+|hello v
+|hello v
+|second line
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/new [Modified] 2/3 66%
+(cursor 2:1, second screen)
+=== type "/second\r"
+|hello v
+|hello v
+|second line
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/new [Modified] 3/3 100%
+(cursor 3:1, second screen)
+=== type "dd"
+|hello v
+|hello v
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/new [Modified] 2/2 100%
+(cursor 2:1, second screen)
+=== type "u"
+|hello v
+|hello v
+|second line
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/new [Modified] 3/3 100%
+(cursor 3:1, second screen)
+=== type ":%s/hello/bye/g\r"
+|bye v
+|bye v
+|second line
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/new [Modified] 2/3 66%
+(cursor 2:1, second screen)
+=== type ":set number\r"
+|bye v
+|bye v
+|second line
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|bad option: number
+(cursor 2:1, second screen)
+ 24:1-18 inverse
+=== type ":w\r"
+|bye v
+|bye v
+|second line
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|'/tmp/new' 3L, 24C
+(cursor 2:1, second screen)
+=== type ":q\r"
+(cursor 1:1)
+(ended with 0)

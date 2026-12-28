@@ -1,0 +1,48 @@
+[features]
+floating point: 1, SIMD: 1
+crc32: announced 1, works, 0xe8b7be43
+atomics: announced 1, works, 0x50000000c
+cpuid: announced 1, works, 0
+asimdrdm: announced 1, works, 0x2001200120012001
+lrcpc: announced 1, works, 0x4d
+asimddp: announced 1, works, 0x3d0000003d
+flagm: announced 1, works, 0xa0000000
+[identification]
+the thread's read-only register: 0
+[clock]
+more than 1 MHz: 1
+not too fast: 1
+not too slow: 1
+goes back: 0
+[changing_code]
+in place: 40000 of 40000
+[code_that_cannot_be_written]
+with mprotect: 4000 of 4000
+[code_at_two_addresses]
+at two addresses: 10000 of 10000
+[atomics]
+casp: 1
+ldaxp, stlxp: 80000 160000
+ldxr, stxr: 80000
+ldadd: 400000
+ldaddb: 32 32 32 32
+[atomics_in_a_child]
+40 of 40 children ended well
+[atomics_and_signals]
+64 bits: 1, 128 bits: 1
+[clearing_blocks]
+allowed: 1
+one block is empty: 1
+[hints]
+a signed address is good for its own check: 1
+all others do nothing
+[not_for_programs]
+udf: SIGILL
+brk: SIGTRAP
+hlt: SIGILL
+sctlr_el1: SIGILL
+hvc: SIGILL
+an unknown register: SIGILL
+svc with a number: 1
+[anywhere_in_memory]
+sum: 0x25369b57f83bf542

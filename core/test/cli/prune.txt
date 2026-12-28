@@ -1,0 +1,76 @@
+# Only for wci: these commands remove what they find, and other containers of this PC would be in danger.
+
+$ docker system df --format '{{.Type}}: {{.TotalCount}} {{.Active}}'
+  Images: 1 0
+  Containers: 0 0
+  Local Volumes: 0 0
+  Build Cache: 0 0
+$ docker run --name $n-old --label keep=no alpine sh -c 'echo 12345 > /root/file'
+$ docker run --name $n-kept --label keep=yes alpine true
+$ docker run -d --name $n-web -v $n-used:/data -v /anonymous alpine sleep 1000 > /dev/null
+$ docker volume create $n-named > /dev/null; docker run --rm -v /gone alpine true; docker volume create > /dev/null
+$ docker network create $n-lonely > /dev/null
+$ docker ps -as --format '{{.Names}} {{.Size}}' | sort
+  kept 0B (virtual 8.94MB)
+  old 6B (virtual 8.94MB)
+  web 0B (virtual 8.94MB)
+$ docker system df --format '{{.Type}}: {{.TotalCount}} {{.Active}}'
+  Images: 1 1
+  Containers: 3 1
+  Local Volumes: 4 2
+  Build Cache: 0 0
+$ docker system df -v | grep -E 'Containers|Local Volumes|(old|kept|web|used|named)$'
+  Containers space usage:
+  <id>  alpine  "sleep 1000"  2  0B  <time> ago  Up <time>  web
+  <id>  alpine  "true"  0  0B  <time> ago  Exited (0) <time> ago  kept
+  <id>  alpine  "sh -c 'echo 12345 >…"  0  6B  <time> ago  Exited (0) <time> ago  old
+  Local Volumes space usage:
+$ docker container prune -f --filter label=keep=no
+  Deleted Containers:
+  <id>
+  
+  Total reclaimed space: 6B
+$ docker container prune -f
+  Deleted Containers:
+  <id>
+  
+  Total reclaimed space: 0B
+$ docker network prune -f
+  Deleted Networks:
+  lonely
+$ docker volume prune -f
+  Deleted Volumes:
+  <id>
+  
+  Total reclaimed space: 0B
+$ docker volume ls --format '{{.Name}}' | grep $n | sort
+  named
+  used
+$ docker volume prune -f --all
+  Deleted Volumes:
+  named
+  
+  Total reclaimed space: 0B
+$ docker tag alpine $n-image:1; docker rmi alpine > /dev/null; docker image prune -f
+  Total reclaimed space: 0B
+$ docker image prune -f --all
+  Total reclaimed space: 0B
+$ docker rm -f -v $n-web
+  web
+$ docker system prune -f --all --volumes
+  Deleted Images:
+  untagged: image:1
+  untagged: alpine@sha256:<id>
+  deleted: sha256:<id>
+  deleted: sha256:<id>
+  
+  Total reclaimed space: 8.942MB
+$ docker images -q | wc -l | tr -d ' '
+  0
+$ docker pull -q alpine
+  docker.io/library/alpine:latest
+$ docker system df --format '{{.Type}}: {{.TotalCount}} {{.Active}} {{.Reclaimable}}'
+  Images: 1 0 8.942MB (100%)
+  Containers: 0 0 0B
+  Local Volumes: 1 0 0B
+  Build Cache: 0 0 0B

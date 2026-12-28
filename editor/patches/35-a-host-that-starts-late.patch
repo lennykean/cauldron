@@ -1,0 +1,54 @@
+Tell a host of extensions what runs already when it starts.
+
+VS Code only tells a host of debug sessions and tasks when they change, because its hosts are there before anybody can
+start one. Here, the host of installed extensions starts with the first of them, and that can be in the middle of a
+session. So the extension saw no session, no frame and no task until the next one.
+
+diff --git a/src/vs/workbench/api/browser/mainThreadDebugService.ts b/src/vs/workbench/api/browser/mainThreadDebugService.ts
+index 52704d2..6e58ecb 100644
+--- a/src/vs/workbench/api/browser/mainThreadDebugService.ts
++++ b/src/vs/workbench/api/browser/mainThreadDebugService.ts
+@@ -89,7 +89,7 @@ export class MainThreadDebugService implements MainThreadDebugServiceShape, IDeb
+ 		this._extHostKnownSessions = new Set();
+ 
+ 		const viewModel = this.debugService.getViewModel();
+-		this._toDispose.add(Event.any(viewModel.onDidFocusStackFrame, viewModel.onDidFocusThread)(() => {
++		const tellFocus = () => {
+ 			const stackFrame = viewModel.focusedStackFrame;
+ 			const thread = viewModel.focusedThread;
+ 			if (stackFrame) {
+@@ -108,7 +108,14 @@ export class MainThreadDebugService implements MainThreadDebugServiceShape, IDeb
+ 			} else {
+ 				this._proxy.$acceptStackFrameFocus(undefined);
+ 			}
+-		}));
++		};
++		this._toDispose.add(Event.any(viewModel.onDidFocusStackFrame, viewModel.onDidFocusThread)(tellFocus));
++
++		// A host can start while something is being debugged, as with the first extension that somebody installs.
++		if (viewModel.focusedSession) {
++			// The host has to know the session before it can take a frame of it. Its answer is a promise, whatever the type says.
++			Promise.resolve(this._proxy.$acceptDebugSessionActiveChanged(this.getSessionDto(viewModel.focusedSession))).then(tellFocus);
++		}
+ 
+ 		this.sendBreakpointsAndListen();
+ 	}
+diff --git a/src/vs/workbench/api/browser/mainThreadTask.ts b/src/vs/workbench/api/browser/mainThreadTask.ts
+index 0b250f2..ed9bec5 100644
+--- a/src/vs/workbench/api/browser/mainThreadTask.ts
++++ b/src/vs/workbench/api/browser/mainThreadTask.ts
+@@ -538,6 +538,14 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
+ 			}
+ 
+ 		}));
++		// A host can start while tasks run. Those that are code in another host stay there.
++		this._taskService.getActiveTasks().then(tasks => {
++			for (const execution of tasks.map(task => TaskExecutionDTO.from(task.getTaskExecution()))) {
++				if (execution.task?.execution && !CustomExecutionDTO.is(execution.task.execution)) {
++					this._proxy.$onDidStartTask(execution, -1, execution.task.definition);
++				}
++			}
++		});
+ 	}
+ 
+ 	private reserveCustomExecution(task: Task) {

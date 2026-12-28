@@ -1,0 +1,944 @@
+=== start
+|$
+(cursor 1:3)
+=== type "cd /usr; mc\r"
+|  Left     File     Command     Options     Right
+|┌<─ /usr ─────────────────────────.[^]>┐┌<─ /usr ─────────────────────────.[^]>┐
+|│.n     Name      │ Size  │Modify time ││.n     Name      │ Size  │Modify time │
+|│/..              │UP--DIR│DATE││/..              │UP--DIR│DATE│
+|│/bin             │   4096│DATE││/bin             │   4096│DATE│
+|│/lib             │   4096│DATE││/lib             │   4096│DATE│
+|│/libexec         │   4096│DATE││/libexec         │   4096│DATE│
+|│/local           │   4096│DATE││/local           │   4096│DATE│
+|│/sbin            │   4096│DATE││/sbin            │   4096│DATE│
+|│/share           │   4096│DATE││/share           │   4096│DATE│
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|├──────────────────────────────────────┤├──────────────────────────────────────┤
+|│UP--DIR                               ││UP--DIR                               │
+|└──────────────────── FREE ─┘└──────────────────── FREE ─┘
+|Hint
+|$
+| 1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn10Quit
+(cursor 23:3, second screen, title mc [root@test]:/usr)
+ 1:1-49 color 0 on 6
+ 1:50-80 on 6
+ 2:1-3 color 7 on 4
+ 2:4-9 color 0 on 7
+ 2:10-80 color 7 on 4
+ 3:1-1 color 7 on 4
+ 3:2-18 color 11 on 4
+ 3:19-19 color 7 on 4
+ 3:20-26 color 11 on 4
+ 3:27-27 color 7 on 4
+ 3:28-39 color 11 on 4
+ 3:40-41 color 7 on 4
+ 3:42-58 color 11 on 4
+ 3:59-59 color 7 on 4
+ 3:60-66 color 11 on 4
+ 3:67-67 color 7 on 4
+ 3:68-79 color 11 on 4
+ 3:80-80 color 7 on 4
+ 4:1-1 color 7 on 4
+ 4:2-39 color 0 on 6
+ 4:40-41 color 7 on 4
+ 4:42-58 color 15 on 4
+ 4:59-59 color 7 on 4
+ 4:60-66 color 15 on 4
+ 4:67-67 color 7 on 4
+ 4:68-79 color 15 on 4
+ 4:80-80 color 7 on 4
+ 5:1-1 color 7 on 4
+ 5:2-18 color 15 on 4
+ 5:19-19 color 7 on 4
+ 5:20-26 color 15 on 4
+ 5:27-27 color 7 on 4
+ 5:28-39 color 15 on 4
+ 5:40-41 color 7 on 4
+ 5:42-58 color 15 on 4
+ 5:59-59 color 7 on 4
+ 5:60-66 color 15 on 4
+ 5:67-67 color 7 on 4
+ 5:68-79 color 15 on 4
+ 5:80-80 color 7 on 4
+ 6:1-1 color 7 on 4
+ 6:2-18 color 15 on 4
+ 6:19-19 color 7 on 4
+ 6:20-26 color 15 on 4
+ 6:27-27 color 7 on 4
+ 6:28-39 color 15 on 4
+ 6:40-41 color 7 on 4
+ 6:42-58 color 15 on 4
+ 6:59-59 color 7 on 4
+ 6:60-66 color 15 on 4
+ 6:67-67 color 7 on 4
+ 6:68-79 color 15 on 4
+ 6:80-80 color 7 on 4
+ 7:1-1 color 7 on 4
+ 7:2-18 color 15 on 4
+ 7:19-19 color 7 on 4
+ 7:20-26 color 15 on 4
+ 7:27-27 color 7 on 4
+ 7:28-39 color 15 on 4
+ 7:40-41 color 7 on 4
+ 7:42-58 color 15 on 4
+ 7:59-59 color 7 on 4
+ 7:60-66 color 15 on 4
+ 7:67-67 color 7 on 4
+ 7:68-79 color 15 on 4
+ 7:80-80 color 7 on 4
+ 8:1-1 color 7 on 4
+ 8:2-18 color 15 on 4
+ 8:19-19 color 7 on 4
+ 8:20-26 color 15 on 4
+ 8:27-27 color 7 on 4
+ 8:28-39 color 15 on 4
+ 8:40-41 color 7 on 4
+ 8:42-58 color 15 on 4
+ 8:59-59 color 7 on 4
+ 8:60-66 color 15 on 4
+ 8:67-67 color 7 on 4
+ 8:68-79 color 15 on 4
+ 8:80-80 color 7 on 4
+ 9:1-1 color 7 on 4
+ 9:2-18 color 15 on 4
+ 9:19-19 color 7 on 4
+ 9:20-26 color 15 on 4
+ 9:27-27 color 7 on 4
+ 9:28-39 color 15 on 4
+ 9:40-41 color 7 on 4
+ 9:42-58 color 15 on 4
+ 9:59-59 color 7 on 4
+ 9:60-66 color 15 on 4
+ 9:67-67 color 7 on 4
+ 9:68-79 color 15 on 4
+ 9:80-80 color 7 on 4
+ 10:1-1 color 7 on 4
+ 10:2-18 color 15 on 4
+ 10:19-19 color 7 on 4
+ 10:20-26 color 15 on 4
+ 10:27-27 color 7 on 4
+ 10:28-39 color 15 on 4
+ 10:40-41 color 7 on 4
+ 10:42-58 color 15 on 4
+ 10:59-59 color 7 on 4
+ 10:60-66 color 15 on 4
+ 10:67-67 color 7 on 4
+ 10:68-79 color 15 on 4
+ 10:80-80 color 7 on 4
+ 11:1-80 color 7 on 4
+ 12:1-80 color 7 on 4
+ 13:1-80 color 7 on 4
+ 14:1-80 color 7 on 4
+ 15:1-80 color 7 on 4
+ 16:1-80 color 7 on 4
+ 17:1-80 color 7 on 4
+ 18:1-80 color 7 on 4
+ 19:1-80 color 7 on 4
+ 20:1-80 color 7 on 4
+ 21:1-80 color 7 on 4
+ 24:1-2 color 15 on 0
+ 24:3-8 color 0 on 6
+ 24:9-10 color 15 on 0
+ 24:11-16 color 0 on 6
+ 24:17-18 color 15 on 0
+ 24:19-24 color 0 on 6
+ 24:25-26 color 15 on 0
+ 24:27-32 color 0 on 6
+ 24:33-34 color 15 on 0
+ 24:35-40 color 0 on 6
+ 24:41-42 color 15 on 0
+ 24:43-48 color 0 on 6
+ 24:49-50 color 15 on 0
+ 24:51-56 color 0 on 6
+ 24:57-58 color 15 on 0
+ 24:59-64 color 0 on 6
+ 24:65-66 color 15 on 0
+ 24:67-72 color 0 on 6
+ 24:73-74 color 15 on 0
+ 24:75-78 color 0 on 6
+ 24:79-80 on 6
+=== type "\u001b[B"
+|  Left     File     Command     Options     Right
+|┌<─ /usr ─────────────────────────.[^]>┐┌<─ /usr ─────────────────────────.[^]>┐
+|│.n     Name      │ Size  │Modify time ││.n     Name      │ Size  │Modify time │
+|│/..              │UP--DIR│DATE││/..              │UP--DIR│DATE│
+|│/bin             │   4096│DATE││/bin             │   4096│DATE│
+|│/lib             │   4096│DATE││/lib             │   4096│DATE│
+|│/libexec         │   4096│DATE││/libexec         │   4096│DATE│
+|│/local           │   4096│DATE││/local           │   4096│DATE│
+|│/sbin            │   4096│DATE││/sbin            │   4096│DATE│
+|│/share           │   4096│DATE││/share           │   4096│DATE│
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|│                 │       │            ││                 │       │            │
+|├──────────────────────────────────────┤├──────────────────────────────────────┤
+|│/bin                                  ││UP--DIR                               │
+|└──────────────────── FREE ─┘└──────────────────── FREE ─┘
+|Hint
+|$
+| 1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn10Quit
+(cursor 23:3, second screen, title mc [root@test]:/usr)
+ 1:1-49 color 0 on 6
+ 1:50-80 on 6
+ 2:1-3 color 7 on 4
+ 2:4-9 color 0 on 7
+ 2:10-80 color 7 on 4
+ 3:1-1 color 7 on 4
+ 3:2-18 color 11 on 4
+ 3:19-19 color 7 on 4
+ 3:20-26 color 11 on 4
+ 3:27-27 color 7 on 4
+ 3:28-39 color 11 on 4
+ 3:40-41 color 7 on 4
+ 3:42-58 color 11 on 4
+ 3:59-59 color 7 on 4
+ 3:60-66 color 11 on 4
+ 3:67-67 color 7 on 4
+ 3:68-79 color 11 on 4
+ 3:80-80 color 7 on 4
+ 4:1-1 color 7 on 4
+ 4:2-18 color 15 on 4
+ 4:19-19 color 7 on 4
+ 4:20-26 color 15 on 4
+ 4:27-27 color 7 on 4
+ 4:28-39 color 15 on 4
+ 4:40-41 color 7 on 4
+ 4:42-58 color 15 on 4
+ 4:59-59 color 7 on 4
+ 4:60-66 color 15 on 4
+ 4:67-67 color 7 on 4
+ 4:68-79 color 15 on 4
+ 4:80-80 color 7 on 4
+ 5:1-1 color 7 on 4
+ 5:2-39 color 0 on 6
+ 5:40-41 color 7 on 4
+ 5:42-58 color 15 on 4
+ 5:59-59 color 7 on 4
+ 5:60-66 color 15 on 4
+ 5:67-67 color 7 on 4
+ 5:68-79 color 15 on 4
+ 5:80-80 color 7 on 4
+ 6:1-1 color 7 on 4
+ 6:2-18 color 15 on 4
+ 6:19-19 color 7 on 4
+ 6:20-26 color 15 on 4
+ 6:27-27 color 7 on 4
+ 6:28-39 color 15 on 4
+ 6:40-41 color 7 on 4
+ 6:42-58 color 15 on 4
+ 6:59-59 color 7 on 4
+ 6:60-66 color 15 on 4
+ 6:67-67 color 7 on 4
+ 6:68-79 color 15 on 4
+ 6:80-80 color 7 on 4
+ 7:1-1 color 7 on 4
+ 7:2-18 color 15 on 4
+ 7:19-19 color 7 on 4
+ 7:20-26 color 15 on 4
+ 7:27-27 color 7 on 4
+ 7:28-39 color 15 on 4
+ 7:40-41 color 7 on 4
+ 7:42-58 color 15 on 4
+ 7:59-59 color 7 on 4
+ 7:60-66 color 15 on 4
+ 7:67-67 color 7 on 4
+ 7:68-79 color 15 on 4
+ 7:80-80 color 7 on 4
+ 8:1-1 color 7 on 4
+ 8:2-18 color 15 on 4
+ 8:19-19 color 7 on 4
+ 8:20-26 color 15 on 4
+ 8:27-27 color 7 on 4
+ 8:28-39 color 15 on 4
+ 8:40-41 color 7 on 4
+ 8:42-58 color 15 on 4
+ 8:59-59 color 7 on 4
+ 8:60-66 color 15 on 4
+ 8:67-67 color 7 on 4
+ 8:68-79 color 15 on 4
+ 8:80-80 color 7 on 4
+ 9:1-1 color 7 on 4
+ 9:2-18 color 15 on 4
+ 9:19-19 color 7 on 4
+ 9:20-26 color 15 on 4
+ 9:27-27 color 7 on 4
+ 9:28-39 color 15 on 4
+ 9:40-41 color 7 on 4
+ 9:42-58 color 15 on 4
+ 9:59-59 color 7 on 4
+ 9:60-66 color 15 on 4
+ 9:67-67 color 7 on 4
+ 9:68-79 color 15 on 4
+ 9:80-80 color 7 on 4
+ 10:1-1 color 7 on 4
+ 10:2-18 color 15 on 4
+ 10:19-19 color 7 on 4
+ 10:20-26 color 15 on 4
+ 10:27-27 color 7 on 4
+ 10:28-39 color 15 on 4
+ 10:40-41 color 7 on 4
+ 10:42-58 color 15 on 4
+ 10:59-59 color 7 on 4
+ 10:60-66 color 15 on 4
+ 10:67-67 color 7 on 4
+ 10:68-79 color 15 on 4
+ 10:80-80 color 7 on 4
+ 11:1-80 color 7 on 4
+ 12:1-80 color 7 on 4
+ 13:1-80 color 7 on 4
+ 14:1-80 color 7 on 4
+ 15:1-80 color 7 on 4
+ 16:1-80 color 7 on 4
+ 17:1-80 color 7 on 4
+ 18:1-80 color 7 on 4
+ 19:1-80 color 7 on 4
+ 20:1-80 color 7 on 4
+ 21:1-80 color 7 on 4
+ 24:1-2 color 15 on 0
+ 24:3-8 color 0 on 6
+ 24:9-10 color 15 on 0
+ 24:11-16 color 0 on 6
+ 24:17-18 color 15 on 0
+ 24:19-24 color 0 on 6
+ 24:25-26 color 15 on 0
+ 24:27-32 color 0 on 6
+ 24:33-34 color 15 on 0
+ 24:35-40 color 0 on 6
+ 24:41-42 color 15 on 0
+ 24:43-48 color 0 on 6
+ 24:49-50 color 15 on 0
+ 24:51-56 color 0 on 6
+ 24:57-58 color 15 on 0
+ 24:59-64 color 0 on 6
+ 24:65-66 color 15 on 0
+ 24:67-72 color 0 on 6
+ 24:73-74 color 15 on 0
+ 24:75-78 color 0 on 6
+ 24:79-80 on 6
+=== type "\r"
+|  Left     File     Command     Options     Right
+|┌<─ /usr/bin ─────────────────────.[^]>┐┌<─ /usr ─────────────────────────.[^]>┐
+|│.n     Name      │ Size  │Modify time ││.n     Name      │ Size  │Modify time │
+|│/..              │UP--DIR│DATE││/..              │UP--DIR│DATE│
+|│@[               │     12│DATE││/bin             │   4096│DATE│
+|│@[[              │     12│DATE││/lib             │   4096│DATE│
+|│@awk             │     12│DATE││/libexec         │   4096│DATE│
+|│@basename        │     12│DATE││/local           │   4096│DATE│
+|│@bc              │     12│DATE││/sbin            │   4096│DATE│
+|│@beep            │     12│DATE││/share           │   4096│DATE│
+|│@bunzip2         │     12│DATE││                 │       │            │
+|│@bzcat           │     12│DATE││                 │       │            │
+|│@bzip2           │     12│DATE││                 │       │            │
+|│@cal             │     12│DATE││                 │       │            │
+|│@chvt            │     12│DATE││                 │       │            │
+|│@cksum           │     12│DATE││                 │       │            │
+|│@clear           │     12│DATE││                 │       │            │
+|│@cmp             │     12│DATE││                 │       │            │
+|├──────────────────────────────────────┤├──────────────────────────────────────┤
+|│UP--DIR                               ││UP--DIR                               │
+|└──────────────────── FREE ─┘└──────────────────── FREE ─┘
+|Hint
+|$
+| 1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn10Quit
+(cursor 23:3, second screen, title mc [root@test]:/usr/bin)
+ 1:1-49 color 0 on 6
+ 1:50-80 on 6
+ 2:1-3 color 7 on 4
+ 2:4-13 color 0 on 7
+ 2:14-80 color 7 on 4
+ 3:1-1 color 7 on 4
+ 3:2-18 color 11 on 4
+ 3:19-19 color 7 on 4
+ 3:20-26 color 11 on 4
+ 3:27-27 color 7 on 4
+ 3:28-39 color 11 on 4
+ 3:40-41 color 7 on 4
+ 3:42-58 color 11 on 4
+ 3:59-59 color 7 on 4
+ 3:60-66 color 11 on 4
+ 3:67-67 color 7 on 4
+ 3:68-79 color 11 on 4
+ 3:80-80 color 7 on 4
+ 4:1-1 color 7 on 4
+ 4:2-39 color 0 on 6
+ 4:40-41 color 7 on 4
+ 4:42-58 color 15 on 4
+ 4:59-59 color 7 on 4
+ 4:60-66 color 15 on 4
+ 4:67-67 color 7 on 4
+ 4:68-79 color 15 on 4
+ 4:80-80 color 7 on 4
+ 5:1-41 color 7 on 4
+ 5:42-58 color 15 on 4
+ 5:59-59 color 7 on 4
+ 5:60-66 color 15 on 4
+ 5:67-67 color 7 on 4
+ 5:68-79 color 15 on 4
+ 5:80-80 color 7 on 4
+ 6:1-41 color 7 on 4
+ 6:42-58 color 15 on 4
+ 6:59-59 color 7 on 4
+ 6:60-66 color 15 on 4
+ 6:67-67 color 7 on 4
+ 6:68-79 color 15 on 4
+ 6:80-80 color 7 on 4
+ 7:1-41 color 7 on 4
+ 7:42-58 color 15 on 4
+ 7:59-59 color 7 on 4
+ 7:60-66 color 15 on 4
+ 7:67-67 color 7 on 4
+ 7:68-79 color 15 on 4
+ 7:80-80 color 7 on 4
+ 8:1-41 color 7 on 4
+ 8:42-58 color 15 on 4
+ 8:59-59 color 7 on 4
+ 8:60-66 color 15 on 4
+ 8:67-67 color 7 on 4
+ 8:68-79 color 15 on 4
+ 8:80-80 color 7 on 4
+ 9:1-41 color 7 on 4
+ 9:42-58 color 15 on 4
+ 9:59-59 color 7 on 4
+ 9:60-66 color 15 on 4
+ 9:67-67 color 7 on 4
+ 9:68-79 color 15 on 4
+ 9:80-80 color 7 on 4
+ 10:1-41 color 7 on 4
+ 10:42-58 color 15 on 4
+ 10:59-59 color 7 on 4
+ 10:60-66 color 15 on 4
+ 10:67-67 color 7 on 4
+ 10:68-79 color 15 on 4
+ 10:80-80 color 7 on 4
+ 11:1-80 color 7 on 4
+ 12:1-80 color 7 on 4
+ 13:1-80 color 7 on 4
+ 14:1-80 color 7 on 4
+ 15:1-80 color 7 on 4
+ 16:1-80 color 7 on 4
+ 17:1-80 color 7 on 4
+ 18:1-80 color 7 on 4
+ 19:1-80 color 7 on 4
+ 20:1-80 color 7 on 4
+ 21:1-80 color 7 on 4
+ 24:1-2 color 15 on 0
+ 24:3-8 color 0 on 6
+ 24:9-10 color 15 on 0
+ 24:11-16 color 0 on 6
+ 24:17-18 color 15 on 0
+ 24:19-24 color 0 on 6
+ 24:25-26 color 15 on 0
+ 24:27-32 color 0 on 6
+ 24:33-34 color 15 on 0
+ 24:35-40 color 0 on 6
+ 24:41-42 color 15 on 0
+ 24:43-48 color 0 on 6
+ 24:49-50 color 15 on 0
+ 24:51-56 color 0 on 6
+ 24:57-58 color 15 on 0
+ 24:59-64 color 0 on 6
+ 24:65-66 color 15 on 0
+ 24:67-72 color 0 on 6
+ 24:73-74 color 15 on 0
+ 24:75-78 color 0 on 6
+ 24:79-80 on 6
+=== type "\t"
+|  Left     File     Command     Options     Right
+|┌<─ /usr/bin ─────────────────────.[^]>┐┌<─ /usr ─────────────────────────.[^]>┐
+|│.n     Name      │ Size  │Modify time ││.n     Name      │ Size  │Modify time │
+|│/..              │UP--DIR│DATE││/..              │UP--DIR│DATE│
+|│@[               │     12│DATE││/bin             │   4096│DATE│
+|│@[[              │     12│DATE││/lib             │   4096│DATE│
+|│@awk             │     12│DATE││/libexec         │   4096│DATE│
+|│@basename        │     12│DATE││/local           │   4096│DATE│
+|│@bc              │     12│DATE││/sbin            │   4096│DATE│
+|│@beep            │     12│DATE││/share           │   4096│DATE│
+|│@bunzip2         │     12│DATE││                 │       │            │
+|│@bzcat           │     12│DATE││                 │       │            │
+|│@bzip2           │     12│DATE││                 │       │            │
+|│@cal             │     12│DATE││                 │       │            │
+|│@chvt            │     12│DATE││                 │       │            │
+|│@cksum           │     12│DATE││                 │       │            │
+|│@clear           │     12│DATE││                 │       │            │
+|│@cmp             │     12│DATE││                 │       │            │
+|├──────────────────────────────────────┤├──────────────────────────────────────┤
+|│UP--DIR                               ││UP--DIR                               │
+|└──────────────────── FREE ─┘└──────────────────── FREE ─┘
+|Hint
+|$
+| 1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn10Quit
+(cursor 23:3, second screen, title mc [root@test]:/usr)
+ 1:1-49 color 0 on 6
+ 1:50-80 on 6
+ 2:1-43 color 7 on 4
+ 2:44-49 color 0 on 7
+ 2:50-80 color 7 on 4
+ 3:1-1 color 7 on 4
+ 3:2-18 color 11 on 4
+ 3:19-19 color 7 on 4
+ 3:20-26 color 11 on 4
+ 3:27-27 color 7 on 4
+ 3:28-39 color 11 on 4
+ 3:40-41 color 7 on 4
+ 3:42-58 color 11 on 4
+ 3:59-59 color 7 on 4
+ 3:60-66 color 11 on 4
+ 3:67-67 color 7 on 4
+ 3:68-79 color 11 on 4
+ 3:80-80 color 7 on 4
+ 4:1-1 color 7 on 4
+ 4:2-18 color 15 on 4
+ 4:19-19 color 7 on 4
+ 4:20-26 color 15 on 4
+ 4:27-27 color 7 on 4
+ 4:28-39 color 15 on 4
+ 4:40-41 color 7 on 4
+ 4:42-79 color 0 on 6
+ 4:80-80 color 7 on 4
+ 5:1-41 color 7 on 4
+ 5:42-58 color 15 on 4
+ 5:59-59 color 7 on 4
+ 5:60-66 color 15 on 4
+ 5:67-67 color 7 on 4
+ 5:68-79 color 15 on 4
+ 5:80-80 color 7 on 4
+ 6:1-41 color 7 on 4
+ 6:42-58 color 15 on 4
+ 6:59-59 color 7 on 4
+ 6:60-66 color 15 on 4
+ 6:67-67 color 7 on 4
+ 6:68-79 color 15 on 4
+ 6:80-80 color 7 on 4
+ 7:1-41 color 7 on 4
+ 7:42-58 color 15 on 4
+ 7:59-59 color 7 on 4
+ 7:60-66 color 15 on 4
+ 7:67-67 color 7 on 4
+ 7:68-79 color 15 on 4
+ 7:80-80 color 7 on 4
+ 8:1-41 color 7 on 4
+ 8:42-58 color 15 on 4
+ 8:59-59 color 7 on 4
+ 8:60-66 color 15 on 4
+ 8:67-67 color 7 on 4
+ 8:68-79 color 15 on 4
+ 8:80-80 color 7 on 4
+ 9:1-41 color 7 on 4
+ 9:42-58 color 15 on 4
+ 9:59-59 color 7 on 4
+ 9:60-66 color 15 on 4
+ 9:67-67 color 7 on 4
+ 9:68-79 color 15 on 4
+ 9:80-80 color 7 on 4
+ 10:1-41 color 7 on 4
+ 10:42-58 color 15 on 4
+ 10:59-59 color 7 on 4
+ 10:60-66 color 15 on 4
+ 10:67-67 color 7 on 4
+ 10:68-79 color 15 on 4
+ 10:80-80 color 7 on 4
+ 11:1-80 color 7 on 4
+ 12:1-80 color 7 on 4
+ 13:1-80 color 7 on 4
+ 14:1-80 color 7 on 4
+ 15:1-80 color 7 on 4
+ 16:1-80 color 7 on 4
+ 17:1-80 color 7 on 4
+ 18:1-80 color 7 on 4
+ 19:1-80 color 7 on 4
+ 20:1-80 color 7 on 4
+ 21:1-80 color 7 on 4
+ 24:1-2 color 15 on 0
+ 24:3-8 color 0 on 6
+ 24:9-10 color 15 on 0
+ 24:11-16 color 0 on 6
+ 24:17-18 color 15 on 0
+ 24:19-24 color 0 on 6
+ 24:25-26 color 15 on 0
+ 24:27-32 color 0 on 6
+ 24:33-34 color 15 on 0
+ 24:35-40 color 0 on 6
+ 24:41-42 color 15 on 0
+ 24:43-48 color 0 on 6
+ 24:49-50 color 15 on 0
+ 24:51-56 color 0 on 6
+ 24:57-58 color 15 on 0
+ 24:59-64 color 0 on 6
+ 24:65-66 color 15 on 0
+ 24:67-72 color 0 on 6
+ 24:73-74 color 15 on 0
+ 24:75-78 color 0 on 6
+ 24:79-80 on 6
+=== type "cd /etc/apk\r"
+|  Left     File     Command     Options     Right
+|┌<─ /usr/bin ─────────────────────.[^]>┐┌<─ /etc/apk ─────────────────────.[^]>┐
+|│.n     Name      │ Size  │Modify time ││.n     Name      │ Size  │Modify time │
+|│/..              │UP--DIR│DATE││/..              │UP--DIR│DATE│
+|│@[               │     12│DATE││/keys            │   4096│DATE│
+|│@[[              │     12│DATE││/protecte~paths.d│   4096│DATE│
+|│@awk             │     12│DATE││ arch            │      8│DATE│
+|│@basename        │     12│DATE││ repositories    │     83│DATE│
+|│@bc              │     12│DATE││ world           │    102│DATE│
+|│@beep            │     12│DATE││                 │       │            │
+|│@bunzip2         │     12│DATE││                 │       │            │
+|│@bzcat           │     12│DATE││                 │       │            │
+|│@bzip2           │     12│DATE││                 │       │            │
+|│@cal             │     12│DATE││                 │       │            │
+|│@chvt            │     12│DATE││                 │       │            │
+|│@cksum           │     12│DATE││                 │       │            │
+|│@clear           │     12│DATE││                 │       │            │
+|│@cmp             │     12│DATE││                 │       │            │
+|├──────────────────────────────────────┤├──────────────────────────────────────┤
+|│UP--DIR                               ││UP--DIR                               │
+|└──────────────────── FREE ─┘└──────────────────── FREE ─┘
+|Hint
+|$                                                                            [^]
+| 1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn10Quit
+(cursor 23:3, second screen, title mc [root@test]:/etc/apk)
+ 1:1-49 color 0 on 6
+ 1:50-80 on 6
+ 2:1-43 color 7 on 4
+ 2:44-53 color 0 on 7
+ 2:54-80 color 7 on 4
+ 3:1-1 color 7 on 4
+ 3:2-18 color 11 on 4
+ 3:19-19 color 7 on 4
+ 3:20-26 color 11 on 4
+ 3:27-27 color 7 on 4
+ 3:28-39 color 11 on 4
+ 3:40-41 color 7 on 4
+ 3:42-58 color 11 on 4
+ 3:59-59 color 7 on 4
+ 3:60-66 color 11 on 4
+ 3:67-67 color 7 on 4
+ 3:68-79 color 11 on 4
+ 3:80-80 color 7 on 4
+ 4:1-1 color 7 on 4
+ 4:2-18 color 15 on 4
+ 4:19-19 color 7 on 4
+ 4:20-26 color 15 on 4
+ 4:27-27 color 7 on 4
+ 4:28-39 color 15 on 4
+ 4:40-41 color 7 on 4
+ 4:42-79 color 0 on 6
+ 4:80-80 color 7 on 4
+ 5:1-41 color 7 on 4
+ 5:42-58 color 15 on 4
+ 5:59-59 color 7 on 4
+ 5:60-66 color 15 on 4
+ 5:67-67 color 7 on 4
+ 5:68-79 color 15 on 4
+ 5:80-80 color 7 on 4
+ 6:1-41 color 7 on 4
+ 6:42-58 color 15 on 4
+ 6:59-59 color 7 on 4
+ 6:60-66 color 15 on 4
+ 6:67-67 color 7 on 4
+ 6:68-79 color 15 on 4
+ 6:80-80 color 7 on 4
+ 7:1-80 color 7 on 4
+ 8:1-80 color 7 on 4
+ 9:1-80 color 7 on 4
+ 10:1-80 color 7 on 4
+ 11:1-80 color 7 on 4
+ 12:1-80 color 7 on 4
+ 13:1-80 color 7 on 4
+ 14:1-80 color 7 on 4
+ 15:1-80 color 7 on 4
+ 16:1-80 color 7 on 4
+ 17:1-80 color 7 on 4
+ 18:1-80 color 7 on 4
+ 19:1-80 color 7 on 4
+ 20:1-80 color 7 on 4
+ 21:1-80 color 7 on 4
+ 23:78-80 color 7 on 4
+ 24:1-2 color 15 on 0
+ 24:3-8 color 0 on 6
+ 24:9-10 color 15 on 0
+ 24:11-16 color 0 on 6
+ 24:17-18 color 15 on 0
+ 24:19-24 color 0 on 6
+ 24:25-26 color 15 on 0
+ 24:27-32 color 0 on 6
+ 24:33-34 color 15 on 0
+ 24:35-40 color 0 on 6
+ 24:41-42 color 15 on 0
+ 24:43-48 color 0 on 6
+ 24:49-50 color 15 on 0
+ 24:51-56 color 0 on 6
+ 24:57-58 color 15 on 0
+ 24:59-64 color 0 on 6
+ 24:65-66 color 15 on 0
+ 24:67-72 color 0 on 6
+ 24:73-74 color 15 on 0
+ 24:75-78 color 0 on 6
+ 24:79-80 on 6
+=== type "\u001b[B"
+|  Left     File     Command     Options     Right
+|┌<─ /usr/bin ─────────────────────.[^]>┐┌<─ /etc/apk ─────────────────────.[^]>┐
+|│.n     Name      │ Size  │Modify time ││.n     Name      │ Size  │Modify time │
+|│/..              │UP--DIR│DATE││/..              │UP--DIR│DATE│
+|│@[               │     12│DATE││/keys            │   4096│DATE│
+|│@[[              │     12│DATE││/protecte~paths.d│   4096│DATE│
+|│@awk             │     12│DATE││ arch            │      8│DATE│
+|│@basename        │     12│DATE││ repositories    │     83│DATE│
+|│@bc              │     12│DATE││ world           │    102│DATE│
+|│@beep            │     12│DATE││                 │       │            │
+|│@bunzip2         │     12│DATE││                 │       │            │
+|│@bzcat           │     12│DATE││                 │       │            │
+|│@bzip2           │     12│DATE││                 │       │            │
+|│@cal             │     12│DATE││                 │       │            │
+|│@chvt            │     12│DATE││                 │       │            │
+|│@cksum           │     12│DATE││                 │       │            │
+|│@clear           │     12│DATE││                 │       │            │
+|│@cmp             │     12│DATE││                 │       │            │
+|├──────────────────────────────────────┤├──────────────────────────────────────┤
+|│UP--DIR                               ││/keys                                 │
+|└──────────────────── FREE ─┘└──────────────────── FREE ─┘
+|Hint
+|$                                                                            [^]
+| 1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn10Quit
+(cursor 23:3, second screen, title mc [root@test]:/etc/apk)
+ 1:1-49 color 0 on 6
+ 1:50-80 on 6
+ 2:1-43 color 7 on 4
+ 2:44-53 color 0 on 7
+ 2:54-80 color 7 on 4
+ 3:1-1 color 7 on 4
+ 3:2-18 color 11 on 4
+ 3:19-19 color 7 on 4
+ 3:20-26 color 11 on 4
+ 3:27-27 color 7 on 4
+ 3:28-39 color 11 on 4
+ 3:40-41 color 7 on 4
+ 3:42-58 color 11 on 4
+ 3:59-59 color 7 on 4
+ 3:60-66 color 11 on 4
+ 3:67-67 color 7 on 4
+ 3:68-79 color 11 on 4
+ 3:80-80 color 7 on 4
+ 4:1-1 color 7 on 4
+ 4:2-18 color 15 on 4
+ 4:19-19 color 7 on 4
+ 4:20-26 color 15 on 4
+ 4:27-27 color 7 on 4
+ 4:28-39 color 15 on 4
+ 4:40-41 color 7 on 4
+ 4:42-58 color 15 on 4
+ 4:59-59 color 7 on 4
+ 4:60-66 color 15 on 4
+ 4:67-67 color 7 on 4
+ 4:68-79 color 15 on 4
+ 4:80-80 color 7 on 4
+ 5:1-41 color 7 on 4
+ 5:42-79 color 0 on 6
+ 5:80-80 color 7 on 4
+ 6:1-41 color 7 on 4
+ 6:42-58 color 15 on 4
+ 6:59-59 color 7 on 4
+ 6:60-66 color 15 on 4
+ 6:67-67 color 7 on 4
+ 6:68-79 color 15 on 4
+ 6:80-80 color 7 on 4
+ 7:1-80 color 7 on 4
+ 8:1-80 color 7 on 4
+ 9:1-80 color 7 on 4
+ 10:1-80 color 7 on 4
+ 11:1-80 color 7 on 4
+ 12:1-80 color 7 on 4
+ 13:1-80 color 7 on 4
+ 14:1-80 color 7 on 4
+ 15:1-80 color 7 on 4
+ 16:1-80 color 7 on 4
+ 17:1-80 color 7 on 4
+ 18:1-80 color 7 on 4
+ 19:1-80 color 7 on 4
+ 20:1-80 color 7 on 4
+ 21:1-80 color 7 on 4
+ 23:78-80 color 7 on 4
+ 24:1-2 color 15 on 0
+ 24:3-8 color 0 on 6
+ 24:9-10 color 15 on 0
+ 24:11-16 color 0 on 6
+ 24:17-18 color 15 on 0
+ 24:19-24 color 0 on 6
+ 24:25-26 color 15 on 0
+ 24:27-32 color 0 on 6
+ 24:33-34 color 15 on 0
+ 24:35-40 color 0 on 6
+ 24:41-42 color 15 on 0
+ 24:43-48 color 0 on 6
+ 24:49-50 color 15 on 0
+ 24:51-56 color 0 on 6
+ 24:57-58 color 15 on 0
+ 24:59-64 color 0 on 6
+ 24:65-66 color 15 on 0
+ 24:67-72 color 0 on 6
+ 24:73-74 color 15 on 0
+ 24:75-78 color 0 on 6
+ 24:79-80 on 6
+=== type "\u001bOR"
+|  Left     File     Command     Options     Right
+|┌<─ /usr/bin ─────────────────────.[^]>┐┌<─ /etc/apk/keys ────────────────.[^]>┐
+|│.n     Name      │ Size  │Modify time ││.n     Name      │ Size  │Modify time │
+|│/..              │UP--DIR│DATE││/..              │UP--DIR│DATE│
+|│@[               │     12│DATE││ alpine-d~rsa.pub│    451│DATE│
+|│@[[              │     12│DATE││ alpine-d~rsa.pub│    800│DATE│
+|│@awk             │     12│DATE││                 │       │            │
+|│@basename        │     12│DATE││                 │       │            │
+|│@bc              │     12│DATE││                 │       │            │
+|│@beep            │     12│DATE││                 │       │            │
+|│@bunzip2         │     12│DATE││                 │       │            │
+|│@bzcat           │     12│DATE││                 │       │            │
+|│@bzip2           │     12│DATE││                 │       │            │
+|│@cal             │     12│DATE││                 │       │            │
+|│@chvt            │     12│DATE││                 │       │            │
+|│@cksum           │     12│DATE││                 │       │            │
+|│@clear           │     12│DATE││                 │       │            │
+|│@cmp             │     12│DATE││                 │       │            │
+|├──────────────────────────────────────┤├──────────────────────────────────────┤
+|│UP--DIR                               ││UP--DIR                               │
+|└──────────────────── FREE ─┘└──────────────────── FREE ─┘
+|Hint
+|$                                                                            [^]
+| 1Help   2Menu   3View   4Edit   5Copy   6RenMov 7Mkdir  8Delete 9PullDn10Quit
+(cursor 23:3, second screen, title mc [root@test]:/etc/apk/keys)
+ 1:1-49 color 0 on 6
+ 1:50-80 on 6
+ 2:1-43 color 7 on 4
+ 2:44-58 color 0 on 7
+ 2:59-80 color 7 on 4
+ 3:1-1 color 7 on 4
+ 3:2-18 color 11 on 4
+ 3:19-19 color 7 on 4
+ 3:20-26 color 11 on 4
+ 3:27-27 color 7 on 4
+ 3:28-39 color 11 on 4
+ 3:40-41 color 7 on 4
+ 3:42-58 color 11 on 4
+ 3:59-59 color 7 on 4
+ 3:60-66 color 11 on 4
+ 3:67-67 color 7 on 4
+ 3:68-79 color 11 on 4
+ 3:80-80 color 7 on 4
+ 4:1-1 color 7 on 4
+ 4:2-18 color 15 on 4
+ 4:19-19 color 7 on 4
+ 4:20-26 color 15 on 4
+ 4:27-27 color 7 on 4
+ 4:28-39 color 15 on 4
+ 4:40-41 color 7 on 4
+ 4:42-79 color 0 on 6
+ 4:80-80 color 7 on 4
+ 5:1-80 color 7 on 4
+ 6:1-80 color 7 on 4
+ 7:1-80 color 7 on 4
+ 8:1-80 color 7 on 4
+ 9:1-80 color 7 on 4
+ 10:1-80 color 7 on 4
+ 11:1-80 color 7 on 4
+ 12:1-80 color 7 on 4
+ 13:1-80 color 7 on 4
+ 14:1-80 color 7 on 4
+ 15:1-80 color 7 on 4
+ 16:1-80 color 7 on 4
+ 17:1-80 color 7 on 4
+ 18:1-80 color 7 on 4
+ 19:1-80 color 7 on 4
+ 20:1-80 color 7 on 4
+ 21:1-80 color 7 on 4
+ 23:78-80 color 7 on 4
+ 24:1-2 color 15 on 0
+ 24:3-8 color 0 on 6
+ 24:9-10 color 15 on 0
+ 24:11-16 color 0 on 6
+ 24:17-18 color 15 on 0
+ 24:19-24 color 0 on 6
+ 24:25-26 color 15 on 0
+ 24:27-32 color 0 on 6
+ 24:33-34 color 15 on 0
+ 24:35-40 color 0 on 6
+ 24:41-42 color 15 on 0
+ 24:43-48 color 0 on 6
+ 24:49-50 color 15 on 0
+ 24:51-56 color 0 on 6
+ 24:57-58 color 15 on 0
+ 24:59-64 color 0 on 6
+ 24:65-66 color 15 on 0
+ 24:67-72 color 0 on 6
+ 24:73-74 color 15 on 0
+ 24:75-78 color 0 on 6
+ 24:79-80 on 6
+=== type "\u001b[21~"
+|$ cd /usr; mc
+|
+|$
+(cursor 3:3, title mc [root@test]:/etc/apk/keys)
+=== type "\u000f"
+|$ cd /usr; mc
+|
+|$
+(cursor 3:3, title mc [root@test]:/etc/apk/keys)
+=== type "echo in the shell\r"
+|$ cd /usr; mc
+|
+|$ echo in the shell
+|in the shell
+|$
+(cursor 5:3, title mc [root@test]:/etc/apk/keys)
+=== type "\u000f"
+|$ cd /usr; mc
+|
+|$ echo in the shell
+|in the shell
+|$
+(cursor 5:3, title mc [root@test]:/etc/apk/keys)
+=== resize 100x30
+|$ cd /usr; mc
+|
+|$ echo in the shell
+|in the shell
+|$
+(cursor 5:3, title mc [root@test]:/etc/apk/keys)
+=== type "\u001b[20~"
+|$ cd /usr; mc
+|
+|$ echo in the shell
+|in the shell
+|$
+(cursor 5:3, title mc [root@test]:/etc/apk/keys)
+=== type "\u001b\u001b"
+|$ cd /usr; mc
+|
+|$ echo in the shell
+|in the shell
+|$
+(cursor 5:3, title mc [root@test]:/etc/apk/keys)
+=== type "\u001b[21~"
+|$ cd /usr; mc
+|
+|$ echo in the shell
+|in the shell
+|$
+(cursor 5:3, title mc [root@test]:/etc/apk/keys)
+=== type "pwd\r"
+|$ cd /usr; mc
+|
+|$ echo in the shell
+|in the shell
+|$ pwd
+|/usr
+|$
+(cursor 7:3, title mc [root@test]:/etc/apk/keys)

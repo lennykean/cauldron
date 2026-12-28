@@ -1,0 +1,31 @@
+Build our own entry point instead of the plain web workbench and the Agents app.
+
+The entry point is an added file (overlay/). VS Code's build has a fixed list, so the list has to change.
+
+diff --git a/build/next/index.ts b/build/next/index.ts
+index 8afff11..afd7b24 100644
+--- a/build/next/index.ts
++++ b/build/next/index.ts
+@@ -172,8 +172,8 @@ function getEntryPointsForTarget(target: BuildTarget): string[] {
+ 		case 'web':
+ 			return [
+ 				...workerEntryPoints,
+-				...webOnlyEntryPoints,
+-				'vs/workbench/workbench.web.main.internal', // web workbench only (no browser shell)
++				'vs/code/browser/chromeExtension/workbench',
++				'vs/code/browser/chromeExtension/workerMain',
+ 				...keyboardMapEntryPoints,
+ 			];
+ 		case 'mobile':
+@@ -206,10 +206,7 @@ function getCssBundleEntryPointsForTarget(target: BuildTarget): Set<string> {
+ 				'vs/code/browser/workbench/workbench',
+ 			]);
+ 		case 'web':
+-			return new Set([
+-				'vs/workbench/workbench.web.main.internal',
+-				'vs/sessions/sessions.web.main.internal',
+-			]);
++			return new Set(['vs/code/browser/chromeExtension/workbench']);
+ 		case 'mobile':
+ 			return new Set([mobileEntryPoint]);
+ 		default:

@@ -1,0 +1,56 @@
+=== start
+|root@test:/#
+(cursor 1:14)
+=== type "su nobody -s /bin/bash\r"
+|root@test:/# su nobody -s /bin/bash
+|nobody@test:/$
+(cursor 2:16)
+=== type "cd; whoami; tty; echo $SHLVL\r"
+|root@test:/# su nobody -s /bin/bash
+|nobody@test:/$ cd; whoami; tty; echo $SHLVL
+|bash: cd: /nonexistent: No such file or directory
+|nobody
+|/dev/pts/0
+|2
+|nobody@test:/$
+(cursor 7:16)
+=== type "echo x > /dev/tty\r"
+|root@test:/# su nobody -s /bin/bash
+|nobody@test:/$ cd; whoami; tty; echo $SHLVL
+|bash: cd: /nonexistent: No such file or directory
+|nobody
+|/dev/pts/0
+|2
+|nobody@test:/$ echo x > /dev/tty
+|x
+|nobody@test:/$
+(cursor 9:16)
+=== type "exit\r"
+|root@test:/# su nobody -s /bin/bash
+|nobody@test:/$ cd; whoami; tty; echo $SHLVL
+|bash: cd: /nonexistent: No such file or directory
+|nobody
+|/dev/pts/0
+|2
+|nobody@test:/$ echo x > /dev/tty
+|x
+|nobody@test:/$ exit
+|exit
+|root@test:/#
+(cursor 11:14)
+=== type "su - daemon -s /bin/sh -c \"id; tty\"\r"
+|root@test:/# su nobody -s /bin/bash
+|nobody@test:/$ cd; whoami; tty; echo $SHLVL
+|bash: cd: /nonexistent: No such file or directory
+|nobody
+|/dev/pts/0
+|2
+|nobody@test:/$ echo x > /dev/tty
+|x
+|nobody@test:/$ exit
+|exit
+|root@test:/# su - daemon -s /bin/sh -c "id; tty"
+|uid=1(daemon) gid=1(daemon) groups=1(daemon)
+|/dev/pts/0
+|root@test:/#
+(cursor 14:14)

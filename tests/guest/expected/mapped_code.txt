@@ -1,0 +1,58 @@
+[write_then_run]
+mprotect(code, PAGE, RX) = 0
+call(code) = 42
+call(code) = 42
+[change_protection_and_code]
+call(code) = 111
+call(code) = 222
+call(code) = 333
+[writable_and_executable]
+wrong: 0
+[change_hot_code]
+sum 300000
+sum 600000
+[change_what_is_called]
+11
+21
+31
+[change_code_in_several_places]
+wrong: 0
+[change_code_while_others_do]
+wrong: 0
+[mapped_twice]
+call(run + 64) = 7
+call(run + 64) = 14
+call(run + 64) = 21
+call(run + 64) = 21
+[other_code_at_the_same_address]
+call(code) = 5
+call(again) = 6
+[from_files]
+call(place) = 1000
+call(place) = 2000
+call(place) = 1000
+call(place) = 2000
+[much_code]
+wrong: 0
+[on_the_stack]
+mprotect(page, length, RW | PROT_EXEC) = 0
+call(code) = 99
+[not_allowed]
+mmap: EPERM
+mprotect(memory, PAGE, RX) = EACCES
+[for_another_thread]
+the other thread: 100
+the other thread: 200
+the other thread: 300
+[after_fork]
+call(code) = 1
+child: 1
+child: 2
+exit 0
+call(code) = 1
+[change_without_notice]
+wrong: 0
+[threads_after_much_code]
+40 threads, wrong: 0
+80 threads, wrong: 0
+120 threads, wrong: 0

@@ -1,0 +1,419 @@
+.area {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  grid-auto-rows: auto;
+  height: 100%;
+  container-type: inline-size;
+}
+
+.page {
+  padding: 15px 16px;
+  overflow: auto;
+  /* The heads cover the first rows. */
+  scroll-padding-top: 30px;
+  container-type: inline-size;
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 16px;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+}
+
+.foot > span {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.foot > button {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* At the end of the line, wherever the text ends. */
+.foot > button:last-child {
+  margin-left: auto;
+}
+
+@container (max-width: 330px) {
+  .wrapAction {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    height: auto;
+    padding-block: 4px;
+    row-gap: 0;
+  }
+
+  .wrapAction > span[data-tip] {
+    grid-column: 2 / -1;
+  }
+
+  .wrapAction > button:first-of-type {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+.warning > :first-child {
+  color: var(--wait);
+}
+
+/* Nothing is there yet. The top stays where it is while the lines below the field change. */
+.first {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: min(680px, 100%);
+  margin: clamp(24px, 12vh, 97px) auto 0;
+}
+
+.first h1 {
+  font-size: 26px;
+  line-height: 34px;
+}
+
+.first > button {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+}
+
+.first .field {
+  grid-column: 1 / -1;
+  margin-top: 16px;
+}
+
+.first .below {
+  grid-column: 1 / -1;
+}
+
+.field {
+  height: 40px;
+  padding: 0 13px;
+  gap: 9px;
+  border-radius: 6px;
+  font-size: 14.5px;
+}
+
+.field input {
+  color: var(--strong);
+}
+
+.below {
+  margin-top: 8px;
+}
+
+/* The lines below the field */
+
+.offer {
+  display: grid;
+  grid-template-columns: 24px minmax(168px, max-content) minmax(0, 1fr) auto;
+  align-items: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 5px;
+  color: var(--soft);
+  text-align: left;
+}
+
+.working {
+  grid-template-columns: 26px minmax(168px, max-content) minmax(0, 1fr) auto;
+}
+
+.working > :first-child {
+  display: block;
+}
+
+.offer[role='option'] {
+  cursor: pointer;
+}
+
+.offer[role='option']:hover {
+  background: var(--hover);
+}
+
+.offer[aria-selected='true'],
+.offer[aria-selected='true']:hover {
+  background: var(--vscode-list-activeSelectionBackground, var(--chosen));
+  outline: 1px solid var(--vscode-contrastActiveBorder, transparent);
+  outline-offset: -1px;
+}
+
+.offer > * {
+  min-width: 0;
+}
+
+.offer strong {
+  overflow: hidden;
+  padding-right: 18px;
+  color: var(--strong);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.offer > span[data-cut] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* All suggestions have the same columns. */
+.suggestions {
+  display: grid;
+  grid-template-columns: 37px minmax(0, auto) minmax(0, 1fr) auto auto;
+}
+
+/* Keep actions next to the matching option and outside the listbox. */
+.suggestions [role='listbox'] {
+  display: contents;
+}
+
+.suggestions > button {
+  grid-column: 5;
+  align-self: center;
+}
+
+.suggestions .offer {
+  grid-column: 1 / 5;
+  grid-template-columns: subgrid;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 284px), 1fr));
+  gap: 22px 40px;
+  margin-top: 20px;
+}
+
+.groups section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.groups h2 {
+  margin-bottom: 4px;
+  font-size: var(--large);
+}
+
+.groups button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.links,
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  max-width: 100%;
+}
+
+.links,
+.choice button + button {
+  font-size: var(--small);
+}
+
+.links button {
+  min-height: 20px;
+}
+
+@container (max-width: 320px) {
+  .first {
+    margin-top: 24px;
+  }
+
+  .first > button {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+    margin-top: 8px;
+  }
+}
+
+.hint {
+  padding: 0 13px;
+  color: var(--soft);
+  line-height: 38px;
+}
+
+/* Its place is there before the numbers are. */
+.here {
+  min-height: 20px;
+  margin-top: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.part {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  --bar: 180px;
+}
+
+/* Above a list */
+
+/*
+ * How many lines this has depends on nothing but the width. The numbers come later than the rows, and if they made
+ * another line, the rows would slide away from under a click.
+ */
+.top {
+  display: grid;
+  grid-template:
+    'field facts' auto
+    'tools tools' auto / minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
+}
+
+.top .field {
+  grid-area: field;
+  max-width: 620px;
+  height: 36px;
+  font-size: 14px;
+}
+
+/* Everything that is below it begins and ends where the rows do. */
+.top ~ .below {
+  margin: 8px -13px 0;
+}
+
+.top ~ [role='treegrid'] {
+  margin: 14px -16px 0;
+}
+
+.tools {
+  grid-area: tools;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.facts {
+  grid-area: facts;
+  display: flex;
+  gap: 20px;
+  min-height: 1lh;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.facts span {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.facts button {
+  color: inherit;
+  cursor: pointer;
+}
+
+.facts button:hover {
+  color: var(--text);
+}
+
+.facts [data-tight],
+.facts [data-tight] span {
+  color: var(--wait);
+}
+
+.area kbd {
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--soft);
+  font: var(--tiny) / 16px var(--font);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+/* While somebody holds a folder over the view */
+.drop {
+  position: absolute;
+  inset: 4px;
+  z-index: 20;
+  display: grid;
+  place-content: center;
+  gap: 4px;
+  border: 1.5px solid var(--focus);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+  color: var(--soft);
+  text-align: center;
+  pointer-events: none;
+}
+
+.drop strong {
+  color: var(--strong);
+  font-size: var(--large);
+}
+
+@container (min-width: 1200px) {
+  .top {
+    grid-template: 'field facts tools' auto / minmax(0, 1fr) auto auto;
+  }
+}
+
+@container (max-width: 700px) {
+  .top {
+    grid-template: 'field' auto 'facts' auto 'tools' auto / minmax(0, 1fr);
+  }
+
+  .top .field {
+    max-width: none;
+  }
+}
+
+@container (max-width: 560px) {
+  .tools,
+  .facts {
+    flex-wrap: wrap;
+  }
+
+  .facts {
+    min-height: 2lh;
+    align-content: center;
+    row-gap: 0;
+  }
+}
+
+@container (max-width: 280px) {
+  .facts {
+    min-height: 3lh;
+    align-content: stretch;
+  }
+
+  /* A private window can take two lines for space alone. */
+  .facts button {
+    white-space: normal;
+    line-height: 15px;
+  }
+}

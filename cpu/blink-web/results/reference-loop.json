@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-23T03:13:18.041Z",
+ "rows": [
+  {
+   "id": "pyloop",
+   "title": "Python loop, 1,000,000 steps (`pass`)",
+   "native": 63052536,
+   "JIT, direct memory": 816280795,
+   "JIT, checked memory": 5797166824,
+   "Interpreter, direct": 25028317674,
+   "Interpreter, checked": 31127682790
+  }
+ ]
+}

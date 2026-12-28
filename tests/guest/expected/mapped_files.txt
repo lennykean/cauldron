@@ -1,0 +1,57 @@
+[private]
+mmap(NULL, 2 * PAGE, RW, MAP_PRIVATE, fd, 0): mapped
+ab, the last byte is b
+zero behind the end: 1
+here x, in another mapping a, in the file a
+size 5000
+[offset]
+mmap(NULL, 2 * PAGE, PROT_READ, MAP_PRIVATE, fd, 2 * PAGE): mapped
+cd
+mmap(NULL, PAGE, PROT_READ, MAP_PRIVATE, fd, 100): EINVAL
+[closed_and_removed]
+close(fd) = 0
+unlink("file") = 0
+ab
+[permissions]
+mmap(NULL, PAGE, RW, MAP_PRIVATE, reader, 0): mapped
+mmap(NULL, PAGE, RW, MAP_SHARED, reader, 0): EACCES
+mmap(NULL, PAGE, PROT_READ, MAP_SHARED, reader, 0): mapped
+mprotect(memory, PAGE, RW) = EACCES
+mmap(NULL, PAGE, PROT_READ, MAP_PRIVATE, writer, 0): EACCES
+mmap(NULL, PAGE, PROT_WRITE, MAP_SHARED, writer, 0): EACCES
+mmap(NULL, PAGE, PROT_READ, MAP_PRIVATE, path, 0): EBADF
+[other_things]
+mmap(NULL, PAGE, PROT_READ, MAP_PRIVATE, ends[0], 0): ENODEV
+mmap(NULL, PAGE, PROT_READ, MAP_PRIVATE, null, 0): ENODEV
+mmap(NULL, PAGE, RW, MAP_PRIVATE, zero, 0): mapped
+zero: 1
+[in_calls]
+write(copy, memory, 9192) = 9192
+copied ac, size 9192
+pread(copy, memory + 100, 50, PAGE) = 50
+read into it: aabb
+pread(fd, memory + PAGE, PAGE, 0) = 4096
+aac
+[dont_need]
+xxc
+madvise(memory, PAGE, MADV_DONTNEED) = 0
+axc
+[protect_and_change]
+mprotect(memory + PAGE, PAGE, RW) = 0
+mprotect(memory + PAGE, PAGE, PROT_READ | PROT_EXEC) = 0
+axc, in the file b
+[remap]
+mremap(memory, PAGE, 4 * PAGE, MREMAP_MAYMOVE): mapped
+xbcd
+[like_a_loader]
+mmap(NULL, 6 * PAGE, PROT_READ, MAP_PRIVATE, fd, 0): mapped
+in place: 1
+abcd.., zero after the data: 1
+mprotect(data, PAGE, PROT_READ) = 0
+abxdy.
+munmap(base, 6 * PAGE) = 0
+[own_program]
+\x7fELF
+[large]
+wrong: 0
+wrong after changes: 0

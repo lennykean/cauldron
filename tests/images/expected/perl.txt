@@ -1,0 +1,36 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 120 ms (4ef4b0)
+5.44.0 linux
+
+=== print: 10 ms (b05933)
+hello
+
+=== modules: 260 ms (6a3a22)
+$VAR1 = {
+  'code' => \'text',
+  'list' => [
+    1,
+    'two',
+    undef
+  ]
+};
+{"a":"ä","b":[1,2.5,true]}
+3628800
+1,2,50
+982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1 12
+1704067200 2
+42 bbb 49.46.50.46.51 k1|v1|k2|v2
+Rex says Wuff
+ /a /a/x /b
+caught 42
+you asked for /1
+you asked for /2
+you asked for /3
+server ended with 0
+slept
+readable
+pair
+

@@ -1,0 +1,182 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== start: 760 ms (421ba5)
+ sum 
+-----
+   2
+(1 row)
+
+server ended with 0
+
+=== functions: 2270 ms (c5f417)
+CREATE FUNCTION fib(n int) RETURNS int LANGUAGE plpgsql AS $$
+BEGIN
+  IF n < 2 THEN RETURN n; END IF;
+  RETURN fib(n - 1) + fib(n - 2);
+END $$;
+SELECT fib(15);
+ fib 
+-----
+ 610
+(1 row)
+
+CREATE TABLE items (id int PRIMARY KEY, price int);
+CREATE TABLE history (item int, before int, after int);
+CREATE FUNCTION remember() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  INSERT INTO history VALUES (NEW.id, OLD.price, NEW.price);
+  RETURN NEW;
+END $$;
+CREATE TRIGGER remember BEFORE UPDATE ON items FOR EACH ROW EXECUTE FUNCTION remember();
+INSERT INTO items VALUES (1, 10), (2, 20);
+UPDATE items SET price = price * 2;
+SELECT * FROM history ORDER BY item;
+ item | before | after 
+------+--------+-------
+    1 |     10 |    20
+    2 |     20 |    40
+(2 rows)
+
+DO $$
+BEGIN
+  INSERT INTO items VALUES (1, 1);
+EXCEPTION WHEN unique_violation THEN
+  RAISE NOTICE 'caught: %', SQLERRM;
+END $$;
+psql:functions.sql:25: NOTICE:  caught: duplicate key value violates unique constraint "items_pkey"
+CREATE VIEW cheap AS SELECT * FROM items WHERE price < 30;
+CREATE MATERIALIZED VIEW total AS SELECT sum(price) FROM items;
+SELECT * FROM cheap;
+ id | price 
+----+-------
+  1 |    20
+(1 row)
+
+SELECT * FROM total;
+ sum 
+-----
+  60
+(1 row)
+
+CREATE TABLE parts (day date, n int) PARTITION BY RANGE (day);
+CREATE TABLE parts_1 PARTITION OF parts FOR VALUES FROM ('2024-01-01') TO ('2024-02-01');
+CREATE TABLE parts_2 PARTITION OF parts FOR VALUES FROM ('2024-02-01') TO ('2024-03-01');
+INSERT INTO parts SELECT '2024-01-01'::date + i, i FROM generate_series(0, 59) i;
+SELECT tableoid::regclass, count(*) FROM parts GROUP BY 1 ORDER BY 1;
+ tableoid | count 
+----------+-------
+ parts_1  |    31
+ parts_2  |    29
+(2 rows)
+
+CREATE EXTENSION pgcrypto;
+CREATE EXTENSION pg_trgm;
+SELECT encode(digest('text', 'sha256'), 'hex'), similarity('postgres', 'postgrey');
+                              encode                              | similarity 
+------------------------------------------------------------------+------------
+ 982d9e3eb996f559e633f4d194def3761d909f5a3b647d1a851fead67c32c9d1 |  0.6363636
+(1 row)
+
+server ended with 0
+
+=== restart: 1720 ms (5340fe)
+server ended with 0
+10000|50005000
+server ended with 0
+
+=== backend-crash: 11347 ms (d70406)
+2
+1
+server ended with 0
+
+=== copy-data: 1309 ms (8c5bb4)
+50000|10
+3d0aa1aaf74a32aec195b187e7c5cc68  -
+server ended with 0
+
+=== dump: 4424 ms (23c4aa)
+\x5crestrict test
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+SET default_tablespace = '';
+SET default_table_access_method = heap;
+CREATE TABLE public.t (
+    n integer NOT NULL,
+    name text DEFAULT 'x'::text
+);
+ALTER TABLE public.t OWNER TO postgres;
+COPY public.t (n, name) FROM stdin;
+1	x
+2	x
+3	x
+\.
+ALTER TABLE ONLY public.t
+    ADD CONSTRAINT t_pkey PRIMARY KEY (n);
+\unrestrict test
+ n | name 
+---+------
+ 1 | x
+ 2 | x
+ 3 | x
+(3 rows)
+
+2
+server ended with 0
+
+=== sort-on-disk: 770 ms (ec13c2)
+cc5425f823a85493a0c2f6a7bdb93c69
+server ended with 0
+
+=== parallel: 1060 ms (b2c457)
+                   QUERY PLAN                   
+------------------------------------------------
+ Finalize GroupAggregate
+   Group Key: g
+   ->  Gather Merge
+         Workers Planned: 2
+         ->  Sort
+               Sort Key: g
+               ->  Partial HashAggregate
+                     Group Key: g
+                     ->  Parallel Seq Scan on t
+(9 rows)
+
+ g |    sum     
+---+------------
+ 0 | 2000100000
+ 1 | 1999920000
+ 2 | 1999940000
+(3 rows)
+
+server ended with 0
+
+=== compiled-queries: 970 ms (502b12)
+833333332|149.0749038128103
+server ended with 0
+
+=== listen-notify: 740 ms (1691d2)
+1
+Asynchronous notification "news" with payload "hello" received from server process with PID N.
+server ended with 0
+
+=== locks: 1330 ms (461d4f)
+300
+ERROR:  deadlock detected
+server ended with 0
+
+=== large-query: 960 ms (e7e540)
+142858|71429071429
+499990
+server ended with 0
+

@@ -1,0 +1,136 @@
+[exit_codes]
+_exit(0): exit 0
+_exit(1): exit 1
+_exit(42): exit 42
+_exit(255): exit 255
+_exit(256): exit 0
+_exit(-1): exit 255
+exit(7): exit 7
+[process_numbers]
+in the child, getpid() is new: 1, getppid() is the parent: 1, gettid() is getpid(): 1
+fork returned the child's number: 1
+exit 0
+[private_memory]
+child starts with 1 1 1 1
+parent still has 1 1 1 1
+child still has 2 2 2 2
+exit 0
+parent ends with 3 3 3 3
+[file_offsets]
+parent reads abc
+child reads def
+child opens it again, and reads abc
+exit 0
+parent reads ghi
+exit 0
+after a seek in a child, the parent reads uvw
+[file_flags]
+exit 0
+close-on-exec belongs to the process: 0
+O_APPEND and O_NONBLOCK belong to the open file: 1 1
+[no_child]
+wait(&status) = ECHILD
+waitpid(-1, &status, WNOHANG) = ECHILD
+waitpid(getpid(), &status, 0) = ECHILD
+waitpid(99999999, &status, 0) = ECHILD
+waitpid(0, &status, 0) = ECHILD
+waitpid(-99999999, &status, 0) = ECHILD
+wait4(-1, &status, 0, NULL) = ECHILD
+waitid(P_ALL, 0, &info, WEXITED) = ECHILD
+status is still 77
+exit 0
+waiting for it again: ECHILD
+[first_to_end]
+child 1 ended: 1, exit 1
+child 2 ended: 1, exit 2
+child 0 ended: 1, exit 0
+[grandchild]
+waitpid(grandchild, NULL, 0) = ECHILD
+the child waits for the grandchild: exit 4
+exit 0
+[no_hang]
+waitpid(child, &status, WNOHANG) = 0
+status is still 77
+later: it is the child 1, exit 3
+again: ECHILD
+[waitid]
+waitid(P_PID, child, &info, WEXITED | WNOHANG) = 0
+still running: signal 0, process 0
+WNOWAIT: SIGCHLD CLD_EXITED, status 5, the child 1, user 0
+still there: SIGCHLD CLD_EXITED, status 5, the child 1, user 0
+taken: SIGCHLD CLD_EXITED, status 5, the child 1, user 0
+again: ECHILD
+killed: SIGCHLD CLD_KILLED, status 9, the child 1, user 0
+without saying what to wait for: EINVAL
+[killed]
+killed by SIGTERM
+killed by SIGKILL
+killed by SIGABRT
+killed by SIGSEGV
+killed by SIGPIPE
+killed by SIGRTMIN+3
+while it waits: killed by SIGKILL
+while it computes: killed by SIGKILL
+[zombie]
+it has ended, but it can still get signals: 0
+which change nothing: 0
+exit 0
+after waiting for it: ESRCH
+[zombie_in_proc]
+state Z
+command line <>
+exit 0
+after waiting for it: ENOENT
+[many_children]
+60 children run at the same time
+60 ended with their own code, 0 are unknown
+wait(NULL) = ECHILD
+[tree]
+a tree with 5 levels has 62 processes below this one
+[ignored_children]
+while they run: 0
+wait: ECHILD
+[no_zombies]
+wait: ECHILD
+the handler has run: 1
+[wait_in_another_thread]
+the thread that started it has ended: exit 6
+another thread: exit 8
+[exit_with_threads]
+exit in the main thread ends all of them: exit 4
+_exit in another thread: exit 9
+a signal ends all of them: killed by SIGTERM
+[atexit]
+exit:
+  second one, adds another
+  first one
+  first one
+exit 1
+_exit:
+exit 2
+[buffered_output]
+exit 0
+before child before parent 
+[system]
+there is a shell: 1
+hello from the shell
+exit 3
+killed by SIGKILL
+exit 127
+exit 6
+its value
+/tmp/processes.
+exit 0
+wait(NULL) = ECHILD
+[popen]
+read one
+read two
+exit 5
+apple
+fig
+pear
+exit 6
+to the first
+exit 0
+to the second
+exit 0

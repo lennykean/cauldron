@@ -1,0 +1,22 @@
+Make vfork a macro around setjmp.
+
+A wasm function cannot return twice. But a function that has called setjmp can be
+entered again for as long as it has not returned, and that is all that vfork needs.
+The other half is in src/process/wasm32/vfork.c.
+
+--- a/include/unistd.h
++++ b/include/unistd.h
+@@ -163,6 +163,13 @@
+ int brk(void *);
+ void *sbrk(intptr_t);
+ pid_t vfork(void);
++#ifdef __wasm__
++#include <setjmp.h>
++struct __jmp_buf_tag *__vfork_place(void);
++pid_t __vfork_start(void);
++pid_t __vfork_result(void);
++#define vfork() (setjmp(__vfork_place()) ? __vfork_result() : __vfork_start())
++#endif
+ int vhangup(void);
+ int chroot(const char *);
+ int getpagesize(void);

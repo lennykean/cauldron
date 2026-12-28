@@ -1,0 +1,137 @@
+[handler]
+it had the default action
+kill returns after the handler:
+  handler: SIGUSR1
+raise too:
+  handler: SIGUSR1
+signal returns the old handler
+[info_from_kill]
+  SIGUSR1: SI_USER, number 1
+  from this process 1, user 0
+tgkill:
+  SIGUSR1: SI_TKILL, number 1
+  from this process 1, user 0
+[info_from_sigqueue]
+  SIGUSR1: SI_QUEUE, number 1
+  from this process 1, user 0
+  value 42
+sigqueue(getpid(), SIGUSR1, (union sigval){.sival_int = 42}) = 0
+  SIGRTMIN+0: SI_QUEUE, number 1
+  from this process 1, user 0
+  value -1
+sigqueue(getpid(), SIGRTMIN, (union sigval){.sival_int = -1}) = 0
+[info_from_child]
+  SIGCHLD: CLD_EXITED, number 1
+  from the child 1, user 0, status 5
+exit 5
+  SIGCHLD: CLD_KILLED, number 1
+  from the child 1, user 0, status 9
+killed by SIGKILL
+[info_from_alarm]
+  SIGALRM: SI_KERNEL, number 1
+[blocked_in_the_handler]
+nothing special:
+  in the handler: SIGUSR1 is blocked 1, SIGUSR2 is blocked 0
+SIGUSR2 in sa_mask:
+  in the handler: SIGUSR1 is blocked 1, SIGUSR2 is blocked 1
+SA_NODEFER:
+  in the handler: SIGUSR1 is blocked 0, SIGUSR2 is blocked 1
+after the handler: 0 0
+[signal_in_its_own_handler]
+it has to wait:
+  1 starts
+  1 ends
+  2 starts
+  2 ends
+  3 starts
+  3 ends
+SA_NODEFER:
+  1 starts
+  2 starts
+  3 starts
+  3 ends
+  2 ends
+  1 ends
+[nested]
+  SIGUSR1 starts
+  SIGUSR2 starts
+  SIGHUP starts
+  SIGHUP ends
+  SIGUSR2 ends
+  SIGUSR1 ends
+[reset]
+  in the handler, the action is the default: 1
+the second time:
+killed by SIGUSR1
+[old_action]
+handler 1, SA_RESTART 1, SA_NODEFER 1, SA_SIGINFO 0, SIGHUP 1, SIGINT 0
+[errors]
+sigaction(SIGKILL, &action, NULL) = EINVAL
+sigaction(SIGSTOP, &action, NULL) = EINVAL
+sigaction(0, &action, NULL) = EINVAL
+sigaction(65, &action, NULL) = EINVAL
+sigprocmask(77, &action.sa_mask, NULL) = EINVAL
+raise(65) = EINVAL
+sigprocmask(SIG_BLOCK, &all, &before) = 0
+everything is blocked, SIGTERM 1, but SIGKILL 0 and SIGSTOP 0
+[pending]
+blocked: pending 0
+sent three times: pending 1
+  handler: SIGUSR1
+it came once: pending 0
+[realtime_signals]
+  SIGRTMIN+1 with 11
+  SIGRTMIN+1 with 21
+  SIGRTMIN+1 with 31
+  SIGRTMIN+2 with 10
+  SIGRTMIN+2 with 20
+  SIGRTMIN+2 with 30
+  SIGRTMIN+3 with 12
+  SIGRTMIN+3 with 22
+  SIGRTMIN+3 with 32
+[several_at_once]
+handlers that block everything:
+  handler: SIGHUP
+  handler: SIGUSR1
+  handler: SIGUSR2
+  handler: SIGTERM
+handlers that block nothing:
+  handler: SIGTERM
+  handler: SIGUSR2
+  handler: SIGUSR1
+  handler: SIGHUP
+[sigsuspend]
+one is pending:
+  handler: SIGUSR1
+sigsuspend(&none) = EINTR
+the old mask is back: 1
+  handler: SIGUSR1
+sigsuspend(&none) = EINTR
+exit 0
+[sigwait]
+sigwaitinfo: SIGUSR1, SI_USER, from this process 1
+sigwaitinfo: SIGRTMIN+1, SI_QUEUE, value 7
+no handler ran, and nothing is pending: 0 0
+sigtimedwait(&set, &info, &nothing) = EAGAIN
+sigtimedwait(&set, &info, &moment) = EAGAIN
+it waited for at least 19 ms: 1
+sigwait: SIGUSR1
+exit 0
+[sigwait_for_children]
+SIGCHLD: CLD_EXITED, from the child 1, status 4
+exit 4
+[ignored]
+ignored, but blocked: pending 1
+ignoring it once more removes it: 0
+the handler has not run
+not blocked: 0
+[jump_out_of_a_handler]
+jump 0, the signal is blocked 0
+jump 1, the signal is blocked 0
+jump 2, the signal is blocked 0
+1000 jumps
+without the mask, it stays blocked: 1
+[many_children]
+the handler has collected all 20: 1
+[ping_pong]
+exit 0, 200 answers

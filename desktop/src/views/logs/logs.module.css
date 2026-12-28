@@ -1,0 +1,192 @@
+.tab {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px 6px 16px;
+}
+
+.bar > label {
+  flex: 0 1 340px;
+  margin-right: 8px;
+  padding-right: 2px;
+}
+
+
+.count {
+  margin-left: auto;
+  padding-right: 8px;
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Buttons in the color of their lines. */
+.sources {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+
+.sources > button {
+  flex: none;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--round);
+  background: none;
+  color: var(--source);
+  font: 12px / 18px var(--mono);
+  cursor: pointer;
+}
+
+.sources > button:hover {
+  background: var(--hover);
+}
+
+.sources > button[aria-pressed='true'] {
+  background: var(--chosen);
+}
+
+.sources > button[data-hidden] {
+  color: var(--faint);
+}
+
+.list {
+  position: relative;
+  min-height: 0;
+}
+
+.scroll {
+  height: 100%;
+  padding: 6px 0;
+  overflow: auto;
+  overflow-anchor: none;
+  background: var(--vscode-terminal-background, transparent);
+  color: var(--vscode-terminal-foreground, var(--text));
+  font: 12px / 18px var(--mono);
+  outline: none;
+  contain: strict;
+}
+
+.scroll:focus-visible {
+  outline: 1px solid var(--focus);
+}
+
+.probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+}
+
+.line {
+  position: relative;
+  padding: 0 12px 0 16px;
+  white-space: pre;
+}
+
+.scroll[data-wrap] .line {
+  white-space: break-spaces;
+  word-break: break-all;
+}
+
+.line:hover {
+  background: var(--hover);
+}
+
+.line time {
+  color: var(--faint);
+}
+
+/* What does not fit goes on below the text, and not below the time and the name. */
+.scroll[data-wrap] .line {
+  padding-left: calc(16px + var(--front));
+  text-indent: calc(-1 * var(--front));
+}
+
+.scroll[data-wrap] .line > * {
+  text-indent: 0;
+}
+
+/* What a program writes to its error output. Often that is not an error, so this has no color. */
+.stderr::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 7px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--edge);
+}
+
+/* Between the name of the container and what it writes. */
+.ofSource::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(16px + var(--front) - 1ch);
+  width: 1px;
+  background: var(--line);
+}
+
+.marked {
+  background: var(--vscode-editor-findRangeHighlightBackground, var(--chosen));
+}
+
+.line [data-found] {
+  background: var(--vscode-editor-findMatchHighlightBackground, color-mix(in srgb, var(--heat-3) 35%, transparent));
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--vscode-editor-findMatchHighlightBorder, transparent);
+}
+
+.context {
+  position: absolute;
+  top: 0;
+  right: 6px;
+  height: 18px;
+  opacity: 0;
+}
+
+.line:hover .context,
+.context:focus-visible {
+  opacity: 1;
+}
+
+.event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+  padding: 0 16px;
+  color: var(--soft);
+  font: var(--tiny) / 18px var(--font);
+}
+
+.event::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.event time {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.failure span {
+  color: var(--bad-text);
+}
+
+.newest {
+  position: absolute;
+  right: 22px;
+  bottom: 14px;
+  box-shadow: var(--shadow);
+}

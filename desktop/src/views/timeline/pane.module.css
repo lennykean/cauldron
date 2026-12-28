@@ -1,0 +1,308 @@
+.look,
+.present {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 14px;
+  max-width: 560px;
+  position: relative;
+}
+
+.look header,
+.present header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+}
+
+.look h1,
+.present h1 {
+  min-height: 28px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.look h1 input {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+}
+
+.look header p,
+.present header p {
+  grid-column: 1 / -1;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.back {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 8px 16px;
+}
+
+.back p {
+  color: var(--faint);
+  font-size: var(--small);
+  line-height: 17px;
+  text-wrap: pretty;
+}
+
+@container pane (max-width: 420px) {
+  .back {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .back button {
+    justify-content: center;
+  }
+
+  .compared th:first-child {
+    width: 36%;
+  }
+
+  .compared td {
+    font-size: var(--small);
+  }
+}
+
+.look[data-passing] .back button,
+.look[data-passing] .tools {
+  opacity: 0.5;
+}
+
+.question {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--round);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.question > div {
+  display: flex;
+  gap: 8px;
+}
+
+.problem {
+  color: var(--bad-text);
+}
+
+.compared table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.compared th,
+.compared td {
+  overflow: hidden;
+  height: 22px;
+  padding: 0 10px 0 0;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+.compared th:first-child {
+  width: 34%;
+}
+
+.compared thead th {
+  height: 26px;
+  border-bottom: 1px solid var(--line);
+  color: var(--faint);
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+}
+
+.compared .group th {
+  height: 30px;
+  padding-top: 8px;
+  color: var(--soft);
+  font-size: var(--small);
+  font-weight: 600;
+}
+
+.sum {
+  margin-bottom: 6px;
+  color: var(--soft);
+}
+
+table + .sum {
+  margin: 8px 0 0;
+}
+
+.same {
+  color: var(--faint);
+}
+
+.side {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+}
+
+.side > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nothing {
+  color: var(--faint);
+}
+
+.hidden {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.names ul {
+  margin-top: 4px;
+}
+
+.names button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: calc(100% + 16px);
+  height: 24px;
+  margin: 0 -8px;
+  padding: 0 8px;
+  border-radius: var(--round);
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.names button:hover {
+  background: var(--hover);
+}
+
+.names button span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.names button span:last-child {
+  flex: none;
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.saving {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.saving p {
+  margin: -6px 0 4px 24px;
+  color: var(--faint);
+  font-size: var(--small);
+  line-height: 17px;
+}
+
+.limit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.meter span {
+  flex: none;
+}
+
+.meter meter {
+  flex: 0 1 160px;
+  min-width: 40px;
+  height: 4px;
+  appearance: none;
+  background: none;
+}
+
+.meter meter::-webkit-meter-bar {
+  height: 4px;
+  border: 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+}
+
+.meter meter::-webkit-meter-optimum-value {
+  border-radius: 2px;
+  background: var(--soft);
+}
+
+.returned {
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--round);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.returned + section {
+  margin-top: 20px;
+}
+
+.returned > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* With only a few lines, what somebody can do is beside what there was. */
+@container pane (min-width: 520px) {
+  [data-low] .look,
+  [data-low] .present {
+    grid-template-columns: minmax(200px, 280px) minmax(0, 480px);
+    column-gap: 36px;
+    max-width: none;
+  }
+
+  [data-low] .look > *,
+  [data-low] .present > * {
+    grid-column: 1;
+  }
+
+  [data-low] .look > .compared,
+  [data-low] .present > .saving {
+    grid-column: 2;
+    grid-row: 1 / span 9;
+    align-content: start;
+  }
+
+  [data-low] .back {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  [data-low] .back button {
+    justify-self: start;
+  }
+}

@@ -1,0 +1,52 @@
+# One network for two containers.
+
+$ docker run -d --name $n-db --hostname database alpine nc -lk -p 5432 -e echo row > /dev/null
+$ docker run -d --name $n-side --network container:$n-db alpine nc -lk -p 81 -e echo side > /dev/null
+$ docker exec $n-side sh -c 'hostname; nc -w 5 localhost 5432 < /dev/null; nc -w 5 127.0.0.1 81 < /dev/null'
+  database
+  row
+  side
+$ docker exec $n-db nc -w 5 localhost 81 < /dev/null
+  side
+$ test "$(docker exec $n-side cat /etc/hosts)" = "$(docker exec $n-db cat /etc/hosts)" && echo the same
+  the same
+$ docker exec $n-side nc -lp 5432
+  nc: bind: Address in use
+[1]
+$ docker inspect --format '{{json .NetworkSettings.Networks}} {{json .NetworkSettings.Ports}}' $n-side
+  {} {}
+$ docker ps --filter name=$n-side --format '{{.Names}}|{{.Ports}}|{{.Networks}}'
+  side||
+$ docker network connect bridge $n-side
+  Error response from daemon: container sharing network namespace with another container or host cannot be connected to any other network
+[1]
+$ docker network disconnect bridge $n-side 2>&1 | sed 's/container [0-9a-f]* is/container ID is/'
+  Error response from daemon: container ID is not connected to network bridge
+$ docker network create $n-shop > /dev/null
+$ docker run -d --name $n-api --network $n-shop alpine nc -lk -p 80 -e echo page > /dev/null
+$ docker network connect $n-shop $n-db
+$ docker exec $n-side nc -w 5 $n-api 80 < /dev/null
+  page
+$ docker run --rm --network container:$n-db -p 80 alpine true
+  docker: Error response from daemon: conflicting options: port publishing and the container type network mode
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --network container:$n-db --hostname other alpine true
+  docker: Error response from daemon: conflicting options: hostname and the network mode
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --network container: alpine true
+  docker: Error response from daemon: invalid network mode: invalid container format container:<name|id>
+  
+  Run 'docker run --help' for more information
+[125]
+
+$ docker stop -t 0 $n-db > /dev/null
+$ docker exec $n-side sh -c 'nc -w 1 localhost 81 < /dev/null; ip -4 -o addr | wc -l'
+  side
+  1
+$ docker restart -t 0 $n-side
+  Error response from daemon: Cannot restart container side: cannot join network namespace of a non running container: container db is exited
+[1]

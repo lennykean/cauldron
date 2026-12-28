@@ -1,0 +1,98 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 90 ms (841562)
+Server version: Apache/2.4.72 (Unix)
+Server built:   Dec 16 2026 02:14:40
+
+=== modules: 40 ms (9a95a7)
+Loaded Modules:
+ core_module (static)
+ so_module (static)
+ http_module (static)
+ mpm_event_module (shared)
+ authn_file_module (shared)
+ authn_core_module (shared)
+ authz_host_module (shared)
+ authz_groupfile_module (shared)
+ authz_user_module (shared)
+ authz_core_module (shared)
+ access_compat_module (shared)
+ auth_basic_module (shared)
+ reqtimeout_module (shared)
+ filter_module (shared)
+ mime_module (shared)
+ log_config_module (shared)
+ env_module (shared)
+ headers_module (shared)
+ setenvif_module (shared)
+ version_module (shared)
+ unixd_module (shared)
+ status_module (shared)
+ autoindex_module (shared)
+ dir_module (shared)
+ alias_module (shared)
+
+=== config-test: 660 ms (e1de3d)
+1
+--- stderr
+Syntax OK
+AH00534: httpd: Configuration error: No MPM loaded.
+
+=== start: 1090 ms (961346)
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<title>It works! Apache httpd</title>
+</head>
+<body>
+<p>It works!</p>
+</body>
+</html>
+httpd ended with 0
+
+=== headers: 6630 ms (43faae)
+  HTTP/1.1 200 OK
+  Date: now
+  Server: Apache/2.4.72 (Unix)
+  Last-Modified: Sun, 06 Dec 2026 21:25:29 GMT
+  ETag: "bf-661fdbf938440"
+  Accept-Ranges: bytes
+  Content-Length: 191
+  Connection: close
+  Content-Type: text/html
+  
+wget: server returned error: HTTP/1.1 404 Not Found
+httpd ended with 0
+
+=== cgi: 11710 ms (c9eb67)
+GET a=1
+POST 
+the body
+httpd ended with 0
+
+=== prefork: 38227 ms (676126)
+Server MPM:     prefork
+191
+191
+191
+root     httpd
+www-data httpd
+httpd ended with 0
+
+=== password: 1130 ms (c06d09)
+Adding password for user joe
+inside
+wget: server returned error: HTTP/1.1 401 Unauthorized
+httpd ended with 0
+
+=== stop-now: 90 ms (d6bb2f)
+0
+1
+
+=== apache-bench: 1350 ms (399f01)
+Complete requests:      2000
+Failed requests:        0
+httpd ended with 0
+

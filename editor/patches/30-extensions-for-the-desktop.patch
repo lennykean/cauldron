@@ -1,0 +1,546 @@
+Run the extensions that people install in VS Code's own extension host for the desktop.
+
+The host is VS Code's, unchanged but for the addresses in containerAddresses.ts, and works on Node's own library: see
+node/README.md.
+
+diff --git a/src/vs/platform/extensionManagement/common/extensionGalleryService.ts b/src/vs/platform/extensionManagement/common/extensionGalleryService.ts
+index fa0fc00..f7d6689 100644
+--- a/src/vs/platform/extensionManagement/common/extensionGalleryService.ts
++++ b/src/vs/platform/extensionManagement/common/extensionGalleryService.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { INSTALLED_PLATFORM } from '../../../code/browser/installedExtensions/desktop.js';
+ import { distinct } from '../../../base/common/arrays.js';
+ import { CancellationToken } from '../../../base/common/cancellation.js';
+ import * as semver from '../../../base/common/semver/semver.js';
+@@ -32,7 +33,7 @@ import { format2 } from '../../../base/common/strings.js';
+ import { ExtensionGalleryResourceType, Flag, getExtensionGalleryManifestResourceUri, IExtensionGalleryManifest, IExtensionGalleryManifestService, ExtensionGalleryManifestStatus } from './extensionGalleryManifest.js';
+ import { TelemetryTrustedValue } from '../../telemetry/common/telemetryUtils.js';
+ 
+-const CURRENT_TARGET_PLATFORM = isWeb ? TargetPlatform.WEB : getTargetPlatform(platform, arch);
++const CURRENT_TARGET_PLATFORM = isWeb ? INSTALLED_PLATFORM : getTargetPlatform(platform, arch);
+ const SEARCH_ACTIVITY_HEADER_NAME = 'X-Market-Search-Activity-Id';
+ const ACTIVITY_HEADER_NAME = 'Activityid';
+ const SERVER_HEADER_NAME = 'Server';
+diff --git a/src/vs/workbench/api/browser/mainThreadExtensionService.ts b/src/vs/workbench/api/browser/mainThreadExtensionService.ts
+index cb232b1..1b9a36b 100644
+--- a/src/vs/workbench/api/browser/mainThreadExtensionService.ts
++++ b/src/vs/workbench/api/browser/mainThreadExtensionService.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { tellOfError } from '../../../code/browser/installedExtensions/failures.js';
+ import { toAction } from '../../../base/common/actions.js';
+ import { VSBuffer } from '../../../base/common/buffer.js';
+ import { CancellationToken } from '../../../base/common/cancellation.js';
+@@ -83,6 +84,7 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
+ 		this._internalExtensionService._onExtensionRuntimeError(extensionId, error);
+ 		console.error(`[${extensionId.value}]${error.message}`);
+ 		console.error(error.stack);
++		void this._extensionService.getExtension(extensionId.value).then(extension => tellOfError(extension, error, false));
+ 	}
+ 	async $onExtensionActivationError(extensionId: ExtensionIdentifier, data: SerializedError, missingExtensionDependency: MissingExtensionDependency | null): Promise<void> {
+ 		const error = transformErrorFromSerialization(data);
+@@ -111,6 +113,7 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
+ 		}
+ 
+ 		console.error(error.message);
++		tellOfError(await this._extensionService.getExtension(extensionId.value), error, true);
+ 	}
+ 
+ 	private async _handleMissingInstalledDependency(extension: IExtensionDescription, missingInstalledDependency: ILocalExtension): Promise<void> {
+diff --git a/src/vs/workbench/api/browser/mainThreadWebviewPanels.ts b/src/vs/workbench/api/browser/mainThreadWebviewPanels.ts
+index 813676c..8c8fda0 100644
+--- a/src/vs/workbench/api/browser/mainThreadWebviewPanels.ts
++++ b/src/vs/workbench/api/browser/mainThreadWebviewPanels.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { placeNow } from '../../../code/browser/installedExtensions/desktop.js';
+ import { CancellationToken } from '../../../base/common/cancellation.js';
+ import { onUnexpectedError } from '../../../base/common/errors.js';
+ import Severity from '../../../base/common/severity.js';
+@@ -336,7 +337,11 @@ export class MainThreadWebviewPanels extends Disposable implements extHostProtoc
+ 
+ 		const extension = await this._extensionService.getExtension(oldExtension.id.value);
+ 		const extUri = this._uriIdentityService.extUri;
+-		if (!extension || extUri.isEqual(oldExtension.location, extension.extensionLocation)) {
++		if (!extension) {
++			return;
++		}
++		const newLocation = placeNow(oldExtension.location, extension);
++		if (extUri.isEqual(oldExtension.location, newLocation)) {
+ 			return;
+ 		}
+ 
+@@ -349,10 +354,10 @@ export class MainThreadWebviewPanels extends Disposable implements extHostProtoc
+ 				if (!extUri.isEqualOrParent(normalizedRoot, oldLocation)) {
+ 					return root;
+ 				}
+-				return URI.joinPath(extension.extensionLocation, normalizedRoot.path.slice(oldLocation.path.length));
++				return URI.joinPath(newLocation, normalizedRoot.path.slice(oldLocation.path.length));
+ 			}),
+ 		};
+-		webview.extension = { id: extension.identifier, location: extension.extensionLocation };
++		webview.extension = { id: extension.identifier, location: newLocation };
+ 	}
+ 
+ 	public $unregisterSerializer(viewType: string): void {
+diff --git a/src/vs/workbench/api/browser/mainThreadWebviews.ts b/src/vs/workbench/api/browser/mainThreadWebviews.ts
+index 5fac17c..b8a7f5e 100644
+--- a/src/vs/workbench/api/browser/mainThreadWebviews.ts
++++ b/src/vs/workbench/api/browser/mainThreadWebviews.ts
+@@ -11,8 +11,11 @@ import { escape } from '../../../base/common/strings.js';
+ import { URI } from '../../../base/common/uri.js';
+ import { localize } from '../../../nls.js';
+ import { ExtensionIdentifier } from '../../../platform/extensions/common/extensions.js';
++import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
+ import { IOpenerService } from '../../../platform/opener/common/opener.js';
+ import { IProductService } from '../../../platform/product/common/productService.js';
++import { pageBehind, pagesOf } from '../../../code/browser/installedExtensions/pages.js';
++import { isInstalled } from '../../../code/browser/installedExtensions/wall.js';
+ import { IWebview, WebviewContentOptions, WebviewExtensionDescription } from '../../contrib/webview/browser/webview.js';
+ import { IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
+ import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
+@@ -37,6 +40,7 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
+ 		context: IExtHostContext,
+ 		@IOpenerService private readonly _openerService: IOpenerService,
+ 		@IProductService private readonly _productService: IProductService,
++		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+ 	) {
+ 		super();
+ 
+@@ -93,6 +97,11 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
+ 	private onDidClickLink(handle: extHostProtocol.WebviewHandle, link: string): void {
+ 		const webview = this.getWebview(handle);
+ 		if (this.isSupportedLink(webview, URI.parse(link))) {
++			const page = webview.extension?.location && isInstalled({ extensionLocation: URI.revive(webview.extension.location) }) && pageBehind(URI.parse(link));
++			if (page) {
++				void pagesOf(this._instantiationService).open(page, { isLink: true });
++				return;
++			}
+ 			this._openerService.open(link, { fromUserGesture: true, allowContributedOpeners: true, allowCommands: Array.isArray(webview.contentOptions.enableCommandUris) || webview.contentOptions.enableCommandUris === true, fromWorkspace: true });
+ 		}
+ 	}
+diff --git a/src/vs/workbench/api/node/extHost.node.services.ts b/src/vs/workbench/api/node/extHost.node.services.ts
+index 2fcecff..69696fd 100644
+--- a/src/vs/workbench/api/node/extHost.node.services.ts
++++ b/src/vs/workbench/api/node/extHost.node.services.ts
+@@ -7,12 +7,11 @@ import { InstantiationType, registerSingleton } from '../../../platform/instanti
+ import { ExtHostTerminalService } from './extHostTerminalService.js';
+ import { ExtHostTask } from './extHostTask.js';
+ import { ExtHostDebugService } from './extHostDebugService.js';
+-import { NativeExtHostSearch } from './extHostSearch.js';
+ import { ExtHostExtensionService } from './extHostExtensionService.js';
+ import { NodeExtHostTunnelService } from './extHostTunnelService.js';
+ import { IExtHostDebugService } from '../common/extHostDebugService.js';
+ import { IExtHostExtensionService } from '../common/extHostExtensionService.js';
+-import { IExtHostSearch } from '../common/extHostSearch.js';
++import { ExtHostSearch, IExtHostSearch } from '../common/extHostSearch.js';
+ import { IExtHostTask } from '../common/extHostTask.js';
+ import { IExtHostTerminalService } from '../common/extHostTerminalService.js';
+ import { IExtHostTunnelService } from '../common/extHostTunnelService.js';
+@@ -49,7 +48,8 @@ registerSingleton(IExtHostTelemetry, new SyncDescriptor(ExtHostTelemetry, [false
+ 
+ registerSingleton(IExtHostAuthentication, NodeExtHostAuthentication, InstantiationType.Eager);
+ registerSingleton(IExtHostDebugService, ExtHostDebugService, InstantiationType.Eager);
+-registerSingleton(IExtHostSearch, NativeExtHostSearch, InstantiationType.Eager);
++// The window searches the files of the project itself.
++registerSingleton(IExtHostSearch, ExtHostSearch, InstantiationType.Eager);
+ registerSingleton(IExtHostTask, ExtHostTask, InstantiationType.Eager);
+ registerSingleton(IExtHostTerminalService, ExtHostTerminalService, InstantiationType.Eager);
+ registerSingleton(IExtHostTunnelService, NodeExtHostTunnelService, InstantiationType.Eager);
+diff --git a/src/vs/workbench/api/node/extHostExtensionService.ts b/src/vs/workbench/api/node/extHostExtensionService.ts
+index bda1104..5373e2f 100644
+--- a/src/vs/workbench/api/node/extHostExtensionService.ts
++++ b/src/vs/workbench/api/node/extHostExtensionService.ts
+@@ -3,6 +3,10 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { filesOf } from './containerFiles.js';
++import { PageOpener } from './pageOpener.js';
++import { reportProcessorCode } from './processorCode.js';
++import { transformErrorForSerialization } from '../../../base/common/errors.js';
+ import * as performance from '../../../base/common/performance.js';
+ import type * as vscode from 'vscode';
+ import { createApiFactoryAndRegisterActors } from '../common/extHost.api.impl.js';
+@@ -163,6 +167,7 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
+ 			const cliServer = this._instaService.createInstance(CLIServer);
+ 			process.env['VSCODE_IPC_HOOK_CLI'] = cliServer.ipcHandlePath;
+ 		}
++		this._instaService.createInstance(PageOpener);
+ 
+ 		// Register local file system shortcut
+ 		this._instaService.createInstance(ExtHostDiskFileSystemProvider);
+@@ -174,6 +179,7 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
+ 		await this._store.add(this._instaService.createInstance(NodeModuleRequireInterceptor, extensionApiFactory, { mine: this._myRegistry, all: this._globalRegistry }))
+ 			.install();
+ 
++		reportProcessorCode(() => this.getExtensionPathIndex(), ({ identifier }, error) => this._mainThreadExtensionsProxy.$onExtensionRuntimeError(identifier, transformErrorForSerialization(error)));
+ 		performance.mark('code/extHost/didInitAPI');
+ 
+ 		// Do this when extension service exists, but extensions are not being activated yet.
+@@ -183,7 +189,8 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
+ 	}
+ 
+ 	protected _getEntryPoint(extensionDescription: IExtensionDescription): string | undefined {
+-		return extensionDescription.main;
++		// Those without `main` are for the web. Most of them work here as well.
++		return extensionDescription.main ?? extensionDescription.browser;
+ 	}
+ 
+ 	private async _doLoadModule<T>(extension: IExtensionDescription | null, module: URI, activationTimesBuilder: ExtensionActivationTimesBuilder, mode: 'esm' | 'cjs'): Promise<T> {
+@@ -191,6 +198,9 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
+ 			throw new Error(`Cannot load URI: '${module}', must be of file-scheme`);
+ 		}
+ 		let r: T | null = null;
++		if (extension) {
++			await filesOf(extension.extensionLocation.fsPath);
++		}
+ 		activationTimesBuilder.codeLoadingStart();
+ 		this._logService.trace(`ExtensionService#loadModule [${mode}] -> ${module.toString(true)}`);
+ 		this._logService.flush();
+diff --git a/src/vs/workbench/api/node/extHostTerminalService.ts b/src/vs/workbench/api/node/extHostTerminalService.ts
+index 299f6d6..c9de82f 100644
+--- a/src/vs/workbench/api/node/extHostTerminalService.ts
++++ b/src/vs/workbench/api/node/extHostTerminalService.ts
+@@ -7,6 +7,7 @@ import { generateUuid } from '../../../base/common/uuid.js';
+ import { IExtHostRpcService } from '../common/extHostRpcService.js';
+ import { BaseExtHostTerminalService, ExtHostTerminal, ITerminalInternalOptions } from '../common/extHostTerminalService.js';
+ import type * as vscode from 'vscode';
++import { ownShell, setShell } from './ownShell.js';
+ import { IExtHostCommands } from '../common/extHostCommands.js';
+ 
+ export class ExtHostTerminalService extends BaseExtHostTerminalService {
+@@ -16,6 +17,12 @@ export class ExtHostTerminalService extends BaseExtHostTerminalService {
+ 		@IExtHostRpcService extHostRpc: IExtHostRpcService
+ 	) {
+ 		super(true, extHostCommands, extHostRpc);
++		setShell();
++	}
++
++	public override getDefaultShell(useAutomationShell: boolean): string {
++		const shell = super.getDefaultShell(useAutomationShell);
++		return !shell || shell.startsWith('profile:') ? ownShell() : shell;
+ 	}
+ 
+ 	public createTerminal(name?: string, shellPath?: string, shellArgs?: string[] | string): vscode.Terminal {
+diff --git a/src/vs/workbench/api/node/extensionHostProcess.ts b/src/vs/workbench/api/node/extensionHostProcess.ts
+index 0f57372..82a0e3e 100644
+--- a/src/vs/workbench/api/node/extensionHostProcess.ts
++++ b/src/vs/workbench/api/node/extensionHostProcess.ts
+@@ -22,6 +22,8 @@ import product from '../../../platform/product/common/product.js';
+ import { ExtensionHostMain, IExitFn } from '../common/extensionHostMain.js';
+ import { IHostUtils } from '../common/extHostExtensionService.js';
+ import { createURITransformer } from '../../../base/common/uriTransformer.js';
++import { containerAddresses, moveIntoContainer } from './containerAddresses.js';
++import { folderOf } from './containerFiles.js';
+ import { ExtHostConnectionType, readExtHostConnection } from '../../services/extensions/common/extensionHostEnv.js';
+ import { ExtensionHostExitCode, IExtHostReadyMessage, IExtHostReduceGraceTimeMessage, IExtHostSocketMessage, IExtensionHostInitData, MessageType, createMessageOfType, isMessageOfType } from '../../services/extensions/common/extensionHostProtocol.js';
+ import { IDisposable } from '../../../base/common/lifecycle.js';
+@@ -460,11 +462,12 @@ async function startExtensionHostProcess(): Promise<void> {
+ 		public readonly onDidLoseConnection = onDidLoseRendererConnection.event;
+ 		exit(code: number) { nativeExit(code); }
+ 		fsExists(path: string) { return Promises.exists(path); }
+-		fsRealpath(path: string) { return Promises.realpath(path); }
++		fsRealpath(path: string) { return folderOf(path) ?? Promises.realpath(path); }
+ 	};
+ 
+ 	// Attempt to load uri transformer
+-	let uriTransformer: IURITransformer | null = null;
++	let uriTransformer: IURITransformer | null = containerAddresses;
++	moveIntoContainer(initData);
+ 	if (initData.remote.authority && args.transformURIs) {
+ 		uriTransformer = createURITransformer(initData.remote.authority);
+ 	}
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts b/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
+index 9f1984f..4453ba6 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsActions.ts
+@@ -207,7 +207,8 @@ export class PromptExtensionInstallFailureAction extends Action {
+ 
+ 		const operationMessage = this.installOperation === InstallOperation.Update ? localize('update operation', "Error while updating '{0}' extension.", this.extension.displayName || this.extension.identifier.id)
+ 			: localize('install operation', "Error while installing '{0}' extension.", this.extension.displayName || this.extension.identifier.id);
+-		let additionalMessage: NotificationText | undefined;
++		// Most people never look into the log.
++		let additionalMessage: NotificationText = NotificationText.concat(getErrorMessage(this.error));
+ 		const promptChoices: IPromptChoice[] = [];
+ 
+ 		const downloadUrl = await this.getDownloadUrl();
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts b/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
+index 66d1af1..937d850 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
+@@ -10,6 +10,8 @@ import { index } from '../../../../base/common/arrays.js';
+ import { equals } from '../../../../base/common/objects.js';
+ import { CancelablePromise, Promises, ThrottledDelayer, createCancelablePromise } from '../../../../base/common/async.js';
+ import { CancellationError, getErrorMessage, isCancellationError } from '../../../../base/common/errors.js';
++import { INSTALLED_PLATFORM } from '../../../../code/browser/installedExtensions/desktop.js';
++import { platformAt } from '../../../../code/browser/installedExtensions/packs.js';
+ import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+ import { IPager, singlePagePager } from '../../../../base/common/paging.js';
+ import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+@@ -440,10 +442,10 @@ export class Extension implements IExtension {
+ 	}
+ 
+ 	get outdatedTargetPlatform(): boolean {
+-		return !!this.local && !!this.gallery
+-			&& ![TargetPlatform.UNDEFINED, TargetPlatform.WEB].includes(this.local.targetPlatform)
+-			&& this.gallery.properties.targetPlatform !== TargetPlatform.WEB
+-			&& this.local.targetPlatform !== this.gallery.properties.targetPlatform
++		// Also one for the web: whoever has it from before the host for the desktop gets the build with its programs, and back.
++		const [installed, offered] = [this.local && platformAt(this.local.location), this.gallery?.properties.targetPlatform];
++		return !!installed && !!offered && isTargetPlatformCompatible(offered, [offered], INSTALLED_PLATFORM)
++			&& installed !== (offered === TargetPlatform.UNDEFINED ? TargetPlatform.UNIVERSAL : offered)
+ 			&& semver.eq(this.latestVersion, this.version);
+ 	}
+ 
+diff --git a/src/vs/workbench/contrib/webview/browser/webviewElement.ts b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+index c62c439..7946baa 100644
+--- a/src/vs/workbench/contrib/webview/browser/webviewElement.ts
++++ b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { tellOfFile } from '../../../../code/browser/installedExtensions/failures.js';
+ import { isFirefox } from '../../../../base/browser/browser.js';
+ import { addDisposableListener, EventType, getWindow, getWindowById } from '../../../../base/browser/dom.js';
+ import { parentOriginHash } from '../../../../base/browser/iframe.js';
+@@ -1005,6 +1006,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 					});
+ 				}
+ 				case WebviewResourceResponse.Type.AccessDenied: {
++					tellOfFile(this.extension, uri);
+ 					return this._send('did-load-resource', {
+ 						id,
+ 						status: 401, // unauthorized
+@@ -1018,6 +1020,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 			this._resourceLoadingDisposables.delete(request);
+ 		}
+ 
++		tellOfFile(this.extension, uri);
+ 		return this._send('did-load-resource', {
+ 			id,
+ 			status: 404,
+diff --git a/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts b/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+index 838ef2a..c58ff22 100644
+--- a/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
++++ b/src/vs/workbench/services/extensionManagement/browser/webExtensionsScannerService.ts
+@@ -3,6 +3,8 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { INSTALLED_PLATFORM } from '../../../../code/browser/installedExtensions/desktop.js';
++import { platformAt } from '../../../../code/browser/installedExtensions/packs.js';
+ import { IBuiltinExtensionsScannerService, ExtensionType, IExtensionIdentifier, IExtension, IExtensionManifest, TargetPlatform, IRelaxedExtensionManifest, parseEnabledApiProposalNames } from '../../../../platform/extensions/common/extensions.js';
+ import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
+ import { IScannedExtension, IWebExtensionsScannerService, ScanOptions } from '../common/extensionManagement.js';
+@@ -670,7 +672,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
+ 			publisher: galleryExtension.publisher,
+ 			name: galleryExtension.name,
+ 			version: galleryExtension.version,
+-			targetPlatform: galleryExtension.properties.targetPlatform === TargetPlatform.WEB ? TargetPlatform.WEB : undefined
++			targetPlatform: galleryExtension.properties.targetPlatform === INSTALLED_PLATFORM ? INSTALLED_PLATFORM : undefined
+ 		}, 'extension');
+ 
+ 		if (!extensionLocation) {
+@@ -805,7 +807,7 @@ export class WebExtensionsScannerService extends Disposable implements IWebExten
+ 			readmeUrl: webExtension.readmeUri,
+ 			changelogUrl: webExtension.changelogUri,
+ 			metadata: webExtension.metadata,
+-			targetPlatform: TargetPlatform.WEB,
++			targetPlatform: platformAt(webExtension.location) ?? TargetPlatform.WEB,
+ 			validations,
+ 			isValid,
+ 			preRelease: !!webExtension.metadata?.preRelease,
+diff --git a/src/vs/workbench/services/extensionManagement/common/extensionManagementService.ts b/src/vs/workbench/services/extensionManagement/common/extensionManagementService.ts
+index 2e0c119..994fb0b 100644
+--- a/src/vs/workbench/services/extensionManagement/common/extensionManagementService.ts
++++ b/src/vs/workbench/services/extensionManagement/common/extensionManagementService.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { isWeb } from '../../../../base/common/platform.js';
+ import { Emitter, Event, EventMultiplexer } from '../../../../base/common/event.js';
+ import {
+ 	ILocalExtension, IGalleryExtension, IExtensionIdentifier, IExtensionsControlManifest, IExtensionGalleryService, InstallOptions, UninstallOptions, InstallExtensionResult, ExtensionManagementError, ExtensionManagementErrorCode, Metadata, InstallOperation, EXTENSION_INSTALL_SOURCE_CONTEXT, InstallExtensionInfo,
+@@ -1035,7 +1036,8 @@ export class ExtensionManagementService extends CommontExtensionManagementServic
+ 	}
+ 
+ 	private async checkInstallingExtensionOnWeb(extension: IGalleryExtension, manifest: IExtensionManifest): Promise<void> {
+-		if (this.servers.length !== 1 || this.servers[0] !== this.extensionManagementServerService.webExtensionManagementServer) {
++		// With the extension host for the desktop, they have no limits here.
++		if (isWeb || this.servers.length !== 1 || this.servers[0] !== this.extensionManagementServerService.webExtensionManagementServer) {
+ 			return;
+ 		}
+ 
+diff --git a/src/vs/workbench/services/extensionManagement/common/webExtensionManagementService.ts b/src/vs/workbench/services/extensionManagement/common/webExtensionManagementService.ts
+index e82e941..2040147 100644
+--- a/src/vs/workbench/services/extensionManagement/common/webExtensionManagementService.ts
++++ b/src/vs/workbench/services/extensionManagement/common/webExtensionManagementService.ts
+@@ -3,8 +3,10 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { INSTALLED_PLATFORM } from '../../../../code/browser/installedExtensions/desktop.js';
++import { forgetPack, getPack, NotSigned } from '../../../../code/browser/installedExtensions/packs.js';
+ import { ExtensionIdentifier, ExtensionType, IExtension, IExtensionIdentifier, IExtensionManifest, TargetPlatform } from '../../../../platform/extensions/common/extensions.js';
+-import { ILocalExtension, IGalleryExtension, InstallOperation, IExtensionGalleryService, Metadata, InstallOptions, IProductVersion, IAllowedExtensionsService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
++import { ExtensionManagementError, ExtensionManagementErrorCode, ILocalExtension, IGalleryExtension, InstallOperation, IExtensionGalleryService, Metadata, InstallOptions, IProductVersion, IAllowedExtensionsService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+ import { URI } from '../../../../base/common/uri.js';
+ import { Emitter, Event } from '../../../../base/common/event.js';
+ import { areSameExtensions, getGalleryExtensionId } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
+@@ -76,7 +78,7 @@ export class WebExtensionManagementService extends AbstractExtensionManagementSe
+ 	}
+ 
+ 	async getTargetPlatform(): Promise<TargetPlatform> {
+-		return TargetPlatform.WEB;
++		return INSTALLED_PLATFORM;
+ 	}
+ 
+ 	protected override async isExtensionPlatformCompatible(extension: IGalleryExtension): Promise<boolean> {
+@@ -258,7 +260,7 @@ function toLocalExtension(extension: IExtension): ILocalExtension {
+ 		isPreReleaseVersion: !!metadata.isPreReleaseVersion,
+ 		hasPreReleaseVersion: !!metadata.hasPreReleaseVersion,
+ 		preRelease: extension.preRelease,
+-		targetPlatform: TargetPlatform.WEB,
++		targetPlatform: extension.targetPlatform,
+ 		updated: !!metadata.updated,
+ 		pinned: !!metadata?.pinned,
+ 		forceAutoUpdate: false,
+@@ -327,8 +329,19 @@ class InstallExtensionTask extends AbstractExtensionTask<ILocalExtension> implem
+ 		metadata.pinned = this.options.installGivenVersion ? true : (this.options.pinned ?? metadata.pinned);
+ 
+ 		this._profileLocation = metadata.isApplicationScoped ? this.userDataProfilesService.defaultProfile.extensionsResource : this.options.profileLocation;
++		// An extension counts as installed only when all of it is here. A failure shows where somebody has clicked.
++		if (!URI.isUri(this.extension)) {
++			const { publisher, name, version, properties: { targetPlatform } } = this.extension;
++			await getPack({ publisher, name, version, platform: targetPlatform === INSTALLED_PLATFORM ? targetPlatform : undefined }, { unsigned: this.options.donotVerifySignature }).catch(error => {
++				// VS Code offers to install it anyway.
++				throw error instanceof NotSigned ? new ExtensionManagementError(error.message, ExtensionManagementErrorCode.SignatureVerificationFailed) : error;
++			});
++		}
+ 		const scannedExtension = URI.isUri(this.extension) ? await this.webExtensionsScannerService.addExtension(this.extension, metadata, this.profileLocation)
+ 			: await this.webExtensionsScannerService.addExtensionFromGallery(this.extension, metadata, this.profileLocation);
++		if (existingExtension && existingExtension.location.path !== scannedExtension.location.path) {
++			await forgetPack(existingExtension.location);
++		}
+ 		return toLocalExtension(scannedExtension);
+ 	}
+ }
+@@ -343,7 +356,9 @@ class UninstallExtensionTask extends AbstractExtensionTask<void> implements IUni
+ 		super();
+ 	}
+ 
+-	protected doRun(token: CancellationToken): Promise<void> {
+-		return this.webExtensionsScannerService.removeExtension(this.extension, this.options.profileLocation);
++	protected async doRun(token: CancellationToken): Promise<void> {
++		await this.webExtensionsScannerService.removeExtension(this.extension, this.options.profileLocation);
++		// If another profile still has it, the next start downloads it again.
++		await forgetPack(this.extension.location);
+ 	}
+ }
+diff --git a/src/vs/workbench/services/extensions/browser/extensionService.ts b/src/vs/workbench/services/extensions/browser/extensionService.ts
+index f1b8ac5..f9d95c5 100644
+--- a/src/vs/workbench/services/extensions/browser/extensionService.ts
++++ b/src/vs/workbench/services/extensions/browser/extensionService.ts
+@@ -33,6 +33,7 @@ import { IExtensionManifestPropertiesService } from '../common/extensionManifest
+ import { ExtensionRunningLocation } from '../common/extensionRunningLocation.js';
+ import { ExtensionRunningLocationTracker, filterExtensionDescriptions } from '../common/extensionRunningLocationTracker.js';
+ import { ExtensionHostExtensions, ExtensionHostStartup, IExtensionHost, IExtensionService, toExtensionDescription } from '../common/extensions.js';
++import { IExtensionHostManager } from '../common/extensionHostManagers.js';
+ import { ExtensionsProposedApi } from '../common/extensionsProposedApi.js';
+ import { dedupExtensions } from '../common/extensionsUtil.js';
+ import { IRemoteExtensionHostDataProvider, IRemoteExtensionHostInitData, RemoteExtensionHost } from '../common/remoteExtensionHost.js';
+@@ -42,6 +43,7 @@ import { IRemoteExplorerService } from '../../remote/common/remoteExplorerServic
+ import { IUserDataInitializationService } from '../../userData/browser/userDataInit.js';
+ import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
+ import { AsyncIterableEmitter, AsyncIterableProducer } from '../../../../base/common/async.js';
++import { startAgainAfterCrash } from '../../../../code/browser/installedExtensions/restart.js';
+ 
+ export class ExtensionService extends AbstractExtensionService implements IExtensionService {
+ 
+@@ -124,6 +126,12 @@ export class ExtensionService extends AbstractExtensionService implements IExten
+ 		await super._initialize();
+ 	}
+ 
++	protected override _onExtensionHostCrashed(extensionHost: IExtensionHostManager, code: number, signal: string | null): void {
++		super._onExtensionHostCrashed(extensionHost, code, signal);
++		this._logExtensionHostCrash(extensionHost);
++		void startAgainAfterCrash(extensionHost, this._instantiationService, () => this.startExtensionHosts());
++	}
++
+ 	private _scanWebExtensionsPromise: Promise<IExtensionDescription[]> | undefined;
+ 	private async _scanWebExtensions(): Promise<IExtensionDescription[]> {
+ 		if (!this._scanWebExtensionsPromise) {
+diff --git a/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts b/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
+index 8817b9d..78b8b35 100644
+--- a/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
++++ b/src/vs/workbench/services/extensions/browser/webWorkerExtensionHost.ts
+@@ -198,6 +198,10 @@ export class WebWorkerExtensionHost extends Disposable implements IExtensionHost
+ 				err.stack = stack;
+ 				return rejectBarrier(ExtensionHostExitCode.UnexpectedError, err);
+ 			}
++			if (event.data.type === 'exit') {
++				this._onDidExit.fire([event.data.status, event.data.problem ?? null]);
++				return;
++			}
+ 			if (event.data.type === 'vscode.bootstrap.nls') {
+ 				iframe.contentWindow!.postMessage({
+ 					type: event.data.type,
+diff --git a/src/vs/workbench/services/extensions/common/extensionManifestPropertiesService.ts b/src/vs/workbench/services/extensions/common/extensionManifestPropertiesService.ts
+index d8a6a7e..b027807 100644
+--- a/src/vs/workbench/services/extensions/common/extensionManifestPropertiesService.ts
++++ b/src/vs/workbench/services/extensions/common/extensionManifestPropertiesService.ts
+@@ -350,7 +350,7 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
+ 			}
+ 
+ 			// Add web kind if not opted out from web and can run in web
+-			if (isWeb && !configuredExtensionKind.includes('-web') && !configuredExtensionKind.includes('web') && deducedExtensionKind.includes('web')) {
++			if (isWeb && !configuredExtensionKind.includes('web') && deducedExtensionKind.includes('web')) {
+ 				result.push('web');
+ 			}
+ 
+@@ -446,10 +446,7 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
+ 	private deduceExtensionKind(manifest: IExtensionManifest): ExtensionKind[] {
+ 		// Not an UI extension if it has main
+ 		if (manifest.main) {
+-			if (manifest.browser) {
+-				return isWeb ? ['workspace', 'web'] : ['workspace'];
+-			}
+-			return ['workspace'];
++			return isWeb ? ['workspace', 'web'] : ['workspace'];
+ 		}
+ 
+ 		if (manifest.browser) {
+diff --git a/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html b/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
+index 21501a8..10cad3d 100644
+--- a/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
++++ b/src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
+@@ -193,7 +193,9 @@
+ 				`globalThis._VSCODE_NLS_MESSAGES = ${JSON.stringify(nlsMessages)};`,
+ 				`globalThis._VSCODE_NLS_LANGUAGE = ${JSON.stringify(nlsLanguage)};`,
+ 				`globalThis._VSCODE_FILE_ROOT = ${JSON.stringify(fileRoot)};`,
+-				`await import(${JSON.stringify(workerUrl)});`,
++				// VS Code's extension host for the desktop, on our Node: see node/README.md.
++				...(searchParams.get('installed') ? ['node-24.js', 'extension-host.js'].map(name => `await import(${JSON.stringify(new URL(`../../../../cauldron/${name}`, location.href).href)});`)
++					: [`await import(${JSON.stringify(workerUrl)});`]),
+ 				inSandboxedPage ? `})();` : ``,
+ 				`/*extensionHostWorker*/`
+ 			].join('')], { type: 'application/javascript' });
+@@ -219,6 +221,8 @@
+ 						nestedWorkers.get(id).terminate();
+ 						nestedWorkers.delete(id);
+ 					}
++				} else if (data?.type === 'exit' || data?.type === 'failed') {
++					window.parent.postMessage({ vscodeWebWorkerExtHostId, type: 'exit', status: data.status ?? 1, problem: data.problem ?? data.lastWords }, parentOrigin);
+ 				} else {
+ 					worker.onerror = console.error.bind(console);
+ 					window.parent.postMessage({

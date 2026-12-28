@@ -1,0 +1,46 @@
+[of_another_process]
+prlimit(child, RLIMIT_NOFILE, &limit, &before) = 0
+before: 1024, at most 524288
+prlimit(child, RLIMIT_NOFILE, NULL, &limit) = 0
+now: 300, at most 400
+prlimit(999999, RLIMIT_NOFILE, NULL, &limit) = ESRCH
+the child: 300, at most 400
+[open_files]
+after exec: 100, at most 200
+sysconf 100, getdtablesize 100
+[file_size]
+write(fd, text, 600) = 600
+write(fd, text, 600) = 400
+SIGXFSZ
+write(fd, text, 600) = EFBIG
+SIGXFSZ
+ftruncate(fd, 1001) = EFBIG
+SIGXFSZ
+pwrite(fd, text, 1, 5000) = EFBIG
+write(fd, text, 1) = EFBIG
+size 1000
+write(ends[1], text, 600) + write(ends[1], text, 600) = 1200
+killed by SIGXFSZ
+[addresses]
+10 MB: 0
+200 MB: ENOMEM
+malloc: ENOMEM
+200 MB without the limit: 0
+[stack]
+used 7 MB
+stack: 33554432, at most unlimited
+used 30 MB
+[processes]
+root can start another one
+fork() = EAGAIN
+now it works
+[sysconf]
+sysconf(_SC_PAGESIZE) = 4096
+sysconf(_SC_CLK_TCK) = 100
+sysconf(_SC_OPEN_MAX) = 1024
+sysconf(_SC_IOV_MAX) = 1024
+pathconf("/", _PC_NAME_MAX) = 255
+pathconf("/", _PC_PATH_MAX) = 4096
+pathconf("/", _PC_PIPE_BUF) = 4096
+processors: 1
+memory: 1

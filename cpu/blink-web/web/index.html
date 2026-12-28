@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Blink in the browser</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+  form { display: flex; gap: .5rem; flex-wrap: wrap; margin: 1rem 0; }
+  input, select, button { font: inherit; padding: .4rem .6rem; }
+  input { flex: 1; min-width: 20rem; font-family: ui-monospace, Consolas, monospace; }
+  pre { background: #1e1e1e; color: #ddd; padding: 1rem; min-height: 12rem; overflow: auto; white-space: pre-wrap; }
+  .examples button { margin: 0 .5rem .5rem 0; }
+</style>
+<h1>Blink in the browser</h1>
+<p>Runs programs from unmodified Docker images on an emulated x86-64 CPU. Every run starts from the original image.</p>
+<div class="examples" id="examples"></div>
+<form id="form">
+  <label>Image <select id="image"></select></label>
+  <input id="command" aria-label="Command" autocomplete="off" spellcheck="false">
+  <button id="go">Run</button>
+</form>
+<pre id="out" aria-live="polite"></pre>
+<script type="module">
+import { run } from './run.js';
+
+// The Node image needs the variant with threads, which cannot fork. The other
+// images use the variant with fork(), so that shells can start programs.
+const IMAGES = {
+  alpine: { build: 'fork', argv: (c) => ['/bin/sh', '-c', c] },
+  python: { build: 'fork', argv: (c) => ['/bin/sh', '-c', c] },
+  node: { build: 'proxied', argv: (c) => ['/usr/local/bin/node', '-e', c] },
+};
+const EXAMPLES = [
+  ['Files and pipes', 'alpine', 'cat /etc/os-release; ls /bin | wc -l; seq 100 | sort -rn | head -3'],
+  ['Python', 'python', 'python3 -c "import sys; print(sys.version); print(sum(range(1000)))"'],
+  ['Python runs a program', 'python', 'python3 -S -c "import os; print(os.popen(\'uname -a\').read())"'],
+  ['Node (JavaScript)', 'node', 'console.log(process.version, process.arch, [1, 2, 3].map((x) => x * x))'],
+];
+const $ = (id) => document.getElementById(id);
+$('image').append(...Object.keys(IMAGES).map((name) => new Option(name)));
+for (const [title, image, command] of EXAMPLES) {
+  const b = document.createElement('button');
+  b.textContent = title;
+  b.onclick = () => { $('image').value = image; $('command').value = command; start(); };
+  $('examples').append(b);
+}
+
+async function start() {
+  const { build, argv } = IMAGES[$('image').value];
+  $('go').disabled = true;
+  $('out').textContent = 'Running...';
+  try {
+    const r = await run(argv($('command').value), { build, image: $('image').value });
+    $('out').textContent = `${r.stdout}${r.stderr}\n[exit ${r.exit}, ${(r.ms.run / 1000).toFixed(2)} s, ${r.memoryMB.toFixed(0)} MB]`;
+  } catch (e) {
+    $('out').textContent = String(e);
+  }
+  $('go').disabled = false;
+}
+$('form').onsubmit = (e) => { e.preventDefault(); start(); };
+$('command').value = EXAMPLES[0][2];
+</script>
+</html>

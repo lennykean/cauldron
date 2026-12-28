@@ -1,0 +1,151 @@
+[calls]
+stopped by signal 133
+  getppid, 80 bytes
+  pc is right: 1, sp too: 1
+  SIGTRAP: something else
+  message 1
+stopped by signal 133
+  returns 1, error 0, 33 bytes
+  pc is right: 1, sp too: 1
+  message 2
+stopped by signal 133
+  close, 80 bytes
+  pc is right: 1, sp too: 1
+  its argument: 99
+  message 1
+stopped by signal 133
+  returns -9, error 1, 33 bytes
+  pc is right: 1, sp too: 1
+  message 2
+stopped by signal 133
+  getuid, 80 bytes
+  pc is right: 1, sp too: 1
+  message 1
+stopped by signal 133
+  returns 0, error 0, 33 bytes
+  pc is right: 1, sp too: 1
+  message 2
+exit 0
+[without_a_mark]
+stopped by SIGTRAP
+  message 1
+stopped by SIGTRAP
+  message 2
+exit 0
+[info_of_other_stops]
+  not at a call, 24 bytes
+syscall(SYS_ptrace, PTRACE_GET_SYSCALL_INFO, child, 5, &info) = 24
+only as much as there was room for: 0x55
+syscall(SYS_ptrace, PTRACE_GET_SYSCALL_INFO, child, sizeof info, 16) = EFAULT
+killed by SIGKILL
+[changed_calls]
+stopped by signal 133
+  close, 80 bytes
+  close, 80 bytes
+stopped by signal 133
+  returns -9, error 1, 33 bytes
+  returns 0, error 0, 33 bytes
+exit 3
+[no_call_at_all]
+stopped by signal 133
+  getpid, 80 bytes
+stopped by signal 133
+  returns -38, error 1, 33 bytes
+exit 3
+[interrupted_by_a_handler]
+stopped by signal 133
+  returns -512, error 1, 33 bytes
+stopped by SIGUSR1
+  not at a call, 24 bytes
+stopped by signal 133
+  rt_sigreturn, 80 bytes
+stopped by signal 133
+stopped by signal 133
+  exit_group, 80 bytes
+exit 77
+stopped by signal 133
+  returns -512, error 1, 33 bytes
+stopped by SIGUSR1
+  not at a call, 24 bytes
+stopped by signal 133
+  rt_sigreturn, 80 bytes
+stopped by signal 133
+stopped by signal 133
+  read, 80 bytes
+exit 5
+[interrupted_without_a_handler]
+stopped by signal 133
+  returns -512, error 1, 33 bytes
+stopped by SIGCHLD
+stopped by signal 133
+  read, 80 bytes
+stopped by signal 133
+  returns 1, error 0, 33 bytes
+exit 6
+[fork_and_vfork]
+another one exit 4, in a call: 1
+the first one exit 0, in a call: 1
+1 times fork
+calls that do not return: 2
+hello from the child
+another one exit 3, in a call: 1
+the first one exit 0, in a call: 1
+1 times vfork
+1 times exec
+1 times vfork done
+calls that do not return: 2
+hello from the child
+the first one exit 0, in a call: 1
+calls that do not return: 1
+[exec]
+stopped by signal 133
+  execve, 80 bytes
+stopped by SIGTRAP with event exec
+stopped by signal 133
+  returns 0, error 0, 33 bytes
+hello from the next one
+exit 3
+[from_the_middle]
+stopped by SIGTRAP with event stop
+stopped by signal 133
+  read, 80 bytes
+stopped by signal 133
+  returns 1, error 0, 33 bytes
+stopped by signal 133
+  exit_group, 80 bytes
+exit 7
+[listen_to_the_group]
+ptrace(PTRACE_LISTEN, child, NULL, NULL) = ESRCH
+stopped by SIGSTOP
+ptrace(PTRACE_LISTEN, child, NULL, NULL) = EIO
+stopped by SIGSTOP with event stop
+ptrace(PTRACE_LISTEN, child, NULL, NULL) = 0
+waitpid(child, NULL, WNOHANG | __WALL) = 0
+ptrace(PTRACE_CONT, child, NULL, NULL) = ESRCH
+stopped by SIGTRAP with event stop
+stopped by SIGCONT
+killed by SIGKILL
+[last_call]
+stopped by signal 133
+  exit_group, 80 bytes
+exit 6
+[last_words]
+stopped by signal 133
+  exit_group, 80 bytes
+stopped by SIGTRAP with event exit
+  message 0x600, cause exit
+  not at a call, 24 bytes
+the call: exit_group
+exit 6
+stopped by SIGTERM
+stopped by SIGTRAP with event exit
+  message 0xf, cause exit
+  not at a call, 24 bytes
+killed by SIGTERM
+[last_words_of_a_thread]
+stopped by SIGTRAP with event clone
+stopped by SIGTRAP with event exit
+  message 0x300, cause exit
+  not at a call, 24 bytes
+exit 3
+killed by SIGKILL

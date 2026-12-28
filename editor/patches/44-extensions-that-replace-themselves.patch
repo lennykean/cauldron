@@ -1,0 +1,95 @@
+Extensions that replace themselves in one project, with a package that they have downloaded.
+
+On a computer, an extension can install a file without a question. Here, the host for the desktop asks for it with the ID
+of the extension, and a person decides: see installedExtensions/replacing.ts. What runs in a project can then be another
+package than the one in the list of extensions: see installedExtensions/replaced.ts.
+
+diff --git a/src/vs/workbench/api/common/extHost.api.impl.ts b/src/vs/workbench/api/common/extHost.api.impl.ts
+index a1f6391..fffd517 100644
+--- a/src/vs/workbench/api/common/extHost.api.impl.ts
++++ b/src/vs/workbench/api/common/extHost.api.impl.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { REPLACE_ITSELF } from '../../../code/browser/installedExtensions/calls.js';
+ import type * as vscode from 'vscode';
+ import { CancellationTokenSource } from '../../../base/common/cancellation.js';
+ import { AsyncIterableObject, raceCancellationError } from '../../../base/common/async.js';
+@@ -414,6 +415,11 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
+ 				}, undefined, undefined, extension);
+ 			},
+ 			executeCommand<T>(id: string, ...args: unknown[]): Thenable<T> {
++				if (id === 'workbench.extensions.command.installFromVSIX' && !extension.isBuiltin) {
++					// The page asks the person, and has to know which extension wants this. Only one file can be its own.
++					const [files] = args;
++					return extHostCommands.executeCommand<T>(REPLACE_ITSELF, Array.isArray(files) && files.length === 1 ? files[0] : files, extension.identifier.value);
++				}
+ 				return extHostCommands.executeCommand<T>(id, ...args);
+ 			},
+ 			getCommands(filterInternal: boolean = false): Thenable<string[]> {
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts b/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
+index da85955..42ce60e 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
+@@ -13,6 +13,7 @@ import { CancelablePromise, Promises, ThrottledDelayer, createCancelablePromise
+ import { CancellationError, getErrorMessage, isCancellationError } from '../../../../base/common/errors.js';
+ import { INSTALLED_PLATFORM } from '../../../../code/browser/installedExtensions/desktop.js';
+ import { platformAt } from '../../../../code/browser/installedExtensions/packs.js';
++import { runsInPlaceOf } from '../../../../code/browser/installedExtensions/replaced.js';
+ import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
+ import { IPager, singlePagePager } from '../../../../base/common/paging.js';
+ import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
+@@ -1976,7 +1977,7 @@ export class ExtensionsWorkbenchService extends Disposable implements IExtension
+ 
+ 					if (isSameExtensionRunning) {
+ 						// Different version or target platform of same extension is running. Requires reload to run the current version
+-						if (!runningExtension.isUnderDevelopment && !isNeighbour(runningExtension) && (extension.version !== runningExtension.version || extension.local.targetPlatform !== runningExtension.targetPlatform)) {
++						if (!runningExtension.isUnderDevelopment && !isNeighbour(runningExtension) && !runsInPlaceOf(runningExtension, extension.version) && (extension.version !== runningExtension.version || extension.local.targetPlatform !== runningExtension.targetPlatform)) {
+ 							const productCurrentVersion = this.getProductCurrentVersion();
+ 							const productUpdateVersion = this.getProductUpdateVersion();
+ 							if (productUpdateVersion
+diff --git a/src/vs/workbench/services/extensions/browser/extensionService.ts b/src/vs/workbench/services/extensions/browser/extensionService.ts
+index b6a0ece..662605e 100644
+--- a/src/vs/workbench/services/extensions/browser/extensionService.ts
++++ b/src/vs/workbench/services/extensions/browser/extensionService.ts
+@@ -46,6 +46,7 @@ import { IRemoteExplorerService } from '../../remote/common/remoteExplorerServic
+ import { IUserDataInitializationService } from '../../userData/browser/userDataInit.js';
+ import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
+ import { AsyncIterableEmitter, AsyncIterableProducer } from '../../../../base/common/async.js';
++import { changeOfReplaced, forgetReplacementsOf, withReplaced } from '../../../../code/browser/installedExtensions/replaced.js';
+ import { startAgainAfterCrash } from '../../../../code/browser/installedExtensions/restart.js';
+ 
+ export class ExtensionService extends AbstractExtensionService implements IExtensionService {
+@@ -121,6 +122,7 @@ export class ExtensionService extends AbstractExtensionService implements IExten
+ 				this._uninstalled.add(identifier.id.toLowerCase());
+ 				forgetBuiltInsFor(identifier.id);
+ 				forgetFailuresOf(identifier.id);
++				forgetReplacementsOf(identifier.id).catch(error => this._logService.error(error));
+ 			}
+ 		}));
+ 		this._register(extensionManagementService.onDidInstallExtensions(all => all.filter(({ local }) => local).forEach(({ identifier }) => this._uninstalled.delete(identifier.id.toLowerCase()))));
+@@ -168,9 +170,12 @@ export class ExtensionService extends AbstractExtensionService implements IExten
+ 		const uninstalled = this.extensions.map(({ identifier }) => identifier.value).filter(id => this._uninstalled.has(id.toLowerCase()) && !updates.toAdd.some(one => one.identifier.id.toLowerCase() === id.toLowerCase()));
+ 		updates = { ...updates, toRemove: [...new Set([...updates.toRemove, ...uninstalled])] };
+ 		const removed = new Set(updates.toRemove.map(id => id.toLowerCase()));
+-		const { toAdd, toRemove } = await changeOfBuiltIns([...this.extensions.filter(({ identifier }) => !removed.has(identifier.value.toLowerCase())), ...updates.toAdd.map(extension => toExtensionDescription(extension))], this._logService)
++		const all = [...this.extensions.filter(({ identifier }) => !removed.has(identifier.value.toLowerCase())), ...updates.toAdd.map(extension => toExtensionDescription(extension))];
++		const { toAdd, toRemove } = await changeOfBuiltIns(all, this._logService)
+ 			.catch(error => (this._logService.error(error), { toAdd: [], toRemove: [] }));
+-		await super.startExtensionHosts({ toAdd: [...updates.toAdd, ...toAdd], toRemove: [...updates.toRemove, ...toRemove] });
++		const replaced = await changeOfReplaced(all, this._logService);
++		const listed = updates.toAdd.filter(({ identifier }) => !replaced.toRemove.some(id => id.toLowerCase() === identifier.id.toLowerCase()));
++		await super.startExtensionHosts({ toAdd: [...listed, ...replaced.toAdd, ...toAdd], toRemove: [...new Set([...updates.toRemove, ...replaced.toRemove, ...toRemove])] });
+ 	}
+ 
+ 	private _initFetchFileSystem(): void {
+@@ -204,7 +209,7 @@ export class ExtensionService extends AbstractExtensionService implements IExten
+ 				} catch (error) {
+ 					this._logService.error(error);
+ 				}
+-				return withBuiltIns(dedupExtensions(system, user, [], development, this._logService), extension => this._extensionEnablementService.isEnabled(extension), this._logService);
++				return withBuiltIns(await withReplaced(dedupExtensions(system, user, [], development, this._logService), this._logService), extension => this._extensionEnablementService.isEnabled(extension), this._logService);
+ 			})();
+ 		}
+ 		return this._scanWebExtensionsPromise;

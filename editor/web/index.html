@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cauldron</title>
+<meta name="cauldron-editor" content="">
+<meta name="build" content="">
+<meta name="cauldron-host" content="server">
+<link rel="icon" href="icon.svg">
+<style>
+	/* The colors that VS Code starts with, so that nothing flashes. Do not use `color-scheme` here: webviews
+	   have none, and Chrome puts a white background behind a frame with another color scheme. */
+	html { background: #ffffff; color: #1f1f1f; }
+	@media (prefers-color-scheme: dark) { html { background: #1f1f1f; color: #cccccc; } }
+	/* On a busy drive, the browser needs many seconds to read our files. Usually nobody sees this: page.ts takes it
+	   away as soon as there is something else to see. */
+	#starting {
+		position: fixed; inset: 40vh 0 auto; z-index: 1; margin: 0; text-align: center; pointer-events: none;
+		font: 14px/1.5 system-ui, sans-serif; animation: appear 0s 4s both;
+	}
+	@keyframes appear { from { visibility: hidden; } }
+	/* VS Code says "Drag a view here to display" as long as it has no views. */
+	#starting ~ * .empty-pane-message-area { visibility: hidden; }
+</style>
+<script>
+	/* After a power cut, the browser's copies of our own files can be broken, and then the page or its engine does not
+	   start. So a start that fails loads all of them again, once. Not in a module, because those may be what is missing.
+	   Resolves with false if somebody has to read what is wrong. */
+	globalThis.loadFilesAgain = async () => {
+		const LAST = 'loaded files again', now = Date.now();
+		if (document.querySelector('meta[name="cauldron-host"][content="static"]')) return false;
+		if (!location.protocol.startsWith('http') || now - Number(sessionStorage.getItem(LAST)) < 60_000) return false;
+		sessionStorage.setItem(LAST, now);
+		const answer = await fetch('/fresh-files', { cache: 'no-store' }).catch(() => undefined);
+		if (answer?.status !== 204) return false;
+		/* The engine is in the outermost page, and projects are in frames. */
+		top.location.reload();
+		return true;
+	};
+	addEventListener('error', ({ target }) => target instanceof HTMLScriptElement && loadFilesAgain(), true);
+</script>
+<script type="module" src="main.ts"></script>
+</head>
+<body>
+<p id="starting" role="status">Cauldron is still starting. This can take a minute.</p>
+</body>
+</html>

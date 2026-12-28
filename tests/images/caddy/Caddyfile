@@ -1,0 +1,29 @@
+{
+	admin localhost:2019
+	auto_https off
+}
+
+:80 {
+	encode gzip
+	handle /files/* {
+		root /srv
+		file_server browse
+	}
+	handle /api/* {
+		uri strip_prefix /api
+		reverse_proxy 127.0.0.1:8001 127.0.0.1:8002 {
+			lb_policy round_robin
+		}
+	}
+	handle {
+		respond "home {method} {path} {query.a}"
+	}
+}
+
+:8001 {
+	respond "one {path} {header.X-Forwarded-Host}"
+}
+
+:8002 {
+	respond "two {path} {header.X-Forwarded-Host}"
+}

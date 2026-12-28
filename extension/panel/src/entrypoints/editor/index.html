@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cauldron</title>
+    <style>
+      /* The colors that VS Code starts with, so that nothing flashes. Do not use `color-scheme` here: webviews have
+         none, and Chrome puts a white background behind a frame with another color scheme. */
+      html { background: #ffffff; color: #1f1f1f; }
+      @media (prefers-color-scheme: dark) { html { background: #1f1f1f; color: #cccccc; } }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      /* On a busy drive, the browser needs many seconds to read our files. Usually nobody sees this: page.ts of the editor takes it
+         away as soon as there is something else to see. */
+      #starting {
+        position: fixed; inset: 40vh 0 auto; z-index: 1; margin: 0; text-align: center; pointer-events: none;
+        font: 14px/1.5 system-ui, sans-serif; animation: appear 0s 4s both;
+      }
+      #cauldron-checkpoint-error {
+        position: fixed; z-index: 10000; inset: auto 12px 30px auto; padding: 8px 12px;
+        background: var(--vscode-editorWidget-background, #252526); color: var(--vscode-editorWidget-foreground, #ffffff);
+        font: 13px/18px system-ui, sans-serif;
+      }
+      @keyframes appear { from { visibility: hidden; } }
+      /* VS Code says "Drag a view here to display" as long as it has no views. */
+      #starting ~ * .empty-pane-message-area { visibility: hidden; }
+    </style>
+  </head>
+  <body>
+    <p id="starting" role="status">Starting…</p>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

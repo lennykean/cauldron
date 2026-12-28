@@ -1,0 +1,144 @@
+Hide chat, and show only what this editor can do when no file is open.
+
+There is no chat, and files and folders of the PC cannot be opened. VS Code hides chat on a web page without a
+server, but its gate for company policies showed it again.
+
+A moment after the start, VS Code learns that chat is hidden, and clears it in every terminal. That moved the keyboard
+into a terminal while somebody was typing somewhere else.
+
+diff --git a/src/vs/workbench/browser/parts/editor/editorGroupWatermark.ts b/src/vs/workbench/browser/parts/editor/editorGroupWatermark.ts
+index bdb7ef5..df4efee 100644
+--- a/src/vs/workbench/browser/parts/editor/editorGroupWatermark.ts
++++ b/src/vs/workbench/browser/parts/editor/editorGroupWatermark.ts
+@@ -9,12 +9,12 @@ import { BaseActionViewItem } from '../../../../base/browser/ui/actionbar/action
+ import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
+ import { KeybindingLabel } from '../../../../base/browser/ui/keybindingLabel/keybindingLabel.js';
+ import { Action, IAction } from '../../../../base/common/actions.js';
+-import { coalesce, shuffle } from '../../../../base/common/arrays.js';
++import { shuffle } from '../../../../base/common/arrays.js';
+ import { Codicon } from '../../../../base/common/codicons.js';
+ import { isCancellationError } from '../../../../base/common/errors.js';
+ import { ResolvedKeybinding } from '../../../../base/common/keybindings.js';
+ import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
+-import { isMacintosh, isWeb, OS } from '../../../../base/common/platform.js';
++import { isWeb, OS } from '../../../../base/common/platform.js';
+ import { ThemeIcon } from '../../../../base/common/themables.js';
+ import { localize } from '../../../../nls.js';
+ import { MenuId } from '../../../../platform/actions/common/actions.js';
+@@ -41,13 +41,6 @@ interface WatermarkEntry {
+ 	};
+ }
+ 
+-const showChatContextKey = ContextKeyExpr.and(ContextKeyExpr.equals('chatSetupHidden', false), ContextKeyExpr.equals('chatSetupDisabledInWorkspace', false));
+-
+-const openChat: WatermarkEntry = {
+-	text: localize('watermark.openChat', "Open Chat"), id: 'workbench.action.chat.open',
+-	icon: registerIcon('watermark-chat', Codicon.chatSparkle, localize('watermark.chatIcon', "Icon for opening chat in the editor watermark.")),
+-	when: { native: showChatContextKey, web: showChatContextKey }
+-};
+ const showCommands: WatermarkEntry = {
+ 	text: localize('watermark.showCommands', "Show All Commands"), id: 'workbench.action.showCommands',
+ 	icon: registerIcon('watermark-commands', Codicon.listSelection, localize('watermark.commandsIcon', "Icon for showing all commands in the editor watermark."))
+@@ -56,26 +49,6 @@ const gotoFile: WatermarkEntry = {
+ 	text: localize('watermark.quickAccess', "Go to File"), id: 'workbench.action.quickOpen',
+ 	icon: registerIcon('watermark-quick-open', Codicon.goToFile, localize('watermark.quickOpenIcon', "Icon for going to a file in the editor watermark."))
+ };
+-const openFile: WatermarkEntry = {
+-	text: localize('watermark.openFile', "Open File"), id: 'workbench.action.files.openFile',
+-	icon: registerIcon('watermark-open-file', Codicon.goToFile, localize('watermark.openFileIcon', "Icon for opening a file in the editor watermark."))
+-};
+-const openFolder: WatermarkEntry = {
+-	text: localize('watermark.openFolder', "Open Folder"), id: 'workbench.action.files.openFolder',
+-	icon: registerIcon('watermark-open-folder', Codicon.folderOpened, localize('watermark.openFolderIcon', "Icon for opening a folder in the editor watermark."))
+-};
+-const openFileOrFolder: WatermarkEntry = {
+-	text: localize('watermark.openFileFolder', "Open File or Folder"), id: 'workbench.action.files.openFileFolder',
+-	icon: registerIcon('watermark-open-file-folder', Codicon.folderOpened, localize('watermark.openFileFolderIcon', "Icon for opening a file or folder in the editor watermark."))
+-};
+-const openRecent: WatermarkEntry = {
+-	text: localize('watermark.openRecent', "Open Recent"), id: 'workbench.action.openRecent',
+-	icon: registerIcon('watermark-open-recent', Codicon.history, localize('watermark.openRecentIcon', "Icon for opening a recent workspace in the editor watermark."))
+-};
+-const newUntitledFile: WatermarkEntry = {
+-	text: localize('watermark.newUntitledFile', "New Untitled Text File"), id: 'workbench.action.files.newUntitledFile',
+-	icon: registerIcon('watermark-new-file', Codicon.newFile, localize('watermark.newFileIcon', "Icon for creating a file in the editor watermark."))
+-};
+ const findInFiles: WatermarkEntry = {
+ 	text: localize('watermark.findInFiles', "Find in Files"), id: 'workbench.action.findInFiles',
+ 	icon: registerIcon('watermark-find-in-files', Codicon.search, localize('watermark.findInFilesIcon', "Icon for finding in files in the editor watermark."))
+@@ -96,18 +69,18 @@ const openSettings: WatermarkEntry = {
+ };
+ 
+ const baseEntries: WatermarkEntry[] = [
+-	openChat,
+ 	showCommands,
++	toggleTerminal,
+ ];
+ 
+-const emptyWindowEntries: WatermarkEntry[] = coalesce([
++const emptyWindowEntries: WatermarkEntry[] = [
+ 	...baseEntries,
+-	openRecent,
+-	...(isMacintosh && !isWeb ? [openFileOrFolder] : [openFile, openFolder]),
+-	isMacintosh && !isWeb ? newUntitledFile : undefined, // fill in one more on macOS to get to 5 entries
+-]);
++	openSettings,
++];
+ 
+ const workspaceEntries: WatermarkEntry[] = [
++	gotoFile,
++	findInFiles,
+ 	...baseEntries,
+ ];
+ 
+diff --git a/src/vs/workbench/services/chat/common/chatEntitlementService.ts b/src/vs/workbench/services/chat/common/chatEntitlementService.ts
+index 2f70b57..3fb6647 100644
+--- a/src/vs/workbench/services/chat/common/chatEntitlementService.ts
++++ b/src/vs/workbench/services/chat/common/chatEntitlementService.ts
+@@ -748,7 +748,8 @@ export class ChatEntitlementService extends Disposable implements IChatEntitleme
+ 		} else {
+ 			// No ChatEntitlementContext (e.g. no defaultChatAgent in product.json).
+ 			// Set the context key directly as a fallback.
+-			ChatEntitlementContextKeys.Setup.hidden.bindTo(this.contextKeyService).set(hidden);
++			// On a web page without a server, it is hidden for another reason, and stays so.
++			ChatEntitlementContextKeys.Setup.hidden.bindTo(this.contextKeyService).set(hidden || isWeb);
+ 		}
+ 	}
+ 
+diff --git a/src/vs/workbench/contrib/terminalContrib/chat/browser/terminalChatController.ts b/src/vs/workbench/contrib/terminalContrib/chat/browser/terminalChatController.ts
+--- a/src/vs/workbench/contrib/terminalContrib/chat/browser/terminalChatController.ts
++++ b/src/vs/workbench/contrib/terminalContrib/chat/browser/terminalChatController.ts
+@@ -60,8 +60,9 @@
+ 		super();
+ 
+ 		this._register(chatEntitlementService.onDidChangeSentiment(() => {
+-			if (chatEntitlementService.sentiment.hidden) {
+-				this._terminalChatWidget?.value.clear();
++			// Clearing it moves the keyboard into this terminal, so not for one that was never there.
++			if (chatEntitlementService.sentiment.hidden && this._terminalChatWidget?.hasValue) {
++				this._terminalChatWidget.value.clear();
+ 			}
+ 		}));
+ 
+diff --git a/src/vs/workbench/contrib/chat/browser/agentSessions/agentSessionsModel.ts b/src/vs/workbench/contrib/chat/browser/agentSessions/agentSessionsModel.ts
+index 29a2445..4b1822e 100644
+--- a/src/vs/workbench/contrib/chat/browser/agentSessions/agentSessionsModel.ts
++++ b/src/vs/workbench/contrib/chat/browser/agentSessions/agentSessionsModel.ts
+@@ -14,6 +14,7 @@ import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
+ import { safeStringify } from '../../../../../base/common/objects.js';
+ import { derived, IObservable, observableSignalFromEvent } from '../../../../../base/common/observable.js';
+ import { ThemeIcon } from '../../../../../base/common/themables.js';
++import { isWeb } from '../../../../../base/common/platform.js';
+ import { URI, UriComponents } from '../../../../../base/common/uri.js';
+ import { isEqual } from '../../../../../base/common/resources.js';
+ import { localize } from '../../../../../nls.js';
+@@ -389,7 +390,8 @@ class AgentSessionsLogger extends Disposable {
+ 	}
+ 
+ 	private updateChannelRegistration(): void {
+-		const chatDisabled = this.chatEntitlementService.sentiment.hidden;
++		// Hidden here from the beginning. VS Code learns it a little later, and would make the log file twice.
++		const chatDisabled = isWeb || this.chatEntitlementService.sentiment.hidden;
+ 
+ 		if (chatDisabled && this.isChannelRegistered) {
+ 			Registry.as<IOutputChannelRegistry>(Extensions.OutputChannels).removeChannel(agentSessionsOutputChannelId);

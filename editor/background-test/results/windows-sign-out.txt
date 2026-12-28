@@ -1,0 +1,64 @@
+02:22:34.947  Chrome for Testing is open (process 28404), "background" permission: yes
+02:22:55.558  windows: 1, ticks so far: 20
+02:22:56.865  last window closed
+02:24:08.031  70 s later: process still there, windows: none, tray icon: yes, ticks received while closed: 71
+02:24:08.258  window open again, records collected
+02:24:11.792  sent
+{
+  "permission": true,
+  "quit": "session",
+  "heardWhenLastWindowClosed": [
+    "tab: beforeunload +522 ms",
+    "tab: pagehide +524 ms",
+    "tab: visibilitychange +524 ms",
+    "service worker: tabs.onRemoved (window closing) +533 ms",
+    "service worker: tabs.onRemoved (window closing) +534 ms",
+    "service worker: windows.onRemoved (0 left) +570 ms"
+  ],
+  "keptRunning": true,
+  "windowsWhileClosed": "none",
+  "trayIcon": "yes",
+  "offscreenPageTimerWhileClosed": "71 of about 71, last one 0.2 s before reopening",
+  "workerHeardLiveWhileClosed": "71 of about 71",
+  "workerStarts": 1,
+  "workerCanShareMemory": true,
+  "ticksWhileClosed": "712 of about 712",
+  "longestGapWhileOpen": {
+    "ms": 114,
+    "at": "02:22:36.232"
+  },
+  "longestGapWhileClosed": {
+    "ms": 193,
+    "at": "02:23:36.730"
+  },
+  "longestGapOverall": {
+    "ms": 193,
+    "at": "02:23:36.730"
+  },
+  "speedOpen": 327,
+  "speedClosed": 337,
+  "writesToChromeStorageWhileClosed": "2 (one every 40 s)",
+  "serviceWorkerStartsWhileClosed": [
+    "02:23:55.094"
+  ],
+  "quitExit": 0,
+  "quitTook": "781 ms",
+  "heardLiveDuringQuit": [],
+  "lastTickInFile": "+657 ms after quitting",
+  "lastTickHeardLive": "+-233 ms",
+  "savedByServiceWorker": [
+    "service worker started +2330 ms",
+    "runtime.onInstalled (install) +2334 ms"
+  ],
+  "savedByOffscreenPage": [],
+  "allOffscreenEvents": [
+    "02:22:34.810 offscreen page started",
+    "02:22:34.815 pageshow",
+    "02:23:45.055 port to service worker closed",
+    "02:24:13.695 offscreen page started",
+    "02:24:13.698 pageshow"
+  ],
+  "autostartEntryAdded": false
+}
+
+Does the worker keep running after the last window closes, with the "background" permission? Yes.

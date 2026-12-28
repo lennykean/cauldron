@@ -1,0 +1,89 @@
+Call functions of the C library directly.
+
+On Linux, std looks for newer functions when the program runs, and makes the call
+itself if the C library does not have them. Our C library is always linked in. Its
+function `syscall` would make every program import all calls of wosix.
+
+--- std/src/os/linux/raw.rs
++++ std/src/os/linux/raw.rs
+@@ -237,7 +237,8 @@ mod arch {
+     target_arch = "s390x",
+     target_arch = "sparc64",
+     target_arch = "riscv64",
+-    target_arch = "riscv32"
++    target_arch = "riscv32",
++    target_vendor = "wosix"
+ ))]
+ mod arch {
+     #[stable(feature = "raw_ext", since = "1.1.0")]
+@@ -312,7 +313,7 @@ mod arch {
+ 
+ #[cfg(any(target_arch = "x86_64", target_arch = "powerpc64",
+     // `wasm32-wali-linux-musl` uses ABI similar to x86_64
+-    target_arch = "wasm32"))]
++    all(target_arch = "wasm32", not(target_vendor = "wosix"))))]
+ mod arch {
+     use crate::os::raw::{c_int, c_long};
+ 
+--- std/src/sys/io/kernel_copy/mod.rs
++++ std/src/sys/io/kernel_copy/mod.rs
+@@ -1,4 +1,6 @@
+ cfg_select! {
++    // wosix has no calls that copy from one file to another.
++    target_vendor = "wosix" => {}
+     any(target_os = "linux", target_os = "android") => {
+         mod linux;
+     }
+--- std/src/sys/pal/unix/weak/mod.rs
++++ std/src/sys/pal/unix/weak/mod.rs
+@@ -26,7 +26,7 @@ cfg_select! {
+     }
+ 
+     // Some targets don't need and support weak linkage at all...
+-    target_os = "espidf" => {}
++    any(target_os = "espidf", target_vendor = "wosix") => {}
+ 
+     // ... but ELF targets support true weak linkage.
+     _ => {
+@@ -46,7 +46,19 @@ mod dlsym;
+ #[cfg(all(target_os = "linux", target_env = "gnu"))]
+ pub(crate) use dlsym::weak as dlsym;
+ 
+-#[cfg(any(target_os = "android", target_os = "linux"))]
++#[cfg(all(any(target_os = "android", target_os = "linux"), not(target_vendor = "wosix")))]
+ mod syscall;
+-#[cfg(any(target_os = "android", target_os = "linux"))]
++#[cfg(all(any(target_os = "android", target_os = "linux"), not(target_vendor = "wosix")))]
+ pub(crate) use syscall::syscall;
++
++// Programs for wosix always bring their C library.
++#[cfg(target_vendor = "wosix")]
++pub(crate) macro syscall {
++    (
++        fn $name:ident($($param:ident : $t:ty),* $(,)?) -> $ret:ty;
++    ) => (
++        unsafe extern "C" {
++            fn $name($($param: $t),*) -> $ret;
++        }
++    )
++}
+--- std/src/sys/random/mod.rs
++++ std/src/sys/random/mod.rs
+@@ -1,4 +1,8 @@
+ cfg_select! {
++    target_vendor = "wosix" => {
++        mod getrandom;
++        pub use getrandom::fill_bytes;
++    }
+     // Tier 1
+     any(target_os = "linux", target_os = "android") => {
+         mod linux;
+@@ -112,7 +116,7 @@ cfg_select! {
+ }
+ 
+ #[cfg(not(any(
+-    target_os = "linux",
++    all(target_os = "linux", not(target_vendor = "wosix")),
+     target_os = "android",
+     all(target_family = "wasm", target_os = "unknown"),
+     all(target_os = "wasi", not(target_env = "p1")),

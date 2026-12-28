@@ -1,0 +1,37 @@
+--- a/blink/machine.h	2026-12-22 16:57:09.100729400 -0800
++++ b/blink/machine.h	2026-12-22 17:01:22.036222500 -0800
+@@ -277,7 +277,7 @@
+   u32 stashsize;  // for writes that overlap page
+   bool writable;
+   _Atomic(bool) invalidated;
+-  u64 icache[512][kInstructionBytes / 8];
++  u64 icache[kIcacheSize][kInstructionBytes / 8];
+ };
+ 
+ struct System {
+@@ -470,7 +470,7 @@
+   i8 trapno;                             //
+   i8 segvcode;                           //
+   bool faultwrite;                       // segfault was caused by write
+-  struct MachineTlb tlb[32];             //
++  struct MachineTlb tlb[kTlbSize];       //
+   sigjmp_buf onhalt;                     //
+   struct sigaltstack_linux sigaltstack;  //
+   i64 robust_list;                       //
+--- a/blink/tunables.h	2026-12-22 16:57:09.235627500 -0800
++++ b/blink/tunables.h	2026-12-22 17:01:22.043298400 -0800
+@@ -71,4 +71,14 @@
+ #define kStraceArgMax 256
+ #define kStraceBufMax 32
+ 
++// Without a jit, every instruction comes out of the decoded instruction cache.
++// If a program's working set doesn't fit, most of the time goes to decoding the
++// same instructions again. Both sizes have to be a power of two.
++#ifndef kIcacheSize
++#define kIcacheSize 512
++#endif
++#ifndef kTlbSize
++#define kTlbSize 32
++#endif
++
+ #endif /* BLINK_TUNABLES_H_ */

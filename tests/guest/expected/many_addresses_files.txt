@@ -1,0 +1,18 @@
+[files]
+private: same: 1, p, 5 pages, has a name: 1
+  above 4 GB: 1
+  in a child: 7
+madvise(mapped, 4096, MADV_DONTNEED) = 0
+  after writing and forgetting: 1
+munmap(mapped, LENGTH) = 0
+shared: same: 1, s, 5 pages, has a name: 1
+  above 4 GB: 1
+  in a child: 7
+  to write: Permission denied
+munmap(mapped, LENGTH) = 0
+[files_without_room]
+same: 1
+again: 1
+mprotect(mapped, 4096, PROT_READ | PROT_WRITE) = EACCES
+munmap(mapped, LENGTH) = 0
+status: 0

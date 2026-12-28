@@ -1,0 +1,16 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 10 ms (263520)
+gcc (Debian 14.2.0-19) 14.2.0
+GNU ld (GNU Binutils for Debian) 2.44
+GNU Make 4.4.1
+
+=== preprocess: 50 ms (6487bf)
+int x = 6 * 7;
+
+=== hello: 90 ms (bb86ca)
+hello from C, with 2 arguments
+3
+

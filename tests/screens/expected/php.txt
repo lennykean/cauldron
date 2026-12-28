@@ -1,0 +1,67 @@
+=== start
+|Interactive shell
+|
+|php >
+(cursor 3:7)
+=== type "echo 1 + 1;\r"
+|Interactive shell
+|
+|php > echo 1 + 1;
+|2
+|php >
+(cursor 5:7)
+=== type "function f($x) {\r"
+|Interactive shell
+|
+|php > echo 1 + 1;
+|2
+|php > function f($x) {
+|php {
+(cursor 6:7)
+=== type "return $x * 2; }\r"
+|Interactive shell
+|
+|php > echo 1 + 1;
+|2
+|php > function f($x) {
+|php { return $x * 2; }
+|php >
+(cursor 7:7)
+=== type "echo f(21), \"\\n\";\r"
+|Interactive shell
+|
+|php > echo 1 + 1;
+|2
+|php > function f($x) {
+|php { return $x * 2; }
+|php > echo f(21), "\n";
+|42
+|php >
+(cursor 9:7)
+=== type "\u001b[A\r"
+|Interactive shell
+|
+|php > echo 1 + 1;
+|2
+|php > function f($x) {
+|php { return $x * 2; }
+|php > echo f(21), "\n";
+|42
+|php > echo f(21), "\n";
+|42
+|php >
+(cursor 11:7)
+=== type "exit\r"
+|Interactive shell
+|
+|php > echo 1 + 1;
+|2
+|php > function f($x) {
+|php { return $x * 2; }
+|php > echo f(21), "\n";
+|42
+|php > echo f(21), "\n";
+|42
+|php > exit
+(cursor 12:1)
+(ended with 0)

@@ -1,0 +1,208 @@
+Run sidebands in a process of their own
+
+fetch, push and receive-pack read or write one stream while they do something else, in a
+thread or, without threads, in a copy of themselves that fork() makes. Here, this is
+another git with a command that only does this: `git sideband--helper`.
+
+--- a/builtin.h
++++ b/builtin.h
+@@ -236,6 +236,9 @@ int cmd_read_tree(int argc, const char **argv, const char *prefix, struct reposi
+ int cmd_rebase(int argc, const char **argv, const char *prefix, struct repository *repo);
+ int cmd_rebase__interactive(int argc, const char **argv, const char *prefix, struct repository *repo);
+ int cmd_receive_pack(int argc, const char **argv, const char *prefix, struct repository *repo);
++#ifdef __wosix__
++int cmd_sideband__helper(int argc, const char **argv, const char *prefix, struct repository *repo);
++#endif
+ int cmd_reflog(int argc, const char **argv, const char *prefix, struct repository *repo);
+ int cmd_refs(int argc, const char **argv, const char *prefix, struct repository *repo);
+ int cmd_remote(int argc, const char **argv, const char *prefix, struct repository *repo);
+--- a/builtin/receive-pack.c
++++ b/builtin/receive-pack.c
+@@ -541,6 +541,40 @@ static int copy_to_sideband(int in, int out UNUSED, void *arg UNUSED)
+ 	return 0;
+ }
+ 
++#ifdef __wosix__
++/* What the functions below start is this command, see struct async. */
++static int start_copy_to_sideband(struct async *async)
++{
++	strvec_pushl(&async->process.args, "sideband--helper", "mux", NULL);
++	strvec_pushf(&async->process.args, "%d", use_sideband);
++	strvec_pushf(&async->process.args, "%d", use_keepalive);
++	strvec_pushf(&async->process.args, "%d", keepalive_in_sec);
++	return start_async(async);
++}
++#define start_async start_copy_to_sideband
++
++/*
++ * git sideband--helper demux ME CONTROL_CHARACTERS
++ * git sideband--helper mux PACKET_SIZE KEEPALIVE SECONDS
++ */
++int cmd_sideband__helper(int argc, const char **argv,
++			 const char *prefix UNUSED, struct repository *repo UNUSED)
++{
++	const char *usage_string = "git sideband--helper (demux | mux) <arguments>...";
++
++	show_usage_if_asked(argc, argv, usage_string);
++	packet_trace_identity("sideband");
++	if (argc == 4 && !strcmp(argv[1], "demux"))
++		return !!sideband_demux_command(argv + 2);
++	if (argc != 5 || strcmp(argv[1], "mux"))
++		usage(usage_string);
++	use_sideband = atoi(argv[2]);
++	use_keepalive = atoi(argv[3]);
++	keepalive_in_sec = atoi(argv[4]);
++	return !!copy_to_sideband(0, 1, NULL);
++}
++#endif
++
+ /*
+  * Start an async thread which redirects hook stderr over the sideband.
+  * The original stderr fd is saved to `saved_stderr` and STDERR_FILENO is
+--- a/fetch-pack.c
++++ b/fetch-pack.c
+@@ -982,6 +982,10 @@ static int get_pack(struct fetch_pack_args *args,
+ 		demux.data = xd;
+ 		demux.out = -1;
+ 		demux.isolate_sigpipe = 1;
++#ifdef __wosix__
++		demux.in = xdup(xd[0]);
++		sideband_demux_args(&demux.process.args, "fetch-pack");
++#endif
+ 		if (start_async(&demux))
+ 			die(_("fetch-pack: unable to fork off sideband demultiplexer"));
+ 	}
+--- a/git.c
++++ b/git.c
+@@ -658,6 +658,9 @@ static struct cmd_struct commands[] = {
+ 	{ "show-branch", cmd_show_branch, RUN_SETUP },
+ 	{ "show-index", cmd_show_index, RUN_SETUP_GENTLY },
+ 	{ "show-ref", cmd_show_ref, RUN_SETUP },
++#ifdef __wosix__
++	{ "sideband--helper", cmd_sideband__helper, RUN_SETUP_GENTLY | NO_PARSEOPT },
++#endif
+ 	{ "sparse-checkout", cmd_sparse_checkout, RUN_SETUP },
+ 	{ "stage", cmd_add, RUN_SETUP | NEED_WORK_TREE },
+ 	{ "stash", cmd_stash, RUN_SETUP | NEED_WORK_TREE },
+--- a/run-command.c
++++ b/run-command.c
+@@ -1263,6 +1263,30 @@ void check_pipe(int err)
+ 	}
+ }
+ 
++#ifdef __wosix__
++int start_async(struct async *async)
++{
++	struct child_process *helper = &async->process;
++
++	helper->git_cmd = 1;
++	helper->clean_on_exit = 1;
++	/* With the other end of a pipe, it would wait for its own end. */
++	helper->close_fd_above_stderr = 1;
++	helper->in = async->in;
++	helper->out = async->out;
++	if (start_command(helper))
++		return -1;
++	async->in = helper->in;
++	async->out = helper->out;
++	return 0;
++}
++
++int finish_async(struct async *async)
++{
++	return finish_command(&async->process);
++}
++
++#else
+ int start_async(struct async *async)
+ {
+ 	int need_in, need_out;
+@@ -1396,6 +1420,7 @@ int finish_async(struct async *async)
+ 
+ #endif
+ }
++#endif /* __wosix__ */
+ 
+ int async_with_fork(void)
+ {
+--- a/run-command.h
++++ b/run-command.h
+@@ -363,7 +363,15 @@ struct async {
+ 	 */
+ 	int in;		/* caller writes here and closes it */
+ 	int out;	/* caller reads from here and closes it */
+-#ifdef NO_PTHREADS
++#ifdef __wosix__
++	/*
++	 * wosix has no threads, and git does not contain fork(), which would make all of
++	 * it larger and slower. So another git does the work, and proc and data are not
++	 * used. The caller puts the arguments for it into process.args, usually
++	 * "sideband--helper", see builtin/receive-pack.c.
++	 */
++	struct child_process process;
++#elif defined(NO_PTHREADS)
+ 	pid_t pid;
+ #else
+ 	pthread_t tid;
+--- a/send-pack.c
++++ b/send-pack.c
+@@ -700,6 +700,10 @@ int send_pack(struct repository *r,
+ 		demux.data = fd;
+ 		demux.out = -1;
+ 		demux.isolate_sigpipe = 1;
++#ifdef __wosix__
++		demux.in = xdup(fd[0]);
++		sideband_demux_args(&demux.process.args, "send-pack");
++#endif
+ 		if (start_async(&demux))
+ 			die("send-pack: unable to fork off sideband demultiplexer");
+ 		in = demux.out;
+--- a/sideband.c
++++ b/sideband.c
+@@ -11,6 +11,7 @@
+ #include "pkt-line.h"
+ #include "write-or-die.h"
+ #include "urlmatch.h"
++#include "strvec.h"
+ 
+ struct keyword_entry {
+ 	/*
+@@ -472,3 +473,18 @@ void send_sideband(int fd, int band, const char *data, ssize_t sz, int packet_ma
+ 		sz -= n;
+ 	}
+ }
++
++#ifdef __wosix__
++void sideband_demux_args(struct strvec *args, const char *me)
++{
++	strvec_pushl(args, "sideband--helper", "demux", me, NULL);
++	/* This can depend on the address of the remote, which only this process knows. */
++	strvec_pushf(args, "%d", allow_control_characters);
++}
++
++int sideband_demux_command(const char **args)
++{
++	allow_control_characters = atoi(args[1]);
++	return recv_sideband(args[0], 0, 1);
++}
++#endif
+--- a/sideband.h
++++ b/sideband.h
+@@ -44,4 +44,17 @@ void sideband_apply_url_config(const char *url);
+  */
+ int sideband_allow_control_characters_config(const char *var, const char *value);
+ 
++#ifdef __wosix__
++struct strvec;
++
++/*
++ * The arguments for a git that does what recv_sideband() does. It reads from its standard
++ * input.
++ */
++void sideband_demux_args(struct strvec *args, const char *me);
++
++/* Does it, with the arguments after "sideband--helper demux". */
++int sideband_demux_command(const char **args);
++#endif
++
+ #endif

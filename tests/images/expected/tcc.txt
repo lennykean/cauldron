@@ -1,0 +1,12 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 10 ms (d68e5f)
+tcc version 0.9.27 (AArch64 Linux)
+
+=== run: exit 3, 890 ms (c97157)
+hello from C, with 1 arguments
+0
+hello from C, with 2 arguments
+

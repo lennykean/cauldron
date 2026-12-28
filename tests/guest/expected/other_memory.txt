@@ -1,0 +1,164 @@
+[read]
+get(child, words, text, sizeof text) = 64
+from the child, here it is written at first
+get(child, constant, text, sizeof text) = 64
+cannot be written
+exit 0
+[write]
+put(child, words, "from the parent", 16) = 16
+put(child, (void *)constant, "changed", 8) = EFAULT
+here: written at first
+in the child: from the parent
+exit 0
+[several_pieces]
+process_vm_readv(child, here, 3, there, 4, 0) = 12
+uvwab, cdklmno
+process_vm_readv(child, here, 3, there, 1, 0) = 3
+process_vm_readv(child, here, 1, there, 4, 0) = 5
+process_vm_writev(child, from, 2, to, 3, 0) = 6
+in the child: EbcdetwoijklmnopqrstuvwxON
+exit 0
+[large]
+get(child, there, here, SIZE) = 1048576
+wrong here: 0
+put(child, there, here, SIZE) = 1048576
+wrong in the child: 0
+exit 0
+[what_is_missing]
+get(child, pages + PAGE - 100, text, 200) = 100
+get(child, pages + PAGE, text, 1) = EFAULT
+get(child, pages + 2 * PAGE - 1, text, 2) = EFAULT
+get(child, pages + 2 * PAGE, text, 100) = 100
+get(child, NULL, text, 1) = EFAULT
+get(child, (void *)0x7ffffffff000, text, 1) = EFAULT
+get(child, (void *)-4096L, text, 1) = EFAULT
+put(child, pages + PAGE - 4, "12345678", 8) = 4
+put(child, pages + 2 * PAGE, "12345678", 8) = EFAULT
+process_vm_readv(child, &here, 1, there, 3, 0) = 10
+process_vm_readv(child, &here, 1, there, 1, 0) = EFAULT
+in the child: xxxx1234
+exit 0
+[wrong_arguments]
+process_vm_readv(child, &here, 1, &there, 1, 1) = EINVAL
+process_vm_readv(child, many, 1025, &there, 1, 0) = EINVAL
+process_vm_readv(child, &here, 1, many, 1025, 0) = EINVAL
+process_vm_readv(child, &here, 1, many, 1024, 0) = 0
+process_vm_readv(child, &too_long, 1, &there, 1, 0) = EINVAL
+process_vm_readv(child, NULL, 1, &there, 1, 0) = EFAULT
+process_vm_readv(child, &here, 1, NULL, 1, 0) = EFAULT
+process_vm_readv(child, &here, 0, &there, 1, 0) = 0
+process_vm_readv(child, &here, 1, &there, 0, 0) = 0
+process_vm_readv(99999, &nothing, 1, &there, 1, 0) = 0
+process_vm_readv(99999, &here, 1, &nothing, 1, 0) = 0
+process_vm_readv(99999, &here, 1, &there, 1, 0) = ESRCH
+process_vm_readv(0, &here, 1, &there, 1, 0) = ESRCH
+process_vm_readv(-1, &here, 1, &there, 1, 0) = ESRCH
+process_vm_readv(child, &here, 1, &there, 1, 0) = ESRCH
+exit 0
+[own_memory]
+get(getpid(), words, text, sizeof text) = 64
+written at first
+put(getpid(), words, "written at first?", 18) = 18
+written at first?
+get(getpid(), NULL, text, 1) = EFAULT
+get(getpid(), (void *)0xfffffffffffffff0, text, 1) = EFAULT
+put(getpid(), (void *)constant, "changed", 8) = EFAULT
+[as_a_file]
+pread(file, text, 10, (off_t)(uintptr_t)words) = 10
+0123456789
+read(file, text, 4) = 4
+read(file, text + 4, 3) = 3
+3456789789
+write(file, "ab", 2) = 2
+write(file, "cd", 2) = 2
+pwrite(file, "is changed all the same", 24, (off_t)(uintptr_t)constant) = 24
+pread(file, large, sizeof large, (off_t)(uintptr_t)pages + 96) = 4000
+pread(file, large, 1, (off_t)(uintptr_t)pages + PAGE) = EIO
+pwrite(file, "x", 1, (off_t)(uintptr_t)pages + PAGE) = EIO
+pread(file, large, 1, 0) = EIO
+pread(file, large, 0, 0) = 0
+pread(file, large, 1, 0x7ffffffff000) = EIO
+pread(file, large, 1, -1) = EINVAL
+pread(file, NULL, 1, (off_t)(uintptr_t)words) = EFAULT
+lseek(file, 0, SEEK_END) = EINVAL
+mmap(NULL, PAGE, PROT_READ, MAP_SHARED, file, 0) == MAP_FAILED ? -1 : 0 = ENODEV
+size 0, permissions 600
+ftruncate(file, 0) = 0
+in the child: 01abcd6789, is changed all the same
+exit 0
+pread(file, text, 10, (off_t)(uintptr_t)words) = 0
+pwrite(file, text, 10, (off_t)(uintptr_t)words) = 0
+open(path_of(child, "mem"), O_RDONLY) = ENOENT
+[another_program]
+pread(file, text, 7, (off_t)(uintptr_t)words) = 7
+before
+pread(file, text, 7, (off_t)(uintptr_t)words) = 0
+opens(path_of(child, "mem"), O_RDONLY) = 0
+exit 0
+[same_files]
+maps: not empty 1, the same 1
+exit 0
+auxv: not empty 1, the same 1
+exit 0
+1
+1
+killed by SIGKILL
+[change_code]
+300000
+put(child, (void *)number, returns_two, sizeof returns_two) = EFAULT
+600000
+exit 0
+1
+[change_running_code]
+both have noticed it
+exit 0
+[own_code]
+300000
+600000
+changed
+exit 0
+[while_it_is_stopped]
+stopped by SIGSTOP
+get(child, words, text, 17) = 17
+written at first
+put(child, words, "while it slept", 15) = 15
+1
+still stopped
+in the child: while it slept
+exit 0
+[while_it_waits]
+poll 0, not too early 1, not too late 1
+nanosleep 0
+bad: 0, exit 0
+[each_other]
+bad: 0
+bad: 0, exit 0
+[threads]
+get(numbers[0], words, text, 17) = 17
+written at first
+pread(file, text, 7, (off_t)(uintptr_t)words) = 7
+1
+exit 0
+[shared_memory]
+get(child, shared, text, 15) = 15
+shared by both
+get(child, shared + PAGE - 10, text, 20) = 10
+put(child, shared, "SHARED", 6) = 6
+SHARED by both
+in the child: SHARED by both
+exit 0
+[who_may]
+get(children[i], words, text, 17) = EPERM
+put(children[i], words, text, 17) = EPERM
+opens(path_of(children[i], "mem"), O_RDONLY) = EACCES
+opens(path_of(children[i], "maps"), O_RDONLY) = EACCES
+opens(path_of(children[i], "auxv"), O_RDONLY) = EACCES
+get(children[i], words, text, 17) = EPERM
+put(children[i], words, text, 17) = EPERM
+opens(path_of(children[i], "mem"), O_RDONLY) = EACCES
+opens(path_of(children[i], "maps"), O_RDONLY) = EACCES
+opens(path_of(children[i], "auxv"), O_RDONLY) = EACCES
+get(getppid(), words, text, 17) = EPERM
+exit 0
+exit 0
+exit 0

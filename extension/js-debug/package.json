@@ -1,0 +1,17 @@
+{
+  "name": "@cauldron/js-debug",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./build.ts",
+  "dependencies": {
+    "@cauldron/api-client": "file:../api-client",
+    "@cauldron/debugging": "file:../debugging",
+    "@cauldron/node-api": "file:../node-api"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.150.0",
+    "fflate": "^0.8.4",
+    "rolldown": "^1.5.1"
+  }
+}

@@ -1,0 +1,126 @@
+[alone]
+mmap(NULL, 3 * PAGE, RW, MAP_SHARED | MAP_ANONYMOUS, -1, 0): mapped
+zero: 1
+xxxx
+munmap(memory, 3 * PAGE) = 0
+zero again: 1
+[file]
+mmap(NULL, PAGE, RW, MAP_SHARED, fd, 0): mapped
+pread(fd, text, 5, 3) = 5
+read mappi
+pwrite(fd, "call", 4, 3) = 4
+by calling
+munmap(memory, PAGE) = 0
+by calling, size 100
+[two_mappings]
+a bc a bc
+private: p
+a bc
+[read_only]
+mmap(NULL, PAGE, PROT_READ, MAP_SHARED, reader, 0): mapped
+.....
+hello
+[read_only_before_the_writer]
+the mapping has the new text
+the descriptor reads the new text
+[image_file_before_the_writer]
+the mapping has the old text
+the descriptor reads the new text
+[image_file_after_the_writer]
+the mapping has the new text
+the descriptor reads the new text
+[sync]
+msync(memory, 3 * PAGE, MS_SYNC) = 0
+msync(memory + PAGE, PAGE, MS_ASYNC) = 0
+msync(memory, PAGE, MS_SYNC | MS_INVALIDATE) = 0
+a c
+[validated]
+nothing: mapped
+MAP_SYNC: EOPNOTSUPP
+MAP_NORESERVE: mapped
+MAP_POPULATE: mapped
+MAP_FIXED_NOREPLACE: EOPNOTSUPP
+an unknown flag: EOPNOTSUPP
+MAP_SYNC without the question: EOPNOTSUPP
+without a file: EINVAL
+[growing_file]
+ftruncate(fd, 4 * PAGE) = 0
+zero: 1
+pread(fd, text, 1, 3 * PAGE) = 1
+read d
+mapped c
+[growing_mapping]
+mremap(memory, PAGE, 3 * PAGE, MREMAP_MAYMOVE): mapped
+still there: a
+a c
+[protection]
+mprotect(memory + PAGE, PAGE, PROT_READ) = 0
+mprotect(memory, 3 * PAGE, RW) = 0
+munmap(memory + PAGE, PAGE) = 0
+x x
+[in_calls]
+write(fd, memory + PAGE - 13, 26) = 26
+fstat(fd, st) = 0
+size 26
+pread(fd, memory + 2001, 26, 0) = 26
+abcdefghijklmnopqrstuvwxyz
+preadv(fd, parts, 2, 10) = 7
+klm nopq
+pipe(ends) = 0
+write(ends[1], memory + PAGE - 13, 26) = 26
+read(ends[0], memory + 3001, 26) = 26
+abcdefghijklmnopqrstuvwxyz
+[copy]
+wrong: 0
+length 774, found at 777
+[shm_open]
+shm_open("/none", O_RDWR, 0600) = ENOENT
+shm_open("/numbers", O_RDWR | O_CREAT | O_EXCL, 0600) = EEXIST
+ftruncate(fd, 2 * PAGE) = 0
+size 8192, mode 100600, closed by exec: 1
+x
+shm_unlink("/numbers") = 0
+shm_unlink("/numbers") = ENOENT
+y
+[memfd]
+size 5, mode 100777, links 0
+readlink(path, target, sizeof target - 1) = 26
+/memfd:some name (deleted)
+jello., and again jello
+[sealing]
+fcntl(fd, F_GET_SEALS) = 0
+fcntl(fd, F_ADD_SEALS, F_SEAL_SHRINK | F_SEAL_GROW) = 0
+ftruncate(fd, 0) = EPERM
+ftruncate(fd, 2 * PAGE) = EPERM
+pwrite(fd, "x", 1, 0) = 1
+fcntl(fd, F_ADD_SEALS, F_SEAL_WRITE) = EBUSY
+fcntl(fd, F_ADD_SEALS, F_SEAL_WRITE) = 0
+pwrite(fd, "x", 1, 0) = EPERM
+mmap(NULL, PAGE, RW, MAP_SHARED, fd, 0): EPERM
+mmap(NULL, PAGE, PROT_READ, MAP_PRIVATE, fd, 0): mapped
+fcntl(fd, F_ADD_SEALS, F_SEAL_SEAL) = 0
+fcntl(fd, F_GET_SEALS) = 15
+fcntl(fd, F_ADD_SEALS, F_SEAL_GROW) = EPERM
+fcntl(fd, F_GET_SEALS) = 1
+fcntl(fd, F_ADD_SEALS, F_SEAL_WRITE) = EPERM
+[with_a_child]
+child sees a
+parent sees ab
+child sees abc
+exit 0
+parent sees abc and d
+[file_in_two_processes]
+child sees a
+parent sees b
+in the file: b
+exit 0
+[atomics]
+added 600000, swapped 200000, under a lock 200000
+a byte between others: 0 64 0
+[large]
+exit 0
+wrong: 0
+[fixed_address]
+mmap(memory, PAGE, RW, MAP_SHARED | MAP_FIXED, fd, 0) == memory = 1
+mmap(memory + PAGE, PAGE, RW, MAP_SHARED | MAP_FIXED, fd, 0) == memory + PAGE = 1
+und

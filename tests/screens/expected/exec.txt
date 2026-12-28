@@ -1,0 +1,86 @@
+=== start
+(cursor 1:1)
+=== exec sh
+|/ #
+(cursor 1:5)
+=== type "tty; stty size; ps\r"
+|/ # tty; stty size; ps
+|/dev/pts/N
+|24 80
+|PID   USER     TIME  COMMAND
+| N root TIME sleep 1000
+| N root TIME sh
+| N root TIME ps
+|/ #
+(cursor 8:5)
+=== resize 120x40
+|/ # tty; stty size; ps
+|/dev/pts/N
+|24 80
+|PID   USER     TIME  COMMAND
+| N root TIME sleep 1000
+| N root TIME sh
+| N root TIME ps
+|/ #
+(cursor 8:5)
+=== type "stty size\r"
+|/ # tty; stty size; ps
+|/dev/pts/N
+|24 80
+|PID   USER     TIME  COMMAND
+| N root TIME sleep 1000
+| N root TIME sh
+| N root TIME ps
+|/ # stty size
+|40 120
+|/ #
+(cursor 10:5)
+=== type "cat\r"
+|/ # tty; stty size; ps
+|/dev/pts/N
+|24 80
+|PID   USER     TIME  COMMAND
+| N root TIME sleep 1000
+| N root TIME sh
+| N root TIME ps
+|/ # stty size
+|40 120
+|/ # cat
+(cursor 11:1)
+=== type "\u0003"
+|/ # tty; stty size; ps
+|/dev/pts/N
+|24 80
+|PID   USER     TIME  COMMAND
+| N root TIME sleep 1000
+| N root TIME sh
+| N root TIME ps
+|/ # stty size
+|40 120
+|/ # cat
+|^C
+|/ #
+(cursor 12:5)
+=== type "exit 5\r"
+|/ # tty; stty size; ps
+|/dev/pts/N
+|24 80
+|PID   USER     TIME  COMMAND
+| N root TIME sleep 1000
+| N root TIME sh
+| N root TIME ps
+|/ # stty size
+|40 120
+|/ # cat
+|^C
+|/ # exit 5
+(cursor 13:1)
+(ended with 5)
+=== exec sh -c tty; sleep 1000
+|/dev/pts/N
+(cursor 2:1)
+=== type "\u0003"
+|/dev/pts/N
+|^C
+(cursor 2:3)
+(ended with 130)

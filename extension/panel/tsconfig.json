@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    // wxt.config.ts uses the scripts of editor/.
+    "allowJs": true,
+    // The engine includes machine/ and core/web, and they are written with these.
+    "lib": ["ESNext", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "noUncheckedIndexedAccess": false,
+    "types": ["node", "chrome", "vite/client"]
+  },
+  "include": ["src", "test", "wxt.config.ts"]
+}

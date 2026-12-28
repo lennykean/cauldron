@@ -1,0 +1,21 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== server: 6970 ms (6e4970)
+Name: test
+Hostname: test
+IP: 127.0.0.1
+IP: ::1
+RemoteAddr: 127.0.0.1:N
+GET /path HTTP/1.1\r
+Host: 127.0.0.1:8080\r
+User-Agent: Wget\r
+Accept: */*\r
+Connection: close\r
+\r
+{"hostname":"test","ip":["127.0.0.1","::1"],"headers":{"Accept":["*/*"],"Connection":["close"],"User-Agent":["Wget"]},"url":"/api","host":"127.0.0.1:8080","method":"GET","name":"test","remoteAddr":"127.0.0.1:N"}
+
+102400
+0
+

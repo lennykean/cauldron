@@ -1,0 +1,52 @@
+[running]
+runs
+opens(path, O_RDONLY) = 0
+opens(path, O_WRONLY) = ETXTBSY
+opens(path, O_RDWR) = ETXTBSY
+opens(path, O_RDWR | O_CREAT) = ETXTBSY
+opens(path, O_RDWR | O_CREAT | O_EXCL) = EEXIST
+opens(path, O_RDONLY | O_TRUNC) = ETXTBSY
+opens(path, O_WRONLY | O_TRUNC) = ETXTBSY
+opens(path, 3) = 0
+opens(path, O_PATH) = 0
+truncate(path, 5) = ETXTBSY
+truncate(path, size_of(path)) = ETXTBSY
+chmod(path, 0755) = 0
+utimensat(AT_FDCWD, path, NULL, 0) = 0
+access(path, W_OK) = 0
+link("tool", "second") = 0
+opens("second", O_WRONLY) = ETXTBSY
+rename("tool", "third") = 0
+opens("third", O_WRONLY) = ETXTBSY
+unlink("third") = 0
+unlink("second") = 0
+opens("tool", O_WRONLY) = 0
+status 0
+unlink("tool") = 0
+[after_the_end]
+runs
+opens("tool", O_WRONLY) = ETXTBSY
+status 0
+opens("tool", O_WRONLY) = 0
+unlink("tool") = 0
+[two_at_once]
+runs
+runs
+opens("tool", O_WRONLY) = ETXTBSY
+status 0
+opens("tool", O_WRONLY) = ETXTBSY
+status 0
+opens("tool", O_WRONLY) = 0
+[open_for_writing]
+execl while it is open here: ETXTBSY
+execl while it is open in the parent: ETXTBSY
+runs
+status 0
+[scripts]
+execl: ETXTBSY
+so it is
+system("./script") = 0
+[itself]
+opens(self, O_WRONLY) = ETXTBSY
+opens("/proc/self/exe", O_WRONLY) = ETXTBSY
+opens("/proc/self/exe", O_RDONLY) = 0

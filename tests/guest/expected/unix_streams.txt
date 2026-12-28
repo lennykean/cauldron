@@ -1,0 +1,153 @@
+[pair]
+socketpair(AF_UNIX, SOCK_STREAM, 0, pair) = 0
+write(pair[0], "there", 5) = 5
+write(pair[1], "and back", 8) = 8
+"there"
+"and back"
+write(pair[0], "one", 3) = 3
+write(pair[0], "two", 3) = 3
+"onet"
+"wo"
+[kinds]
+stream: SO_TYPE 1, SO_DOMAIN 1, SO_PROTOCOL 0, SO_ACCEPTCONN 0, SO_ERROR 0
+datagram: SO_TYPE 2, SO_DOMAIN 1, SO_PROTOCOL 0, SO_ACCEPTCONN 0, SO_ERROR 0
+seqpacket: SO_TYPE 5, SO_DOMAIN 1, SO_PROTOCOL 0, SO_ACCEPTCONN 0, SO_ERROR 0
+socketpair(AF_INET, SOCK_STREAM, 0, pair) = EOPNOTSUPP
+socket(AF_UNIX, SOCK_RDM, 0) = ESOCKTNOSUPPORT
+socket(AF_UNIX, 11, 0) = EINVAL
+socket(AF_UNIX, SOCK_STREAM, 6) = EPROTONOSUPPORT
+socket(99, SOCK_STREAM, 0) = EAFNOSUPPORT
+[flags]
+plain: descriptor flags 0, O_RDWR 1, O_NONBLOCK 0
+ioctl(pair[0], FIONBIO, &on) = 0
+O_NONBLOCK 1, the other end 0
+EAGAIN
+with flags: descriptor flags 1, O_NONBLOCK 1
+a socket: 1, permissions 777
+lseek(pair[0], 0, SEEK_CUR) = ESPIPE
+pread(pair[0], &on, 1, 0) = ESPIPE
+isatty(pair[0]) = 0
+[parts]
+writev(pair[0], from, COUNT(from)) = 13
+readv: 13, "one tw" and "o three"
+sendmsg(pair[0], &message, 0) = 13
+recvmsg: 13, "one tw" and "o three"
+flags 0, name 0 bytes, control 0 bytes
+send(pair[0], "abc", 3, 0) = 3
+sendto(pair[0], "def", 3, 0, NULL, 0) = 3
+recvfrom: 6, "abcdef", name 0 bytes
+[end_of_stream]
+write(pair[0], "last words", 10) = 10
+close(pair[0]) = 0
+"last"
+" words"
+the end
+the end
+handler: SIGPIPE
+write(pair[1], "x", 1) = EPIPE
+send(pair[1], "x", 1, MSG_NOSIGNAL) = EPIPE
+killed by SIGPIPE
+[end_with_unread_data]
+poll: IN|OUT|ERR|HUP|RDHUP
+"still there"
+ECONNRESET
+the end
+poll: IN|OUT|HUP|RDHUP
+[duplicates]
+EAGAIN
+EAGAIN
+exit 0
+the end
+[shutdown_writing]
+shutdown(pair[0], SHUT_WR) = 0
+poll: OUT and IN|OUT|RDHUP
+send(pair[0], "more", 4, MSG_NOSIGNAL) = EPIPE
+"all"
+the end
+write(pair[1], "the answer", 10) = 10
+"the answer"
+shutdown(pair[1], SHUT_WR) = 0
+poll: IN|OUT|HUP|RDHUP and IN|OUT|HUP|RDHUP
+the end
+[shutdown_reading]
+shutdown(pair[0], SHUT_RD) = 0
+poll: IN|OUT|RDHUP and OUT
+"before"
+the end
+send(pair[1], "after", 5, MSG_NOSIGNAL) = EPIPE
+write(pair[0], "other way", 9) = 9
+"other way"
+shutdown(pair[0], SHUT_RDWR) = 0
+poll: IN|OUT|HUP|RDHUP and IN|OUT|HUP|RDHUP
+shutdown(pair[0], 3) = EINVAL
+[events]
+new: OUT
+data: IN|OUT
+read: OUT
+the other end is closed: IN|OUT|HUP|RDHUP
+not connected: OUT|HUP
+EINVAL
+send(fd, "x", 1, MSG_NOSIGNAL) = ENOTCONN
+[how_much]
+ioctl(pair[1], FIONREAD, &waiting) = 0
+0
+ioctl(pair[1], FIONREAD, &waiting) = 0
+6
+ioctl(pair[1], FIONREAD, &waiting) = 0
+4
+[options]
+set_option(pair[0], SOL_SOCKET, SO_SNDBUF, 10000) = 0
+option(pair[0], SOL_SOCKET, SO_SNDBUF) = 20000
+set_option(pair[0], SOL_SOCKET, SO_RCVBUF, 10000) = 0
+option(pair[0], SOL_SOCKET, SO_RCVBUF) = 20000
+set_option(pair[0], SOL_SOCKET, SO_REUSEADDR, 1) = 0
+option(pair[0], SOL_SOCKET, SO_REUSEADDR) = 1
+set_option(pair[0], SOL_SOCKET, SO_KEEPALIVE, 1) = 0
+option(pair[0], SOL_SOCKET, SO_KEEPALIVE) = 1
+set_option(pair[0], IPPROTO_TCP, TCP_NODELAY, 1) = EOPNOTSUPP
+option(pair[0], IPPROTO_TCP, TCP_NODELAY) = EOPNOTSUPP
+set_option(pair[0], SOL_SOCKET, 9999, 1) = ENOPROTOOPT
+option(pair[0], SOL_SOCKET, 9999) = ENOPROTOOPT
+set_option(pair[0], SOL_SOCKET, SO_TYPE, 1) = ENOPROTOOPT
+setsockopt(pair[0], SOL_SOCKET, SO_KEEPALIVE, &byte, 1) = EINVAL
+option(file, SOL_SOCKET, SO_TYPE) = ENOTSOCK
+ENOTSOCK
+shutdown(file, SHUT_WR) = ENOTSOCK
+option(file, SOL_SOCKET, SO_TYPE) = EBADF
+[waiting_to_read]
+writing
+child: "x"
+closing
+child: the end
+exit 0
+[waiting_to_write]
+reading
+child: wrote 1048576
+read 1048576
+exit 0
+[full]
+a part of it: 1
+EAGAIN, poll: nothing
+EAGAIN, left: 0, poll: OUT
+write(pair[0], data, 1000) = 1000
+[timeouts]
+setsockopt(pair[0], SOL_SOCKET, SO_RCVTIMEO, &limit, sizeof limit) = 0
+setsockopt(pair[0], SOL_SOCKET, SO_SNDTIMEO, &limit, sizeof limit) = 0
+EAGAIN, waited long enough
+a part of it: 1, waited long enough
+EAGAIN, waited long enough
+getsockopt(pair[0], SOL_SOCKET, SO_RCVTIMEO, &value, &length) = 0
+0 s 30000 us, 16 bytes
+not set: 0 s 0 us
+[interrupted]
+handler: SIGUSR1
+no flag: EINTR
+handler: SIGUSR1
+SA_RESTART: "data"
+handler: SIGUSR1
+SA_RESTART and SO_RCVTIMEO: EINTR
+[both_ways_at_once]
+read 4194304
+the other reader: exit 0
+writer: exit 0
+writer: exit 0

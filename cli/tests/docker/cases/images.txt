@@ -1,0 +1,196 @@
+@file hello hello world\n
+@file Dockerfile FROM scratch\n
+docker images
+docker image ls -a --no-trunc
+docker images alpine
+docker images 'al*'
+docker images alpine:nope
+docker images nope
+docker images alpine:latest --format '{{.Repository}}|{{.Tag}}|{{.ID}}|{{.Size}}|{{.Digest}}|{{.Containers}}|{{.SharedSize}}|{{.UniqueSize}}|{{.VirtualSize}}|{{.CreatedAt}}'
+tar -cf small.tar hello; docker import small.tar small:1
+docker import --change 'CMD ["/hello"]' --change 'ENV A=1' -c 'LABEL x=y' -m 'a message' small.tar small:2
+cat small.tar | docker import -
+cat small.tar | docker import --platform linux/arm64/v8 - small:arm
+docker import small.tar 'BAD'
+docker import nope.tar small:3
+docker import -c 'FOO bar' small.tar small:3
+docker images small
+docker images --filter dangling=true -q
+docker images --filter dangling=false --format '{{.Repository}}:{{.Tag}}'
+docker images -f reference='small*' -f label=x=y --format json
+docker images -f before=small:2 --format '{{.Tag}}' small
+docker images -f since=nope
+docker images --digests small
+docker images small --format 'table {{.Repository}}:{{.Tag}}\t{{.CreatedSince}}'
+docker images --tree
+docker images --tree --filter dangling=true
+docker images --expanded
+@terminal 40 100
+docker images
+@terminal 40 100
+docker images --tree
+@terminal 40 60
+docker images alpine
+docker tag small:1 other/name:x
+docker tag small:1 localhost:5000/small
+docker tag nope x
+docker tag small:1 'UPPER'
+docker tag small:1 small:1
+docker image tag small:1 small@sha256:0000000000000000000000000000000000000000000000000000000000000000
+docker history small:2
+docker history --no-trunc small:2
+docker history -q small:2
+docker history --format json small:2
+docker history --format '{{.ID}} {{.CreatedAt}} {{.CreatedBy}} {{.Size}} {{.Comment}}' small:2
+docker history --format 'table {{.CreatedBy}}\t{{.Size}}' alpine
+docker history --human=false alpine
+docker history nope
+docker history --platform linux/arm64 alpine
+docker history --platform linux/s390x alpine
+docker image inspect small:2
+docker image inspect alpine --format '{{.Id}} {{.RepoTags}} {{.Os}}/{{.Architecture}}{{.Variant}} {{.Size}} {{.Created}}'
+docker image inspect alpine --format '{{.Config}}'
+docker image inspect alpine --format '{{.RootFS}} {{.Metadata}} {{.GraphDriver}}'
+docker image inspect alpine --format '{{.Config.Env}} {{.Config.Cmd}} {{.Config.Labels}} {{.Config.ExposedPorts}} {{.Config.Entrypoint}}'
+docker image inspect alpine --format '{{json .Config}}'
+docker image inspect small:2 --format '{{index .Config.Labels "x"}}'
+docker image inspect small:2 --format '{{.Config.Nope}}'
+docker image inspect nope
+docker image inspect --platform linux/arm64 alpine --format '{{.Id}}'
+docker image inspect --platform linux/s390x alpine --format '{{.Id}}'
+docker inspect alpine --format '{{.Id}}'
+docker inspect --size alpine --format '{{.Id}}'
+docker save small:1 > s.tar; tar -tf s.tar | sort | head -3
+docker save -o t.tar small:1 small:2; ls t.tar
+docker save -o /nope/t.tar small:1
+docker save nope
+docker save --platform linux/arm64/v8 small:1 | wc -c
+docker save --platform linux/s390x alpine
+@terminal 24 80
+docker save small:1
+docker rmi small:1
+docker load -i t.tar
+docker load -q -i t.tar
+cat t.tar | docker load
+cat t.tar | docker load --platform linux/s390x
+@terminal 24 80
+docker load
+docker load < /dev/null
+docker load < hello
+docker rmi small:1 nope small:2
+docker rmi -f nope
+docker rmi --no-prune other/name:x
+docker rmi localhost:5000/small
+docker create --name user small:arm x
+docker rmi small:arm
+docker rmi -f small:arm
+docker rm user
+docker pull 172.17.0.2:5000/library/busybox:latest
+docker pull 172.17.0.2:5000/library/busybox
+docker pull -q 172.17.0.2:5000/library/busybox
+docker pull --platform linux/amd64 172.17.0.2:5000/library/hello-world
+docker pull --platform linux/arm64 172.17.0.2:5000/library/hello-world:latest
+@terminal 30 100
+docker pull 172.17.0.2:5000/library/hello-world
+docker pull 172.17.0.2:5000/library/hello-world:nope
+docker pull 172.17.0.2:5000/library/nope-nope
+docker pull --platform linux/s390y 172.17.0.2:5000/library/hello-world
+docker pull 172.17.0.2:5000/library/hello-world@sha256:0000000000000000000000000000000000000000000000000000000000000000
+docker rmi 172.17.0.2:5000/library/hello-world
+docker push small:1
+docker push nope:1
+docker push -q small:arm
+@env ACCOUNT=me:$2y$05$eNsYAPgmpmbhNUnkaLwneeW7u7uocd8U8XUUJfurhXq1WEBFoe3F2
+docker run -d --name registry -p 5000:5000 -e REGISTRY_AUTH=htpasswd -e REGISTRY_AUTH_HTPASSWD_REALM=test -e REGISTRY_AUTH_HTPASSWD_PATH=/accounts -e ACCOUNT --entrypoint sh registry:2 -c 'echo "$ACCOUNT" > /accounts; exec registry serve /etc/docker/registry/config.yml'; sleep 5
+docker tag busybox localhost:5000/box:1; docker tag alpine localhost:5000/box:2
+docker push localhost:5000/box:1
+docker pull localhost:5000/box:1
+docker login localhost:5000
+docker login localhost:5000 -u me -p wrong; ls -a $HOME/.docker
+docker login localhost:5000 -u me -p secret; cat $HOME/.docker/config.json
+docker login localhost:5000
+docker logout localhost:5000; cat $HOME/.docker/config.json
+@input secret\n
+docker login localhost:5000 -u me --password-stdin; cat $HOME/.docker/config.json
+@terminal 24 80
+docker login localhost:5000
+docker push localhost:5000/box:1
+docker push localhost:5000/box:1
+docker push -q localhost:5000/box:2
+docker push -a localhost:5000/box
+docker push localhost:5000/box
+docker push localhost:5000/nope:1
+docker push --platform linux/arm64 localhost:5000/box:1
+docker push --platform linux/s390x localhost:5000/box:1
+@terminal 24 80
+docker push localhost:5000/box:1
+docker pull -a localhost:5000/box
+docker pull localhost:5000/box:1
+docker pull localhost:5000/box:nope
+docker logout localhost:5000; cat $HOME/.docker/config.json
+@terminal 24 80
+@type "Username: " me\n
+@type "Password: " secret\n
+docker login localhost:5000
+docker logout localhost:5000
+@terminal 24 80
+@type "Password: " wrong\n
+docker login localhost:5000 -u me
+@terminal 24 80
+@type "Username: " \n
+docker login localhost:5000
+@input secret\n
+docker login localhost:5000 --password-stdin
+docker login localhost:5000 -u other
+docker push localhost:5000/box:1 > /dev/null
+docker logout localhost:5000
+docker logout
+docker login localhost:1 -u me -p x
+docker rm -f -v registry
+docker rmi localhost:5000/box:1 localhost:5000/box:2
+@input n\n
+docker image prune
+@input y\n
+docker image prune
+docker image prune -f
+docker image prune -a -f --filter until=24h
+@input y\n
+docker image prune -a --filter label=nope
+docker image prune -f --filter foo=bar
+docker system df
+docker system df -v
+docker system df --format json
+docker system df --format '{{.Type}} {{.TotalCount}} {{.Active}}'
+docker system df --format 'table {{.Type}}\t{{.Reclaimable}}'
+docker system df -v --format '{{json .}}'
+@input n\n
+docker system prune
+@input y\n
+docker system prune --filter label=nope
+docker system prune -f --volumes --filter label=nope
+docker system prune -a -f --filter label=nope --filter until=1h
+docker system prune --volumes --filter until=1h -f
+@differs
+docker info
+docker info | sed -n '/^Server:/,$p'
+docker info --format '{{.ServerVersion}} {{.OSType}} {{.Architecture}} {{.NCPU}} {{.Driver}}'
+@differs
+docker info --format json
+docker info --format json | sed 's/"ClientInfo".*//'
+docker info --format '{{json .Swarm}}'
+docker system info --format '{{.Name}} {{.ContainersRunning}} {{.Plugins.Volume}} {{.SecurityOptions}}'
+@differs
+docker version
+docker version | sed -n '/^Server:/,$p'
+docker version --format '{{.Server.Version}} {{.Client.APIVersion}} {{.Server.Os}}/{{.Server.Arch}}'
+@differs
+docker version --format json
+docker version --format json | sed 's/.*"Server"//'
+docker version --format '{{json .Server}}'
+docker version --format '{{range .Server.Components}}{{.Name}} {{.Version}} {{end}}'
+@differs
+docker --version
+docker events --since 1s --until 1s
+docker create --name e1 -l a=b alpine; docker events --since 5s --until 0s --filter container=e1; docker rm e1
+docker events --since 10s --until 0s --filter type=container --format '{{.Type}} {{.Action}} {{.Actor.Attributes.name}}'
+docker events --since 10s --until 0s --filter type=container --format json

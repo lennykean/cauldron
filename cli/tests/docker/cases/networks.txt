@@ -1,0 +1,65 @@
+docker network create n1
+docker network create n1
+@sort
+docker network ls
+@sort
+docker network ls --no-trunc --format '{{.Name}} {{.Driver}} {{.Scope}} {{.Internal}} {{.IPv4}} {{.IPv6}} {{.Labels}}'
+docker network list -f name=n1 -q
+docker network ls -f driver=host --format json
+docker network ls -f type=custom
+docker network ls -f type=foo
+docker network ls -f foo=bar
+docker network ls --filter name=n1 --format 'table {{.ID}}\t{{.Name}}\t{{.CreatedAt}}'
+docker network create --subnet 10.9.0.0/16 --gateway 10.9.0.1 --ip-range 10.9.1.0/24 --aux-address a=10.9.0.5 --opt com.docker.network.bridge.name=br9 --label x=y --internal n2
+docker network create -d bridge --ipv6 --subnet fd00:9::/64 --attachable n3
+docker network create --subnet 10.10.0.0/16 --subnet 10.11.0.0/16 n4
+docker network create --subnet foo n4
+docker network create --gateway 10.9.0.1 n4
+docker network create --subnet 10.10.0.0/16 --gateway 10.12.0.1 n4
+docker network create -d nope n4
+docker network create --scope swarm n4
+docker network create --config-only n5
+docker network create --config-from n5 n6
+docker network create
+docker network create a b
+docker network inspect n1
+docker network inspect n2
+docker network inspect n2 n3 nope
+docker network inspect -v bridge
+docker network inspect bridge -f '{{json .IPAM.Config}}'
+docker network inspect n2 -f '{{range .IPAM.Config}}{{.Subnet}} {{.Gateway}} {{.IPRange}} {{.AuxiliaryAddresses}}{{end}}'
+docker network inspect n2 -f '{{.Internal}} {{.Attachable}} {{.Ingress}} {{.EnableIPv6}} {{.Options}} {{.Labels}} {{.ConfigFrom}}'
+docker network inspect n2 -f '{{.Foo}}'
+docker network inspect
+docker inspect n1 --format '{{.Name}} {{.Scope}}'
+docker inspect --type network n1 -f '{{.Driver}}'
+docker create --name c1 --network n1 alpine true
+docker network connect n2 c1
+docker network connect --ip 10.9.1.7 --alias web --alias www --link c1:other --driver-opt a=b n3 c1
+docker network connect --ip 10.9.1.7 n2 c1
+docker network disconnect n2 c1
+docker network connect --ip 10.9.1.7 --alias web --alias www n2 c1
+docker inspect c1 --format '{{json .NetworkSettings.Networks.n2}}'
+docker inspect c1 --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}} {{$net.IPAddress}} {{$net.Aliases}}
+{{end}}'
+docker network connect nope c1
+docker network connect n1 nope
+docker network connect n1
+docker network connect --ip foo n1 c1
+docker network disconnect n1 nope
+docker network disconnect -f n1 c1
+docker network disconnect n1 c1
+docker network rm n1 nope n2
+docker network rm bridge
+docker network rm -f nope
+docker network rm
+docker rm c1
+docker network remove n2 n3
+@input n\n
+docker network prune
+@input y\n
+docker network prune
+docker network prune -f --filter until=24h
+docker network prune --filter foo -f
+docker network prune x
+docker network

@@ -1,0 +1,404 @@
+.page {
+  height: 100%;
+  overflow: auto;
+  padding: 14px 16px 24px;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+}
+
+.top p {
+  color: var(--soft);
+}
+
+.page strong {
+  color: var(--strong);
+  font-weight: 500;
+}
+
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 4px 8px;
+  grid-area: 1 / 2 / span 2;
+}
+
+.good {
+  display: inline-block;
+  color: var(--good);
+  vertical-align: -3px;
+}
+
+.bad {
+  color: var(--bad-text);
+}
+
+.tight {
+  color: var(--wait);
+}
+
+/* Colors for different things, and they keep them. These were checked for people who cannot see all colors. */
+.disk {
+  --image: #338ced;
+  --volume: #e76624;
+  --container: #00a888;
+  --build: #d28e05;
+  --own: #e24d8b;
+  --programs: #0aac23;
+  margin: 15px 0 14px;
+  color: var(--soft);
+}
+
+:global(body[data-vscode-theme-kind$='light']) .disk {
+  --image: #257de0;
+  --volume: #f47230;
+  --container: #00b894;
+  --build: #f2a600;
+  --own: #ee7fac;
+  --programs: #008a17;
+}
+
+.disk p {
+  margin-top: 4px;
+}
+
+.shares {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.shares i {
+  flex: 1 1 0;
+  min-width: 2px;
+}
+
+.shares i:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.shares i:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.shares i:only-child {
+  border-radius: 4px;
+}
+
+.disk [data-share='image'] {
+  background: var(--image);
+}
+
+.disk [data-share='volume'] {
+  background: var(--volume);
+}
+
+.disk [data-share='container'] {
+  background: var(--container);
+}
+
+.disk [data-share='build'] {
+  background: var(--build);
+}
+
+.disk [data-share='own'] {
+  background: var(--own);
+}
+
+.disk [data-share='programs'] {
+  background: var(--programs);
+}
+
+.disk [data-share='other'],
+.disk [data-share='used'] {
+  background: var(--soft);
+}
+
+.disk [data-share='free'] {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  /* The names are buttons, and stand below the bar all the same. */
+  margin: 4px -6px 0;
+}
+
+.legend > * {
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.legend > .share {
+  color: inherit;
+}
+
+.legend > .share:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 2px;
+}
+
+.resize {
+  display: grid;
+  grid-template-columns: 120px auto auto 1fr;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 8px;
+}
+
+.resize p {
+  grid-column: 1 / -1;
+}
+
+.filter {
+  width: min(330px, 100%);
+}
+
+.kept {
+  margin: 8px -16px 0;
+  outline: none;
+}
+
+.kept[data-old] {
+  opacity: 0.6;
+}
+
+.names,
+.row {
+  display: grid;
+  grid-template-columns: 24px 24px minmax(130px, 1.1fr) minmax(0, 1.8fr) 104px 74px 92px;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 16px;
+  color: var(--soft);
+}
+
+.names {
+  font-size: var(--small);
+}
+
+.names > :last-child {
+  text-align: right;
+}
+
+.row > * {
+  min-width: 0;
+}
+
+.row > .kind {
+  display: grid;
+  place-items: center start;
+}
+
+.row > span[role]:not(.kind) {
+  overflow: hidden;
+  padding-right: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row > .name,
+.row > .size {
+  color: var(--strong);
+}
+
+.row > span.size[role] {
+  padding-right: 0;
+  text-align: right;
+}
+
+.row > [data-unknown] {
+  color: var(--faint);
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.row[data-at] {
+  background: var(--chosen);
+}
+
+.kept:focus .row[data-at],
+.kept:focus-within .row[data-at] {
+  background: var(--vscode-list-activeSelectionBackground, var(--chosen));
+  outline: 1px solid var(--vscode-contrastActiveBorder, transparent);
+  outline-offset: -1px;
+}
+
+.row[data-going] {
+  opacity: 0.45;
+}
+
+.part,
+.part:hover {
+  min-height: 24px;
+  padding-left: 40px;
+  background: none;
+}
+
+.part > .size {
+  color: var(--soft);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  margin-left: 4px;
+  border-radius: 50%;
+  background: var(--link);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    animation: none;
+  }
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 92px;
+  align-items: center;
+  min-height: 34px;
+  margin-top: 3px;
+  padding: 5px 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.head > strong {
+  text-align: right;
+}
+
+.below {
+  margin-top: -3px;
+  padding: 0 16px 6px 64px;
+  color: var(--soft);
+  font-size: 12.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.below button {
+  white-space: nowrap;
+}
+
+.alone {
+  margin: 0;
+  padding: 3px 16px 10px 40px;
+  font-size: var(--normal);
+}
+
+/* When it is last used goes first, and then what it is. Name, way back and size stay. */
+@container (max-width: 780px) {
+  .names,
+  .row {
+    grid-template-columns: 24px 24px minmax(110px, 1.4fr) minmax(0, 1fr) 0 74px 76px;
+  }
+
+  .names > :nth-child(5),
+  .row > :nth-child(5) {
+    visibility: hidden;
+    overflow: hidden;
+    height: 18px;
+    padding: 0;
+  }
+}
+
+@container (max-width: 520px) {
+  .names,
+  .row {
+    grid-template-columns: 24px 24px minmax(0, 1fr) 0 0 74px 76px;
+  }
+
+  .names > :nth-child(4),
+  .row > :nth-child(4) {
+    visibility: hidden;
+    overflow: hidden;
+    height: 18px;
+    padding: 0;
+  }
+
+  .top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .go {
+    grid-area: auto;
+  }
+}
+
+.question {
+  width: min(600px, calc(100vw - 32px));
+  margin: 21vh auto auto;
+  padding: 16px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--popup);
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+.question::backdrop {
+  background: rgb(0 0 0 / 0.32);
+}
+
+.question h3 {
+  margin-bottom: 8px;
+  color: var(--strong);
+  font-size: var(--large);
+  font-weight: 600;
+  line-height: 22px;
+}
+
+.question p {
+  color: var(--soft);
+}
+
+.question ul {
+  max-height: 40vh;
+  overflow: auto;
+  margin: 3px 0 10px;
+  padding-left: 17px;
+  list-style: disc;
+}
+
+.question li {
+  padding: 3px 0;
+}
+
+/* One tick below the other. */
+.question > label {
+  display: flex;
+  width: fit-content;
+  padding: 3px 0;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}

@@ -1,0 +1,77 @@
+{
+ "date": "2026-12-23T02:55:17.916Z",
+ "rows": [
+  {
+   "id": "alu",
+   "title": "Integer arithmetic",
+   "nativeNs": 4527925,
+   "JIT, direct memory": 54669552,
+   "JIT, checked memory": 53537147,
+   "Interpreter, direct": 862831278,
+   "Interpreter, checked": 861244930
+  },
+  {
+   "id": "sieve",
+   "title": "Memory: prime sieve",
+   "nativeNs": 2543908,
+   "JIT, direct memory": 14898174,
+   "JIT, checked memory": 48943696,
+   "Interpreter, direct": 315468624,
+   "Interpreter, checked": 365608169
+  },
+  {
+   "id": "fib",
+   "title": "Function calls: Fibonacci",
+   "nativeNs": 2197162,
+   "JIT, direct memory": 22626922,
+   "JIT, checked memory": 159525152,
+   "Interpreter, direct": 585585619,
+   "Interpreter, checked": 647462350
+  },
+  {
+   "id": "mandel",
+   "title": "Floating point: Mandelbrot",
+   "nativeNs": 1678702,
+   "JIT, direct memory": 13860877,
+   "JIT, checked memory": 14223669,
+   "Interpreter, direct": 249005198,
+   "Interpreter, checked": 251293871
+  },
+  {
+   "id": "sort",
+   "title": "Sorting and searching",
+   "nativeNs": 6208487,
+   "JIT, direct memory": 59586710,
+   "JIT, checked memory": 250114867,
+   "Interpreter, direct": 1290326355,
+   "Interpreter, checked": 1432875852
+  },
+  {
+   "id": "busybox",
+   "title": "BusyBox start-up (`busybox true`)",
+   "nativeNs": 433635,
+   "JIT, direct memory": 11129197,
+   "JIT, checked memory": 13110915,
+   "Interpreter, direct": 14227548,
+   "Interpreter, checked": 16154877
+  },
+  {
+   "id": "sh",
+   "title": "Shell start-up (`sh -c :`)",
+   "nativeNs": 471005,
+   "JIT, direct memory": 11924627,
+   "JIT, checked memory": 15355775,
+   "Interpreter, direct": 15212399,
+   "Interpreter, checked": 19109675
+  },
+  {
+   "id": "python",
+   "title": "Python start-up (`python3 -c pass`)",
+   "nativeNs": 25641841,
+   "JIT, direct memory": 265721896,
+   "JIT, checked memory": 1004592146,
+   "Interpreter, direct": 3776431744,
+   "Interpreter, checked": 4588812758
+  }
+ ]
+}

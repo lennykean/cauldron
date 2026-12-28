@@ -1,0 +1,30 @@
+# Containers with a terminal. in-terminal.py runs the command in one of 24 lines and 80 columns.
+
+$ $TERMINAL '' docker run --rm -t alpine sh -c 'test -t 0 && test -t 1 && stty size'
+  24 80\r
+$ $TERMINAL '# =>echo $((6 * 7))\r;# =>exit 5\r' docker run --rm -it alpine sh | sed 's/\\e\[6n//g'
+  / # echo $((6 * 7))
+  42
+  / # exit 5
+$ $TERMINAL '# =>echo reading && cat\r;\nreading\r\n=>typed\r;typed\r\ntyped\r\n=>\x04;# =>\x04' docker run --rm -it alpine sh | sed 's/\\e\[6n//g'
+  / # echo reading && cat
+  reading
+  typed
+  typed
+  / #
+$ $TERMINAL 'ready=>\x03' docker run --rm -it alpine sh -c 'trap "echo stopped; exit 7" INT; echo ready; while true; do sleep 0.1; done'
+  ready
+  ^Cstopped
+[7]
+
+# Leaving a container with the keys for it, and coming back.
+$ $TERMINAL 'ready=>\x10\x11' docker run -it --name $n-long alpine sh -c 'echo ready; read line; echo "got $line"'
+  ready
+$ docker ps --filter name=$n-long --format '{{.State}}'
+  running
+$ $TERMINAL 'hello\r' docker attach $n-long
+  hello
+  hello
+  got hello
+$ docker inspect --format '{{.State.Status}} {{.State.ExitCode}} {{.Config.Tty}}' $n-long
+  exited 0 true

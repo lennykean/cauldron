@@ -1,0 +1,6 @@
+# Made by scripts/setup.mjs
+/bench/bin/
+/third_party/
+/web/dist/
+/web/rootfs/
+/.work/

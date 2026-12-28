@@ -1,0 +1,7 @@
+# Only what is not as in system.txt.
+[unknown]
+457: ENOSYS
+461: ENOSYS
+500: ENOSYS
+1000: ENOSYS
+100000: ENOSYS

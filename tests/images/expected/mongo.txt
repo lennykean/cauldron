@@ -1,0 +1,23 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 30 ms (6ec67c)
+db version v9
+
+=== documents: 1370 ms (dfb82a)
+true
+500 999
+[
+  { _id: 0, sum: 166833 },
+  { _id: 1, sum: 166167 },
+  { _id: 2, sum: 166500 }
+]
+the end: 0
+
+=== restart: 1990 ms (289323)
+true
+the end: 0
+[ { n: 2 }, { n: 1 } ] 2
+the end: 0
+

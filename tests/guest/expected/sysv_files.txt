@@ -1,0 +1,35 @@
+[memory]
+       key      shmid perms                  size  cpid  lpid nattch   uid   gid  cuid  cgid      atime      dtime      ctime                   rss                  swap
+       key      shmid perms                  size  cpid  lpid nattch   uid   gid  cuid  cgid      atime      dtime      ctime                   rss                  swap
+      4660         id   640                  5000    me     0      0     0     0     0     0          0          0        now                     -                     -
+       key      shmid perms                  size  cpid  lpid nattch   uid   gid  cuid  cgid      atime      dtime      ctime                   rss                  swap
+      4660         id   640                  5000    me    me      1     0     0     0     0        now          0        now                     -                     -
+       key      shmid perms                  size  cpid  lpid nattch   uid   gid  cuid  cgid      atime      dtime      ctime                   rss                  swap
+         0         id  1640                  5000    me    me      1     0     0     0     0        now          0        now                     -                     -
+       key      shmid perms                  size  cpid  lpid nattch   uid   gid  cuid  cgid      atime      dtime      ctime                   rss                  swap
+[semaphores]
+       key      semid perms      nsems   uid   gid  cuid  cgid      otime      ctime
+       key      semid perms      nsems   uid   gid  cuid  cgid      otime      ctime
+      4660         id   600          3     0     0     0     0          0        now
+       key      semid perms      nsems   uid   gid  cuid  cgid      otime      ctime
+      4660         id   600          3     0     0     0     0        now        now
+       key      semid perms      nsems   uid   gid  cuid  cgid      otime      ctime
+[queues]
+       key      msqid perms      cbytes       qnum lspid lrpid   uid   gid  cuid  cgid      stime      rtime      ctime
+       key      msqid perms      cbytes       qnum lspid lrpid   uid   gid  cuid  cgid      stime      rtime      ctime
+      4660         id   666           0          0     0     0     0     0     0     0          0          0        now
+       key      msqid perms      cbytes       qnum lspid lrpid   uid   gid  cuid  cgid      stime      rtime      ctime
+      4660         id   666          13          2    me     0     0     0     0     0        now          0        now
+       key      msqid perms      cbytes       qnum lspid lrpid   uid   gid  cuid  cgid      stime      rtime      ctime
+      4660         id   666           8          1    me    me     0     0     0     0        now        now        now
+       key      msqid perms      cbytes       qnum lspid lrpid   uid   gid  cuid  cgid      stime      rtime      ctime
+[several]
+       key      semid perms      nsems   uid   gid  cuid  cgid      otime      ctime
+      4670          ?   600          1     0     0     0     0          0        now
+      4668         id   600          3     0     0     0     0          0        now
+      4667          ?   600          4     0     0     0     0          0        now
+[for_everybody]
+       key      semid perms      nsems   uid   gid  cuid  cgid      otime      ctime
+      4660         id   600          1     0     0     0     0          0        now
+semctl(id, 0, IPC_RMID) = EPERM
+exit 0

@@ -1,0 +1,132 @@
+:root {
+  --accent: light-dark(#0f766e, #2dd4bf);
+  --on-accent: light-dark(#ffffff, #06211e);
+  --text: light-dark(#18211f, #e9efed);
+  --quiet: light-dark(#5b6b67, #9db0ab);
+  --line: light-dark(#dfe6e4, #2c3836);
+  --surface: light-dark(#ffffff, #18201f);
+  --background: light-dark(#f6f8f7, #101615);
+
+  color-scheme: light dark;
+  font: 1.0625rem/1.6 system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  max-width: 64rem;
+  margin: auto;
+  padding: 0 1.5rem;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+header,
+nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+header {
+  justify-content: space-between;
+  padding: 1.25rem 0;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .name {
+    font-weight: 700;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+}
+
+section {
+  padding: 2.5rem 0;
+}
+
+.intro {
+  max-width: 40rem;
+  padding-block: 5rem 4rem;
+
+  p {
+    margin: 1rem 0 2rem;
+    font-size: 1.25rem;
+    color: var(--quiet);
+  }
+}
+
+h1,
+h2 {
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 8vw, 4rem);
+}
+
+h2 {
+  margin-bottom: 1.25rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+
+article {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+
+  p {
+    margin-top: 0.5rem;
+    color: var(--quiet);
+  }
+}
+
+footer {
+  padding: 2rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+}

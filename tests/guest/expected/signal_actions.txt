@@ -1,0 +1,128 @@
+[default_actions]
+SIGHUP: killed by SIGHUP
+SIGINT: killed by SIGINT
+SIGQUIT: killed by SIGQUIT
+SIGILL: killed by SIGILL
+SIGTRAP: killed by SIGTRAP
+SIGABRT: killed by SIGABRT
+SIGBUS: killed by SIGBUS
+SIGFPE: killed by SIGFPE
+SIGKILL: killed by SIGKILL
+SIGUSR1: killed by SIGUSR1
+SIGSEGV: killed by SIGSEGV
+SIGUSR2: killed by SIGUSR2
+SIGPIPE: killed by SIGPIPE
+SIGALRM: killed by SIGALRM
+SIGTERM: killed by SIGTERM
+SIGSTKFLT: killed by SIGSTKFLT
+SIGCHLD: exit 0
+SIGCONT: exit 0
+SIGSTOP: stopped by SIGSTOP
+SIGTSTP: stopped by SIGTSTP
+SIGTTIN: stopped by SIGTTIN
+SIGTTOU: stopped by SIGTTOU
+SIGURG: exit 0
+SIGXCPU: killed by SIGXCPU
+SIGXFSZ: killed by SIGXFSZ
+SIGVTALRM: killed by SIGVTALRM
+SIGPROF: killed by SIGPROF
+SIGWINCH: exit 0
+SIGIO: killed by SIGIO
+SIGPWR: killed by SIGPWR
+SIGSYS: killed by SIGSYS
+SIGRTMIN: killed by SIGRTMIN+0
+SIGRTMAX: killed by it 1
+[stopping_an_orphaned_group]
+SIGTSTP: exit 0
+SIGTTIN: exit 0
+SIGTTOU: exit 0
+SIGSTOP: stopped by SIGSTOP
+[stop_and_continue]
+stopped by SIGSTOP
+it does nothing now: 1
+the news comes only once: 0
+continued
+it goes on: 1
+killed by SIGTERM
+[stop_with_waitid]
+CLD_STOPPED with SIGSTOP
+CLD_STOPPED with SIGSTOP
+CLD_CONTINUED with SIGCONT
+[signals_for_a_stopped_process]
+stopped by SIGSTOP
+SIGTERM has to wait: 0
+killed by SIGTERM
+stopped by SIGSTOP
+SIGKILL does not wait: killed by SIGKILL
+[news_about_stopping]
+without flags:
+  CLD_STOPPED
+  CLD_CONTINUED
+  CLD_KILLED
+SA_NOCLDSTOP:
+  CLD_KILLED
+[handler_that_stops]
+  handler: puts the terminal back
+stopped by SIGSTOP
+  handler: continued
+  handler: takes the terminal again
+  the program goes on
+exit 0
+[stopped_orphan]
+the job: stopped by SIGSTOP
+the shell: exit 0
+the job: killed by SIGHUP
+[kill_group]
+0
+0
+member: killed by SIGTERM
+member: killed by SIGTERM
+member: killed by SIGTERM
+nobody is left: ESRCH
+the one outside still runs: 0
+kill(0): 0
+member: killed by SIGTERM
+the sender is a member too: killed by SIGTERM
+[kill_errors]
+signal 0 only asks: 0
+nobody: ESRCH
+a group that does not exist: ESRCH
+signal 65: EINVAL
+signal -1: EINVAL
+a thread of another process: ESRCH
+the right process: 0
+[permission]
+process 1: EPERM, only asking: EPERM
+a process of root: EPERM
+a process of the same user: 0
+killed by SIGTERM
+exit 0
+[broken_pipe]
+killed by SIGPIPE
+write(ends[1], "x", 1) = EPIPE
+  handler: SIGPIPE
+write(ends[1], "x", 1) = EPIPE
+  handler: SIGPIPE
+send(ends[1], "x", 1, 0) = EPIPE
+send(ends[1], "x", 1, MSG_NOSIGNAL) = EPIPE
+y
+exit 0
+[abort]
+killed by SIGABRT
+  handler: SIGABRT
+with a handler: killed by SIGABRT
+ignored: killed by SIGABRT
+blocked: killed by SIGABRT
+[kill_always_works]
+it survives SIGTERM and SIGQUIT: 0
+killed by SIGKILL
+[exit_in_a_handler]
+exit 9
+[kill_everybody]
+nobody else is there: ESRCH
+0
+the sender: exit 3
+killed by SIGTERM
+killed by SIGTERM
+killed by SIGTERM
+exit 9

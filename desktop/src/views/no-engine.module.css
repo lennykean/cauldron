@@ -1,0 +1,10 @@
+.late {
+  display: contents;
+  animation: appear 0s 3s backwards;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}

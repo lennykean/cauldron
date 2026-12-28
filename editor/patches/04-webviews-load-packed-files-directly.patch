@@ -1,0 +1,18 @@
+Let webviews load files that are packed in the Chrome extension by their real address.
+
+VS Code turns every address except http and https into a made-up one that a service worker answers.
+Packed files already have an address that works.
+
+diff --git a/src/vs/workbench/contrib/webview/common/webview.ts b/src/vs/workbench/contrib/webview/common/webview.ts
+index 6740d6b..d75ce4f 100644
+--- a/src/vs/workbench/contrib/webview/common/webview.ts
++++ b/src/vs/workbench/contrib/webview/common/webview.ts
+@@ -46,7 +46,7 @@ export const webviewGenericCspSource = `'self' https://*.${webviewResourceBaseHo
+  * @param remoteInfo Optional information about the remote that specifies where `resource` should be resolved from.
+  */
+ export function asWebviewUri(resource: URI, remoteInfo?: WebviewRemoteInfo): URI {
+-	if (resource.scheme === Schemas.http || resource.scheme === Schemas.https) {
++	if (resource.scheme === Schemas.http || resource.scheme === Schemas.https || resource.scheme === 'chrome-extension') {
+ 		return resource;
+ 	}
+ 

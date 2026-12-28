@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>Unwinding with exceptions</title>
+<script type="module">
+import { report, reportErrors } from './report.js';
+reportErrors();
+const worker = new Worker('./idea-worker.js', { type: 'module' });
+worker.onmessage = ({ data }) => report(data);
+worker.onerror = (event) => report({ error: event.message });
+</script>

@@ -1,0 +1,89 @@
+=== start
+|root@test:/#
+(cursor 1:14)
+=== type "trap 'echo resized' WINCH; stty size\r"
+|root@test:/# trap 'echo resized' WINCH; stty size
+|24 80
+|root@test:/#
+(cursor 3:14)
+=== resize 100x30
+|root@test:/# trap 'echo resized' WINCH; stty size
+|24 80
+|root@test:/# resized
+(cursor 4:1)
+=== type "stty size; echo $COLUMNS $LINES\r"
+|root@test:/# trap 'echo resized' WINCH; stty size
+|24 80
+|root@test:/# resized
+|stty size; echo $COLUMNS $LINES
+|30 100
+|100 30
+|root@test:/#
+(cursor 7:14)
+=== type "echo 012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789"
+|root@test:/# trap 'echo resized' WINCH; stty size
+|24 80
+|root@test:/# resized
+|stty size; echo $COLUMNS $LINES
+|30 100
+|100 30
+|root@test:/# echo 0123456789012345678901234567890123456789012345678901234567890123456789012345678901
+|23456789
+(cursor 8:9)
+=== resize 50x20
+|root@test:/# trap 'echo resized' WINCH; stty size
+|24 80
+|root@test:/# resized
+|stty size; echo $COLUMNS $LINES
+|30 100
+|100 30
+|root@test:/# echo 01234567890123456789012345678901
+|23456789012345678901234567890123456789012345678901
+|23456789resized
+(cursor 10:1)
+=== type "\r"
+|root@test:/# trap 'echo resized' WINCH; stty size
+|24 80
+|root@test:/# resized
+|stty size; echo $COLUMNS $LINES
+|30 100
+|100 30
+|root@test:/# echo 01234567890123456789012345678901
+|23456789012345678901234567890123456789012345678901
+|23456789resized
+|
+|01234567890123456789012345678901234567890123456789
+|0123456789012345678901234567890123456789
+|root@test:/#
+(cursor 13:14)
+=== resize 80x24
+|root@test:/# trap 'echo resized' WINCH; stty size
+|24 80
+|root@test:/# resized
+|stty size; echo $COLUMNS $LINES
+|30 100
+|100 30
+|root@test:/# echo 01234567890123456789012345678901234567890123456789012345678901
+|2345678901234567890123456789resized
+|
+|01234567890123456789012345678901234567890123456789012345678901234567890123456789
+|0123456789
+|root@test:/# resized
+(cursor 13:1)
+=== type "stty size\r"
+|root@test:/# trap 'echo resized' WINCH; stty size
+|24 80
+|root@test:/# resized
+|stty size; echo $COLUMNS $LINES
+|30 100
+|100 30
+|root@test:/# echo 01234567890123456789012345678901234567890123456789012345678901
+|2345678901234567890123456789resized
+|
+|01234567890123456789012345678901234567890123456789012345678901234567890123456789
+|0123456789
+|root@test:/# resized
+|stty size
+|24 80
+|root@test:/#
+(cursor 15:14)

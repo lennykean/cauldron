@@ -1,0 +1,10 @@
+#!/bin/sh
+# The linker of Rust, and what a program that uses fork needs after it. sysroot.sh puts
+# this into the folder `bin` there.
+here=$(cd "$(dirname "$0")/.." && pwd)
+for option; do
+  [ "${previous:-}" = -o ] && output=$option
+  previous=$option
+done
+"$here"/lib/rustlib/*/bin/rust-lld "$@" || exit
+exec "$(cat "$here/c-library-path")/bin/wosix-fork" "${output:?}"

@@ -1,0 +1,53 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 0 ms (032f2f)
+v24.24.0
+
+=== versions: 30 ms (7db83c)
+{
+ "node": "24.24.0",
+ "acorn": "8.19.0",
+ "ada": "4.0.0",
+ "amaro": "1.1.11",
+ "ares": "1.34.9",
+ "brotli": "1.2.1",
+ "cldr": "48.0",
+ "icu": "78.3",
+ "llhttp": "9.5.0",
+ "merve": "1.2.2",
+ "modules": "137",
+ "napi": "10",
+ "nbytes": "0.1.5",
+ "ncrypto": "0.0.1",
+ "nghttp2": "1.71.0",
+ "nghttp3": "",
+ "ngtcp2": "",
+ "openssl": "3.5.10",
+ "simdjson": "5.3.0",
+ "simdutf": "6.4.0",
+ "sqlite": "3.54.1",
+ "tz": "2026e",
+ "undici": "7.30.4",
+ "unicode": "17.0",
+ "uv": "1.52.1",
+ "uvwasi": "0.0.23",
+ "v8": "13.6.233.17-node.66",
+ "zlib": "1.4-02826db",
+ "zstd": "1.6.0"
+}
+
+=== print: 190 ms (11a38f)
+hello
+
+=== web: 610 ms (3e2038)
+201 POST { A: 1 }
+chunk 0;chunk 1;chunk 2;chunk 3;chunk 4;
+5000000
+false 404 no /missing
+1
+true
+TimeoutError
+fetch failed ECONNREFUSED
+

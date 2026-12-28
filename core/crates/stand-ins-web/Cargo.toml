@@ -1,0 +1,20 @@
+[package]
+name = "wci-stand-ins-web"
+description = "The stand-ins for JavaScript"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+futures.workspace = true
+js-sys.workspace = true
+serde = "1"
+serde_json.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+wci-core.workspace = true
+wci-js.workspace = true
+wci-stand-ins.workspace = true

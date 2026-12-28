@@ -1,0 +1,11 @@
+[timeouts]
+30 ms: 0, waited long enough
+0: 0
+a wrong time: EINVAL
+another one: EINVAL
+[forever]
+1, IN
+exit 0
+[signal_mask]
+blocked: 0, 0 signals
+not blocked: EINTR, 1 signals

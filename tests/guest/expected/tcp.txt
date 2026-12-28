@@ -1,0 +1,133 @@
+[connect_and_accept]
+bind(server, &any.any, sizeof any.v4) = 0
+listen(server, 5) = 0
+listens on 127.0.0.1, and got a port: 1
+connect(client, &here.any, sizeof here.v4) = 0
+accepted a connection from 127.0.0.1, 16 bytes
+the client's own address: 1
+the client's peer is the listener: 1
+the accepted one has the listener's address: 1
+and its peer is the client: 1
+write(client, "question", 8) = 8
+server reads "question"
+write(accepted, "answer", 6) = 6
+client reads "answer"
+server reads the end
+and again the end
+[accept_flags]
+accept: nonblocking 0, close on exec 0
+accept4: nonblocking 1, close on exec 1
+read and write: 1
+accept4(server, NULL, NULL, 1) = EINVAL
+[not_connected]
+OUT|HUP
+read(fd, &byte, 1) = ENOTCONN
+send(fd, "x", 1, MSG_NOSIGNAL) = EPIPE
+shutdown(fd, SHUT_RDWR) = ENOTCONN
+getpeername(fd, &peer.any, &size) = ENOTCONN
+accept(fd, NULL, NULL) = EINVAL
+0.0.0.0, port 0
+listen(fd, 1) = 0
+0.0.0.0, with a port: 1
+nothing
+[refused]
+connect(fd, &nobody.any, sizeof nobody.v4) = ECONNREFUSED
+SO_ERROR 0, OUT|HUP
+connect(fd, &nobody.any, sizeof nobody.v4) = ECONNREFUSED
+connect(fd, &nobody.any, sizeof nobody.v4) = 0
+[connect_without_waiting]
+connect(fd, &there.any, sizeof there.v4) = EINPROGRESS
+OUT
+SO_ERROR 0
+connect(fd, &there.any, sizeof there.v4) = 0
+connect(fd, &there.any, sizeof there.v4) = EISCONN
+[refused_without_waiting]
+connect(fd, &nobody.any, sizeof nobody.v4) = EINPROGRESS
+IN|OUT|ERR|HUP|RDHUP
+SO_ERROR ECONNREFUSED
+SO_ERROR 0, IN|OUT|HUP|RDHUP
+read ECONNREFUSED
+SO_ERROR 0
+[accept_order]
+accept(server, NULL, NULL) = EAGAIN
+nothing
+IN
+"a"
+"b"
+"c"
+accept(server, NULL, NULL) = EAGAIN
+nothing
+[accept_waits]
+read "late"
+child: exit 0
+[half_close]
+shutdown(c.client, SHUT_WR) = 0
+server: IN|OUT|RDHUP
+server reads "request"
+server reads the end
+client: OUT
+send(c.client, "more", 4, MSG_NOSIGNAL) = EPIPE
+write(c.server, "answer", 6) = 6
+client reads "answer"
+shutdown(c.server, SHUT_WR) = 0
+client: IN|OUT|HUP|RDHUP
+client reads the end
+server: IN|OUT|HUP|RDHUP
+[shutdown_wakes_reader]
+reader gets the end
+reader: exit 0
+the other side reads the end
+[shutdown_wakes_accept]
+accept(server, NULL, NULL) = EINVAL
+child: exit 0
+[reset]
+IN|OUT|ERR|HUP|RDHUP
+read "last"
+read ECONNRESET
+read the end
+send(c.server, "x", 1, MSG_NOSIGNAL) = EPIPE
+IN|OUT|HUP|RDHUP
+getpeername(c.server, &peer.any, &size) = ENOTCONN
+[reset_by_unread_data]
+IN|OUT|ERR|HUP|RDHUP
+SO_ERROR ECONNRESET
+read the end
+[write_after_the_end]
+IN|OUT|RDHUP
+send(c.client, "first", 5, MSG_NOSIGNAL) = 5
+IN|OUT|ERR|HUP|RDHUP
+send(c.client, "second", 6, MSG_NOSIGNAL) = EPIPE
+read "bye"
+read the end
+[broken_pipe]
+killed by SIGPIPE
+write(c.client, "x", 1) = EPIPE
+1 signals
+send(c.client, "x", 1, MSG_NOSIGNAL) = EPIPE
+1 signals
+[gone_before_accept]
+read "last words"
+read the end
+[listener_closes]
+OUT
+IN|OUT|ERR|HUP|RDHUP
+read ECONNRESET
+[full_queue]
+connect(third, &there.any, sizeof there.v4) = EINPROGRESS
+after a while: still waiting
+connect(third, &there.any, sizeof there.v4) = EALREADY
+after an accept: OUT
+SO_ERROR 0
+[states]
+new: CLOSE
+listening: LISTEN
+connected: ESTABLISHED and ESTABLISHED
+one side has ended: FIN_WAIT2 and CLOSE_WAIT
+both have: CLOSE and CLOSE
+[shared_by_fork]
+OUT
+read "from the child"
+read the end
+child: exit 0
+read the end
+send(c.client, "x", 1, MSG_NOSIGNAL) = EPIPE

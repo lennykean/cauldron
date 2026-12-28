@@ -1,0 +1,76 @@
+[only_a_header]
+signals: 1
+[marks_at_the_ends]
+signals: 2, at another address: 0
+[no_access]
+read_byte: 1, later 0
+read_short: 1, later 0
+read_signed: 1, later 0
+read_int: 1, later 0
+read_long: 1, later 0
+read_double: 1, later 0
+read_vector: 1, later 0
+read_pair: 1, later 0
+read_line: 1, later 0
+read_atomic: 1, later 0
+read_index: 1, later 0
+write_byte: 1, later 0
+write_short: 1, later 0
+write_int: 1, later 0
+write_long: 1, later 0
+write_zero: 1, later 0
+write_double: 1, later 0
+write_vector: 1, later 0
+write_pair: 1, later 0
+write_line: 1, later 0
+write_many: 1, later 0
+write_atomic: 1, later 0
+add: 1, later 0
+add_atomic: 1, later 0
+exchange: 1, later 0
+compare: 1, later 0
+write_index: 1, later 0
+[read_only]
+write_byte: 1, later 0
+write_short: 1, later 0
+write_int: 1, later 0
+write_long: 1, later 0
+write_zero: 1, later 0
+write_double: 1, later 0
+write_vector: 1, later 0
+write_pair: 1, later 0
+write_line: 1, later 0
+write_many: 1, later 0
+write_atomic: 1, later 0
+add: 1, later 0
+add_atomic: 1, later 0
+exchange: 1, later 0
+compare: 1, later 0
+write_index: 1, later 0
+[in_a_child]
+the child: 1
+the parent: 1
+[across_two_pages]
+a long, page 1: 1, later 0
+a long, page 2: 1, later 0
+a sum, page 1: 1, later 0
+a sum, page 2: 1, later 0
+a vector, page 1: 1, later 0
+a vector, page 2: 1, later 0
+a pair, page 1: 1, later 0
+a pair, page 2: 1, later 0
+a line, page 1: 1, later 0
+a line, page 2: 1, later 0
+[after_posix_spawn]
+spawned: 0
+after posix_spawn: 1
+[after_system]
+system: 0
+after system: 1
+[by_the_kernel]
+read: EFAULT
+signals: 0, the first byte is still there: 1
+[while_threads_write]
+writes without a signal: 0
+[while_others_take]
+writes without a signal: 0

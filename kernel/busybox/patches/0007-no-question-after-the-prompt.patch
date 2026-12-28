@@ -1,0 +1,48 @@
+Do not ask the terminal where the cursor is.
+
+BusyBox asks after each prompt (CONFIG_FEATURE_EDITING_ASK_TERMINAL), to draw a long
+command in the right place if the output before it had no line break. If a command is
+there before the answer, the program that it starts reads the answer as if somebody had
+typed it. The option stays on, because with it the line editor knows such an answer, also
+one that another program has asked for, and leaves it out.
+
+--- a/libbb/lineedit.c
++++ b/libbb/lineedit.c
+@@ -1985,34 +1985,10 @@
+ 	 * Note: we print it _after_ prompt, because
+ 	 * prompt may contain CR. Example: PS1='\[\r\n\]\w '
+ 	 */
+-	/* Problem: if there is buffered input on stdin,
+-	 * the response will be delivered later,
+-	 * possibly to an unsuspecting application.
+-	 * Testcase: "sleep 1; busybox ash" + press and hold [Enter].
+-	 * Result:
+-	 * ~/srcdevel/bbox/fix/busybox.t4 #
+-	 * ~/srcdevel/bbox/fix/busybox.t4 #
+-	 * ^[[59;34~/srcdevel/bbox/fix/busybox.t4 #  <-- garbage
+-	 * ~/srcdevel/bbox/fix/busybox.t4 #
+-	 *
+-	 * Checking for input with poll only makes the race narrower,
+-	 * I still can trigger it. Strace:
+-	 *
+-	 * write(1, "~/srcdevel/bbox/fix/busybox.t4 # ", 33) = 33
+-	 * poll([{fd=0, events=POLLIN}], 1, 0) = 0 (Timeout)  <-- no input exists
+-	 * write(1, "\33[6n", 4) = 4  <-- send the ESC sequence, quick!
+-	 * poll([{fd=0, events=POLLIN}], 1, -1) = 1 ([{fd=0, revents=POLLIN}])
+-	 * read(0, "\n", 1)      = 1  <-- oh crap, user's input got in first
++	/* Cauldron does not ask. The response can come later than a command that is
++	 * pasted, or typed by a button of the page. Then it goes to the program that
++	 * the command starts, for example into the first line of Python.
+ 	 */
+-	struct pollfd pfd;
+-
+-	pfd.fd = STDIN_FILENO;
+-	pfd.events = POLLIN;
+-	if (safe_poll(&pfd, 1, 0) == 0) {
+-		S.sent_ESC_br6n = 1;
+-		fputs(ESC"[6n", stderr);
+-		fflush_all(); /* make terminal see it ASAP! */
+-	}
+ }
+ #else
+ # define ask_terminal() ((void)0)

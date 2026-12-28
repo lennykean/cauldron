@@ -1,0 +1,98 @@
+[pipe_states]
+empty, reader: 0, nothing
+empty, writer: 1, OUT|WRNORM
+empty, writer asked for input: 0, nothing
+one byte, reader: 1, IN|RDNORM
+one byte, reader asked for nothing: 0, nothing
+full, reader: 1, IN|RDNORM
+full, writer: 0, nothing
+[hangup]
+no writer, one byte left: 1, IN|HUP
+no writer, empty: 1, HUP
+no writer, asked for nothing: 1, HUP
+no reader: 1, OUT|ERR
+no reader, asked for nothing: 1, ERR
+[closed_and_ignored]
+poll = 2: NVAL nothing IN nothing
+poll = 2: NVAL nothing NVAL nothing
+[always_ready]
+an empty file: 1, IN|OUT|RDNORM|WRNORM
+only for reading: 1, IN|OUT
+a folder: 1, IN|OUT
+/dev/null: 1, IN|OUT
+/dev/zero: 1, IN|OUT
+/dev/urandom: 1, IN
+[several]
+poll = 0: nothing nothing nothing nothing
+poll = 5: nothing IN IN nothing OUT OUT nothing OUT|ERR
+poll = 2: OUT IN nothing
+[timeouts]
+poll = 0: nothing
+waited long enough
+without files: 0
+waited long enough
+ppoll: 0
+waited long enough
+ppoll without waiting: 0
+ppoll with a wrong time: EINVAL
+poll = 1: IN
+[woken_by_data]
+poll = 1: IN
+exit 0
+[woken_by_the_end]
+poll = 1: HUP
+exit 0
+[woken_by_room]
+poll = 1: OUT nothing
+exit 0
+[interrupted]
+poll: EINTR
+ppoll: EINTR
+select: EINTR
+the set is as before: 1
+killed by SIGKILL, signals: 1
+[ignored_signals_do_not_wake]
+poll = 0: nothing
+waited long enough
+exit 0
+[signal_mask]
+before: 0 signals
+ppoll: EINTR, 1 signals
+blocked again: 1
+ppoll without waiting: EINTR, 2 signals
+ppoll with data: 1, IN, 2 signals
+pselect: EINTR, 3 signals
+in the end: 3 signals
+[select_sets]
+select = 3
+in: 1 1, out: 1 0, except: 0 0
+select = 2
+in: 1, out: 1
+select = 0
+select = EBADF
+select = EINVAL
+[select_timeouts]
+select = 0
+waited long enough, the set is empty: 1
+select = 0
+waited long enough
+pselect = 0
+waited long enough
+[time_that_is_left]
+pselect = 0
+0 seconds and 0 nanoseconds are left
+ppoll = 0
+0 seconds and 0 nanoseconds are left
+pselect = 1
+less than 100 seconds are left: 1, more than 50: 1
+exit 0
+[many_files]
+the last one is larger than FD_SETSIZE: 1
+nothing: 0
+two: 2
+number 123: IN
+number 599: IN
+[errors]
+a bad address: EFAULT
+no files at no address: 0
+a mask of the wrong size: EINVAL

@@ -1,0 +1,697 @@
+/* One kind of row for everything. All rows have the same columns: sign, name, what it is, ports, chart, CPU, memory
+   and state. While something is made, its bar takes the place of ports, chart and CPU, and its words that of memory
+   and state. So nothing jumps when it is ready. */
+
+.rows {
+  --lead: 30px;
+  --columns: var(--lead) clamp(92px, 14cqw, 220px) minmax(0, 1fr) 100px 66px 58px 82px minmax(150px, 204px);
+  container-type: inline-size;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* In the list of everything, there is a tick and an arrow in front of the sign. */
+.list {
+  --lead: 72px;
+}
+
+.cells {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--columns);
+  align-items: center;
+  height: 32px;
+  padding: 0 16px 0 10px;
+}
+
+.cells > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The heads of the columns */
+
+.heads {
+  position: sticky;
+  /* The page leaves this much above everything, and rows would show there. */
+  top: -15px;
+  z-index: 3;
+  height: 28px;
+  background: var(--ground);
+  color: var(--faint);
+  font-size: var(--small);
+  box-shadow: inset 0 -1px var(--line);
+}
+
+.sort {
+  color: inherit;
+}
+
+.sort:hover {
+  color: var(--text);
+}
+
+/* What is done with all ticked rows, in place of the heads */
+
+.picked {
+  grid-template-columns: var(--lead) 90px minmax(0, 1fr) auto;
+  color: var(--text);
+  font-size: inherit;
+}
+
+/* Exactly above the ticks of the rows. */
+.picked > label {
+  padding-left: 3px;
+}
+
+.count {
+  color: var(--strong);
+}
+
+.tools {
+  display: flex;
+  gap: 4px;
+}
+
+.tick {
+  display: flex;
+  margin: 0 5px 0 3px;
+}
+
+/* Nobody needs them all the time, but whoever has ticked one looks for the others. */
+.tick:not(:focus-within):not(:has(:checked)) {
+  opacity: 0;
+}
+
+.row:hover .tick,
+.picking .tick {
+  opacity: 1 !important;
+}
+
+.row:has(> .lead > .tick :checked):not(.chosen) {
+  background: var(--vscode-list-inactiveSelectionBackground, var(--hover));
+}
+
+/* A row, with everything that belongs to it */
+
+.item {
+  border-bottom: 1px solid var(--line);
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.chosen,
+.chosen:hover {
+  background: var(--vscode-list-activeSelectionBackground, var(--chosen));
+  color: color-mix(in srgb, var(--vscode-list-activeSelectionForeground, var(--text)) 72%, transparent);
+  outline: 1px solid var(--vscode-contrastActiveBorder, transparent);
+  outline-offset: -1px;
+}
+
+.row:focus-visible {
+  outline: 1px solid var(--focus);
+  outline-offset: -1px;
+}
+
+.list .item {
+  border-bottom-color: color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+.list .row {
+  height: 30px;
+}
+
+.project > .row .name {
+  font-weight: 600;
+}
+
+/* Below their project, containers stand a little to the right, without lines between them. */
+.list .child {
+  border-bottom: 0;
+}
+
+.list .child .row {
+  height: 27px;
+}
+
+.children {
+  padding-bottom: 5px;
+}
+
+/* Below the name of their group, containers stand a little to the right. */
+.group > .item {
+  --columns: var(--lead) fit-content(320px) minmax(0, 1fr) 100px 66px 58px 82px minmax(150px, 204px);
+}
+
+.group > .item .name {
+  font-weight: 600;
+}
+
+.members .lead {
+  left: 16px;
+  position: relative;
+}
+
+.members .name {
+  padding-left: 18px;
+}
+
+/* The cells */
+
+.lead {
+  display: flex;
+  align-items: center;
+  padding-left: 7px;
+  overflow: visible !important;
+}
+
+.list .lead {
+  padding-left: 48px;
+}
+
+.list .lead:has(> .fold) {
+  padding-left: 24px;
+}
+
+.list .lead:has(> .tick) {
+  padding-left: 0;
+}
+
+.fold {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--soft);
+}
+
+.fold:hover {
+  color: var(--strong);
+}
+
+.name {
+  padding-right: 10px;
+  color: var(--strong);
+}
+
+.about {
+  container-type: inline-size;
+  padding-right: 8px;
+}
+
+/* Keep the whole sign beside the port, even when the chart returns and narrows this column. */
+@container (max-width: 180px) {
+  .about > [role='img'] > :last-child {
+    display: none;
+  }
+}
+
+@container (max-width: 72px) {
+  .about > span:not([role='img']) {
+    display: none;
+  }
+}
+
+.number {
+  padding-right: 16px;
+  text-align: right;
+}
+
+.state[data-tone='bad'] {
+  color: var(--bad-text);
+}
+
+/* Its sign is red already. */
+.state[data-tone='loud'] {
+  color: var(--text);
+}
+
+.state[data-tone='ask'] {
+  color: var(--wait);
+}
+
+.other {
+  color: var(--soft);
+}
+
+.bar {
+  grid-column: span 3;
+}
+
+/* Whatever waits does not run. So it has no numbers, and there is room for the reason. */
+.waits {
+  grid-column: span 4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--soft);
+}
+
+.says {
+  grid-column: span 2;
+  display: flex;
+  gap: 10px;
+  color: var(--text);
+}
+
+.says > :first-child {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.says[data-state='waiting'],
+.says[data-state='stopped'],
+.says > output {
+  color: var(--soft);
+}
+
+.says[data-state='asks'] > :first-child {
+  color: var(--wait);
+}
+
+/* The buttons lie on the state, and only while somebody points to the row. */
+.actions {
+  --under: var(--hover);
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 9px 0 8px;
+  color: var(--text);
+  pointer-events: none;
+}
+
+.chosen .actions {
+  --under: var(--vscode-list-activeSelectionBackground, var(--chosen));
+}
+
+.actions > * {
+  opacity: 0;
+}
+
+.actions > [data-stays] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.row:hover .actions,
+.row:focus-within .actions,
+.row:focus-visible .actions {
+  background:
+    linear-gradient(var(--under), var(--under)),
+    var(--ground);
+  pointer-events: auto;
+}
+
+.row:hover .actions > *,
+.row:focus-within .actions > *,
+.row:focus-visible .actions > * {
+  opacity: 1;
+}
+
+/* Half of a text says nothing. */
+.row:has(> .actions):hover > .state,
+.row:has(> .actions):focus-within > .state,
+.row:has(> .actions):focus-visible > .state,
+.row:has(> .actions):hover > .says > output {
+  visibility: hidden;
+}
+
+.row:has(> .actions > [data-stays]) > .state {
+  padding-right: 50px;
+}
+
+.row:has(> .actions > [data-stays]) > .says {
+  padding-right: 24px;
+}
+
+/* What stands below a row */
+
+.below {
+  padding: 0 16px 0 calc(var(--lead) + 10px);
+}
+
+/* The last line that the container has written. Its place is always there, so that nothing moves with the first one. */
+.line {
+  height: 24px;
+  overflow: hidden;
+  color: var(--soft);
+  font: 12px / 17px var(--mono);
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.question,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+}
+
+/* Has a line of its own above the buttons. */
+.problem {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.question {
+  min-height: 32px;
+  padding-bottom: 9px;
+  color: var(--text);
+}
+
+.question [role='alert'] {
+  color: var(--bad-text);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.question textarea {
+  /* The buttons are always below it. */
+  flex: none;
+  width: min(100%, 720px);
+  margin-right: max(0px, 100% - 720px);
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--round);
+  outline: 0;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground, var(--text));
+  box-shadow: inset 0 0 0 1px var(--vscode-input-border, var(--line));
+  font: 12px / 18px var(--mono);
+  resize: vertical;
+}
+
+.question textarea:focus {
+  box-shadow: inset 0 0 0 1px var(--focus);
+}
+
+/* What ends with a container, and what stays. */
+.ending {
+  padding-top: 4px;
+  padding-bottom: 13px;
+  color: var(--text);
+  white-space: normal;
+}
+
+.lines {
+  max-width: 760px;
+  margin: 8px 0 12px;
+}
+
+.lines > div {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 14px;
+  padding: 3px 0;
+}
+
+.lines dt {
+  color: var(--soft);
+}
+
+.lines dd {
+  margin: 0;
+}
+
+.ending .problem {
+  margin-bottom: 9px;
+}
+
+.part {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  line-height: 20px;
+}
+
+.part b {
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.part b[data-mono] {
+  font: 12px / 20px var(--mono);
+}
+
+.part > [data-cut] {
+  overflow: hidden;
+  color: var(--soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The buttons are next to a short reason, and below a long one or the last lines. */
+.reason {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 13px;
+  padding-bottom: 9px;
+  color: var(--text);
+}
+
+.reason > p {
+  max-width: 92ch;
+  overflow-wrap: anywhere;
+  user-select: text;
+  white-space: pre-line;
+}
+
+.reason > pre {
+  flex: 1 0 100%;
+  margin-bottom: 1px;
+  overflow: hidden;
+  color: var(--soft);
+  font: 12px / 17px var(--mono);
+  text-overflow: ellipsis;
+  user-select: text;
+}
+
+.reason > pre > :last-child {
+  color: var(--bad-text);
+}
+
+.output {
+  margin: 2px 16px 10px calc(var(--lead) + 10px);
+}
+
+/* What a container wants to have before it runs */
+
+.question strong,
+.reach strong {
+  color: var(--strong);
+  font-weight: 600;
+}
+
+.question .mono,
+.reach .mono,
+.also .mono {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.question .value {
+  width: 230px;
+}
+
+.soft {
+  color: var(--soft);
+}
+
+.also {
+  padding-bottom: 5px;
+  color: var(--soft);
+}
+
+/* How to get to a container */
+
+.reach {
+  display: grid;
+  grid-template-columns: minmax(104px, auto) minmax(0, 1fr);
+  gap: 3px 18px;
+  padding-top: 3px;
+  padding-bottom: 12px;
+}
+
+.reach dt {
+  color: var(--soft);
+}
+
+.reach dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 22px;
+  margin: 0;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.reach dd > .soft,
+.reach dd > [data-cut] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Some images have eight ports, and the last one counts as much as the first. */
+.reach dd:has(> .address) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+/* The bar */
+
+.parts {
+  display: flex;
+  gap: 2px;
+  width: min(var(--bar, 208px), 100% - 12px);
+  height: 6px;
+}
+
+.parts > i {
+  flex: var(--size) 1 0;
+  --color: color-mix(in srgb, var(--text) 82%, transparent);
+  border-radius: 1.5px;
+  background: linear-gradient(to right, var(--color) calc(var(--done) * 100%), color-mix(in srgb, var(--text) 14%, transparent) 0);
+}
+
+.parts > i[data-kind='cached'] {
+  --color: color-mix(in srgb, var(--text) 40%, transparent);
+}
+
+/* What runs now has the color of links. The color of heat is only for CPU time. */
+.parts > i[data-kind='now'] {
+  --color: var(--link);
+}
+
+.parts > i[data-kind='bad'] {
+  --color: var(--bad);
+}
+
+/* In a narrow place, such as next to the app, the chart goes first. What remains keeps its order. */
+@container (max-width: 780px) {
+  .cells {
+    grid-template-columns: var(--lead) minmax(84px, 122px) minmax(36px, 1fr) 54px 0 58px 74px 156px;
+    --bar: 100px;
+  }
+
+  .state[data-uptime] {
+    visibility: hidden;
+  }
+
+  .number {
+    padding-right: 12px;
+  }
+}
+
+@container (max-width: 560px) {
+  .cells {
+    grid-template-columns: var(--lead) minmax(0, 1fr) 36px 54px 0 0 0 156px;
+  }
+
+  /* Secondary container actions are in More. Preserve the Tab stop during a resize. */
+  .item:not(.project) > .row .actions > :not([data-stays], [tabindex='0']) {
+    display: none;
+  }
+
+  /* An address without its port says nothing. */
+  .address {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .about:not(:has(> [role='img'])),
+  .number {
+    visibility: hidden;
+  }
+
+  /* What happens is worth more than for how long already. */
+  .says > output {
+    display: none;
+  }
+}
+
+/* In a split editor the state and its buttons need a line below the name and ports. */
+@container (max-width: 420px) {
+  .cells {
+    grid-template-columns: var(--lead) minmax(0, 1fr) 36px 54px 0 0 0 0;
+  }
+
+  .list .cells:not(.picked) {
+    padding-inline: 6px;
+  }
+
+  .name {
+    padding-right: 4px;
+  }
+
+  .row {
+    grid-template-rows: 26px 26px;
+    min-height: 52px;
+  }
+
+  .state,
+  .says {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .actions {
+    top: 26px;
+  }
+
+  .list .row:has(> .actions > [data-stays]:nth-last-child(2)) > .says {
+    padding-right: 50px;
+  }
+
+  .list .row:has(> .actions > [data-stays]:nth-last-child(3)) > .state {
+    padding-right: 76px;
+  }
+}
+
+/* The selection toolbar needs its own columns at both narrow list widths. */
+@container (max-width: 780px) {
+  .list .picked {
+    grid-template-columns: 24px minmax(0, 1fr) auto 24px;
+    padding-right: 4px;
+  }
+}
+
+@container (max-width: 560px) {
+  .list .tools {
+    gap: 2px;
+  }
+
+  /* The icons stay visible and the labels are also tooltips. */
+  .list .tools button {
+    justify-content: flex-start;
+    width: 20px;
+    padding: 0 2px;
+    overflow: hidden;
+  }
+}

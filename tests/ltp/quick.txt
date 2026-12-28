@@ -1,0 +1,169 @@
+# For `node tests/run.ts ltp --quick`: a first look in a few minutes. It runs in this order.
+
+# 1. Those that need the least, beyond what README.md lists.
+
+# Without LTP's library
+posix/strcpy/1-1
+posix/time/1-1
+posix/clock_gettime/1-1
+posix/sigemptyset/1-1
+
+# LTP's old library: output, and usually a temporary folder
+getresuid/getresuid02
+mprotect/mprotect01
+rt_sigprocmask/rt_sigprocmask01
+fcntl/fcntl09
+symlink/symlink03
+
+# LTP's new library: shared memory, fork, signals, a timer, wait4 that starts again
+getuid/getuid01
+gettid/gettid01
+getppid/getppid01
+uname/uname01
+sbrk/sbrk01
+umask/umask01
+getpid/getpid01
+
+# The same with a temporary folder
+open/open01
+read/read01
+lseek/lseek01
+dup/dup01
+stat/stat01
+unlink/unlink05
+getcwd/getcwd01
+mmap/mmap01
+
+# Several processes and threads, and waiting
+pipe/pipe01
+wait4/wait401
+kill/kill03
+fork/fork01
+execve/execve01
+signal/signal01
+nanosleep/nanosleep02
+posix/pthread_create/1-1
+futex/futex_wake01
+poll/poll01
+
+# 2. The calls that programs use most.
+
+# Files
+close/close01
+write/write01
+readv/readv01
+writev/writev01
+pread/pread01
+pwrite/pwrite01
+openat/openat01
+fstat/fstat02
+lstat/lstat01
+statx/statx01
+access/access01
+mkdir/mkdir02
+rmdir/rmdir01
+link/link02
+readlink/readlink01
+unlinkat/unlinkat01
+chmod/chmod01
+chown/chown01
+truncate/truncate02
+ftruncate/ftruncate01
+fsync/fsync02
+fcntl/fcntl02
+fcntl/fcntl13
+flock/flock01
+dup2/dup201
+dup3/dup3_01
+sendfile/sendfile02
+
+# Pipes
+pipe2/pipe2_01
+pipe/pipe02
+pipe/pipe03
+
+# Memory
+brk/brk01
+munmap/munmap01
+mprotect/mprotect05
+mremap/mremap01
+mmap/mmap05
+mmap/mmap06
+mmap/mmap12
+shmat/shmat01
+
+# Processes
+clone/clone01
+clone/clone03
+vfork/vfork01
+execve/execve03
+exit_group/exit_group01
+waitpid/waitpid01
+waitid/waitid01
+setpgid/setpgid01
+setsid/setsid01
+getrlimit/getrlimit01
+prctl/prctl01
+
+# Signals
+rt_sigaction/rt_sigaction01
+sigaltstack/sigaltstack01
+rt_sigsuspend/rt_sigsuspend01
+rt_sigtimedwait/rt_sigtimedwait01
+kill/kill06
+kill/kill11
+tgkill/tgkill01
+pause/pause01
+alarm/alarm02
+setitimer/setitimer01
+
+# Threads and futexes
+futex/futex_wait01
+futex/futex_wait02
+futex/futex_wait03
+futex/futex_wait04
+futex/futex_wake02
+futex/futex_wait_bitset01
+posix/pthread_join/1-1
+posix/pthread_cond_wait/1-1
+posix/sem_wait/1-1
+
+# Events
+epoll_create1/epoll_create1_01
+epoll_ctl/epoll_ctl01
+epoll_ctl/epoll_ctl02
+epoll_wait/epoll_wait01
+epoll_wait/epoll_wait03
+epoll_pwait/epoll_pwait01
+ppoll/ppoll01
+select/select01
+eventfd2/eventfd2_01
+timerfd/timerfd01
+signalfd/signalfd01
+
+# Sockets
+socket/socket01
+socketpair/socketpair01
+bind/bind01
+listen/listen01
+accept/accept01
+connect/connect01
+send/send01
+recv/recv01
+sendto/sendto01
+recvfrom/recvfrom01
+sendmsg/sendmsg01
+recvmsg/recvmsg01
+getsockname/getsockname01
+getpeername/getpeername01
+setsockopt/setsockopt01
+getsockopt/getsockopt01
+shutdown/shutdown02
+
+# Time, and other things
+clock_gettime/clock_gettime01
+clock_nanosleep/clock_nanosleep01
+gettimeofday/gettimeofday01
+getrandom/getrandom01
+sysinfo/sysinfo01
+pty/pty01

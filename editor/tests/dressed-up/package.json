@@ -1,0 +1,26 @@
+{
+  "name": "dressed-up",
+  "displayName": "Dressed Up",
+  "description": "Has no code either, but a key next to its theme. See ../stranger.test.mjs.",
+  "publisher": "strangers",
+  "version": "0.0.1",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "label": "Dressed Up",
+        "uiTheme": "vs-dark",
+        "path": "./theme.json"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "8",
+        "command": "editor.action.clipboardCopyAction"
+      }
+    ]
+  }
+}

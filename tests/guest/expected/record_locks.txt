@@ -1,0 +1,110 @@
+[ranges]
+lock(fd, F_SETLK, F_WRLCK, 10, 10) = 0
+lock(fd, F_SETLK, F_RDLCK, 30, 10) = 0
+0, 10 bytes: free
+0, 11 bytes: exclusive lock at 10, 10 bytes, by the parent
+19, 100 bytes: exclusive lock at 10, 10 bytes, by the parent
+20, 10 bytes: free
+20, 100 bytes: shared lock at 30, 10 bytes, by the parent
+lock(own, F_SETLK, F_WRLCK, 15, 1) = EAGAIN
+lock(own, F_SETLK, F_RDLCK, 15, 1) = EAGAIN
+lock(own, F_SETLK, F_RDLCK, 35, 1) = 0
+lock(own, F_SETLK, F_WRLCK, 35, 1) = EAGAIN
+lock(own, F_SETLK, F_WRLCK, 20, 10) = 0
+exit 0
+[split_and_merge]
+lock(fd, F_SETLK, F_UNLCK, 40, 20) = 0
+0, 100 bytes: exclusive lock at 0, 40 bytes, by the parent
+40, 20 bytes: free
+50, 100 bytes: exclusive lock at 60, 40 bytes, by the parent
+lock(fd, F_SETLK, F_RDLCK, 10, 10) = 0
+0, 100 bytes: exclusive lock at 0, 10 bytes, by the parent
+10, 5 bytes: shared lock at 10, 10 bytes, by the parent
+20, 5 bytes: exclusive lock at 20, 20 bytes, by the parent
+5, 1 bytes: exclusive lock at 0, 100 bytes, by the parent
+lock(fd, F_SETLK, F_UNLCK, 0, 0) = 0
+0, 0 bytes: free
+[to_the_end]
+lock(fd, F_SETLK, F_WRLCK, 5, 0) = 0
+1000000, 1 bytes: exclusive lock at 5, 0 bytes, by the parent
+0, 5 bytes: free
+fcntl(fd, F_SETLK, &range) = 0
+0, 0 bytes: exclusive lock at 6, 2 bytes, by the parent
+fcntl(fd, F_SETLK, &range) = 0
+0, 0 bytes: exclusive lock at 5, 3 bytes, by the parent
+[like_sqlite]
+lock(own, F_SETLK, F_RDLCK, SHARED, SHARED_SIZE) = 0
+lock(own, F_SETLK, F_WRLCK, RESERVED, 1) = EAGAIN
+exit 0
+lock(fd, F_SETLK, F_WRLCK, SHARED, SHARED_SIZE) = 0
+lock(open_file(), F_SETLK, F_RDLCK, PENDING, 1) = EAGAIN
+exit 0
+0, 0 bytes: shared lock at 1073741826, 510 bytes, by the parent
+0, 0 bytes: free
+[same_process]
+lock(first, F_SETLK, F_WRLCK, 0, 10) = 0
+lock(second, F_SETLK, F_RDLCK, 0, 10) = 0
+0, 10 bytes: shared lock at 0, 10 bytes, by the parent
+0, 10 bytes: free
+[errors]
+lock(999, F_SETLK, F_WRLCK, 0, 0) = EBADF
+lock(reader, F_SETLK, F_WRLCK, 0, 0) = EBADF
+lock(reader, F_SETLK, F_RDLCK, 0, 0) = 0
+lock(writer, F_SETLK, F_RDLCK, 0, 0) = EBADF
+lock(writer, F_SETLK, F_WRLCK, 0, 0) = 0
+lock(fd, F_SETLK, 77, 0, 0) = EINVAL
+lock(fd, F_SETLK, F_WRLCK, -1, 0) = EINVAL
+lock(fd, F_GETLK, F_UNLCK, 0, 0) = EINVAL
+[not_inherited]
+lock(fd, F_SETLK, F_WRLCK, 0, 10) = EAGAIN
+lock(fd, F_SETLK, F_UNLCK, 0, 10) = 0
+exit 0
+0, 10 bytes: exclusive lock at 0, 10 bytes, by the parent
+[after_exec]
+0, 10 bytes: exclusive lock at 0, 10 bytes, by the parent
+exit 0
+0, 10 bytes: free
+[waiting]
+parent gives the rest back
+child has it
+exit 0
+[interrupted]
+lock(own, F_SETLKW, F_WRLCK, 0, 10) = EINTR
+exit 0
+[deadlock]
+lock(fd, F_SETLKW, F_WRLCK, 1, 1) = EDEADLK
+child has both
+exit 0
+[open_file_locks]
+lock(first, F_OFD_SETLK, F_WRLCK, 0, 10) = 0
+lock(second, F_OFD_SETLK, F_WRLCK, 5, 10) = EAGAIN
+lock(second, F_OFD_SETLK, F_WRLCK, 10, 10) = 0
+lock(copy, F_OFD_SETLK, F_RDLCK, 0, 5) = 0
+0, 100 bytes: shared lock at 0, 5 bytes, by the open file
+7, 1 bytes: exclusive lock at 5, 5 bytes, by the open file
+lock(second, F_SETLK, F_WRLCK, 7, 1) = EAGAIN
+7, 1 bytes: exclusive lock at 5, 5 bytes, by the open file
+lock(copy, F_OFD_SETLK, F_UNLCK, 0, 10) = 0
+exit 0
+0, 100 bytes: exclusive lock at 10, 10 bytes, by the open file
+fcntl(second, F_OFD_SETLK, &range) = EINVAL
+[without_a_name]
+lock(fd, F_SETLKW, F_WRLCK, 0, 1) = 0
+lock(fd, F_SETLK, F_WRLCK, 0, 1) = EAGAIN
+lock(fd, F_SETLK, F_WRLCK, 1, 1) = 0
+parent gives it back
+lock(fd, F_SETLKW, F_RDLCK, 0, 1) = 0
+exit 0
+[with_flock]
+lock(own, F_SETLK, F_WRLCK, 0, 0) = 0
+flock(own, LOCK_EX | LOCK_NB) = EAGAIN
+exit 0
+[lockf]
+lockf(fd, F_TLOCK, 3) = 0
+lockf(fd, F_TEST, 3) = 0
+0, 0 bytes: exclusive lock at 4, 3 bytes, by the parent
+lockf(own, F_TEST, 3) = EACCES
+lockf(own, F_TLOCK, 3) = EAGAIN
+exit 0
+lockf(fd, F_ULOCK, 3) = 0
+0, 0 bytes: free

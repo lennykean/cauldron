@@ -1,0 +1,18 @@
+--- a/blink/syscall.c	2026-12-22 17:46:56.137622000 -0800
++++ b/blink/syscall.c	2026-12-22 17:46:35.591942600 -0800
+@@ -1375,6 +1375,15 @@
+ 
+ static i64 SysMremap(struct Machine *m, i64 old_address, u64 old_size,
+                      u64 new_size, int flags, i64 new_address) {
++  // musl measures the stack of the main thread by calling mremap() on lower and
++  // lower addresses, until it is told that the memory doesn't exist
++  bool ismapped;
++  LOCK(&m->system->mmap_lock);
++  ismapped = IsValidAddrSize(old_address, old_size) &&
++             IsFullyMapped(m->system, old_address, old_size);
++  UNLOCK(&m->system->mmap_lock);
++  if (!ismapped)
++    return efault();
+   // would be nice to have
+   // avoid being noisy in the logs
+   // hope program has fallback for failure

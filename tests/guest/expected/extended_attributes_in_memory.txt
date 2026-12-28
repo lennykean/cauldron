@@ -1,0 +1,74 @@
+[set_and_get]
+getxattr("file", "user.color", value, sizeof value) = ENODATA
+setxattr("file", "user.color", "blue", 4, 0) = 0
+getxattr("file", "user.color", value, sizeof value) = 4
+blue
+setxattr("file", "user.color", "green", 5, 0) = 0
+green
+removexattr("file", "user.color") = 0
+removexattr("file", "user.color") = ENODATA
+ENODATA
+[sizes]
+getxattr("file", "user.bytes", NULL, 0) = 4
+getxattr("file", "user.bytes", value, 3) = ERANGE
+a.b\xff
+getxattr("file", "user.empty", value, sizeof value) = 0
+listxattr("file", NULL, 0) = 22
+listxattr("file", value, 5) = ERANGE
+[listing]
+none
+user.one user.two
+user.two
+listxattr("none", NULL, 0) = ENOENT
+[create_and_replace]
+setxattr("file", "user.a", "1", 1, XATTR_REPLACE) = ENODATA
+setxattr("file", "user.a", "1", 1, XATTR_CREATE) = 0
+setxattr("file", "user.a", "2", 1, XATTR_CREATE) = EEXIST
+setxattr("file", "user.a", "3", 1, XATTR_REPLACE) = 0
+3
+[open_files]
+fsetxattr(fd, "user.a", "one", 3, 0) = 0
+fgetxattr(fd, "user.a", value, sizeof value) = 3
+flistxattr(fd, value, sizeof value) = 7
+fremovexattr(fd, "user.a") = 0
+flistxattr(fd, value, sizeof value) = 0
+[folders_and_links]
+setxattr("folder", "user.a", "1", 1, 0) = 0
+1
+setxattr("link", "user.a", "2", 1, 0) = 0
+2
+lsetxattr("link", "user.a", "3", 1, 0) = EPERM
+lgetxattr("link", "user.a", NULL, 0) = ENODATA
+llistxattr("link", NULL, 0) = 0
+[kinds_of_names]
+setxattr("file", "color", "1", 1, 0) = EOPNOTSUPP
+setxattr("file", "nonsense.color", "1", 1, 0) = EOPNOTSUPP
+setxattr("file", "user.", "1", 1, 0) = EINVAL
+setxattr("file", "", "1", 1, 0) = ERANGE
+setxattr("file", "trusted.color", "1", 1, 0) = EPERM
+getxattr("file", "trusted.color", value, sizeof value) = ENODATA
+getxattr("file", "system.posix_acl_access", value, sizeof value) = ENODATA
+getxattr("file", "security.capability", value, sizeof value) = ENODATA
+setxattr("file", name, "1", 1, 0) = ERANGE
+setxattr("file", name, "1", 1, 0) = 0
+[rights_of_programs]
+setxattr("file", "security.capability", &rights, sizeof rights, 0) = 0
+\x01..\x02.\x04..............
+security.capability
+setxattr("file", "security.capability", "wrong", 5, 0) = EINVAL
+ENODATA
+[kept_with_the_file]
+1
+none
+[as_another_user]
+1
+setxattr("file", "user.a", "2", 1, 0) = EACCES
+exit 0
+EACCES
+user.a
+exit 0
+[in_shared_memory]
+setxattr("/dev/shm/file", "user.a", "1", 1, 0) = 0
+user.a
+setxattr("/proc/self/comm", "user.a", "1", 1, 0) = EOPNOTSUPP
+listxattr("/proc/self/comm", NULL, 0) = 0

@@ -1,0 +1,15 @@
+Declare posix_spawn_file_actions_addtcsetpgrp_np.
+
+A shell needs it to put a program in the foreground before it starts. The name is
+that of glibc. The function is in src/process/wasm32.
+
+--- a/include/spawn.h
++++ b/include/spawn.h
+@@ -75,6 +75,7 @@
+ #if defined(_BSD_SOURCE) || defined(_GNU_SOURCE)
+ int posix_spawn_file_actions_addchdir_np(posix_spawn_file_actions_t *__restrict, const char *__restrict);
+ int posix_spawn_file_actions_addfchdir_np(posix_spawn_file_actions_t *, int);
++int posix_spawn_file_actions_addtcsetpgrp_np(posix_spawn_file_actions_t *, int);
+ #endif
+ 
+ #ifdef __cplusplus

@@ -1,0 +1,14 @@
+#!/bin/sh
+# The C compiler for packages with C code. sysroot.sh puts it into the folder `bin` there.
+#
+# The crate `cc` adds options for the only system with musl on wasm32 that it knows, which
+# has threads. wosix-cc says everything that there is to say about ours.
+here=$(cd "$(dirname "$0")/.." && pwd)
+for option; do
+  shift
+  case $option in
+    --target=* | --sysroot=* | -pthread | -matomics | -fwasm-exceptions) ;;
+    *) set -- "$@" "$option" ;;
+  esac
+done
+exec "$(cat "$here/c-library-path")/bin/wosix-cc" "$@"

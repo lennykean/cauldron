@@ -1,0 +1,77 @@
+02:21:01.644  Chrome for Testing is open (process 18560), "background" permission: yes
+02:21:22.137  windows: 1, ticks so far: 20
+02:21:22.892  last window closed
+02:21:22.892  Chrome ended by itself 0 s after the window closed. Last tick: 02:21:21.691
+02:21:24.429  window open again, records collected
+02:21:30.355  found 'Exit'
+pressed Exit
+{
+  "permission": true,
+  "chromeSetting": "off",
+  "quit": "menu",
+  "keptRunning": false,
+  "secondsUntilExit": 0,
+  "offscreenPageTimerWhileClosed": "0 of about 0, last one - s before reopening",
+  "workerHeardLiveWhileClosed": "0 of about 0",
+  "workerStarts": 2,
+  "workerCanShareMemory": true,
+  "ticksWhileClosed": "0 of about 0",
+  "longestGapWhileOpen": {
+    "ms": 115,
+    "at": "02:21:12.076"
+  },
+  "longestGapWhileClosed": {
+    "ms": 0
+  },
+  "longestGapOverall": {
+    "ms": 1001,
+    "at": "02:21:22.581"
+  },
+  "speedOpen": 319,
+  "writesToChromeStorageWhileClosed": "0 (one every 40 s)",
+  "serviceWorkerStartsWhileClosed": [],
+  "heardWhenLastWindowClosed": [
+    "tab: beforeunload +467 ms",
+    "tab: pagehide +467 ms",
+    "tab: visibilitychange +467 ms",
+    "service worker: tabs.onRemoved (window closing) +474 ms",
+    "service worker: tabs.onRemoved (window closing) +475 ms",
+    "service worker: service worker started +1138 ms",
+    "service worker: runtime.onInstalled (install) +1142 ms",
+    "offscreen page: offscreen page started +1227 ms",
+    "offscreen page: pageshow +1230 ms",
+    "service worker: offscreen page created +1231 ms",
+    "tab: page loaded +1276 ms",
+    "tab: service worker answered +1280 ms"
+  ],
+  "quitExit": 0,
+  "quitTook": "3237 ms",
+  "heardLiveDuringQuit": [
+    "tab: beforeunload +2884 ms",
+    "tab: pagehide +2892 ms",
+    "tab: visibilitychange +2892 ms",
+    "service worker: tabs.onRemoved (window closing) +2903 ms",
+    "service worker: tabs.onRemoved (window closing) +2904 ms"
+  ],
+  "lastTickInFile": "+2948 ms after quitting",
+  "lastTickHeardLive": "+2051 ms",
+  "savedByServiceWorker": [
+    "tabs.onRemoved +2903 ms"
+  ],
+  "savedByOffscreenPage": [
+    "port to service worker closed +2977 ms"
+  ],
+  "allOffscreenEvents": [
+    "02:21:01.526 offscreen page started",
+    "02:21:01.529 pageshow",
+    "02:21:22.657 port to service worker closed",
+    "02:21:23.364 offscreen page started",
+    "02:21:23.367 pageshow",
+    "02:21:30.419 port to service worker closed",
+    "02:21:32.207 offscreen page started",
+    "02:21:32.211 pageshow"
+  ],
+  "autostartEntryAdded": false
+}
+
+Does the worker keep running after the last window closes, with the "background" permission and with Chrome's setting for it turned off? No.

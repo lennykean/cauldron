@@ -1,0 +1,19 @@
+{
+  "name": "web-app",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "api",
+    "web"
+  ],
+  "scripts": {
+    "dev": "vite web & node --watch --inspect api/src/server.ts & wait",
+    "migrate": "node api/src/migrate.ts",
+    "test": "LOG_LEVEL=error node --test api/test/*.test.ts",
+    "check": "tsc --project api && tsc --project web"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "~7.1.2"
+  }
+}

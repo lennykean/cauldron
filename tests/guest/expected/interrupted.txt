@@ -1,0 +1,65 @@
+[reading]
+read from a pipe: EINTR, with SA_RESTART 1
+readv: EINTR, with SA_RESTART 1
+read from a socket: EINTR, with SA_RESTART 1
+recv: EINTR, with SA_RESTART 1
+recvmsg: EINTR, with SA_RESTART 1
+recv with a time limit: EINTR, with SA_RESTART EINTR
+[reading_an_event]
+read from an eventfd: EINTR, with SA_RESTART 8
+[writing]
+write to a full pipe: EINTR, with SA_RESTART 100
+[partial_write]
+write(ends[1], zeros, 200000) = 65536
+write(ends[1], zeros, 200000) = 65536
+[partial_receive]
+recv(ends[0], bytes, sizeof bytes, MSG_WAITALL) = 3
+[connecting]
+accept: EINTR, with SA_RESTART 0
+connect: EINTR, with SA_RESTART 0
+[opening_a_fifo]
+open: EINTR, with SA_RESTART 0
+[waiting_for_events]
+poll: EINTR, with SA_RESTART EINTR
+poll without a limit: EINTR, with SA_RESTART EINTR
+ppoll: EINTR, with SA_RESTART EINTR
+select: EINTR, with SA_RESTART EINTR
+pselect: EINTR, with SA_RESTART EINTR
+epoll_wait: EINTR, with SA_RESTART EINTR
+pause: EINTR, with SA_RESTART EINTR
+[sleeping]
+nanosleep: EINTR, with SA_RESTART EINTR
+the rest is less than 15 seconds and more than 5: 1
+clock_nanosleep: EINTR
+the rest is less than 15 seconds and more than 5: 1
+clock_nanosleep until a time: EINTR
+there is no rest: 1
+[sleeping_until_the_end]
+several parts 1, together at least 299 ms 1
+[waiting_for_a_child]
+waitpid(child, NULL, 0) = EINTR
+wait(NULL) = EINTR
+waitid(P_PID, child, &info, WEXITED) = EINTR
+with SA_RESTART: it is the child 1, exit 3
+[futex]
+without a limit: EINTR, with SA_RESTART EAGAIN
+with a limit: EINTR, with SA_RESTART EINTR
+[semaphore_of_the_library]
+sem_wait: EINTR, with SA_RESTART 0
+[file_locks]
+flock: EINTR, with SA_RESTART 0
+fcntl, lock of an open file: EINTR, with SA_RESTART 0
+[process_locks]
+fcntl: EINTR, with SA_RESTART 0
+exit 0
+[semop]
+semop: EINTR, with SA_RESTART EINTR
+[ignored_signals]
+poll(&one, 1, 15000) = 1
+exit 0
+[stopped_calls]
+poll(NULL, 0, 200) = 0
+nanosleep(&time, NULL) = 0
+at least 398 ms: 1
+read(ends[0], &byte, 1) = 1
+exit 0

@@ -1,0 +1,14 @@
+{
+  "name": "project",
+  "version": "1.2.3",
+  "private": true,
+  "scripts": {
+    "prestart": "echo before",
+    "start": "node index.js",
+    "fail": "exit 4",
+    "env": "echo $npm_package_version $npm_lifecycle_event"
+  },
+  "dependencies": {
+    "greeting": "file:./greeting"
+  }
+}

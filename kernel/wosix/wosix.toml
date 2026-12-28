@@ -1,0 +1,1704 @@
+# wosix: the single definition of every call, structure and constant.
+#
+# generate.mjs turns this file into the C header, the Rust bindings, the
+# kernel's entry points and the call reference. Do not edit those by hand.
+#
+# Rules that hold for every call:
+# - A result of zero or more is success. A negative result is an error number.
+# - Everything is little-endian. Pointers and lengths are 32 bits.
+# - A published call never changes. A changed call gets a new name, and an
+#   incompatible interface gets a new module name (wosix_2).
+
+module = "wosix_1"
+
+# ---------------------------------------------------------------------------
+# Types. `wasm` is how the value is passed. `size` is what it takes up inside a
+# structure. Pointers are always 32 bits.
+# ---------------------------------------------------------------------------
+
+[types]
+byte    = { size = 1, c = "void", rust = "u8", doc = "Memory without a type" }
+u8      = { size = 1, c = "uint8_t", rust = "u8" }
+u16     = { size = 2, c = "uint16_t", rust = "u16" }
+i16     = { size = 2, c = "int16_t", rust = "i16" }
+i32     = { wasm = "i32", size = 4, c = "int32_t",  rust = "i32" }
+u32     = { wasm = "i32", size = 4, c = "uint32_t", rust = "u32" }
+i64     = { wasm = "i64", size = 8, c = "int64_t",  rust = "i64" }
+u64     = { wasm = "i64", size = 8, c = "uint64_t", rust = "u64" }
+fd      = { wasm = "i32", size = 4, c = "int32_t",  rust = "i32", doc = "The number of an open file" }
+pid     = { wasm = "i32", size = 4, c = "int32_t",  rust = "i32", doc = "A process, or a process group" }
+user    = { wasm = "i32", size = 4, c = "uint32_t", rust = "u32", doc = "A user or a group" }
+signal  = { wasm = "i32", size = 4, c = "int32_t",  rust = "i32", doc = "A signal number" }
+signals = { wasm = "i64", size = 8, c = "uint64_t", rust = "u64", doc = "A set of signals. Signal 1 is the lowest bit" }
+size    = { wasm = "i32", size = 4, c = "uint32_t", rust = "u32", doc = "A length in bytes" }
+flags   = { wasm = "i32", size = 4, c = "uint32_t", rust = "u32", doc = "Flags, combined with OR" }
+mode    = { wasm = "i32", size = 4, c = "uint32_t", rust = "u32", doc = "File type and permissions" }
+
+# ---------------------------------------------------------------------------
+# Structures. Offsets are written out, and the generated code checks them.
+# ---------------------------------------------------------------------------
+# count = 19        an array of that many
+# count = "rest"    an array that goes on after the end of the structure
+
+[[struct]]
+name = "string"
+size = 8
+doc = "Text inside the program's memory. There is no zero byte at the end."
+fields = [
+  { name = "ptr", offset = 0, type = "byte", pointer = "in" },
+  { name = "len", offset = 4, type = "size" },
+]
+
+[[struct]]
+name = "timespec"
+size = 16
+doc = "A point in time, or a duration."
+fields = [
+  { name = "sec",  offset = 0, type = "i64" },
+  { name = "nsec", offset = 8, type = "i64" },
+]
+
+[[struct]]
+name = "spawn_options"
+size = 56
+doc = """
+What to start. New fields can be added at the end, because the program passes
+the size it knows about. Missing fields count as zero."""
+fields = [
+  { name = "path",            offset = 0,  type = "string", doc = "The program file" },
+  { name = "args",            offset = 8,  type = "string", pointer = "in", doc = "The arguments, starting with the program's name" },
+  { name = "args_count",      offset = 12, type = "u32" },
+  { name = "env",             offset = 16, type = "string", pointer = "in", doc = "The environment, as NAME=value" },
+  { name = "env_count",       offset = 20, type = "u32" },
+  { name = "actions",         offset = 24, type = "spawn_action", pointer = "in", doc = "What the new process does before the program starts, in order" },
+  { name = "actions_count",   offset = 28, type = "u32" },
+  { name = "flags",           offset = 32, type = "flags", doc = "Which of the fields below to use, and SPAWN_SETSID" },
+  { name = "group",           offset = 36, type = "pid", doc = "With SPAWN_SETPGROUP: the process group to join, or 0 for a new one" },
+  { name = "default_signals", offset = 40, type = "signals", doc = "With SPAWN_SETSIGDEF: signals that are no longer ignored" },
+  { name = "blocked_signals", offset = 48, type = "signals", doc = "With SPAWN_SETSIGMASK: signals that start out blocked" },
+]
+
+[[struct]]
+name = "spawn_action"
+size = 28
+doc = "One thing that a new process does before its program starts."
+fields = [
+  { name = "kind",   offset = 0,  type = "u32", doc = "SPAWN_CLOSE and so on" },
+  { name = "fd",     offset = 4,  type = "fd",  doc = "The open file number to change or use" },
+  { name = "source", offset = 8,  type = "fd",  doc = "SPAWN_DUP: the number to copy" },
+  { name = "flags",  offset = 12, type = "flags", doc = "SPAWN_OPEN: as in openat" },
+  { name = "mode",   offset = 16, type = "mode",  doc = "SPAWN_OPEN: as in openat" },
+  { name = "path",   offset = 20, type = "string", doc = "SPAWN_OPEN: the file to open. SPAWN_CHDIR: the directory" },
+]
+
+[[struct]]
+name = "range"
+size = 8
+doc = "A part of the program's memory."
+fields = [
+  { name = "start",  offset = 0, type = "size" },
+  { name = "length", offset = 4, type = "size" },
+]
+
+[[struct]]
+name = "args_header"
+size = 8
+doc = """
+The start of what getargs returns. The arguments follow, then the environment.
+Each one ends with a zero byte, because that is what C programs need."""
+fields = [
+  { name = "args_count", offset = 0, type = "u32" },
+  { name = "env_count",  offset = 4, type = "u32" },
+]
+
+[[struct]]
+name = "sigaction"
+size = 16
+doc = "What a program does with a signal."
+fields = [
+  { name = "handler", offset = 0, type = "u32", doc = "SIG_DFL, SIG_IGN, or a function pointer of the program" },
+  { name = "flags",   offset = 4, type = "flags", doc = "SA_RESTART and so on" },
+  { name = "mask",    offset = 8, type = "signals", doc = "Signals that are also blocked while the handler runs" },
+]
+
+[[struct]]
+name = "stat"
+size = 112
+doc = "Everything about a file except its name and contents."
+fields = [
+  { name = "dev",        offset = 0,  type = "u64", doc = "The file system" },
+  { name = "ino",        offset = 8,  type = "u64", doc = "The file's number in it" },
+  { name = "mode",       offset = 16, type = "mode" },
+  { name = "nlink",      offset = 20, type = "u32", doc = "How many names the file has" },
+  { name = "uid",        offset = 24, type = "user" },
+  { name = "gid",        offset = 28, type = "user" },
+  { name = "rdev",       offset = 32, type = "u64", doc = "For a device: which one" },
+  { name = "size",       offset = 40, type = "i64" },
+  { name = "blocks",     offset = 48, type = "i64", doc = "Space in use, in units of 512 bytes" },
+  { name = "block_size", offset = 56, type = "u32", doc = "A good size for reads and writes" },
+  { name = "reserved",   offset = 60, type = "u32" },
+  { name = "atim",       offset = 64, type = "timespec", doc = "Last read" },
+  { name = "mtim",       offset = 80, type = "timespec", doc = "Last change of the contents" },
+  { name = "ctim",       offset = 96, type = "timespec", doc = "Last change of anything" },
+]
+
+[[struct]]
+name = "statvfs"
+size = 88
+doc = "How large a file system is, and how much of it is free. This is the layout of Linux on 32-bit CPUs."
+fields = [
+  { name = "type",          offset = 0,  type = "u32", doc = "Linux's number for this kind of file system" },
+  { name = "block_size",    offset = 4,  type = "u32" },
+  { name = "blocks",        offset = 8,  type = "u64" },
+  { name = "free",          offset = 16, type = "u64", doc = "Free blocks" },
+  { name = "available",     offset = 24, type = "u64", doc = "Free blocks for everybody but the administrator" },
+  { name = "files",         offset = 32, type = "u64" },
+  { name = "free_files",    offset = 40, type = "u64", doc = "How many files can be created" },
+  { name = "id",            offset = 48, type = "u64" },
+  { name = "longest_name",  offset = 56, type = "u32" },
+  { name = "fragment_size", offset = 60, type = "u32", doc = "The unit of the numbers of blocks" },
+  { name = "flags",         offset = 64, type = "flags", doc = "ST_RDONLY and so on" },
+  { name = "reserved",      offset = 68, type = "u32", count = 5 },
+]
+
+[[struct]]
+name = "directory_entry"
+size = 24
+doc = """
+One entry of getdents. The name follows and ends with a zero byte. The next entry
+starts `size` bytes after this one. This is Linux's layout."""
+fields = [
+  { name = "ino",  offset = 0,  type = "u64" },
+  { name = "next", offset = 8,  type = "i64", doc = "The position after this entry, for lseek" },
+  { name = "size", offset = 16, type = "u16", doc = "A multiple of 8" },
+  { name = "type", offset = 18, type = "u8", doc = "DT_REG and so on" },
+  { name = "name", offset = 19, type = "u8", count = "rest" },
+]
+
+[[struct]]
+name = "pollfd"
+size = 8
+doc = "One open file to wait for."
+fields = [
+  { name = "fd",      offset = 0, type = "fd", doc = "A negative number is skipped" },
+  { name = "events",  offset = 4, type = "i16", doc = "What to wait for: POLLIN and POLLOUT" },
+  { name = "revents", offset = 6, type = "i16", doc = "Filled in: what is the case" },
+]
+
+[[struct]]
+name = "iovec"
+size = 8
+doc = "One piece of the data of a message."
+fields = [
+  { name = "base", offset = 0, type = "byte", pointer = "inout", doc = "recvmsg writes there" },
+  { name = "len",  offset = 4, type = "size" },
+]
+
+[[struct]]
+name = "msghdr"
+size = 28
+doc = "A message, for sendmsg and recvmsg. recvmsg changes the lengths to what it filled in."
+fields = [
+  { name = "name",        offset = 0,  type = "byte", pointer = "inout", doc = "The address of the other side, or null" },
+  { name = "name_len",    offset = 4,  type = "size" },
+  { name = "iov",         offset = 8,  type = "iovec", pointer = "in", doc = "The pieces of the data" },
+  { name = "iov_count",   offset = 12, type = "u32" },
+  { name = "control",     offset = 16, type = "byte", pointer = "inout", doc = "What goes along with the data: several cmsghdr, or null" },
+  { name = "control_len", offset = 20, type = "size" },
+  { name = "flags",       offset = 24, type = "flags", doc = "Filled in by recvmsg: MSG_TRUNC and so on" },
+]
+
+[[struct]]
+name = "cmsghdr"
+size = 12
+doc = """
+The start of something that goes along with a message. Its data follows at once,
+and the next one begins at a multiple of 4."""
+fields = [
+  { name = "len",   offset = 0, type = "size", doc = "With this header" },
+  { name = "level", offset = 4, type = "i32", doc = "SOL_SOCKET" },
+  { name = "kind",  offset = 8, type = "i32", doc = "SCM_RIGHTS: numbers of open files, which the receiver gets" },
+]
+
+[[struct]]
+name = "termios"
+size = 36
+doc = "Terminal settings. This is the layout of Linux's own call, not that of a C library."
+fields = [
+  { name = "iflag", offset = 0,  type = "flags", doc = "Input: ICRNL and so on" },
+  { name = "oflag", offset = 4,  type = "flags", doc = "Output: OPOST, ONLCR" },
+  { name = "cflag", offset = 8,  type = "flags", doc = "Control. Kept, but without effect" },
+  { name = "lflag", offset = 12, type = "flags", doc = "Local: ICANON, ECHO, ISIG and so on" },
+  { name = "line",  offset = 16, type = "u8" },
+  { name = "cc",    offset = 17, type = "u8", count = 19, doc = "Special characters, by VINTR and so on" },
+]
+
+[[struct]]
+name = "winsize"
+size = 8
+doc = "The size of a terminal."
+fields = [
+  { name = "row",    offset = 0, type = "u16" },
+  { name = "col",    offset = 2, type = "u16" },
+  { name = "xpixel", offset = 4, type = "u16" },
+  { name = "ypixel", offset = 6, type = "u16" },
+]
+
+# ---------------------------------------------------------------------------
+# Calls
+# ---------------------------------------------------------------------------
+# pointer = "in"       the kernel reads from it
+# pointer = "out"      the kernel writes to it
+# pointer = "inout"    both
+# optional = true      the pointer may be null
+# result = "i64"       the type of the result, if it is not i32
+# waits = true         the call can sleep, so a signal can interrupt it (EINTR)
+# restarts = true      if the signal's handler has SA_RESTART, the call goes on
+#                      after the handler instead of failing with EINTR
+# restarts = "always"  it goes on after every handler
+# noreturn = true      the call only comes back if it fails, or not at all
+#
+# Paths begin at `dirfd`, or at the current directory with AT_FDCWD.
+
+# --- Processes ---------------------------------------------------------------
+
+[[call]]
+name = "spawn"
+group = "Processes"
+params = [
+  { name = "options", type = "spawn_options", pointer = "in" },
+  { name = "options_size", type = "size" },
+]
+returns = "the new process"
+errors = ["E2BIG", "EACCES", "EAGAIN", "EBADF", "EFAULT", "EINVAL", "ELOOP", "EMFILE", "ENAMETOOLONG", "ENOENT", "ENOEXEC", "ENOMEM", "ENOTDIR", "ENOTTY", "EPERM"]
+doc = """
+Starts a program in a new process. The new process gets copies of the caller's
+open files, except those marked O_CLOEXEC, and its current directory, umask,
+blocked and ignored signals. Then the actions are applied. If the program turns
+out to be broken after spawn has returned, the new process exits with status 127."""
+
+[[call]]
+name = "exec"
+group = "Processes"
+params = [
+  { name = "options", type = "spawn_options", pointer = "in" },
+  { name = "options_size", type = "size" },
+]
+noreturn = "on success"
+errors = ["E2BIG", "EACCES", "EAGAIN", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOEXEC", "ENOMEM", "ENOTDIR"]
+doc = """
+Replaces the program of this process. Takes the same options as spawn, but only
+the path, the arguments and the environment may be used. Files marked O_CLOEXEC
+are closed, and signals with a handler go back to their default. After `vfork`,
+it also returns if it succeeds, see there."""
+
+[[call]]
+name = "exit"
+group = "Processes"
+params = [{ name = "status", type = "i32" }]
+noreturn = "always"
+doc = "Ends the process. The parent sees the lowest 8 bits of the status. Only returns after `vfork`."
+
+[[call]]
+name = "vfork"
+group = "Processes"
+params = []
+returns = "0, as the new process"
+waits = true
+restarts = "always"
+errors = ["EAGAIN", "ENOMEM"]
+doc = """
+Creates a new process with copies of the same things as `spawn`, and with the same
+signal handlers. The calling thread goes on as this new process, in the same memory,
+until it calls `exec` or `exit`. Then the program runs elsewhere, or the new process
+has ended, and the thread belongs to the caller of `vfork` again: `exec` returns the
+number of the new process, and `exit` returns as well. Until then, the new process
+gets no signals. It can call `vfork` itself."""
+
+[[call]]
+name = "fork"
+group = "Processes"
+params = [
+  { name = "state", type = "byte", pointer = "in" },
+  { name = "ranges", type = "range", pointer = "in" },
+  { name = "count", type = "u32" },
+]
+returns = "the new process"
+waits = true
+restarts = "always"
+errors = ["EAGAIN", "EFAULT", "EINVAL", "ENOMEM"]
+doc = """
+Copies the process. The new process starts with a new instance of the program. Then
+it gets a copy of these ranges of the memory, and calls the export `wosix_forked`
+with `state` instead of `_start`. A program that wants to go on where it was has to
+save its stack in memory before, because wasm hides the real one. The C library does
+that, see libc/port/src/process/wasm32/wosix_fork.c."""
+
+[[call]]
+name = "wait"
+group = "Processes"
+params = [
+  { name = "pid", type = "pid" },
+  { name = "status", type = "i32", pointer = "out", optional = true },
+  { name = "options", type = "flags" },
+]
+returns = "the process that ended, or 0 with WNOHANG if none has"
+waits = true
+restarts = true
+errors = ["ECHILD", "EFAULT", "EINTR", "EINVAL"]
+doc = """
+Waits for a child to end. pid is a process, -1 for any child, 0 for any child in
+the caller's process group, or minus a group number. The status has Linux's
+layout: the exit status in bits 8 to 15, or the signal that ended the process in
+bits 0 to 6."""
+
+[[call]]
+name = "getargs"
+group = "Processes"
+params = [
+  { name = "buf", type = "byte", pointer = "out" },
+  { name = "len", type = "size" },
+]
+returns = "the size of the whole block"
+errors = ["EFAULT"]
+doc = """
+Copies the program's arguments and environment, in the layout that starts with
+args_header. If the buffer is too small, nothing is copied. Call it with a
+length of 0 to learn the size. POSIX has no such call: there, exec puts the
+arguments in the new program's memory, which a wasm kernel cannot do because
+only the program knows where it has room."""
+
+[[call]]
+name = "getpid"
+group = "Processes"
+params = []
+returns = "the caller's process number"
+doc = "Cannot fail."
+
+[[call]]
+name = "getppid"
+group = "Processes"
+params = []
+returns = "the parent's process number, or 0 for process 1"
+doc = "Cannot fail."
+
+[[call]]
+name = "getpgid"
+group = "Processes"
+params = [{ name = "pid", type = "pid" }]
+returns = "the process group"
+errors = ["ESRCH"]
+doc = "Returns the group of a process, or of the caller with 0."
+
+[[call]]
+name = "setpgid"
+group = "Processes"
+params = [
+  { name = "pid", type = "pid" },
+  { name = "group", type = "pid" },
+]
+returns = "0"
+errors = ["EACCES", "EINVAL", "EPERM", "ESRCH"]
+doc = """
+Moves the caller (pid 0) or one of its children to a process group in the same
+session. Group 0 stands for a new group with the number of that process."""
+
+[[call]]
+name = "setsid"
+group = "Processes"
+params = []
+returns = "the new session, which is also the new process group"
+errors = ["EPERM"]
+doc = "Starts a new session without a terminal. Fails if the caller already leads a process group."
+
+# --- Users -------------------------------------------------------------------
+
+[[call]]
+name = "getuid"
+group = "Users"
+params = []
+returns = "the user"
+doc = "Cannot fail."
+
+[[call]]
+name = "geteuid"
+group = "Users"
+params = []
+returns = "the user whose permissions count"
+doc = "Cannot fail."
+
+[[call]]
+name = "getgid"
+group = "Users"
+params = []
+returns = "the group"
+doc = "Cannot fail."
+
+[[call]]
+name = "getegid"
+group = "Users"
+params = []
+returns = "the group whose permissions count"
+doc = "Cannot fail."
+
+[[call]]
+name = "getgroups"
+group = "Users"
+params = [
+  { name = "count", type = "u32" },
+  { name = "groups", type = "user", pointer = "out" },
+]
+returns = "how many other groups the user is in"
+errors = ["EFAULT", "EINVAL"]
+doc = "Lists the groups of the user besides the main one. With a count of 0, it only returns the number."
+
+# --- Signals -----------------------------------------------------------------
+
+[[call]]
+name = "kill"
+group = "Signals"
+params = [
+  { name = "pid", type = "pid" },
+  { name = "sig", type = "signal" },
+]
+returns = "0"
+errors = ["EINVAL", "EPERM", "ESRCH"]
+doc = """
+Sends a signal to a process, to the caller's process group (pid 0), to every
+process except process 1 and the caller (-1), or to a process group (minus the
+group number). Signal 0 only checks that the target exists. Process 1 only
+receives signals that it has a handler for, as in a Linux container."""
+
+[[call]]
+name = "sigaction"
+group = "Signals"
+params = [
+  { name = "sig", type = "signal" },
+  { name = "action", type = "sigaction", pointer = "in", optional = true },
+  { name = "old", type = "sigaction", pointer = "out", optional = true },
+]
+returns = "0"
+errors = ["EFAULT", "EINVAL"]
+doc = """
+Changes what the program does with a signal, and reports what it did before. A
+handler runs at the end of a call, or at a check-in. The kernel then calls the
+program's export `wosix_signal` with the handler, the signal, its flags, and four
+numbers for siginfo_t: code, process, user and status."""
+
+[[call]]
+name = "sigprocmask"
+group = "Signals"
+params = [
+  { name = "how", type = "i32" },
+  { name = "set", type = "signals", pointer = "in", optional = true },
+  { name = "old", type = "signals", pointer = "out", optional = true },
+]
+returns = "0"
+errors = ["EFAULT", "EINVAL"]
+doc = "Changes which signals are blocked. A blocked signal waits until it is no longer blocked."
+
+[[call]]
+name = "sigsuspend"
+group = "Signals"
+params = [{ name = "mask", type = "signals" }]
+returns = "only an error"
+waits = true
+errors = ["EINTR"]
+doc = "Blocks exactly these signals, waits until a handler has run, and then blocks the same signals as before."
+
+[[call]]
+name = "alarm"
+group = "Signals"
+params = [
+  { name = "after", type = "i64" },
+  { name = "every", type = "i64" },
+]
+result = "i64"
+returns = "how many nanoseconds the previous alarm had left, or 0"
+errors = ["EINVAL", "ENOMEM"]
+doc = """
+Sends SIGALRM to the process after this many nanoseconds. If `every` is not 0, the
+signal comes again each time after that many more. A process has one alarm: a new one
+takes the place of the old one, and 0 turns it off."""
+
+# --- Open files --------------------------------------------------------------
+
+[[call]]
+name = "openat"
+group = "Open files"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "flags", type = "flags" },
+  { name = "mode", type = "mode" },
+]
+returns = "the open file number"
+errors = ["EACCES", "EBADF", "EEXIST", "EFAULT", "EINVAL", "EISDIR", "ELOOP", "EMFILE", "ENAMETOOLONG", "ENOENT", "ENOMEM", "ENOTDIR", "ENXIO", "EROFS"]
+doc = "Opens a file. With O_CREAT it is created with this mode, minus the umask."
+
+[[call]]
+name = "close"
+group = "Open files"
+params = [{ name = "fd", type = "fd" }]
+returns = "0"
+errors = ["EBADF"]
+doc = "Closes an open file number."
+
+[[call]]
+name = "read"
+group = "Open files"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "buf", type = "byte", pointer = "out" },
+  { name = "len", type = "size" },
+]
+returns = "the number of bytes, or 0 at the end"
+waits = true
+restarts = true
+errors = ["EAGAIN", "EBADF", "EFAULT", "EINTR", "EIO", "EISDIR"]
+doc = "Reads from an open file. Waits until there is something to read, unless the file has O_NONBLOCK."
+
+[[call]]
+name = "write"
+group = "Open files"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "buf", type = "byte", pointer = "in" },
+  { name = "len", type = "size" },
+]
+returns = "the number of bytes"
+waits = true
+restarts = true
+errors = ["EAGAIN", "EBADF", "EFAULT", "EFBIG", "EINTR", "EIO", "ENOMEM", "ENOSPC", "EPIPE"]
+doc = """
+Writes to an open file. A pipe takes up to PIPE_BUF bytes in one piece. Writing
+to a pipe that nobody can read from fails with EPIPE and sends SIGPIPE."""
+
+[[call]]
+name = "pread"
+group = "Open files"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "buf", type = "byte", pointer = "out" },
+  { name = "len", type = "size" },
+  { name = "position", type = "i64" },
+]
+returns = "the number of bytes, or 0 at the end"
+errors = ["EBADF", "EFAULT", "EINVAL", "EIO", "EISDIR", "ESPIPE"]
+doc = "Reads from a position in a file, and does not move the file's own position."
+
+[[call]]
+name = "pwrite"
+group = "Open files"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "buf", type = "byte", pointer = "in" },
+  { name = "len", type = "size" },
+  { name = "position", type = "i64" },
+]
+returns = "the number of bytes"
+errors = ["EBADF", "EFAULT", "EFBIG", "EINVAL", "EIO", "ENOMEM", "ENOSPC", "ESPIPE"]
+doc = "Writes to a position in a file, and does not move the file's own position."
+
+[[call]]
+name = "lseek"
+group = "Open files"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "offset", type = "i64" },
+  { name = "whence", type = "i32" },
+]
+result = "i64"
+returns = "the new position"
+errors = ["EBADF", "EINVAL", "ESPIPE"]
+doc = "Moves the position of an open file: SEEK_SET, SEEK_CUR or SEEK_END. In a directory, only to 0 or to a `next` from getdents."
+
+[[call]]
+name = "ftruncate"
+group = "Open files"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "size", type = "i64" },
+]
+returns = "0"
+errors = ["EBADF", "EFBIG", "EINVAL"]
+doc = "Makes a file shorter or longer. New space is filled with zeros."
+
+[[call]]
+name = "fsync"
+group = "Open files"
+params = [{ name = "fd", type = "fd" }]
+returns = "0"
+errors = ["EBADF", "EINVAL", "EIO"]
+doc = "Returns once everything written to the file is safe."
+
+[[call]]
+name = "dup"
+group = "Open files"
+params = [{ name = "fd", type = "fd" }]
+returns = "the new number"
+errors = ["EBADF", "EMFILE"]
+doc = "Gives an open file a second number, the lowest that is free."
+
+[[call]]
+name = "dup3"
+group = "Open files"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "new_fd", type = "fd" },
+  { name = "flags", type = "flags" },
+]
+returns = "new_fd"
+errors = ["EBADF", "EINVAL"]
+doc = "Makes new_fd refer to the same open file as fd, and closes what new_fd was before. Flag: O_CLOEXEC."
+
+[[call]]
+name = "fcntl"
+group = "Open files"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "command", type = "i32" },
+  { name = "argument", type = "i32" },
+]
+returns = "depends on the command"
+errors = ["EBADF", "EINVAL", "EMFILE"]
+doc = """
+Works on an open file: F_DUPFD and F_DUPFD_CLOEXEC copy it to a number that is at
+least the argument, F_GETFD and F_SETFD read and set FD_CLOEXEC, F_GETFL and
+F_SETFL read and set its flags. Of those, only O_APPEND and O_NONBLOCK change."""
+
+[[call]]
+name = "pipe2"
+group = "Open files"
+params = [
+  { name = "fds", type = "fd", pointer = "out", count = 2 },
+  { name = "flags", type = "flags" },
+]
+returns = "0"
+errors = ["EFAULT", "EINVAL", "EMFILE", "ENOMEM"]
+doc = "Creates a pipe. fds[0] is the reading end and fds[1] the writing end. Flags: O_CLOEXEC, O_NONBLOCK."
+
+[[call]]
+name = "poll"
+group = "Open files"
+params = [
+  { name = "fds", type = "pollfd", pointer = "inout" },
+  { name = "count", type = "u32" },
+  { name = "timeout", type = "timespec", pointer = "in", optional = true },
+  { name = "mask", type = "signals", pointer = "in", optional = true },
+]
+returns = "how many files have something to report, or 0 when the time is up"
+waits = true
+errors = ["EFAULT", "EINTR", "EINVAL"]
+doc = """
+Waits until one of several open files is ready. Without a timeout it waits
+forever. With a mask, exactly those signals are blocked while it waits. This is
+POSIX's ppoll. The C library builds poll, select and pselect on it."""
+
+# --- File system -------------------------------------------------------------
+
+[[call]]
+name = "fstat"
+group = "File system"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "stat", type = "stat", pointer = "out" },
+]
+returns = "0"
+errors = ["EBADF", "EFAULT"]
+doc = "Describes an open file."
+
+[[call]]
+name = "fstatat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "stat", type = "stat", pointer = "out" },
+  { name = "flags", type = "flags" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR"]
+doc = "Describes a file. Flag: AT_SYMLINK_NOFOLLOW."
+
+[[call]]
+name = "faccessat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "access", type = "i32" },
+  { name = "flags", type = "flags" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR", "EROFS"]
+doc = "Checks whether the caller may read (R_OK), write (W_OK) or run (X_OK) a file. Flags: AT_EACCESS, AT_SYMLINK_NOFOLLOW."
+
+[[call]]
+name = "getdents"
+group = "File system"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "buf", type = "byte", pointer = "out" },
+  { name = "len", type = "size" },
+]
+returns = "the number of bytes, or 0 at the end"
+errors = ["EBADF", "EFAULT", "EINVAL", "ENOTDIR"]
+doc = "Reads the next entries of an open directory, each one a directory_entry."
+
+[[call]]
+name = "mkdirat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "mode", type = "mode" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EEXIST", "EFAULT", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOMEM", "ENOTDIR", "EROFS"]
+doc = "Creates a directory with this mode, minus the umask."
+
+[[call]]
+name = "unlinkat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "flags", type = "flags" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EBUSY", "EFAULT", "EINVAL", "EISDIR", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR", "ENOTEMPTY", "EPERM", "EROFS"]
+doc = "Removes a name of a file, or an empty directory with AT_REMOVEDIR. An open file can still be used."
+
+[[call]]
+name = "renameat"
+group = "File system"
+params = [
+  { name = "from_dirfd", type = "fd" },
+  { name = "from", type = "byte", pointer = "in" },
+  { name = "from_len", type = "size" },
+  { name = "to_dirfd", type = "fd" },
+  { name = "to", type = "byte", pointer = "in" },
+  { name = "to_len", type = "size" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EBUSY", "EFAULT", "EINVAL", "EISDIR", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR", "ENOTEMPTY", "EROFS", "EXDEV"]
+doc = "Gives a file another name, in the same file system. Replaces what had that name before, in one step."
+
+[[call]]
+name = "linkat"
+group = "File system"
+params = [
+  { name = "from_dirfd", type = "fd" },
+  { name = "from", type = "byte", pointer = "in" },
+  { name = "from_len", type = "size" },
+  { name = "to_dirfd", type = "fd" },
+  { name = "to", type = "byte", pointer = "in" },
+  { name = "to_len", type = "size" },
+  { name = "flags", type = "flags" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EEXIST", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR", "EPERM", "EROFS", "EXDEV"]
+doc = "Gives a file one more name. Flag: AT_SYMLINK_FOLLOW, to link to the target of a symlink and not to the symlink."
+
+[[call]]
+name = "symlinkat"
+group = "File system"
+params = [
+  { name = "target", type = "byte", pointer = "in" },
+  { name = "target_len", type = "size" },
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EEXIST", "EFAULT", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR", "EROFS"]
+doc = "Creates a symlink. The target does not have to exist."
+
+[[call]]
+name = "readlinkat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "buf", type = "byte", pointer = "out" },
+  { name = "len", type = "size" },
+]
+returns = "the number of bytes. If the target is longer, the rest is lost"
+errors = ["EACCES", "EBADF", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR"]
+doc = "Reads the target of a symlink. There is no zero byte at the end."
+
+[[call]]
+name = "fchmodat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "mode", type = "mode" },
+  { name = "flags", type = "flags" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR", "EOPNOTSUPP", "EPERM", "EROFS"]
+doc = "Changes a file's permissions. Flags: AT_SYMLINK_NOFOLLOW, and AT_EMPTY_PATH for dirfd itself."
+
+[[call]]
+name = "fchownat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "uid", type = "user" },
+  { name = "gid", type = "user" },
+  { name = "flags", type = "flags" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR", "EPERM", "EROFS"]
+doc = "Changes a file's owner and group. -1 leaves one as it is. Flags: AT_SYMLINK_NOFOLLOW, and AT_EMPTY_PATH for dirfd itself."
+
+[[call]]
+name = "utimensat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "times", type = "timespec", pointer = "in", count = 2, optional = true },
+  { name = "flags", type = "flags" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR", "EPERM", "EROFS"]
+doc = """
+Sets when a file was last read and changed. Without times, both become the
+current time. nsec can be UTIME_NOW or UTIME_OMIT. Flags: AT_SYMLINK_NOFOLLOW, and
+AT_EMPTY_PATH for dirfd itself."""
+
+[[call]]
+name = "chdir"
+group = "File system"
+params = [
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+]
+returns = "0"
+errors = ["EACCES", "EFAULT", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR"]
+doc = "Changes the current directory."
+
+[[call]]
+name = "fchdir"
+group = "File system"
+params = [{ name = "fd", type = "fd" }]
+returns = "0"
+errors = ["EACCES", "EBADF", "ENOTDIR"]
+doc = "Changes the current directory to an open directory."
+
+[[call]]
+name = "getcwd"
+group = "File system"
+params = [
+  { name = "buf", type = "byte", pointer = "out" },
+  { name = "len", type = "size" },
+]
+returns = "the length of the path, without a zero byte"
+errors = ["EFAULT", "ENOENT", "ERANGE"]
+doc = "Returns the path of the current directory. There is no zero byte at the end."
+
+[[call]]
+name = "mknodat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "mode", type = "mode" },
+  { name = "device", type = "u64" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EEXIST", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOMEM", "ENOTDIR", "EPERM", "EROFS"]
+doc = "Creates a FIFO, a socket, a device or an empty file, depending on the file type in the mode. The umask applies."
+
+[[call]]
+name = "statvfsat"
+group = "File system"
+params = [
+  { name = "dirfd", type = "fd" },
+  { name = "path", type = "byte", pointer = "in" },
+  { name = "path_len", type = "size" },
+  { name = "result", type = "statvfs", pointer = "out" },
+  { name = "flags", type = "flags" },
+]
+returns = "0"
+errors = ["EACCES", "EBADF", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR"]
+doc = "Describes the file system that a file is in. With AT_EMPTY_PATH and an empty path, that is the open file `dirfd`."
+
+[[call]]
+name = "umask"
+group = "File system"
+params = [{ name = "mask", type = "mode" }]
+returns = "the previous mask"
+doc = "Sets which permissions new files do not get."
+
+# --- Terminal ----------------------------------------------------------------
+
+[[call]]
+name = "tcgetattr"
+group = "Terminal"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "termios", type = "termios", pointer = "out" },
+]
+returns = "0"
+errors = ["EBADF", "EFAULT", "ENOTTY"]
+doc = "Reads the settings of a terminal."
+
+[[call]]
+name = "tcsetattr"
+group = "Terminal"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "action", type = "i32" },
+  { name = "termios", type = "termios", pointer = "in" },
+]
+returns = "0"
+errors = ["EBADF", "EFAULT", "EINVAL", "ENOTTY"]
+doc = "Changes the settings of a terminal: TCSANOW, TCSADRAIN, or TCSAFLUSH to also drop input that nobody has read."
+
+[[call]]
+name = "tcgetpgrp"
+group = "Terminal"
+params = [{ name = "fd", type = "fd" }]
+returns = "the process group in the foreground"
+errors = ["EBADF", "ENOTTY"]
+doc = "Returns the process group that Ctrl-C goes to."
+
+[[call]]
+name = "tcsetpgrp"
+group = "Terminal"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "group", type = "pid" },
+]
+returns = "0"
+errors = ["EBADF", "EINVAL", "ENOTTY", "EPERM"]
+doc = "Puts a process group of the caller's session in the foreground."
+
+[[call]]
+name = "tcgetwinsize"
+group = "Terminal"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "size", type = "winsize", pointer = "out" },
+]
+returns = "0"
+errors = ["EBADF", "EFAULT", "ENOTTY"]
+doc = "Returns the size of a terminal. SIGWINCH reports a change."
+
+# --- Time --------------------------------------------------------------------
+
+[[call]]
+name = "clock_gettime"
+group = "Time"
+params = [
+  { name = "clock", type = "i32" },
+  { name = "time", type = "timespec", pointer = "out" },
+]
+returns = "0"
+errors = ["EFAULT", "EINVAL"]
+doc = "Reads a clock: CLOCK_REALTIME or CLOCK_MONOTONIC."
+
+[[call]]
+name = "clock_nanosleep"
+group = "Time"
+params = [
+  { name = "clock", type = "i32" },
+  { name = "flags", type = "flags" },
+  { name = "time", type = "timespec", pointer = "in" },
+  { name = "left", type = "timespec", pointer = "out", optional = true },
+]
+returns = "0"
+waits = true
+errors = ["EFAULT", "EINTR", "EINVAL"]
+doc = """
+Sleeps for a while, or with TIMER_ABSTIME until a moment. If a signal ends the
+sleep early, `left` says how much was left."""
+
+# --- Sockets -----------------------------------------------------------------
+# An address is `struct sockaddr_un`, `sockaddr_in` or `sockaddr_in6`, with the
+# layouts of Linux. Ports and addresses in it are big-endian.
+
+[[call]]
+name = "socket"
+group = "Sockets"
+params = [
+  { name = "family", type = "i32" },
+  { name = "kind", type = "flags" },
+  { name = "protocol", type = "i32" },
+]
+returns = "the number of the socket"
+errors = ["EAFNOSUPPORT", "EINVAL", "EMFILE", "ENOMEM", "EPERM", "EPROTONOSUPPORT"]
+doc = """
+Creates a socket. The families are AF_UNIX, AF_INET and AF_INET6. The kind is
+SOCK_STREAM and so on, with SOCK_CLOEXEC and SOCK_NONBLOCK. A protocol of 0 is
+the usual one. read, write, poll and close work on sockets too."""
+
+[[call]]
+name = "socketpair"
+group = "Sockets"
+params = [
+  { name = "family", type = "i32" },
+  { name = "kind", type = "flags" },
+  { name = "protocol", type = "i32" },
+  { name = "fds", type = "fd", pointer = "out", count = 2 },
+]
+returns = "0"
+errors = ["EAFNOSUPPORT", "EFAULT", "EINVAL", "EMFILE", "ENOMEM", "EOPNOTSUPP", "EPROTONOSUPPORT"]
+doc = "Creates two sockets that are connected to each other. The family has to be AF_UNIX."
+
+[[call]]
+name = "bind"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "address", type = "byte", pointer = "in" },
+  { name = "len", type = "size" },
+]
+returns = "0"
+errors = ["EACCES", "EADDRINUSE", "EADDRNOTAVAIL", "EAFNOSUPPORT", "EBADF", "EFAULT", "EINVAL", "ELOOP", "ENAMETOOLONG", "ENOENT", "ENOTDIR", "ENOTSOCK", "EROFS"]
+doc = "Gives a socket an address of its own. Port 0 means any free one. For AF_UNIX, this creates a file."
+
+[[call]]
+name = "listen"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "backlog", type = "i32" },
+]
+returns = "0"
+errors = ["EADDRINUSE", "EBADF", "EINVAL", "ENOTSOCK", "EOPNOTSUPP"]
+doc = "Lets others connect to a socket. The backlog says how many can wait for accept4."
+
+[[call]]
+name = "accept4"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "address", type = "byte", pointer = "out", optional = true },
+  { name = "len", type = "size", pointer = "inout", optional = true },
+  { name = "flags", type = "flags" },
+]
+returns = "the number of a new socket, for this connection"
+waits = true
+restarts = true
+errors = ["EAGAIN", "EBADF", "ECONNABORTED", "EFAULT", "EINTR", "EINVAL", "EMFILE", "ENOMEM", "ENOTSOCK", "EOPNOTSUPP"]
+doc = """
+Waits until somebody connects. `address` gets the address of the other side. At
+first, `len` says how much fits, and then how long the address is. Flags:
+SOCK_CLOEXEC, SOCK_NONBLOCK."""
+
+[[call]]
+name = "connect"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "address", type = "byte", pointer = "in" },
+  { name = "len", type = "size" },
+]
+returns = "0"
+waits = true
+restarts = true
+errors = ["EACCES", "EADDRNOTAVAIL", "EAFNOSUPPORT", "EAGAIN", "EALREADY", "EBADF", "ECONNABORTED", "ECONNREFUSED", "ECONNRESET", "EFAULT", "EHOSTUNREACH", "EINPROGRESS", "EINTR", "EINVAL", "EISCONN", "ENETUNREACH", "ENOENT", "ENOTSOCK", "EPROTOTYPE", "ETIMEDOUT"]
+doc = """
+Connects a socket to an address. With O_NONBLOCK, this can return EINPROGRESS. The
+socket is ready for writing once there is a result, and SO_ERROR has it. For
+SOCK_DGRAM, it only sets where messages go from now on."""
+
+[[call]]
+name = "sendmsg"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "message", type = "msghdr", pointer = "in" },
+  { name = "flags", type = "flags" },
+]
+returns = "the number of bytes"
+waits = true
+restarts = true
+errors = ["EACCES", "EAFNOSUPPORT", "EAGAIN", "EBADF", "ECONNREFUSED", "ECONNRESET", "EDESTADDRREQ", "EFAULT", "EHOSTUNREACH", "EINTR", "EINVAL", "EISCONN", "EMSGSIZE", "ENETUNREACH", "ENOENT", "ENOMEM", "ENOTCONN", "ENOTSOCK", "EOPNOTSUPP", "EPERM", "EPIPE"]
+doc = """
+Sends data over a socket. If nobody can receive it any more, the process also gets
+SIGPIPE, except with MSG_NOSIGNAL. The C library builds send and sendto on this."""
+
+[[call]]
+name = "recvmsg"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "message", type = "msghdr", pointer = "inout" },
+  { name = "flags", type = "flags" },
+]
+returns = "the number of bytes, or 0 at the end"
+waits = true
+restarts = true
+errors = ["EAGAIN", "EBADF", "ECONNREFUSED", "ECONNRESET", "EFAULT", "EINTR", "EINVAL", "EMSGSIZE", "ENOMEM", "ENOTCONN", "ENOTSOCK", "EOPNOTSUPP"]
+doc = "Receives data from a socket. The C library builds recv and recvfrom on this."
+
+[[call]]
+name = "shutdown"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "how", type = "i32" },
+]
+returns = "0"
+errors = ["EBADF", "EINVAL", "ENOTCONN", "ENOTSOCK"]
+doc = "Ends one or both directions of a connection: SHUT_RD, SHUT_WR or SHUT_RDWR."
+
+[[call]]
+name = "getsockopt"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "level", type = "i32" },
+  { name = "option", type = "i32" },
+  { name = "value", type = "byte", pointer = "out" },
+  { name = "len", type = "size", pointer = "inout" },
+]
+returns = "0"
+errors = ["EBADF", "EFAULT", "EINVAL", "ENOPROTOOPT", "ENOTSOCK", "EOPNOTSUPP"]
+doc = """
+Reads an option. Levels, options and values are those of Linux. Most values are an
+i32. SO_RCVTIMEO and SO_SNDTIMEO are two i64: seconds and microseconds."""
+
+[[call]]
+name = "setsockopt"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "level", type = "i32" },
+  { name = "option", type = "i32" },
+  { name = "value", type = "byte", pointer = "in" },
+  { name = "len", type = "size" },
+]
+returns = "0"
+errors = ["EBADF", "EDOM", "EFAULT", "EINVAL", "EISCONN", "ENODEV", "ENOPROTOOPT", "ENOTSOCK", "EOPNOTSUPP", "EPERM"]
+doc = "Changes an option. See getsockopt."
+
+[[call]]
+name = "getsockname"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "address", type = "byte", pointer = "out" },
+  { name = "len", type = "size", pointer = "inout" },
+]
+returns = "0"
+errors = ["EBADF", "EFAULT", "EINVAL", "ENOTSOCK"]
+doc = "Returns the socket's own address. At first, `len` says how much fits, and then how long the address is."
+
+[[call]]
+name = "getpeername"
+group = "Sockets"
+params = [
+  { name = "fd", type = "fd" },
+  { name = "address", type = "byte", pointer = "out" },
+  { name = "len", type = "size", pointer = "inout" },
+]
+returns = "0"
+errors = ["EBADF", "EFAULT", "EINVAL", "ENOTCONN", "ENOTSOCK"]
+doc = "Returns the address of the other side of a connection. See getsockname."
+
+# ---------------------------------------------------------------------------
+# Constants. The numbers are those of Linux on x86-64. That matters for the open
+# flags: O_DIRECTORY and O_NOFOLLOW are different on arm64.
+# ---------------------------------------------------------------------------
+
+[[constants]]
+name = "Open flags"
+type = "flags"
+format = "octal"
+values = [
+  { name = "O_RDONLY",    value = 0o0 },
+  { name = "O_WRONLY",    value = 0o1 },
+  { name = "O_RDWR",      value = 0o2 },
+  { name = "O_ACCMODE",   value = 0o3, doc = "The bits that hold the three above" },
+  { name = "O_CREAT",     value = 0o100, doc = "Create the file if it does not exist" },
+  { name = "O_EXCL",      value = 0o200, doc = "With O_CREAT: fail if the file exists" },
+  { name = "O_NOCTTY",    value = 0o400 },
+  { name = "O_TRUNC",     value = 0o1000, doc = "Empty the file" },
+  { name = "O_APPEND",    value = 0o2000, doc = "Every write goes to the end of the file" },
+  { name = "O_NONBLOCK",  value = 0o4000, doc = "Fail with EAGAIN instead of waiting" },
+  { name = "O_DIRECTORY", value = 0o200000, doc = "Fail if it is not a directory" },
+  { name = "O_NOFOLLOW",  value = 0o400000 },
+  { name = "O_CLOEXEC",   value = 0o2000000, doc = "A program that this process starts does not get the file" },
+]
+
+[[constants]]
+name = "Families of sockets"
+type = "i32"
+values = [
+  { name = "AF_UNSPEC", value = 0, doc = "In connect: ends the connection" },
+  { name = "AF_UNIX",   value = 1, doc = "In the same container. An address is a path" },
+  { name = "AF_INET",   value = 2, doc = "IPv4" },
+  { name = "AF_INET6",  value = 10, doc = "IPv6" },
+]
+
+[[constants]]
+name = "Kinds of sockets"
+type = "flags"
+format = "octal"
+values = [
+  { name = "SOCK_STREAM",    value = 1, doc = "A connection for bytes" },
+  { name = "SOCK_DGRAM",     value = 2, doc = "Messages without a connection" },
+  { name = "SOCK_RAW",       value = 3, doc = "Only for ICMP, and only for root" },
+  { name = "SOCK_SEQPACKET", value = 5, doc = "A connection for messages" },
+  { name = "SOCK_NONBLOCK",  value = 0o4000, doc = "Set O_NONBLOCK" },
+  { name = "SOCK_CLOEXEC",   value = 0o2000000, doc = "Close it when another program starts" },
+]
+
+[[constants]]
+name = "Directions of a connection"
+type = "i32"
+values = [
+  { name = "SHUT_RD",   value = 0 },
+  { name = "SHUT_WR",   value = 1, doc = "The other side reads the end once it has read everything else" },
+  { name = "SHUT_RDWR", value = 2 },
+]
+
+[[constants]]
+name = "Flags for messages"
+type = "flags"
+format = "hex"
+values = [
+  { name = "MSG_OOB",          value = 0x1, doc = "Urgent data. Not supported" },
+  { name = "MSG_PEEK",         value = 0x2, doc = "Leave the data where it is" },
+  { name = "MSG_CTRUNC",       value = 0x8, doc = "Filled in: there was not enough room for `control`" },
+  { name = "MSG_TRUNC",        value = 0x20, doc = "Filled in: the message was longer. In the flags of recvmsg: return its real length" },
+  { name = "MSG_DONTWAIT",     value = 0x40, doc = "As with O_NONBLOCK, for this call" },
+  { name = "MSG_EOR",          value = 0x80, doc = "The end of a record" },
+  { name = "MSG_WAITALL",      value = 0x100, doc = "Wait until all of the room is filled" },
+  { name = "MSG_NOSIGNAL",     value = 0x4000, doc = "No SIGPIPE" },
+  { name = "MSG_CMSG_CLOEXEC", value = 0x40000000, doc = "Close the files that come with the message when another program starts" },
+]
+
+[[constants]]
+name = "Options of sockets"
+type = "i32"
+values = [
+  { name = "SOL_SOCKET",   value = 1, doc = "The level of all options below" },
+  { name = "SO_REUSEADDR", value = 2 },
+  { name = "SO_TYPE",      value = 3 },
+  { name = "SO_ERROR",     value = 4, doc = "Returns the error that waits, and forgets it" },
+  { name = "SO_BROADCAST", value = 6 },
+  { name = "SO_SNDBUF",    value = 7 },
+  { name = "SO_RCVBUF",    value = 8 },
+  { name = "SO_KEEPALIVE", value = 9 },
+  { name = "SO_LINGER",    value = 13 },
+  { name = "SO_REUSEPORT", value = 15 },
+  { name = "SO_PASSCRED",  value = 16 },
+  { name = "SO_PEERCRED",  value = 17, doc = "Who connected: the process, its user and its group, as three i32" },
+  { name = "SO_RCVLOWAT",  value = 18 },
+  { name = "SO_RCVTIMEO",  value = 20, doc = "66 means the same, for C libraries with a `long` of 32 bits" },
+  { name = "SO_SNDTIMEO",  value = 21, doc = "The same as 67" },
+  { name = "SO_ACCEPTCONN", value = 30 },
+]
+
+[[constants]]
+name = "Kinds of what goes along with a message"
+type = "i32"
+values = [
+  { name = "SCM_RIGHTS",      value = 1, doc = "Open files" },
+  { name = "SCM_CREDENTIALS", value = 2, doc = "Who sent it: the process, its user and its group, as three i32" },
+]
+
+[[constants]]
+name = "Limits"
+type = "i32"
+values = [
+  { name = "PIPE_BUF", value = 4096, doc = "A write to a pipe of up to this size is never split" },
+  { name = "PATH_MAX", value = 4096, doc = "The longest path, plus one" },
+  { name = "NAME_MAX", value = 255, doc = "The longest name of one file" },
+]
+
+[[constants]]
+name = "Paths"
+type = "i32"
+values = [
+  { name = "AT_FDCWD", value = -100, doc = "As dirfd: the current directory" },
+]
+
+[[constants]]
+name = "Flags for paths"
+type = "flags"
+format = "hex"
+values = [
+  { name = "AT_SYMLINK_NOFOLLOW", value = 0x100, doc = "If the path is a symlink, use the symlink itself" },
+  { name = "AT_REMOVEDIR",        value = 0x200, doc = "unlinkat: remove a directory" },
+  { name = "AT_EACCESS",          value = 0x200, doc = "faccessat: check the effective user" },
+  { name = "AT_SYMLINK_FOLLOW",   value = 0x400, doc = "linkat: if the path is a symlink, use its target" },
+  { name = "AT_EMPTY_PATH",       value = 0x1000, doc = "With an empty path: use dirfd itself" },
+]
+
+[[constants]]
+name = "File types"
+type = "mode"
+format = "octal"
+values = [
+  { name = "S_IFMT",   value = 0o170000, doc = "The bits of a mode that hold the type" },
+  { name = "S_IFIFO",  value = 0o010000, doc = "Pipe" },
+  { name = "S_IFCHR",  value = 0o020000, doc = "Character device" },
+  { name = "S_IFDIR",  value = 0o040000, doc = "Directory" },
+  { name = "S_IFBLK",  value = 0o060000, doc = "Block device" },
+  { name = "S_IFREG",  value = 0o100000, doc = "Ordinary file" },
+  { name = "S_IFLNK",  value = 0o120000, doc = "Symlink" },
+  { name = "S_IFSOCK", value = 0o140000, doc = "Socket" },
+]
+
+[[constants]]
+name = "Types in directory entries"
+type = "i32"
+values = [
+  { name = "DT_UNKNOWN", value = 0 },
+  { name = "DT_FIFO", value = 1 },
+  { name = "DT_CHR",  value = 2 },
+  { name = "DT_DIR",  value = 4 },
+  { name = "DT_BLK",  value = 6 },
+  { name = "DT_REG",  value = 8 },
+  { name = "DT_LNK",  value = 10 },
+  { name = "DT_SOCK", value = 12 },
+]
+
+[[constants]]
+name = "Access"
+type = "i32"
+values = [
+  { name = "F_OK", value = 0, doc = "Does it exist?" },
+  { name = "X_OK", value = 1 },
+  { name = "W_OK", value = 2 },
+  { name = "R_OK", value = 4 },
+]
+
+[[constants]]
+name = "Positions"
+type = "i32"
+values = [
+  { name = "SEEK_SET", value = 0, doc = "From the start" },
+  { name = "SEEK_CUR", value = 1, doc = "From the current position" },
+  { name = "SEEK_END", value = 2, doc = "From the end" },
+]
+
+[[constants]]
+name = "Commands for fcntl"
+type = "i32"
+values = [
+  { name = "F_DUPFD", value = 0 },
+  { name = "F_GETFD", value = 1 },
+  { name = "F_SETFD", value = 2 },
+  { name = "F_GETFL", value = 3 },
+  { name = "F_SETFL", value = 4 },
+  { name = "F_DUPFD_CLOEXEC", value = 1030 },
+  { name = "FD_CLOEXEC", value = 1, doc = "The flag for F_GETFD and F_SETFD" },
+]
+
+[[constants]]
+name = "Events for poll"
+type = "i32"
+format = "hex"
+values = [
+  { name = "POLLIN",   value = 0x01, doc = "There is something to read, or the end was reached" },
+  { name = "POLLPRI",  value = 0x02 },
+  { name = "POLLOUT",  value = 0x04, doc = "There is room to write" },
+  { name = "POLLERR",  value = 0x08, doc = "Only reported: nobody can read from the pipe" },
+  { name = "POLLHUP",  value = 0x10, doc = "Only reported: nobody can write to the pipe any more" },
+  { name = "POLLNVAL", value = 0x20, doc = "Only reported: not an open file number" },
+]
+
+[[constants]]
+name = "Clocks"
+type = "i32"
+values = [
+  { name = "CLOCK_REALTIME", value = 0, doc = "Since 1970" },
+  { name = "CLOCK_MONOTONIC", value = 1, doc = "Since the container started" },
+]
+
+[[constants]]
+name = "Flags for clock_nanosleep"
+type = "flags"
+values = [
+  { name = "TIMER_ABSTIME", value = 1, doc = "The time is a moment, not a duration" },
+]
+
+[[constants]]
+name = "Special times for utimensat"
+type = "i64"
+format = "hex"
+values = [
+  { name = "UTIME_NOW",  value = 0x3fffffff, doc = "As nsec: use the current time" },
+  { name = "UTIME_OMIT", value = 0x3ffffffe, doc = "As nsec: do not change this one" },
+]
+
+[[constants]]
+name = "Options for wait"
+type = "flags"
+values = [
+  { name = "WNOHANG", value = 1, doc = "Do not wait" },
+  { name = "WUNTRACED", value = 2, doc = "Also report stopped children" },
+  { name = "WCONTINUED", value = 8, doc = "Also report continued children" },
+]
+
+[[constants]]
+name = "Options for spawn"
+type = "flags"
+values = [
+  { name = "SPAWN_SETPGROUP", value = 2, doc = "Use the group from the options" },
+  { name = "SPAWN_SETSIGDEF", value = 4, doc = "Use default_signals" },
+  { name = "SPAWN_SETSIGMASK", value = 8, doc = "Use blocked_signals" },
+  { name = "SPAWN_SETSID", value = 128, doc = "Start a new session" },
+]
+
+[[constants]]
+name = "Actions for spawn"
+type = "u32"
+values = [
+  { name = "SPAWN_CLOSE",      value = 1, doc = "Close fd" },
+  { name = "SPAWN_DUP",        value = 2, doc = "Make fd refer to the same open file as source" },
+  { name = "SPAWN_OPEN",       value = 3, doc = "Open a file as fd" },
+  { name = "SPAWN_CHDIR",      value = 4, doc = "Change the current directory to the path" },
+  { name = "SPAWN_FCHDIR",     value = 5, doc = "Change the current directory to the directory that is open as fd" },
+  { name = "SPAWN_FOREGROUND", value = 6, doc = "Put the new process's group in the foreground of the terminal that is open as fd" },
+]
+
+[[constants]]
+name = "Handlers"
+type = "u32"
+values = [
+  { name = "SIG_DFL", value = 0, doc = "The default action" },
+  { name = "SIG_IGN", value = 1, doc = "Ignore the signal" },
+]
+
+[[constants]]
+name = "Flags for sigaction"
+type = "flags"
+format = "hex"
+values = [
+  { name = "SA_NOCLDSTOP", value = 0x1, doc = "No SIGCHLD when children stop or continue" },
+  { name = "SA_NOCLDWAIT", value = 0x2, doc = "SIGCHLD: do not keep the status of children" },
+  { name = "SA_SIGINFO",   value = 0x4, doc = "The handler takes three arguments" },
+  { name = "SA_ONSTACK",   value = 0x08000000, doc = "Accepted, but there is only one stack" },
+  { name = "SA_RESTART",   value = 0x10000000, doc = "Continue an interrupted call" },
+  { name = "SA_NODEFER",   value = 0x40000000, doc = "Do not block the signal while its handler runs" },
+  { name = "SA_RESETHAND", value = 0x80000000, doc = "Go back to the default when the handler starts" },
+]
+
+[[constants]]
+name = "What sigprocmask does"
+type = "i32"
+values = [
+  { name = "SIG_BLOCK",   value = 0, doc = "Block these too" },
+  { name = "SIG_UNBLOCK", value = 1, doc = "Stop blocking these" },
+  { name = "SIG_SETMASK", value = 2, doc = "Block exactly these" },
+]
+
+[[constants]]
+name = "When tcsetattr takes effect"
+type = "i32"
+values = [
+  { name = "TCSANOW",   value = 0, doc = "At once" },
+  { name = "TCSADRAIN", value = 1, doc = "After all output" },
+  { name = "TCSAFLUSH", value = 2, doc = "After all output, and drop unread input" },
+]
+
+[[constants]]
+name = "Terminal input"
+type = "flags"
+format = "octal"
+values = [
+  { name = "ISTRIP", value = 0o40, doc = "Clear the eighth bit" },
+  { name = "INLCR",  value = 0o100, doc = "Turn \\n into \\r" },
+  { name = "IGNCR",  value = 0o200, doc = "Drop \\r" },
+  { name = "ICRNL",  value = 0o400, doc = "Turn \\r into \\n" },
+  { name = "IXON",   value = 0o2000, doc = "Ctrl-S and Ctrl-Q stop and resume output" },
+  { name = "IUTF8",  value = 0o40000, doc = "Characters can be several bytes" },
+]
+
+[[constants]]
+name = "Terminal output"
+type = "flags"
+format = "octal"
+values = [
+  { name = "OPOST", value = 0o1, doc = "Process output at all" },
+  { name = "ONLCR", value = 0o4, doc = "Turn \\n into \\r\\n" },
+]
+
+[[constants]]
+name = "Terminal control"
+type = "flags"
+format = "octal"
+values = [
+  { name = "B38400", value = 0o17 },
+  { name = "CS8",    value = 0o60 },
+  { name = "CREAD",  value = 0o200 },
+]
+
+[[constants]]
+name = "Terminal behavior"
+type = "flags"
+format = "octal"
+values = [
+  { name = "ISIG",    value = 0o1, doc = "Ctrl-C, Ctrl-\\ and Ctrl-Z send signals" },
+  { name = "ICANON",  value = 0o2, doc = "Handle input line by line" },
+  { name = "ECHO",    value = 0o10, doc = "Show input" },
+  { name = "ECHOE",   value = 0o20, doc = "Erase characters on the screen" },
+  { name = "ECHOK",   value = 0o40, doc = "Show that a line was dropped" },
+  { name = "ECHONL",  value = 0o100, doc = "Show line ends even without ECHO" },
+  { name = "NOFLSH",  value = 0o200, doc = "Keep input when a signal is sent" },
+  { name = "TOSTOP",  value = 0o400, doc = "Check background writes for SIGTTOU" },
+  { name = "ECHOCTL", value = 0o1000, doc = "Show control characters as ^X" },
+  { name = "ECHOKE",  value = 0o4000, doc = "Erase a dropped line on the screen" },
+  { name = "IEXTEN",  value = 0o100000, doc = "Ctrl-W and Ctrl-V work" },
+]
+
+[[constants]]
+name = "Special characters of the terminal"
+type = "i32"
+values = [
+  { name = "VINTR",  value = 0, doc = "Ctrl-C" },
+  { name = "VQUIT",  value = 1, doc = "Ctrl-\\" },
+  { name = "VERASE", value = 2, doc = "Backspace" },
+  { name = "VKILL",  value = 3, doc = "Ctrl-U" },
+  { name = "VEOF",   value = 4, doc = "Ctrl-D" },
+  { name = "VTIME",  value = 5, doc = "Without ICANON: how long to wait for more, in tenths of a second" },
+  { name = "VMIN",   value = 6, doc = "Without ICANON: how many bytes to wait for" },
+  { name = "VSTART", value = 8, doc = "Ctrl-Q" },
+  { name = "VSTOP",  value = 9, doc = "Ctrl-S" },
+  { name = "VSUSP",  value = 10, doc = "Ctrl-Z" },
+  { name = "VEOL",   value = 11, doc = "One more character that ends a line" },
+  { name = "VWERASE", value = 14, doc = "Ctrl-W" },
+  { name = "VLNEXT", value = 15, doc = "Ctrl-V" },
+  { name = "VEOL2",  value = 16, doc = "One more character that ends a line" },
+]
+
+[[constants]]
+name = "Signals"
+type = "signal"
+# default: what happens if the program has no handler.
+values = [
+  { name = "SIGHUP",    value = 1,  default = "end" },
+  { name = "SIGINT",    value = 2,  default = "end", doc = "Ctrl-C" },
+  { name = "SIGQUIT",   value = 3,  default = "end", doc = "Ctrl-\\" },
+  { name = "SIGILL",    value = 4,  default = "end" },
+  { name = "SIGTRAP",   value = 5,  default = "end" },
+  { name = "SIGABRT",   value = 6,  default = "end" },
+  { name = "SIGBUS",    value = 7,  default = "end" },
+  { name = "SIGFPE",    value = 8,  default = "end" },
+  { name = "SIGKILL",   value = 9,  default = "end", doc = "Cannot be handled" },
+  { name = "SIGUSR1",   value = 10, default = "end" },
+  { name = "SIGSEGV",   value = 11, default = "end" },
+  { name = "SIGUSR2",   value = 12, default = "end" },
+  { name = "SIGPIPE",   value = 13, default = "end" },
+  { name = "SIGALRM",   value = 14, default = "end" },
+  { name = "SIGTERM",   value = 15, default = "end" },
+  { name = "SIGCHLD",   value = 17, default = "ignore" },
+  { name = "SIGCONT",   value = 18, default = "continue" },
+  { name = "SIGSTOP",   value = 19, default = "stop", doc = "Cannot be handled" },
+  { name = "SIGTSTP",   value = 20, default = "stop", doc = "Ctrl-Z" },
+  { name = "SIGTTIN",   value = 21, default = "stop" },
+  { name = "SIGTTOU",   value = 22, default = "stop" },
+  { name = "SIGURG",    value = 23, default = "ignore" },
+  { name = "SIGXCPU",   value = 24, default = "end" },
+  { name = "SIGXFSZ",   value = 25, default = "end" },
+  { name = "SIGVTALRM", value = 26, default = "end" },
+  { name = "SIGPROF",   value = 27, default = "end" },
+  { name = "SIGWINCH",  value = 28, default = "ignore" },
+  { name = "SIGPOLL",   value = 29, default = "end" },
+  { name = "SIGSYS",    value = 31, default = "end" },
+]
+
+[[constants]]
+name = "Error numbers"
+type = "i32"
+values = [
+  { name = "EPERM",           value = 1,   doc = "Not permitted" },
+  { name = "ENOENT",          value = 2,   doc = "No such file or directory" },
+  { name = "ESRCH",           value = 3,   doc = "No such process" },
+  { name = "EINTR",           value = 4,   doc = "Interrupted by a signal" },
+  { name = "EIO",             value = 5,   doc = "Input or output error" },
+  { name = "ENXIO",           value = 6,   doc = "No such device or address" },
+  { name = "E2BIG",           value = 7,   doc = "Arguments too long" },
+  { name = "ENOEXEC",         value = 8,   doc = "Not a program" },
+  { name = "EBADF",           value = 9,   doc = "Not an open file number" },
+  { name = "ECHILD",          value = 10,  doc = "No child process" },
+  { name = "EAGAIN",          value = 11,  doc = "Would have to wait, or out of processes" },
+  { name = "ENOMEM",          value = 12,  doc = "Out of memory" },
+  { name = "EACCES",          value = 13,  doc = "Permission denied" },
+  { name = "EFAULT",          value = 14,  doc = "Address outside the program's memory" },
+  { name = "EBUSY",           value = 16,  doc = "In use" },
+  { name = "EEXIST",          value = 17,  doc = "File exists" },
+  { name = "EXDEV",           value = 18,  doc = "Link to another file system" },
+  { name = "ENODEV",          value = 19,  doc = "No such device" },
+  { name = "ENOTDIR",         value = 20,  doc = "Not a directory" },
+  { name = "EISDIR",          value = 21,  doc = "Is a directory" },
+  { name = "EINVAL",          value = 22,  doc = "Invalid argument" },
+  { name = "ENFILE",          value = 23,  doc = "Too many open files in the container" },
+  { name = "EMFILE",          value = 24,  doc = "Too many open files in the process" },
+  { name = "ENOTTY",          value = 25,  doc = "Not a terminal" },
+  { name = "ETXTBSY",         value = 26,  doc = "The program file is in use" },
+  { name = "EFBIG",           value = 27,  doc = "File too large" },
+  { name = "ENOSPC",          value = 28,  doc = "No space left" },
+  { name = "ESPIPE",          value = 29,  doc = "Has no position to move" },
+  { name = "EROFS",           value = 30,  doc = "Read-only file system" },
+  { name = "EMLINK",          value = 31,  doc = "Too many links" },
+  { name = "EPIPE",           value = 32,  doc = "Nobody can read from the pipe" },
+  { name = "EDOM",            value = 33,  doc = "Argument outside the domain of the function" },
+  { name = "ERANGE",          value = 34,  doc = "Result too large" },
+  { name = "EDEADLK",         value = 35,  doc = "Would wait forever" },
+  { name = "ENAMETOOLONG",    value = 36,  doc = "Name too long" },
+  { name = "ENOLCK",          value = 37,  doc = "No locks available" },
+  { name = "ENOSYS",          value = 38,  doc = "Call not supported" },
+  { name = "ENOTEMPTY",       value = 39,  doc = "Directory not empty" },
+  { name = "ELOOP",           value = 40,  doc = "Too many symbolic links" },
+  { name = "ENOMSG",          value = 42,  doc = "No message of that type" },
+  { name = "EIDRM",           value = 43,  doc = "Identifier removed" },
+  { name = "ENOLINK",         value = 67,  doc = "Link was cut" },
+  { name = "EPROTO",          value = 71,  doc = "Protocol error" },
+  { name = "EMULTIHOP",       value = 72,  doc = "Reserved" },
+  { name = "EBADMSG",         value = 74,  doc = "Bad message" },
+  { name = "EOVERFLOW",       value = 75,  doc = "Value too large for its type" },
+  { name = "EILSEQ",          value = 84,  doc = "Invalid byte sequence" },
+  { name = "ENOTSOCK",        value = 88,  doc = "Not a socket" },
+  { name = "EDESTADDRREQ",    value = 89,  doc = "Destination address needed" },
+  { name = "EMSGSIZE",        value = 90,  doc = "Message too long" },
+  { name = "EPROTOTYPE",      value = 91,  doc = "Wrong protocol type for the socket" },
+  { name = "ENOPROTOOPT",     value = 92,  doc = "Protocol option not available" },
+  { name = "EPROTONOSUPPORT", value = 93,  doc = "Protocol not supported" },
+  { name = "EOPNOTSUPP",      value = 95,  doc = "Not supported on this socket or file" },
+  { name = "ENOTSUP",         value = 95,  doc = "Not supported. The same number as EOPNOTSUPP" },
+  { name = "EAFNOSUPPORT",    value = 97,  doc = "Address family not supported" },
+  { name = "EADDRINUSE",      value = 98,  doc = "Address in use" },
+  { name = "EADDRNOTAVAIL",   value = 99,  doc = "Address not available" },
+  { name = "ENETDOWN",        value = 100, doc = "Network is down" },
+  { name = "ENETUNREACH",     value = 101, doc = "Network cannot be reached" },
+  { name = "ENETRESET",       value = 102, doc = "Connection dropped by the network" },
+  { name = "ECONNABORTED",    value = 103, doc = "Connection aborted" },
+  { name = "ECONNRESET",      value = 104, doc = "Connection reset" },
+  { name = "ENOBUFS",         value = 105, doc = "No buffer space" },
+  { name = "EISCONN",         value = 106, doc = "Already connected" },
+  { name = "ENOTCONN",        value = 107, doc = "Not connected" },
+  { name = "ETIMEDOUT",       value = 110, doc = "Timed out" },
+  { name = "ECONNREFUSED",    value = 111, doc = "Connection refused" },
+  { name = "EHOSTUNREACH",    value = 113, doc = "Host cannot be reached" },
+  { name = "EALREADY",        value = 114, doc = "Already in progress" },
+  { name = "EINPROGRESS",     value = 115, doc = "In progress" },
+  { name = "ESTALE",          value = 116, doc = "Reserved" },
+  { name = "EUCLEAN",         value = 117, doc = "The files of a container or an image are damaged" },
+  { name = "EDQUOT",          value = 122, doc = "Reserved" },
+  { name = "ECANCELED",       value = 125, doc = "Canceled" },
+  { name = "EOWNERDEAD",      value = 130, doc = "The previous owner died" },
+  { name = "ENOTRECOVERABLE", value = 131, doc = "State cannot be recovered" },
+]

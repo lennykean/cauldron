@@ -1,0 +1,12 @@
+[going_back]
+5 times here
+[another_stack]
+  arguments 1 -2 3, on its own stack 1
+back in the first one
+[taking_turns]
+turns: 1000 1000 1000, the first one has the sum 1996.000
+[blocked_signals]
+  in the other context, SIGUSR1 is blocked: 1
+back again, it is blocked: 0
+[callers_behind_a_signal]
+the interrupted function is among the callers of the handler: 1

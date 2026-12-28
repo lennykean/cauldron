@@ -1,0 +1,4 @@
+.port {
+  color: var(--link);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,97 @@
+# Only for wci: what it cannot do, and says so.
+
+$ docker run --rm --privileged alpine true
+  docker: Error response from daemon: HostConfig.Privileged is not supported: containers in the browser cannot get rights on the PC
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --device /dev/fuse alpine true
+  docker: Error response from daemon: HostConfig.Devices is not supported: containers in the browser have no access to devices
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --gpus all alpine true
+  docker: Error response from daemon: HostConfig.DeviceRequests is not supported: containers in the browser have no access to devices
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --network host alpine true
+  docker: Error response from daemon: HostConfig.NetworkMode is not supported: host would share a network with the PC or with another container
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --pid host alpine true
+  docker: Error response from daemon: HostConfig.PidMode is not supported: a container cannot share this with the PC or with another container
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --ipc host alpine true
+  docker: Error response from daemon: HostConfig.IpcMode is not supported: a container cannot share this with the PC or with another container
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm -v /etc:/host alpine true
+  docker: Error response from daemon: HostConfig.Binds[0] is not supported: "/etc" is not the name of a volume, and paths on the PC cannot be mounted
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm -v "$PWD":/work alpine true
+  docker: Error response from daemon: HostConfig.Binds[0] is not supported: "<work>/refused" is not the name of a volume, and paths on the PC cannot be mounted
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --mount type=bind,src=/etc,dst=/host alpine true
+  docker: Error response from daemon: HostConfig.Mounts[0] is not supported: "/etc" is not the name of a volume, and paths on the PC cannot be mounted
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --dns 9.9.9.9 alpine true
+  docker: Error response from daemon: HostConfig.Dns is not supported: wci answers name lookups itself
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --link other alpine true
+  docker: Error response from daemon: HostConfig.Links is not supported: use a network, where containers find each other by name
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --runtime runsc alpine true
+  docker: Error response from daemon: HostConfig.Runtime is not supported: wci has only one way to run containers
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker run --rm --log-driver syslog alpine true
+  WARNING: HostConfig.LogConfig.Type has no effect: wci always keeps the logs itself
+$ docker run --rm --platform linux/riscv64 hello-world
+  Unable to find image 'hello-world:latest' locally
+  latest: Pulling from library/hello-world
+  <id>: Pulling fs layer
+  <id>: Download complete
+  <id>: Pull complete
+  Digest: sha256:<id>
+  Status: Downloaded newer image for hello-world:latest
+  exec /hello: exec format error
+[255]
+$ docker rmi hello-world > /dev/null
+$ docker search alpine
+  Error response from daemon: wci cannot search for images. Docker Hub does at https://hub.docker.com/search
+[1]
+$ docker network create --driver overlay $n-net
+  Error response from daemon: Driver is not supported: wci has only one kind of network, bridge
+[1]
+$ docker network create --ipv6 $n-net
+  Error response from daemon: EnableIPv6 is not supported: networks only have IPv4 addresses
+[1]
+$ docker volume create --driver nfs $n-data
+  Error response from daemon: Driver is not supported: volumes always live in the browser's storage
+[1]
+$ docker events --since 0s --until 0s --filter nonsense=1
+  Error response from daemon: invalid filter 'nonsense'
+[1]
+
+# These only cause a warning, because the program works in the same way.
+$ docker run --rm --security-opt apparmor=docker-default --oom-score-adj 100 --blkio-weight 100 alpine echo fine
+  WARNING: HostConfig.BlkioWeight has no effect: it only affects how the disk or the memory is shared
+  WARNING: HostConfig.OomScoreAdj has no effect: it only affects how the disk or the memory is shared
+  WARNING: HostConfig.SecurityOpt has no effect for apparmor: wci has no seccomp, AppArmor or SELinux. Containers are kept apart by the browser
+  fine

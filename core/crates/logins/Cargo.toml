@@ -1,0 +1,12 @@
+[package]
+name = "wci-logins"
+description = "Logins and secrets of a person, and the rules for which project may use them"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# No dependency here may need a browser, an operating system or a C compiler.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+wci-api.workspace = true

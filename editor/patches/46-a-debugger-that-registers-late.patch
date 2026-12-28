@@ -1,0 +1,132 @@
+Wait for a debugger that its extension registers late.
+
+Many extensions say that they are active, and then ask a program for its version before they register their debugger. On a
+PC that takes a moment, and here it can take half a minute after an installation. Somebody who presses F5 in the meantime
+was told that there is no debugger. Nobody can start one without it, so the start waits, and Cancel ends that.
+
+Other debuggers are only named in package.json, and no event starts their extension. The page has to wait for them as well,
+as long as the host starts.
+
+diff --git a/src/vs/workbench/api/common/extHostDebugService.ts b/src/vs/workbench/api/common/extHostDebugService.ts
+index d1ca89a..8cb6412 100644
+--- a/src/vs/workbench/api/common/extHostDebugService.ts
++++ b/src/vs/workbench/api/common/extHostDebugService.ts
+@@ -5,10 +5,11 @@
+ 
+ import type * as vscode from 'vscode';
+ import { coalesce } from '../../../base/common/arrays.js';
+-import { asPromise } from '../../../base/common/async.js';
++import { asPromise, raceTimeout } from '../../../base/common/async.js';
+ import { CancellationToken } from '../../../base/common/cancellation.js';
+ import { Emitter, Event } from '../../../base/common/event.js';
+-import { Disposable as DisposableCls, DisposableMap, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
++import { CancellationError } from '../../../base/common/errors.js';
++import { Disposable as DisposableCls, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
+ import { ThemeIcon as ThemeIconUtils } from '../../../base/common/themables.js';
+ import { URI, UriComponents } from '../../../base/common/uri.js';
+ import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
+@@ -70,6 +71,9 @@ export abstract class ExtHostDebugServiceBase extends DisposableCls implements I
+ 
+ 	private _adapterFactoryHandleCounter: number;
+ 	private _adapterFactories: DescriptorFactoryTuple[];
++	private readonly _onDidRegisterAdapterFactory = this._register(new Emitter<string>());
++	/** Starts that wait for the debugger of an extension. */
++	private readonly _waitingAdapters = new Set<number>();
+ 
+ 	private _trackerFactoryHandleCounter: number;
+ 	private _trackerFactories: TrackerFactoryTuple[];
+@@ -550,6 +554,7 @@ export abstract class ExtHostDebugServiceBase extends DisposableCls implements I
+ 
+ 		const handle = this._adapterFactoryHandleCounter++;
+ 		this._adapterFactories.push({ type, handle, factory });
++		this._onDidRegisterAdapterFactory.fire(type);
+ 
+ 		this._debugServiceProxy.$registerDebugAdapterDescriptorFactory(type, handle);
+ 
+@@ -604,12 +609,29 @@ export abstract class ExtHostDebugServiceBase extends DisposableCls implements I
+ 		return undefined;
+ 	}
+ 
++	/** Some extensions only register their debugger after they are active and have asked its programs for their versions. */
++	private async _whenAdapterFactory(debugAdapterHandle: number, type: string): Promise<void> {
++		this._waitingAdapters.add(debugAdapterHandle);
++		const store = new DisposableStore();
++		await raceTimeout(Event.toPromise(Event.filter(this._onDidRegisterAdapterFactory.event, one => one === type, store), store), 60_000);
++		store.dispose();
++		if (!this._waitingAdapters.delete(debugAdapterHandle)) {
++			throw new CancellationError();
++		}
++	}
++
+ 	public async $startDASession(debugAdapterHandle: number, sessionDto: IDebugSessionDto): Promise<void> {
+ 		const mythis = this;
+ 
+ 		const session = await this.getSession(sessionDto);
+ 
+-		return this.getAdapterDescriptor(this.getAdapterDescriptorFactoryByType(session.type), session).then(daDescriptor => {
++		return this.getAdapterDescriptor(this.getAdapterDescriptorFactoryByType(session.type), session).then(async known => {
++			if (known || this.getAdapterDescriptorFactoryByType(session.type)) {
++				return known;
++			}
++			await this._whenAdapterFactory(debugAdapterHandle, session.type);
++			return this.getAdapterDescriptor(this.getAdapterDescriptorFactoryByType(session.type), session);
++		}).then(daDescriptor => {
+ 
+ 			if (!daDescriptor) {
+ 				throw new Error(`Couldn't find a debug adapter descriptor for debug type '${session.type}' (extension might have failed to activate)`);
+@@ -719,6 +741,7 @@ export abstract class ExtHostDebugServiceBase extends DisposableCls implements I
+ 	}
+ 
+ 	public $stopDASession(debugAdapterHandle: number): Promise<void> {
++		this._waitingAdapters.delete(debugAdapterHandle);
+ 
+ 		const tracker = this._debugAdaptersTrackers.get(debugAdapterHandle);
+ 		this._debugAdaptersTrackers.delete(debugAdapterHandle);
+diff --git a/src/vs/workbench/contrib/debug/common/debugger.ts b/src/vs/workbench/contrib/debug/common/debugger.ts
+index 42d3780..b5b8401 100644
+--- a/src/vs/workbench/contrib/debug/common/debugger.ts
++++ b/src/vs/workbench/contrib/debug/common/debugger.ts
+@@ -4,6 +4,9 @@
+  *--------------------------------------------------------------------------------------------*/
+ 
+ import * as nls from '../../../../nls.js';
++import { disposableTimeout } from '../../../../base/common/async.js';
++import { CancellationError } from '../../../../base/common/errors.js';
++import { DisposableStore } from '../../../../base/common/lifecycle.js';
+ import { isObject } from '../../../../base/common/types.js';
+ import { IJSONSchema, IJSONSchemaMap, IJSONSchemaSnippet } from '../../../../base/common/jsonSchema.js';
+ import { IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
+@@ -113,13 +116,32 @@ export class Debugger implements IDebugger, IDebuggerMetadata {
+ 
+ 	async createDebugAdapter(session: IDebugSession): Promise<IDebugAdapter> {
+ 		await this.adapterManager.activateDebuggers('onDebugAdapterProtocolTracker', this.type);
+-		const da = this.adapterManager.createDebugAdapter(session);
++		const da = this.adapterManager.createDebugAdapter(session) ?? await this.whenRegistered(session);
+ 		if (da) {
+ 			return Promise.resolve(da);
+ 		}
+ 		throw new Error(nls.localize('cannot.find.da', "Cannot find debug adapter for type '{0}'.", this.type));
+ 	}
+ 
++	/** The host of an extension that somebody has just installed can still be starting. VS Code only waits for extensions with an event for it. */
++	private async whenRegistered(session: IDebugSession): Promise<IDebugAdapter | undefined> {
++		const store = new DisposableStore();
++		try {
++			return await new Promise((done, fail) => {
++				store.add(this.adapterManager.onDidRegisterDebugger(() => {
++					const da = this.adapterManager.createDebugAdapter(session);
++					if (da) {
++						done(da);
++					}
++				}));
++				store.add(session.onDidEndAdapter(() => fail(new CancellationError())));
++				store.add(disposableTimeout(() => done(undefined), 60_000));
++			});
++		} finally {
++			store.dispose();
++		}
++	}
++
+ 	async substituteVariables(folder: IWorkspaceFolder | undefined, config: IConfig): Promise<IConfig | undefined> {
+ 		const substitutedConfig = await this.adapterManager.substituteVariables(this.type, folder, config);
+ 		return await this.configurationResolverService.resolveWithInteractionReplace(folder, substitutedConfig, 'launch', this.variables, substitutedConfig.__configurationTarget);

@@ -1,0 +1,758 @@
+=== start
+|$
+(cursor 1:3)
+=== type "echo \"set -g automatic-rename off\" >~/.tmux.conf; tmux new -s work\r"
+|test:/#
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|[work] 0:sh*                                              "test" TIME
+(cursor 1:9, second screen)
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== type "PS1=\"$ \"; clear; tty\r"
+|/dev/pts/1
+|$
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|[work] 0:sh*                                              "test" TIME
+(cursor 2:3, second screen)
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== type "\u0002%"
+|/dev/pts/1                              │test:/#
+|$                                       │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|[work] 0:sh*                                              "test" TIME
+(cursor 1:50, second screen)
+ 1:41-41 color 7
+ 2:41-41 color 7
+ 3:41-41 color 7
+ 4:41-41 color 7
+ 5:41-41 color 7
+ 6:41-41 color 7
+ 7:41-41 color 7
+ 8:41-41 color 7
+ 9:41-41 color 7
+ 10:41-41 color 7
+ 11:41-41 color 7
+ 12:41-41 color 7
+ 13:41-41 color 2
+ 14:41-41 color 2
+ 15:41-41 color 2
+ 16:41-41 color 2
+ 17:41-41 color 2
+ 18:41-41 color 2
+ 19:41-41 color 2
+ 20:41-41 color 2
+ 21:41-41 color 2
+ 22:41-41 color 2
+ 23:41-41 color 2
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== type "PS1=\"$ \"; clear; stty size\r"
+|/dev/pts/1                              │23 39
+|$                                       │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|[work] 0:sh*                                              "test" TIME
+(cursor 2:44, second screen)
+ 1:41-41 color 7
+ 2:41-41 color 7
+ 3:41-41 color 7
+ 4:41-41 color 7
+ 5:41-41 color 7
+ 6:41-41 color 7
+ 7:41-41 color 7
+ 8:41-41 color 7
+ 9:41-41 color 7
+ 10:41-41 color 7
+ 11:41-41 color 7
+ 12:41-41 color 7
+ 13:41-41 color 2
+ 14:41-41 color 2
+ 15:41-41 color 2
+ 16:41-41 color 2
+ 17:41-41 color 2
+ 18:41-41 color 2
+ 19:41-41 color 2
+ 20:41-41 color 2
+ 21:41-41 color 2
+ 22:41-41 color 2
+ 23:41-41 color 2
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== type "\u0002\""
+|/dev/pts/1                              │23 39
+|$                                       │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        ├───────────────────────────────────────
+|                                        │test:/#
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|[work] 0:sh*                                              "test" TIME
+(cursor 13:50, second screen)
+ 1:41-41 color 7
+ 2:41-41 color 7
+ 3:41-41 color 7
+ 4:41-41 color 7
+ 5:41-41 color 7
+ 6:41-41 color 7
+ 7:41-41 color 7
+ 8:41-41 color 7
+ 9:41-41 color 7
+ 10:41-41 color 7
+ 11:41-41 color 7
+ 12:41-80 color 2
+ 13:41-41 color 2
+ 14:41-41 color 2
+ 15:41-41 color 2
+ 16:41-41 color 2
+ 17:41-41 color 2
+ 18:41-41 color 2
+ 19:41-41 color 2
+ 20:41-41 color 2
+ 21:41-41 color 2
+ 22:41-41 color 2
+ 23:41-41 color 2
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== type "PS1=\"$ \"; clear; echo third\r"
+|/dev/pts/1                              │23 39
+|$                                       │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        ├───────────────────────────────────────
+|                                        │third
+|                                        │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|[work] 0:sh*                                              "test" TIME
+(cursor 14:44, second screen)
+ 1:41-41 color 7
+ 2:41-41 color 7
+ 3:41-41 color 7
+ 4:41-41 color 7
+ 5:41-41 color 7
+ 6:41-41 color 7
+ 7:41-41 color 7
+ 8:41-41 color 7
+ 9:41-41 color 7
+ 10:41-41 color 7
+ 11:41-41 color 7
+ 12:41-80 color 2
+ 13:41-41 color 2
+ 14:41-41 color 2
+ 15:41-41 color 2
+ 16:41-41 color 2
+ 17:41-41 color 2
+ 18:41-41 color 2
+ 19:41-41 color 2
+ 20:41-41 color 2
+ 21:41-41 color 2
+ 22:41-41 color 2
+ 23:41-41 color 2
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== type "\u0002\u001b[A"
+|/dev/pts/1                              │23 39
+|$                                       │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        ├───────────────────────────────────────
+|                                        │third
+|                                        │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|[work] 0:sh*                                              "test" TIME
+(cursor 2:44, second screen)
+ 1:41-41 color 2
+ 2:41-41 color 2
+ 3:41-41 color 2
+ 4:41-41 color 2
+ 5:41-41 color 2
+ 6:41-41 color 2
+ 7:41-41 color 2
+ 8:41-41 color 2
+ 9:41-41 color 2
+ 10:41-41 color 2
+ 11:41-41 color 2
+ 12:41-80 color 2
+ 13:41-41 color 7
+ 14:41-41 color 7
+ 15:41-41 color 7
+ 16:41-41 color 7
+ 17:41-41 color 7
+ 18:41-41 color 7
+ 19:41-41 color 7
+ 20:41-41 color 7
+ 21:41-41 color 7
+ 22:41-41 color 7
+ 23:41-41 color 7
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== type "echo up again\r"
+|/dev/pts/1                              │23 39
+|$                                       │$ echo up again
+|                                        │up again
+|                                        │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        ├───────────────────────────────────────
+|                                        │third
+|                                        │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|[work] 0:sh*                                              "test" TIME
+(cursor 4:44, second screen)
+ 1:41-41 color 2
+ 2:41-41 color 2
+ 3:41-41 color 2
+ 4:41-41 color 2
+ 5:41-41 color 2
+ 6:41-41 color 2
+ 7:41-41 color 2
+ 8:41-41 color 2
+ 9:41-41 color 2
+ 10:41-41 color 2
+ 11:41-41 color 2
+ 12:41-80 color 2
+ 13:41-41 color 7
+ 14:41-41 color 7
+ 15:41-41 color 7
+ 16:41-41 color 7
+ 17:41-41 color 7
+ 18:41-41 color 7
+ 19:41-41 color 7
+ 20:41-41 color 7
+ 21:41-41 color 7
+ 22:41-41 color 7
+ 23:41-41 color 7
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== resize 100x30
+|/dev/pts/1                                        │23 39
+|$                                                 │$ echo up again
+|                                                  │up again
+|                                                  │$
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  ├─────────────────────────────────────────────────
+|                                                  │third
+|                                                  │$
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|                                                  │
+|[work] 0:sh*                                                                  "test" TIME
+(cursor 4:54, second screen)
+ 1:51-51 color 2
+ 2:51-51 color 2
+ 3:51-51 color 2
+ 4:51-51 color 2
+ 5:51-51 color 2
+ 6:51-51 color 2
+ 7:51-51 color 2
+ 8:51-51 color 2
+ 9:51-51 color 2
+ 10:51-51 color 2
+ 11:51-51 color 2
+ 12:51-51 color 2
+ 13:51-51 color 2
+ 14:51-51 color 2
+ 15:51-100 color 2
+ 16:51-51 color 7
+ 17:51-51 color 7
+ 18:51-51 color 7
+ 19:51-51 color 7
+ 20:51-51 color 7
+ 21:51-51 color 7
+ 22:51-51 color 7
+ 23:51-51 color 7
+ 24:51-51 color 7
+ 25:51-51 color 7
+ 26:51-51 color 7
+ 27:51-51 color 7
+ 28:51-51 color 7
+ 29:51-51 color 7
+ 30:1-7 color 0 on 2
+ 30:8-12 underline color 0 on 2
+ 30:13-78 on 2
+ 30:79-100 color 0 on 2
+=== resize 80x24
+|/dev/pts/1                              │23 39
+|$                                       │$ echo up again
+|                                        │up again
+|                                        │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        ├───────────────────────────────────────
+|                                        │third
+|                                        │$
+|                                        │                                       ────────────────────
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|[work] 0:sh*                                              "test" TIME
+(cursor 4:44, second screen)
+ 1:41-41 color 2
+ 2:41-41 color 2
+ 3:41-41 color 2
+ 4:41-41 color 2
+ 5:41-41 color 2
+ 6:41-41 color 2
+ 7:41-41 color 2
+ 8:41-41 color 2
+ 9:41-41 color 2
+ 10:41-41 color 2
+ 11:41-41 color 2
+ 12:41-80 color 2
+ 13:41-41 color 7
+ 14:41-41 color 7
+ 15:41-41 color 7
+ 16:41-41 color 7
+ 17:41-41 color 7
+ 18:41-41 color 7
+ 19:41-41 color 7
+ 20:41-41 color 7
+ 21:41-41 color 7
+ 22:41-41 color 7
+ 23:41-41 color 7
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== type "\u0002z"
+|23 39
+|$ echo up again
+|up again
+|$
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|[work] 0:sh*Z                                             "test" TIME
+(cursor 4:3, second screen)
+ 24:1-7 color 0 on 2
+ 24:8-13 underline color 0 on 2
+ 24:14-58 on 2
+ 24:59-80 color 0 on 2
+=== type "\u0002z"
+|/dev/pts/1                              │23 39
+|$                                       │$ echo up again
+|                                        │up again
+|                                        │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        ├───────────────────────────────────────
+|                                        │third
+|                                        │$
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|                                        │
+|[work] 0:sh*                                              "test" TIME
+(cursor 4:44, second screen)
+ 1:41-41 color 2
+ 2:41-41 color 2
+ 3:41-41 color 2
+ 4:41-41 color 2
+ 5:41-41 color 2
+ 6:41-41 color 2
+ 7:41-41 color 2
+ 8:41-41 color 2
+ 9:41-41 color 2
+ 10:41-41 color 2
+ 11:41-41 color 2
+ 12:41-80 color 2
+ 13:41-41 color 7
+ 14:41-41 color 7
+ 15:41-41 color 7
+ 16:41-41 color 7
+ 17:41-41 color 7
+ 18:41-41 color 7
+ 19:41-41 color 7
+ 20:41-41 color 7
+ 21:41-41 color 7
+ 22:41-41 color 7
+ 23:41-41 color 7
+ 24:1-7 color 0 on 2
+ 24:8-12 underline color 0 on 2
+ 24:13-58 on 2
+ 24:59-80 color 0 on 2
+=== type "\u0002c"
+|test:/#
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|[work] 0:sh- 1:sh*                                        "test" TIME
+(cursor 1:9, second screen)
+ 24:1-13 color 0 on 2
+ 24:14-18 underline color 0 on 2
+ 24:19-58 on 2
+ 24:59-80 color 0 on 2
+=== type "\u0002w"
+|(0) - work: 2 windows (attached)
+|(1) ├─+ + 0: sh-
+|(2) └─+ + 1: sh*
+|
+|
+|
+|
+|
+|
+|
+|
+|┌ 1 (sort: index) (view: preview) ─────────────────────────────────────────────┐
+|│ test:/#                                                                      │
+|│                                                                              │
+|│                                                                              │
+|│                                                                              │
+|│                                  ┌────────┐                                  │
+|│                                  │ 0:test │                                  │
+|│                                  └────────┘                                  │
+|│                                                                              │
+|│                                                                              │
+|│                                                                              │
+|└──────────────────────────────────────────────────────────────────────────────┘
+|[work] 0:sh- 1:sh*                                        "test" TIME
+(cursor 3:1, second screen)
+ 1:1-4 color 7
+ 1:5-5 color 1
+ 1:6-6 color 7
+ 1:11-32 color 7
+ 2:1-8 color 7
+ 2:9-9 color 2
+ 2:10-10 color 7
+ 2:12-13 color 7
+ 2:16-16 color 7
+ 3:1-16 color 0 on 3
+ 3:17-80 on 3
+ 12:1-80 color 7 on 0
+ 13:1-1 color 7 on 0
+ 13:11-11 inverse
+ 13:80-80 color 7 on 0
+ 14:1-1 color 7 on 0
+ 14:80-80 color 7 on 0
+ 15:1-1 color 7 on 0
+ 15:80-80 color 7 on 0
+ 16:1-1 color 7 on 0
+ 16:80-80 color 7 on 0
+ 17:1-1 color 7 on 0
+ 17:36-45 color 7 on 0
+ 17:80-80 color 7 on 0
+ 18:1-1 color 7 on 0
+ 18:36-36 color 7 on 0
+ 18:37-37 on 0
+ 18:38-43 color 1 on 0
+ 18:44-44 on 0
+ 18:45-45 color 7 on 0
+ 18:80-80 color 7 on 0
+ 19:1-1 color 7 on 0
+ 19:36-45 color 7 on 0
+ 19:80-80 color 7 on 0
+ 20:1-1 color 7 on 0
+ 20:80-80 color 7 on 0
+ 21:1-1 color 7 on 0
+ 21:80-80 color 7 on 0
+ 22:1-1 color 7 on 0
+ 22:80-80 color 7 on 0
+ 23:1-80 color 7 on 0
+ 24:1-13 color 0 on 2
+ 24:14-18 underline color 0 on 2
+ 24:19-58 on 2
+ 24:59-80 color 0 on 2
+=== type "q"
+|test:/#
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|[work] 0:sh- 1:sh*                                        "test" TIME
+(cursor 1:9, second screen)
+ 24:1-13 color 0 on 2
+ 24:14-18 underline color 0 on 2
+ 24:19-58 on 2
+ 24:59-80 color 0 on 2
+=== type "\u0002d"
+|$ echo "set -g automatic-rename off" >~/.tmux.conf; tmux new -s work
+|[detached (from session work)]
+|$
+(cursor 3:3)
+=== type "clear; tmux ls | cut -c 1-15\r"
+|work: 2 windows
+|$
+(cursor 2:3)
+=== type "tmux attach\r"
+|test:/#
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|[work] 0:sh- 1:sh*                                        "test" TIME
+(cursor 1:9, second screen)
+ 24:1-13 color 0 on 2
+ 24:14-18 underline color 0 on 2
+ 24:19-58 on 2
+ 24:59-80 color 0 on 2
+=== type "\u0002:kill-server\r"
+|work: 2 windows
+|$ tmux attach
+|[server exited]
+|$
+(cursor 4:3)

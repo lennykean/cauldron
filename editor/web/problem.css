@@ -1,0 +1,46 @@
+/* Shown when there is no VS Code, so it has none of its colors. These are the same. */
+#problem,
+#restore-problem,
+#elsewhere {
+  max-width: 32em;
+  margin: 20vh auto;
+  padding: 0 1em;
+  font: 14px/1.5 system-ui, sans-serif;
+
+  button {
+    margin-top: 1em;
+    padding: 4px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: #005fb8;
+    color: #ffffff;
+    font: inherit;
+
+    &:hover {
+      background: #0258a8;
+    }
+
+    &:focus-visible {
+      outline: 1px solid #0078d4;
+      outline-offset: 2px;
+    }
+  }
+}
+
+#problem button + button {
+  margin-left: 8px;
+}
+
+/* In front of a VS Code that has no engine. */
+#restore-problem,
+#elsewhere {
+  padding: 1em 2em;
+  border: 1px solid #8884;
+  border-radius: 4px;
+  background: Canvas;
+  color: CanvasText;
+
+  &::backdrop {
+    background: #0008;
+  }
+}

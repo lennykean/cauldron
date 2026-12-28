@@ -1,0 +1,26 @@
+[package]
+name = "cauldron-loader"
+version = "0.0.0"
+edition = "2024"
+description = "Changes compiled wasm programs so that a kernel can interrupt, copy and save them"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasmparser = "=0.264.0"
+wasm-encoder = { version = "=0.264.0", features = ["wasmparser"] }
+
+[dev-dependencies]
+wat = "=1.264.0"
+# Only for examples/random_programs.rs
+wasm-smith = "=0.264.0"
+arbitrary = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

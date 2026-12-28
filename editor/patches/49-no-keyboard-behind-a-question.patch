@@ -1,0 +1,38 @@
+Leave the keyboard to a question of Cauldron when a view of an extension wants it.
+
+While a modal dialog is open, the browser gives the keyboard to nothing behind it, but `contentWindow.focus()` still
+works. VS Code calls that for a view, also when an extension shows one. The dialog takes the keyboard back, but on a
+busy PC, some letters of a password reached the view before that. The same goes for the page behind another project.
+
+diff --git a/src/vs/workbench/contrib/webview/browser/webviewElement.ts b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+index cf45bad..ea8e350 100644
+--- a/src/vs/workbench/contrib/webview/browser/webviewElement.ts
++++ b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+@@ -3,7 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
+-import { keepFocus } from '../../../../code/browser/chromeExtension/focus.js';
++import { isBehind, keepFocus } from '../../../../code/browser/chromeExtension/focus.js';
+ import { tellOfFile } from '../../../../code/browser/installedExtensions/failures.js';
+ import { nameOfView } from '../../../../code/browser/installedExtensions/views.js';
+ import { isFirefox } from '../../../../base/browser/browser.js';
+@@ -1042,6 +1042,9 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 	}
+ 
+ 	public focus(): void {
++		if (isBehind(this.element)) {
++			return;
++		}
+ 		this._doFocus();
+ 
+ 		// Handle focus change programmatically (do not rely on event from <webview>)
+@@ -1049,7 +1052,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 	}
+ 
+ 	private _doFocus() {
+-		if (!this.element) {
++		if (!this.element || isBehind(this.element)) {
+ 			return;
+ 		}
+ 

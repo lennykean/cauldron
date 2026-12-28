@@ -1,0 +1,200 @@
+--- a/blink/instruction.c	2026-12-22 18:27:04.873280600 -0800
++++ b/blink/instruction.c	2026-12-22 18:27:02.662034800 -0800
+@@ -80,7 +80,12 @@
+     atomic_store_explicit(&m->opcache->invalidated, false,
+                           memory_order_relaxed);
+   }
++#ifdef __wasm__
++  key = ICACHE_KEY(pc);
++  m->opcache->trusted[key] = 0;
++#else
+   key = pc & (ARRAYLEN(m->opcache->icache) - 1);
++#endif
+   m->xedd = (struct XedDecodedInst *)m->opcache->icache[key];
+   if ((pc & 4095) + 15 <= 4096) {
+     if (pc - (pc & 4095) == m->opcache->codevirt && m->opcache->codehost) {
+--- a/blink/machine.c	2026-12-22 18:27:05.111884200 -0800
++++ b/blink/machine.c	2026-12-22 18:27:02.661506800 -0800
+@@ -2290,7 +2290,52 @@
+   return !IsJitDisabled(&m->system->jit);
+ }
+ 
++#ifdef __wasm__
++// Returns true if the page can't change without the guest calling munmap(),
++// mmap() or mprotect() first, all of which reset the instruction cache.
++static bool IsCodeConstant(struct Machine *m, i64 page) {
++  return (FindPageTableEntry(m, page) &
++          (PAGE_V | PAGE_U | PAGE_RW | PAGE_XD | PAGE_HOST | PAGE_MAP |
++           PAGE_MUG)) == (PAGE_V | PAGE_U | PAGE_HOST);
++}
++
++static void FastDispatch(struct Machine *m) {
++  nexgen32e_f func;
++  struct XedDecodedInst *xedd;
++  u64 pc = m->ip;
++  unsigned key = ICACHE_KEY(pc);
++  if (LIKELY(m->opcache->trusted[key] == pc &&
++             !atomic_load_explicit(&m->opcache->invalidated,
++                                   memory_order_acquire))) {
++    m->xedd = xedd = (struct XedDecodedInst *)m->opcache->icache[key];
++    func = m->opcache->func[key];
++  } else {
++    LoadInstruction(m, pc);
++    xedd = m->xedd;
++    func = GetOpForRde(xedd->op.rde);
++    if (IsCodeConstant(m, pc & -4096) &&
++        ((pc & 4095) + Oplength(xedd->op.rde) <= 4096 ||
++         IsCodeConstant(m, (pc & -4096) + 4096))) {
++      m->opcache->trusted[key] = pc;
++      m->opcache->func[key] = func;
++    }
++  }
++  m->oplen = Oplength(xedd->op.rde);
++  m->ip = pc + Oplength(xedd->op.rde);
++  func(m, xedd->op.rde, xedd->op.disp, xedd->op.uimm0);
++  if (UNLIKELY(m->stashaddr))
++    CommitStash(m);
++  m->oplen = 0;
++}
++#endif
++
+ void JitlessDispatch(P) {
++#ifdef __wasm__
++  if (LIKELY(m->mode.omode == XED_MODE_LONG && !m->metal)) {
++    FastDispatch(m);
++    return;
++  }
++#endif
+   ASM_LOGF("decoding [%s] at address %" PRIx64, DescribeOp(m, GetPc(m)),
+            GetPc(m));
+   COSTLY_STATISTIC(++instructions_dispatched);
+--- a/blink/machine.h	2026-12-22 18:27:05.250388000 -0800
++++ b/blink/machine.h	2026-12-22 18:27:02.660985500 -0800
+@@ -16,6 +16,7 @@
+ #include "elf.h"
+ #include "fds.h"
+ #include "jit.h"
++#include "likely.h"
+ #include "linux.h"
+ #include "log.h"
+ #include "thread.h"
+@@ -279,6 +280,12 @@
+   bool writable;
+   _Atomic(bool) invalidated;
+   u64 icache[kIcacheSize][kInstructionBytes / 8];
++#ifdef __wasm__
++  // Address and function of each cached instruction. The address is only set for
++  // code that can't change unnoticed, so that its bytes need no second look.
++  u64 trusted[kIcacheSize];
++  nexgen32e_f func[kIcacheSize];
++#endif
+ };
+ 
+ struct System {
+@@ -364,6 +371,9 @@
+ struct MachineTlb {
+   i64 page;
+   u64 entry;
++#ifdef __wasm__
++  u8 *host;  // host address of the page
++#endif
+ };
+ 
+ struct Machine {               //
+@@ -891,6 +901,24 @@
+   m->nofault = nofault_;   \
+   }
+ 
++#ifdef __wasm__
++// Mixes in the upper bits, so that the program and its libraries don't compete
++// for the same places in the cache.
++#define ICACHE_KEY(pc) (((pc) ^ ((pc) >> 14) ^ ((pc) >> 23)) & (kIcacheSize - 1))
++
++// Translates an address the quick way. That works if the page was used recently,
++// the access doesn't cross its end, and the permissions allow it.
++static inline u8 *FastAddress(struct Machine *m, i64 v, size_t n, u64 need) {
++  struct MachineTlb *t = m->tlb + (((u64)v >> 12) & (kTlbSize - 1));
++  if (LIKELY(t->page == (v & -4096) && (t->entry & need) == need &&
++             (v & 4095) + n <= 4096 && !m->metal &&
++             !atomic_load_explicit(&m->invalidated, memory_order_acquire))) {
++    return t->host + (v & 4095);
++  }
++  return 0;
++}
++#endif
++
+ static inline u8 *FindHostPage(u64 entry) {
+   if (HasLinearMapping()) {
+     return (u8 *)(uintptr_t)(entry & PAGE_TA);
+--- a/blink/memory.c	2026-12-22 18:27:05.013602300 -0800
++++ b/blink/memory.c	2026-12-22 18:25:04.540409400 -0800
+@@ -261,6 +261,9 @@
+   }
+   m->tlb[tlbkey].page = page;
+   m->tlb[tlbkey].entry = entry;
++#ifdef __wasm__
++  m->tlb[tlbkey].host = GetPageAddress(m->system, entry, false);
++#endif
+   return entry;
+ MapError:
+   m->segvcode = SEGV_MAPERR_LINUX;
+@@ -314,6 +317,11 @@
+ 
+ u8 *LookupAddress(struct Machine *m, i64 virt) {
+   u64 need = 0;
++#ifdef __wasm__
++  u8 *fast;
++  if ((fast = FastAddress(m, virt, 1, PAGE_V | PAGE_U)))
++    return fast;
++#endif
+   if (Cpl(m) == 3)
+     need = PAGE_U;
+   return LookupAddress2(m, virt, need, need);
+@@ -442,6 +450,10 @@
+   long k;
+   u64 mask, need;
+   u8 *res, *p1, *p2;
++#ifdef __wasm__
++  if ((res = FastAddress(m, v, n, PAGE_V | PAGE_U | (writable ? PAGE_RW : 0))))
++    return res;
++#endif
+   if (writable) {
+     SetWriteAddr(m, v, n);
+   } else {
+@@ -506,6 +518,10 @@
+                       bool copy, bool protect_rom) {
+   u8 *a, *b;
+   unsigned k;
++#ifdef __wasm__
++  if ((a = FastAddress(m, v, n, PAGE_V | PAGE_U)))
++    return a;
++#endif
+   unassert(n <= 4096);
+   if ((v & 4095) + n <= 4096) {
+     a = ResolveAddress(m, v);
+--- a/blink/memorymalloc.c	2026-12-22 18:27:05.404612600 -0800
++++ b/blink/memorymalloc.c	2026-12-22 18:25:04.542933300 -0800
+@@ -1377,6 +1377,11 @@
+             }
+           }
+           // check for exec -> non-exec
++#ifdef __wasm__
++          // also notice when code becomes writable, see IsCodeConstant()
++          if (!(pt & PAGE_XD) && (pt2 & PAGE_RW))
++            executable_code_was_made_non_executable = true;
++#endif
+           if (!(pt & PAGE_XD) && (pt2 & PAGE_XD) && !(pt & PAGE_RSRV)) {
+             executable_code_was_made_non_executable = true;
+ #ifdef HAVE_JIT
+--- a/blink/reset.c	2026-12-22 18:27:04.911077800 -0800
++++ b/blink/reset.c	2026-12-22 18:25:04.545729000 -0800
+@@ -108,6 +108,9 @@
+ void ResetInstructionCache(struct Machine *m) {
+   STATISTIC(++icache_resets);
+   memset(m->opcache->icache, 0, sizeof(m->opcache->icache));
++#ifdef __wasm__
++  memset(m->opcache->trusted, 0, sizeof(m->opcache->trusted));
++#endif
+   m->opcache->codevirt = 0;
+   m->opcache->codehost = 0;
+ }

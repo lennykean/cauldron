@@ -1,0 +1,16 @@
+Open the variables when a program stops for the first time.
+
+That is when VS Code makes this view, which is too late for the event that opens the first group of variables. So the
+view only had closed groups, until the next step.
+
+diff --git a/src/vs/workbench/contrib/debug/browser/variablesView.ts b/src/vs/workbench/contrib/debug/browser/variablesView.ts
+--- a/src/vs/workbench/contrib/debug/browser/variablesView.ts
++++ b/src/vs/workbench/contrib/debug/browser/variablesView.ts
+@@ -142,6 +142,7 @@
+ 
+ 		this._register(VisualizedVariableRenderer.rendererOnVisualizationRange(this.debugService.getViewModel(), this.tree));
+ 		this.tree.setInput(this.debugService.getViewModel().focusedStackFrame ?? null);
++		this.updateTreeScheduler.schedule(0);
+ 
+ 		CONTEXT_VARIABLES_FOCUSED.bindTo(this.tree.contextKeyService);
+ 

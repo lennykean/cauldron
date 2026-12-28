@@ -1,0 +1,182 @@
+Start programs with posix_spawn instead of vfork.
+
+vfork returns twice, which a wasm program cannot do without help. BusyBox has one
+function that starts programs, and two more places that also change the program's
+input and output. With this, xargs, find -exec and tar -z work without fork.
+
+--- a/include/libbb.h
++++ b/include/libbb.h
+@@ -1389,6 +1389,7 @@ void xvfork_parent_waits_and_exits(void) FAST_FUNC;
+ /* NOMMU friendy fork+exec: */
+ pid_t spawn(char **argv) FAST_FUNC;
+ pid_t xspawn(char **argv) FAST_FUNC;
++pid_t spawn_with_fds(char **argv, int in, int out, int other) FAST_FUNC;
+ 
+ pid_t safe_waitpid(pid_t pid, int *wstat, int options) FAST_FUNC;
+ pid_t wait_any_nohang(int *wstat) FAST_FUNC;
+--- a/libbb/vfork_daemon_rexec.c
++++ b/libbb/vfork_daemon_rexec.c
+@@ -14,6 +14,7 @@
+  *
+  * Licensed under GPLv2 or later, see file LICENSE in this source tree.
+  */
++#include <spawn.h>
+ #include "busybox.h" /* uses applet tables */
+ #include "NUM_APPLETS.h"
+ 
+@@ -175,38 +176,43 @@ void FAST_FUNC run_noexec_applet_and_exit(int a, const char *name, char **argv)
+  * -1 for failure.  Runs argv[0], searching path if that has no / in it. */
+ pid_t FAST_FUNC spawn(char **argv)
+ {
+-	/* Compiler should not optimize stores here */
+-	volatile int failed;
+ 	pid_t pid;
++	int failed;
+ 
+ 	fflush_all();
+-
+-	/* Be nice to nommu machines. */
+-	failed = 0;
+-	pid = vfork();
+-	if (pid < 0) /* error */
+-		return pid;
+-	if (!pid) { /* child */
+-		/* This macro is ok - it doesn't do NOEXEC/NOFORK tricks */
+-		BB_EXECVP(argv[0], argv);
+-
+-		/* We are (maybe) sharing a stack with blocked parent,
+-		 * let parent know we failed and then exit to unblock parent
+-		 * (but don't run atexit() stuff, which would screw up parent.)
+-		 */
+-		failed = errno;
+-		/* mount, for example, does not want the message */
+-		/*bb_perror_msg("can't execute '%s'", argv[0]);*/
+-		_exit(111);
++	failed = posix_spawnp(&pid, argv[0], NULL, NULL, argv, environ);
++	if (failed) {
++		errno = failed;
++		return -1;
+ 	}
+-	/* parent */
+-	/* Unfortunately, this is not reliable: according to standards
+-	 * vfork() can be equivalent to fork() and we won't see value
+-	 * of 'failed'.
+-	 * Interested party can wait on pid and learn exit code.
+-	 * If 111 - then it (most probably) failed to exec */
++	return pid;
++}
++
++/* Like spawn(), but the child has these files as its input and output, and does
++ * not get the file 'other'. */
++pid_t FAST_FUNC spawn_with_fds(char **argv, int in, int out, int other)
++{
++	posix_spawn_file_actions_t actions;
++	pid_t pid;
++	int failed;
++	/* Copies with high numbers, so that nothing can get overwritten */
++	int in_copy = fcntl(in, F_DUPFD_CLOEXEC, 3);
++	int out_copy = fcntl(out, F_DUPFD_CLOEXEC, 3);
++
++	posix_spawn_file_actions_init(&actions);
++	posix_spawn_file_actions_adddup2(&actions, in_copy, 0);
++	posix_spawn_file_actions_adddup2(&actions, out_copy, 1);
++	if (in > 2)
++		posix_spawn_file_actions_addclose(&actions, in);
++	if (out > 2)
++		posix_spawn_file_actions_addclose(&actions, out);
++	if (other > 2)
++		posix_spawn_file_actions_addclose(&actions, other);
++	failed = posix_spawnp(&pid, argv[0], &actions, NULL, argv, environ);
++	posix_spawn_file_actions_destroy(&actions);
++	close(in_copy);
++	close(out_copy);
+ 	if (failed) {
+-		safe_waitpid(pid, NULL, 0); /* prevent zombie */
+ 		errno = failed;
+ 		return -1;
+ 	}
+--- a/archival/libarchive/open_transformer.c
++++ b/archival/libarchive/open_transformer.c
+@@ -109,12 +109,23 @@ void FAST_FUNC fork_transformer(int fd, const char *transform_prog)
+ 	int pid;
+ 
+ 	xpiped_pair(fd_pipe);
+-	pid = BB_MMU ? xfork() : xvfork();
++#if !BB_MMU
++	{
++		char *argv[4];
++		argv[0] = (char*)transform_prog;
++		argv[1] = (char*)"-cf";
++		argv[2] = (char*)"-";
++		argv[3] = NULL;
++		pid = spawn_with_fds(argv, fd, fd_pipe.wr, fd_pipe.rd);
++		if (pid < 0)
++			bb_perror_msg_and_die("can't execute '%s'", transform_prog);
++	}
++#else
++	pid = xfork();
+ 	if (pid == 0) {
+ 		/* Child */
+ 		close(fd_pipe.rd); /* we don't want to read from the parent */
+ 		// FIXME: error check?
+-#if BB_MMU
+ 		{
+ 			IF_DESKTOP(long long) int r;
+ 			transformer_state_t xstate;
+@@ -130,21 +141,9 @@ void FAST_FUNC fork_transformer(int fd, const char *transform_prog)
+ 			/* must be _exit! bug was actually seen here */
+ 			_exit(/*error if:*/ r < 0);
+ 		}
+-#else
+-		{
+-			char *argv[4];
+-			xmove_fd(fd, 0);
+-			xmove_fd(fd_pipe.wr, 1);
+-			argv[0] = (char*)transform_prog;
+-			argv[1] = (char*)"-cf";
+-			argv[2] = (char*)"-";
+-			argv[3] = NULL;
+-			BB_EXECVP(transform_prog, argv);
+-			bb_perror_msg_and_die("can't execute '%s'", transform_prog);
+-		}
+-#endif
+ 		/* notreached */
+ 	}
++#endif
+ 
+ 	/* parent process */
+ 	close(fd_pipe.wr); /* don't want to write to the child */
+--- a/archival/tar.c
++++ b/archival/tar.c
+@@ -570,6 +570,23 @@ static int FAST_FUNC writeFileToTarball(struct recursive_state *state,
+ }
+ 
+ # if SEAMLESS_COMPRESSION
++#  if !BB_MMU
++static void vfork_compressor(int tar_fd, const char *gzip)
++{
++	char *argv[3];
++	struct fd_pair data;
++
++	xpiped_pair(data);
++	signal(SIGPIPE, SIG_IGN); /* we only want EPIPE on errors */
++	argv[0] = (char*)gzip;
++	argv[1] = (char*)"-f";
++	argv[2] = NULL;
++	if (spawn_with_fds(argv, data.rd, tar_fd, data.wr) < 0)
++		bb_perror_msg_and_die("can't execute '%s'", gzip);
++	xmove_fd(data.wr, tar_fd);
++	close(data.rd);
++}
++#  else
+ /* Don't inline: vfork scares gcc and pessimizes code */
+ static void NOINLINE vfork_compressor(int tar_fd, const char *gzip)
+ {
+@@ -644,6 +661,7 @@ static void NOINLINE vfork_compressor(int tar_fd, const char *gzip)
+ 		bb_perror_msg_and_die("can't execute '%s'", gzip);
+ 	}
+ }
++#  endif
+ # endif /* SEAMLESS_COMPRESSION */
+ 
+ 

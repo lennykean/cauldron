@@ -1,0 +1,37 @@
+{
+  "name": "wci-core",
+  "private": true,
+  "type": "module",
+  "description": "Builds and tests wci's engine",
+  "engines": {
+    "node": ">=25"
+  },
+  "imports": {
+    "#connect": "./test/client/connect.ts",
+    "#platform": {
+      "node": "./web/platform-node.ts",
+      "default": "./web/platform-browser.ts"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "test": "npm run check && npm run unit && npm run client && npm run chrome",
+    "unit": "node scripts/tools.ts cargo test --workspace --exclude wci-js --exclude wci-core-web --exclude wci-stand-ins-web",
+    "client": "node ../tools/limit.ts --memory=2000 --time=300 node scripts/tools.ts node --test --test-force-exit \"test/client/*.test.ts\" \"test/entry/*.test.ts\"",
+    "chrome": "node ../tools/limit.ts --memory=2000 --time=300 node scripts/tools.ts node test/chrome/run.ts",
+    "machine": "node ../tools/limit.ts --memory=4000 --time=400 node scripts/tools.ts node test/machine/run.ts",
+    "node-worker": "node ../tools/limit.ts --memory=5000 --time=400 node scripts/tools.ts node test/node-worker/run.ts",
+    "cli": "node ../tools/limit.ts --memory=4000 --time=900 node scripts/tools.ts node test/cli/run.ts",
+    "compare": "node ../tools/limit.ts --memory=2000 --time=300 node scripts/tools.ts node test/compare/run.ts",
+    "check": "node scripts/check.ts",
+    "copy-client-tests": "node scripts/copy-client-tests.ts",
+    "server": "node scripts/server.ts",
+    "clean": "node scripts/clean.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,12 @@
+--- a/blink/stack.c	2026-12-22 16:57:09.177950500 -0800
++++ b/blink/stack.c	2026-12-22 18:01:14.133941400 -0800
+@@ -307,5 +307,8 @@
+ 
+ void OpPopEvq(P) {
+   unsigned osz = kStackOsz[Osz(rde)][Mode(rde)];
+-  WriteMemWord(GetModrmRegisterWordPointerWrite(A, osz), rde, osz, Pop(A, 0));
++  // the address must be calculated after the stack pointer has moved. compilers
++  // are free to choose the order in which they evaluate function arguments
++  u64 x = Pop(A, 0);
++  WriteMemWord(GetModrmRegisterWordPointerWrite(A, osz), rde, osz, x);
+ }

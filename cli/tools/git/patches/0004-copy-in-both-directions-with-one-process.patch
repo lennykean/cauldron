@@ -1,0 +1,72 @@
+Copy in both directions with one process
+
+For protocols such as `ext::`, git copies from the server to its caller and back at the same
+time. That took two threads, or two copies made with fork().
+
+--- a/transport-helper.c
++++ b/transport-helper.c
+@@ -1486,7 +1486,11 @@ static int udt_do_write(struct unidirectional_transfer *t)
+ 		return 0;	/* Nothing to write. */
+ 
+ 	transfer_debug("%s is writable", t->dest_name);
++#ifdef __wosix__
++	bytes = xwrite(t->dest, t->buf, t->bufuse < PIPE_BUF ? t->bufuse : PIPE_BUF);
++#else
+ 	bytes = xwrite(t->dest, t->buf, t->bufuse);
++#endif
+ 	if (bytes < 0) {
+ 		error_errno(_("write(%s) failed"), t->dest_name);
+ 		return -1;
+@@ -1525,7 +1529,51 @@ static void *udt_copy_task_routine(void *udt)
+ 	return udt;	/* Just some non-NULL value. */
+ }
+ 
+-#ifndef NO_PTHREADS
++#ifdef __wosix__
++
++/*
++ * Copies in both directions, without threads and processes. Whether a pipe or a socket
++ * has room says nothing about how much, but a small write does not wait then.
++ */
++static int tloop_spawnwait_tasks(struct bidirectional_transfer_state *s)
++{
++	struct unidirectional_transfer *all[] = { &s->gtp, &s->ptg };
++
++	for (;;) {
++		struct pollfd pfd[4];
++		int nr = 0;
++
++		for (int i = 0; i < ARRAY_SIZE(all); i++) {
++			struct unidirectional_transfer *t = all[i];
++			int reads = STATE_NEEDS_READING(t->state) && t->bufuse < BUFFERSIZE;
++			int writes = t->state != SSTATE_FINISHED && t->bufuse;
++
++			pfd[2 * i].fd = reads ? t->src : -1;
++			pfd[2 * i].events = POLLIN;
++			pfd[2 * i + 1].fd = writes ? t->dest : -1;
++			pfd[2 * i + 1].events = POLLOUT;
++			nr += reads + writes;
++		}
++		if (!nr)
++			return 0;
++		if (poll(pfd, ARRAY_SIZE(pfd), -1) < 0) {
++			if (errno == EINTR)
++				continue;
++			return error_errno(_("poll failed"));
++		}
++		for (int i = 0; i < ARRAY_SIZE(all); i++) {
++			struct unidirectional_transfer *t = all[i];
++
++			if (pfd[2 * i].fd >= 0 && pfd[2 * i].revents && udt_do_read(t))
++				return -1;
++			if (pfd[2 * i + 1].fd >= 0 && pfd[2 * i + 1].revents && udt_do_write(t))
++				return -1;
++			udt_close_if_finished(t);
++		}
++	}
++}
++
++#elif !defined(NO_PTHREADS)
+ 
+ /*
+  * Join thread, with appropriate errors on failure. Name is name for the

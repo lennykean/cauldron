@@ -1,0 +1,31 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 270 ms (43d555)
+go version go1.27.5 linux/arm64
+
+=== env: 100 ms (7f3047)
+linux
+arm64
+/usr/local/go
+/go
+0
+https://proxy.golang.org,direct
+
+=== fmt: 900 ms (6d94a9)
+@@ -1,2 +1,3 @@
+ package main
+-func main(){println( 1+1 )}
++
++func main() { println(1 + 1) }
+package strings // import "strings"
+
+func ToUpper(s string) string
+    ToUpper returns s with all Unicode letters mapped to their upper case.
+
+
+=== build-cold: 45360 ms (da65c0)
+--- stderr
+42
+

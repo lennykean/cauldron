@@ -1,0 +1,29 @@
+Put the project of the window into the address of each view that is not one of Cauldron's own.
+
+A view can show a page of a server in a frame, and the machine has to know which project asks for it. VS Code gives
+an extension the same address for its views in all windows, so the browser could not tell the views of two projects
+apart, and they shared what they stored.
+
+diff --git a/src/vs/workbench/contrib/webview/browser/webviewElement.ts b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+index fedfbfc..cf45bad 100644
+--- a/src/vs/workbench/contrib/webview/browser/webviewElement.ts
++++ b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+@@ -5,6 +5,7 @@
+ 
+ import { keepFocus } from '../../../../code/browser/chromeExtension/focus.js';
+ import { tellOfFile } from '../../../../code/browser/installedExtensions/failures.js';
++import { nameOfView } from '../../../../code/browser/installedExtensions/views.js';
+ import { isFirefox } from '../../../../base/browser/browser.js';
+ import { addDisposableListener, EventType, getWindow, getWindowById } from '../../../../base/browser/dom.js';
+ import { parentOriginHash } from '../../../../base/browser/iframe.js';
+@@ -496,8 +497,8 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 		this.element!.setAttribute('src', `${this.webviewContentEndpoint(encodedWebviewOrigin)}/${fileName}?${queryString}`);
+ 	}
+ 
+-	protected hashParentOrigin(parentOrigin: string): Promise<string> {
+-		return parentOriginHash(parentOrigin, this.origin);
++	protected async hashParentOrigin(parentOrigin: string): Promise<string> {
++		return nameOfView(await parentOriginHash(parentOrigin, this.origin), this.extension);
+ 	}
+ 
+ 	public mountTo(element: HTMLElement, targetWindow: CodeWindow) {

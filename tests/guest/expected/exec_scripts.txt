@@ -1,0 +1,101 @@
+[shell_script]
+./script with 2 arguments: first, the second
+exit 3
+script with 0 arguments: , 
+exit 3
+/tmp/exec_scripts.1/script with 3 arguments: 1, 2
+exit 3
+[interpreter_arguments]
+<./script>
+<first>
+<>
+<a b>
+exit 0
+more words are one argument: <./script>
+more words are one argument: <first>
+exit 0
+./script no end of the line
+exit 0
+[script_that_starts_a_script]
+<./inner>
+<argument>
+<./outer>
+<first>
+exit 0
+[deep_nesting]
+./script0 ./script1 ./script2 ./script3
+exit 0
+./script0 ./script1 ./script2 ./script3 ./script4
+exit 0
+execl("./script5", "x", NULL): ELOOP
+exit 77
+[bad_interpreters]
+execl("./script", "x", NULL): ENOENT
+exit 77
+execl("./script", "x", NULL): ENOENT
+exit 77
+execl("./script", "x", NULL): EACCES
+exit 77
+execl("./script", "x", NULL): EACCES
+exit 77
+execl("./script", "x", NULL): ENOEXEC
+exit 77
+execl("./script", "x", NULL): EACCES
+exit 77
+[without_interpreter]
+execl("./script", "x", NULL): ENOEXEC
+exit 77
+./script with 2 arguments
+exit 4
+/tmp/exec_scripts.1/script with 1 arguments
+exit 4
+execl("./script", "x", NULL): ENOEXEC
+exit 77
+an empty one: exit 0
+[names_in_proc]
+  exe is this program: 1
+  comm: a-script
+  <./a-script>
+  <first>
+exit 0
+[through_a_file_descriptor]
+/dev/fd/
+exit 0
+fexecve(fd, arguments, environ): ENOENT
+exit 77
+[busy_script]
+execl("./script", "x", NULL): ETXTBSY
+exit 77
+./script
+exit 0
+[path]
+two/program argument
+exit 0
+two/program argument
+exit 0
+execvp("folder", arguments): EACCES
+exit 77
+execvp("nothing", arguments): ENOENT
+exit 77
+execvp("program", arguments): EACCES
+exit 77
+./three/program argument
+exit 0
+execvp("", arguments): ENOENT
+exit 77
+program argument
+exit 0
+program with execlp
+exit 0
+[programs_of_the_image]
+sh
+one more
+exit 0
+A=1
+exit 0
+1
+2
+3
+127
+126
+exit 0

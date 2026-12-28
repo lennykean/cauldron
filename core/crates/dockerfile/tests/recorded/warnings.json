@@ -1,0 +1,377 @@
+{
+ "casing": [
+  {
+   "rule": "StageNameCasing",
+   "detail": "Stage name 'Base' should be lowercase",
+   "url": "https://docs.docker.com/go/dockerfile/rule/stage-name-casing/",
+   "lines": [
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "rule": "FromAsCasing",
+   "detail": "'As' and 'FROM' keywords' casing do not match",
+   "url": "https://docs.docker.com/go/dockerfile/rule/from-as-casing/",
+   "lines": [
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "rule": "ConsistentInstructionCasing",
+   "detail": "Command 'FROM' should match the case of the command majority (lowercase)",
+   "url": "https://docs.docker.com/go/dockerfile/rule/consistent-instruction-casing/",
+   "lines": [
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "rule": "ConsistentInstructionCasing",
+   "detail": "Command 'Copy' should match the case of the command majority (lowercase)",
+   "url": "https://docs.docker.com/go/dockerfile/rule/consistent-instruction-casing/",
+   "lines": [
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ ],
+ "names": [
+  {
+   "rule": "ReservedStageName",
+   "detail": "Stage name should not use the same name as reserved stage \"scratch\"",
+   "url": "https://docs.docker.com/go/dockerfile/rule/reserved-stage-name/",
+   "lines": [
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "rule": "DuplicateStageName",
+   "detail": "Duplicate stage name \"a\", stage names should be unique",
+   "url": "https://docs.docker.com/go/dockerfile/rule/duplicate-stage-name/",
+   "lines": [
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ ],
+ "old-forms": [
+  {
+   "rule": "MaintainerDeprecated",
+   "detail": "Maintainer instruction is deprecated in favor of using label",
+   "url": "https://docs.docker.com/go/dockerfile/rule/maintainer-deprecated/",
+   "lines": [
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "rule": "LegacyKeyValueFormat",
+   "detail": "\"ENV key=value\" should be used instead of legacy \"ENV key value\" format",
+   "url": "https://docs.docker.com/go/dockerfile/rule/legacy-key-value-format/",
+   "lines": [
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "rule": "LegacyKeyValueFormat",
+   "detail": "\"LABEL key=value\" should be used instead of legacy \"LABEL key value\" format",
+   "url": "https://docs.docker.com/go/dockerfile/rule/legacy-key-value-format/",
+   "lines": [
+    [
+     4,
+     4
+    ]
+   ]
+  },
+  {
+   "rule": "JSONArgsRecommended",
+   "detail": "JSON arguments recommended for CMD to prevent unintended behavior related to OS signals",
+   "url": "https://docs.docker.com/go/dockerfile/rule/json-args-recommended/",
+   "lines": [
+    [
+     5,
+     5
+    ]
+   ]
+  },
+  {
+   "rule": "JSONArgsRecommended",
+   "detail": "JSON arguments recommended for ENTRYPOINT to prevent unintended behavior related to OS signals",
+   "url": "https://docs.docker.com/go/dockerfile/rule/json-args-recommended/",
+   "lines": [
+    [
+     6,
+     6
+    ]
+   ]
+  },
+  {
+   "rule": "MultipleInstructionsDisallowed",
+   "detail": "Multiple CMD instructions should not be used in the same stage because only the last one will be used",
+   "url": "https://docs.docker.com/go/dockerfile/rule/multiple-instructions-disallowed/",
+   "lines": [
+    [
+     5,
+     5
+    ]
+   ]
+  },
+  {
+   "rule": "MultipleInstructionsDisallowed",
+   "detail": "Multiple HEALTHCHECK instructions should not be used in the same stage because only the last one will be used",
+   "url": "https://docs.docker.com/go/dockerfile/rule/multiple-instructions-disallowed/",
+   "lines": [
+    [
+     8,
+     8
+    ]
+   ]
+  }
+ ],
+ "unknown-variables": [
+  {
+   "rule": "UndefinedVar",
+   "detail": "Usage of undefined variable '$DEFINDE' (did you mean $DEFINED?)",
+   "url": "https://docs.docker.com/go/dockerfile/rule/undefined-var/",
+   "lines": [
+    [
+     4,
+     4
+    ]
+   ]
+  },
+  {
+   "rule": "UndefinedVar",
+   "detail": "Usage of undefined variable '$NOTHING'",
+   "url": "https://docs.docker.com/go/dockerfile/rule/undefined-var/",
+   "lines": [
+    [
+     4,
+     4
+    ]
+   ]
+  },
+  {
+   "rule": "UndefinedVar",
+   "detail": "Usage of undefined variable '$SORUCE'",
+   "url": "https://docs.docker.com/go/dockerfile/rule/undefined-var/",
+   "lines": [
+    [
+     5,
+     5
+    ]
+   ]
+  },
+  {
+   "rule": "WorkdirRelativePath",
+   "detail": "Relative workdir \"relative\" can have unexpected results if the base image changes",
+   "url": "https://docs.docker.com/go/dockerfile/rule/workdir-relative-path/",
+   "lines": [
+    [
+     6,
+     6
+    ]
+   ]
+  }
+ ],
+ "variables-in-from": [
+  {
+   "rule": "InvalidDefaultArgInFrom",
+   "detail": "Default value for ARG alpine:${VERSION} results in empty or invalid base image name",
+   "url": "https://docs.docker.com/go/dockerfile/rule/invalid-default-arg-in-from/",
+   "lines": [
+    [
+     4,
+     4
+    ]
+   ]
+  },
+  {
+   "rule": "UndefinedArgInFrom",
+   "detail": "FROM argument 'TGA' is not declared (did you mean TAG?)",
+   "url": "https://docs.docker.com/go/dockerfile/rule/undefined-arg-in-from/",
+   "lines": [
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "rule": "RedundantTargetPlatform",
+   "detail": "Setting platform to predefined $TARGETPLATFORM in FROM is redundant as this is the default behavior",
+   "url": "https://docs.docker.com/go/dockerfile/rule/redundant-target-platform/",
+   "lines": [
+    [
+     5,
+     5
+    ]
+   ]
+  },
+  {
+   "rule": "FromPlatformFlagConstDisallowed",
+   "detail": "FROM --platform flag should not use constant value \"linux/arm64\"",
+   "url": "https://docs.docker.com/go/dockerfile/rule/from-platform-flag-const-disallowed/",
+   "lines": [
+    [
+     6,
+     6
+    ]
+   ]
+  }
+ ],
+ "secrets": [
+  {
+   "rule": "SecretsUsedInArgOrEnv",
+   "detail": "Do not use ARG or ENV instructions for sensitive data (ARG \"API_KEY\")",
+   "url": "https://docs.docker.com/go/dockerfile/rule/secrets-used-in-arg-or-env/",
+   "lines": [
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "rule": "SecretsUsedInArgOrEnv",
+   "detail": "Do not use ARG or ENV instructions for sensitive data (ENV \"PASSWORD\")",
+   "url": "https://docs.docker.com/go/dockerfile/rule/secrets-used-in-arg-or-env/",
+   "lines": [
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  {
+   "rule": "SecretsUsedInArgOrEnv",
+   "detail": "Do not use ARG or ENV instructions for sensitive data (ENV \"my_token\")",
+   "url": "https://docs.docker.com/go/dockerfile/rule/secrets-used-in-arg-or-env/",
+   "lines": [
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ ],
+ "ports": [
+  {
+   "rule": "ExposeProtoCasing",
+   "detail": "Defined protocol '80/TCP' in EXPOSE instruction should be lowercase",
+   "url": "https://docs.docker.com/go/dockerfile/rule/expose-proto-casing/",
+   "lines": [
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "rule": "ExposeInvalidFormat",
+   "detail": "EXPOSE instruction should not define an IP address or host-port mapping, found '8080:80'",
+   "url": "https://docs.docker.com/go/dockerfile/rule/expose-invalid-format/",
+   "lines": [
+    [
+     2,
+     2
+    ]
+   ]
+  }
+ ],
+ "empty-lines": [
+  {
+   "rule": "NoEmptyContinuation",
+   "detail": "Empty continuation line",
+   "url": "https://docs.docker.com/go/dockerfile/rule/no-empty-continuation/",
+   "lines": [
+    [
+     6,
+     6
+    ]
+   ]
+  }
+ ],
+ "ignored": [
+  {
+   "rule": "CopyIgnoredFile",
+   "detail": "Attempting to Copy file \"ignored.txt\" that is excluded by .dockerignore",
+   "url": "https://docs.docker.com/go/dockerfile/rule/copy-ignored-file/",
+   "lines": [
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "rule": "CopyIgnoredFile",
+   "detail": "Attempting to Add file \"ignored\" that is excluded by .dockerignore",
+   "url": "https://docs.docker.com/go/dockerfile/rule/copy-ignored-file/",
+   "lines": [
+    [
+     3,
+     3
+    ]
+   ]
+  }
+ ],
+ "skipped-here": [
+  {
+   "rule": "JSONArgsRecommended",
+   "detail": "JSON arguments recommended for ENTRYPOINT to prevent unintended behavior related to OS signals",
+   "url": "https://docs.docker.com/go/dockerfile/rule/json-args-recommended/",
+   "lines": [
+    [
+     5,
+     5
+    ]
+   ]
+  }
+ ],
+ "descriptions": [
+  {
+   "rule": "InvalidDefinitionDescription",
+   "detail": "Comment for ARG should follow the format: `# A <description>`",
+   "url": "https://docs.docker.com/go/dockerfile/rule/invalid-definition-description/",
+   "lines": [
+    [
+     4,
+     4
+    ]
+   ]
+  },
+  {
+   "rule": "InvalidDefinitionDescription",
+   "detail": "Comment for FROM should follow the format: `# b <description>`",
+   "url": "https://docs.docker.com/go/dockerfile/rule/invalid-definition-description/",
+   "lines": [
+    [
+     9,
+     9
+    ]
+   ]
+  }
+ ],
+ "shell-is-set": []
+}

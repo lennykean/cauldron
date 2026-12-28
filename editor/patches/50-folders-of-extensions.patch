@@ -1,0 +1,76 @@
+Say which folder of the extensions is missing, and why, instead of only writing it to the log.
+
+diff --git a/src/vs/workbench/api/browser/mainThreadExtensionService.ts b/src/vs/workbench/api/browser/mainThreadExtensionService.ts
+index 2868912..b580e68 100644
+--- a/src/vs/workbench/api/browser/mainThreadExtensionService.ts
++++ b/src/vs/workbench/api/browser/mainThreadExtensionService.ts
+@@ -5,6 +5,7 @@
+ 
+ import { missed } from '../../../code/browser/installedExtensions/builtIns.js';
+ import { forgetLastStartOf, tellOfError } from '../../../code/browser/installedExtensions/failures.js';
++import { tellOfFolders } from '../../../code/browser/installedExtensions/folders.js';
+ import { toAction } from '../../../base/common/actions.js';
+ import { VSBuffer } from '../../../base/common/buffer.js';
+ import { CancellationToken } from '../../../base/common/cancellation.js';
+@@ -20,7 +21,7 @@ import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/ex
+ import { IExtensionLockService } from '../../../platform/extensions/common/extensionLock.js';
+ import { INotificationService } from '../../../platform/notification/common/notification.js';
+ import { IRemoteConnectionData, ManagedRemoteConnection, RemoteConnection, RemoteConnectionType, ResolvedAuthority, WebSocketRemoteConnection } from '../../../platform/remote/common/remoteAuthorityResolver.js';
+-import { ExtHostContext, ExtHostExtensionServiceShape, MainContext, MainThreadExtensionServiceShape } from '../common/extHost.protocol.js';
++import { ExtHostContext, ExtHostExtensionServiceShape, MainContext, MainThreadExtensionServiceShape, MissingFolder } from '../common/extHost.protocol.js';
+ import { IExtension, IExtensionsWorkbenchService } from '../../contrib/extensions/common/extensions.js';
+ import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
+ import { EnablementState, IWorkbenchExtensionEnablementService } from '../../services/extensionManagement/common/extensionManagement.js';
+@@ -84,6 +85,9 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
+ 	$missesExtension(extensionId: ExtensionIdentifier, wanted: string): void {
+ 		this._extensionService.getExtension(extensionId.value).then(extension => missed(extension, wanted)).catch(onUnexpectedError);
+ 	}
++	$missesFolders(folders: MissingFolder[]): void {
++		tellOfFolders(this._commandService, this._notificationService, folders);
++	}
+ 	$onExtensionRuntimeError(extensionId: ExtensionIdentifier, data: SerializedError): void {
+ 		const error = transformErrorFromSerialization(data);
+ 		this._internalExtensionService._onExtensionRuntimeError(extensionId, error);
+diff --git a/src/vs/workbench/api/common/extHost.protocol.ts b/src/vs/workbench/api/common/extHost.protocol.ts
+index b45ce5a..2184046 100644
+--- a/src/vs/workbench/api/common/extHost.protocol.ts
++++ b/src/vs/workbench/api/common/extHost.protocol.ts
+@@ -2135,6 +2135,9 @@ export interface MainThreadTaskShape extends IDisposable {
+ 	$registerSupportedExecutions(custom?: boolean, shell?: boolean, process?: boolean): Promise<void>;
+ }
+ 
++/** `code` is the one of Node's error, which says why. */
++export interface MissingFolder { path: string; code: string }
++
+ export interface MainThreadExtensionServiceShape extends IDisposable {
+ 	$getExtension(extensionId: string): Promise<Dto<IExtensionDescription> | undefined>;
+ 	$activateExtension(extensionId: ExtensionIdentifier, reason: ExtensionActivationReason): Promise<void>;
+@@ -2144,6 +2147,8 @@ export interface MainThreadExtensionServiceShape extends IDisposable {
+ 	$onExtensionRuntimeError(extensionId: ExtensionIdentifier, error: SerializedError): void;
+ 	/** `extensionId` has asked for another extension that is not in its host. */
+ 	$missesExtension(extensionId: ExtensionIdentifier, wanted: string): void;
++	/** The host could not make these folders for the data and the logs of extensions. */
++	$missesFolders(folders: MissingFolder[]): void;
+ 	$setPerformanceMarks(marks: performance.PerformanceMark[]): Promise<void>;
+ 	$asBrowserUri(uri: UriComponents): Promise<UriComponents>;
+ 	/**
+diff --git a/src/vs/workbench/api/common/extHostExtensionService.ts b/src/vs/workbench/api/common/extHostExtensionService.ts
+index d4cba1d..9f06c6a 100644
+--- a/src/vs/workbench/api/common/extHostExtensionService.ts
++++ b/src/vs/workbench/api/common/extHostExtensionService.ts
+@@ -30,6 +30,7 @@ import { ResolvedAuthority, ResolvedOptions, RemoteAuthorityResolverErrorCode, I
+ import { IInstantiationService, createDecorator } from '../../../platform/instantiation/common/instantiation.js';
+ import { IExtHostInitDataService } from './extHostInitDataService.js';
+ import { IExtensionStoragePaths } from './extHostStoragePaths.js';
++import { tellOfMissingFolders } from './extensionFolders.js';
+ import { IExtHostRpcService } from './extHostRpcService.js';
+ import { ServiceCollection } from '../../../platform/instantiation/common/serviceCollection.js';
+ import { IExtHostTunnelService } from './extHostTunnelService.js';
+@@ -226,6 +227,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
+ 			await this._extHostWorkspace.waitForInitializeCall();
+ 			performance.mark('code/extHost/ready');
+ 			this._readyToStartExtensionHost.open();
++			tellOfMissingFolders(this._extHostContext);
+ 
+ 			if (this._initData.autoStart) {
+ 				this._startExtensionHost();

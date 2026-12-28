@@ -1,0 +1,121 @@
+[question_and_answer]
+own name: 172.18.0.2:ephemeral
+peer name: 93.184.216.34:80
+write(fd, "hello ", 6) = 6
+write(fd, "world", 5) = 5
+shutdown(fd, SHUT_WR) = 0
+answer: HELLO WORLD
+[answers_that_are_errors]
+go_to(SITE, 81) = ECONNREFUSED
+go_to(SITE, 82) = EHOSTUNREACH
+go_to(SITE, 88) = ECONNREFUSED
+go_to("192.0.2.1", 80) = ENETUNREACH
+[no_answer]
+connect(fd, &to.any, size_of(&to)) = EINPROGRESS
+connect(fd, &to.any, size_of(&to)) = EALREADY
+poll(&item, 1, 50) = 0
+given up: 1
+[connect_without_waiting]
+connect(fd, &to.any, size_of(&to)) = EINPROGRESS
+poll(&item, 1, 2000) = 1
+SO_ERROR: 0
+[reset_by_the_other_side]
+read(fd, &byte, 1) = ECONNRESET
+send(fd, "y", 1, MSG_NOSIGNAL) = EPIPE
+[download]
+9333240 bytes, 8b8e9d51
+[upload]
+9000000 bytes, 3f1d51c4
+the same there: yes
+[the_other_side_does_not_read]
+sent = EAGAIN
+some, but not everything: yes
+[many_at_the_same_time]
+100 right answers
+[packets]
+sendto(fd, "one", 3, 0, &to.any, size_of(&to)) = 3
+receive: ONE from 93.184.216.34:7
+send(fd, "two", 3, 0) = 3
+receive: TWO
+send(fd, "three", 5, 0) = 5
+recv(fd, data, sizeof data, 0) = ECONNREFUSED
+[name_lookups]
+over UDP: query 65507 from 127.0.0.11:53
+over TCP: 27 bytes: query 65535, anothe 65535
+[pings]
+a site: 16
+nobody: EAGAIN
+the gateway: 16
+this container: 16
+[visitors]
+own name: 172.18.0.2:server
+the visitor comes from 172.18.0.1
+it says: good evening
+the visitor got: welcome, and then the port closed
+[packets_from_the_outside]
+receive: a packet from 172.18.0.1
+the answer: back
+[api]
+mode 140660, owner 0:0
+peer name: /var/run/docker.sock\0
+the server is 0, 0:0
+answer: OK GET /_ping, says a program of 0:0
+[api_is_closed]
+open_api() = ENOENT
+access("/var/run/docker.sock", F_OK) = ENOENT
+answer: Again , says a program of 0:0
+[connections]
+at first:
+  0 bytes sent, 0 received
+
+a site, and a connection inside that nobody has accepted:
+  tcp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:97 example.com, 3000 there, 3000 back, through cauldron-bridge
+  tcp: here a program 127.0.0.1:any -> here nobody 127.0.0.1:any, 0 there, 0 back
+  3066 bytes sent, 3159 received
+
+accepted, and a Unix socket:
+  tcp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:97 example.com, 3000 there, 3000 back, through cauldron-bridge
+  tcp: here a program 127.0.0.1:any -> here a program 127.0.0.1:any, 50000 there, 7 back
+  unix: here a program /var/run/docker.sock -> outside nobody /var/run/docker.sock, 5 there, 0 back
+  0 bytes sent, 313 received
+
+one side is closed:
+  tcp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:97 example.com, 3000 there, 3000 back, through cauldron-bridge
+  tcp: here a program 127.0.0.1:any -> here a program 127.0.0.1:any, 50000 there, 7 back
+  unix: here a program /var/run/docker.sock -> outside nobody /var/run/docker.sock, 5 there, 0 back
+  0 bytes sent, 416 received
+
+both sides are closed:
+  tcp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:97 example.com, 3000 there, 3000 back, through cauldron-bridge, closed
+  tcp: here a program 127.0.0.1:any -> here a program 127.0.0.1:any, 50000 there, 7 back, closed
+  unix: here a program /var/run/docker.sock -> outside nobody /var/run/docker.sock, 5 there, 0 back
+  0 bytes sent, 416 received
+
+go_to("127.0.0.1", 9) = ECONNREFUSED
+go_to(SITE, 81) = ECONNREFUSED
+recv(refused, &to, size_of(&to), 0) = ECONNREFUSED
+two that were refused, and packets:
+  unix: here a program /var/run/docker.sock -> outside nobody /var/run/docker.sock, 5 there, 0 back
+  tcp: here a program 127.0.0.1:any -> here nobody 127.0.0.1:9, 0 there, 0 back, ECONNREFUSED, closed
+  tcp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:81 example.com, 0 there, 0 back, ECONNREFUSED, closed
+  udp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:7 example.com, 300 there, 300 back, through cauldron-bridge
+  udp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:1 example.com, 5 there, 0 back, through cauldron-bridge, ECONNREFUSED, closed
+  473 bytes sent, 858 received
+
+ping: 16
+a name lookup, and a ping:
+  unix: here a program /var/run/docker.sock -> outside nobody /var/run/docker.sock, 5 there, 0 back
+  udp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:7 example.com, 300 there, 300 back, through cauldron-bridge
+  udp: here a program 127.0.0.1:any -> outside nobody 127.0.0.11:53, 5 there, 11 back
+  50 bytes sent, 748 received
+
+a packet from the PC:
+  unix: here a program /var/run/docker.sock -> outside nobody /var/run/docker.sock, 5 there, 0 back
+  udp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:7 example.com, 300 there, 300 back, through cauldron-bridge
+  udp: here a program 127.0.0.1:any -> outside nobody 127.0.0.11:53, 5 there, 11 back
+  tcp: here a program 172.18.0.2:any -> outside nobody 93.184.216.34:92 example.com, 0 there, 0 back, through cauldron-bridge, closed
+  udp: outside nobody 172.18.0.1:any -> here a program 172.18.0.2:5353, 8 there, 0 back, published as 5300, through cauldron-bridge
+  0 bytes sent, 461 received
+
+[speed]
+[end]

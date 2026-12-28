@@ -1,0 +1,6 @@
+node_modules/
+.cache/
+/dist/
+# Where builds were before
+.output/
+.wxt/

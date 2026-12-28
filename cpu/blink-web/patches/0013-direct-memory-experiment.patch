@@ -1,0 +1,227 @@
+--- a/blink/machine.c	2026-12-22 18:56:40.263354500 -0800
++++ b/blink/machine.c	2026-12-22 18:56:37.029890800 -0800
+@@ -2294,9 +2294,10 @@
+ // Returns true if the page can't change without the guest calling munmap(),
+ // mmap() or mprotect() first, all of which reset the instruction cache.
+ static bool IsCodeConstant(struct Machine *m, i64 page) {
++  u64 shared = HasLinearMapping() ? 0 : PAGE_MAP | PAGE_MUG;
+   return (FindPageTableEntry(m, page) &
+-          (PAGE_V | PAGE_U | PAGE_RW | PAGE_XD | PAGE_HOST | PAGE_MAP |
+-           PAGE_MUG)) == (PAGE_V | PAGE_U | PAGE_HOST);
++          (PAGE_V | PAGE_U | PAGE_RW | PAGE_XD | PAGE_HOST | shared)) ==
++         (PAGE_V | PAGE_U | PAGE_HOST);
+ }
+ 
+ static void FastDispatch(struct Machine *m) {
+--- a/blink/machine.h	2026-12-22 18:56:40.274769500 -0800
++++ b/blink/machine.h	2026-12-22 18:56:37.021876300 -0800
+@@ -124,7 +124,7 @@
+ 
+ #if defined(NOLINEAR) || defined(__SANITIZE_THREAD__) || \
+     defined(__CYGWIN__) || defined(__NetBSD__) || defined(__FILC__) || \
+-    defined(__wasm__)
++    (defined(__wasm__) && !defined(BLINK_WASM_DIRECT))
+ #define CanHaveLinearMemory() false
+ #else
+ #define CanHaveLinearMemory() CAN_64BIT
+@@ -136,7 +136,11 @@
+ #define IsMakingPath(m) 0
+ #endif
+ 
++#ifdef BLINK_WASM_DIRECT
++#define HasLinearMapping() true
++#else
+ #define HasLinearMapping() (CanHaveLinearMemory() && !FLAG_nolinear)
++#endif
+ 
+ #if CAN_64BIT
+ #define _Atomicish(t) _Atomic(t)
+--- a/blink/map.c	2026-12-22 18:56:39.497090600 -0800
++++ b/blink/map.c	2026-12-22 18:56:37.022886600 -0800
+@@ -202,6 +202,15 @@
+   FLAG_automapend = ScaleAddress(kAutomapEnd);
+   FLAG_dyninterpaddr = ScaleAddress(kDynInterpAddr);
+   FLAG_stacktop = ScaleAddress(kStackTop);
++#ifdef BLINK_WASM_DIRECT
++  // keep everything close together, since unused space in between counts too
++  FLAG_aslrmask = 0;
++  FLAG_dyninterpaddr = 0x00200000;
++  FLAG_imagestart = 0x01200000;
++  FLAG_automapstart = kStackTop;
++  FLAG_automapend = 0xe0000000;
++  FLAG_stacktop = kStackTop;
++#endif
+ }
+ 
+ void *Mmap(void *addr,     //
+--- a/blink/memory.c	2026-12-22 18:56:40.286931800 -0800
++++ b/blink/memory.c	2026-12-22 18:56:37.027876800 -0800
+@@ -319,7 +319,8 @@
+   u64 need = 0;
+ #ifdef __wasm__
+   u8 *fast;
+-  if ((fast = FastAddress(m, virt, 1, PAGE_V | PAGE_U)))
++  if (!HasLinearMapping() &&
++      (fast = FastAddress(m, virt, 1, PAGE_V | PAGE_U)))
+     return fast;
+ #endif
+   if (Cpl(m) == 3)
+@@ -451,6 +452,8 @@
+   u64 mask, need;
+   u8 *res, *p1, *p2;
+ #ifdef __wasm__
++  if (HasLinearMapping())
++    return ToHost(v);
+   if ((res = FastAddress(m, v, n, PAGE_V | PAGE_U | (writable ? PAGE_RW : 0))))
+     return res;
+ #endif
+@@ -519,6 +522,8 @@
+   u8 *a, *b;
+   unsigned k;
+ #ifdef __wasm__
++  if (HasLinearMapping())
++    return ToHost(v);
+   if ((a = FastAddress(m, v, n, PAGE_V | PAGE_U)))
+     return a;
+ #endif
+--- a/blink/memorymalloc.c	2026-12-22 18:56:40.298569800 -0800
++++ b/blink/memorymalloc.c	2026-12-22 18:56:37.025848600 -0800
+@@ -43,6 +43,44 @@
+ #include "vfs.h"
+ #include "x86.h"
+ 
++#ifdef BLINK_WASM_DIRECT
++#include <emscripten/heap.h>
++// Stand-ins for the host functions that manage the guest's memory. Memory can't
++// be protected or given back, so all that's left to do is to prepare it.
++static void *DirectMmap(u8 *addr, size_t size, int fd, i64 offset) {
++  static uintptr_t untouched = kSkew;  // from here on, memory is still zero
++  uintptr_t a = (uintptr_t)addr;
++  uintptr_t b = a + ROUNDUP(size, 4096);
++  if (a < kSkew || b <= a || (uintptr_t)sbrk(0) > kSkew ||
++      (b > emscripten_get_heap_size() && !emscripten_resize_heap(b))) {
++    errno = ENOMEM;
++    return MAP_FAILED;
++  }
++  if (a < untouched)
++    memset(addr, 0, MIN(b, untouched) - a);
++  untouched = MAX(b, untouched);
++  if (fd != -1) {
++    ssize_t rc;
++    size_t got = 0;
++    while (got < size &&
++           (rc = VfsPread(fd, addr + got, size - got, offset + got)) > 0)
++      got += rc;
++  }
++  return addr;
++}
++#define LinearMmap(addr, size, prot, flags, fd, offset) \
++  DirectMmap((u8 *)(addr), size, fd, offset)
++#define LinearMunmap(addr, size)          0
++#define LinearMprotect(addr, size, prot)  0
++#define LinearMsync(addr, size, flags)    0
++#else
++#define LinearMmap(addr, size, prot, flags, fd, offset) \
++  Mmap(addr, size, prot, flags, fd, offset, "linear")
++#define LinearMunmap(addr, size)         Munmap(addr, size)
++#define LinearMprotect(addr, size, prot) Mprotect(addr, size, prot, "linear")
++#define LinearMsync(addr, size, flags)   Msync(addr, size, flags, "linear")
++#endif
++
+ struct Allocator {
+   pthread_mutex_t_ lock;
+   struct HostPage *pages GUARDED_BY(lock);
+@@ -967,7 +1005,7 @@
+       } else {
+         // holes exist; try to create a greenfield
+         for (i = 0; i < ranges.i; ++i) {
+-          Munmap(ToHost(ranges.p[i].a), ranges.p[i].b - ranges.p[i].a);
++          LinearMunmap(ToHost(ranges.p[i].a), ranges.p[i].b - ranges.p[i].a);
+           mutated = true;
+         }
+         // errors in Munmap() should propagate to Mmap() below
+@@ -989,11 +1027,11 @@
+     // please note we need to take off the seatbelt after an execve().
+     errno = 0;
+     want = virt ? ToHost(virt) : 0;
+-    if ((got = Mmap(want, size, sysprot,                    //
+-                    (method |                               //
+-                     (fd == -1 ? MAP_ANONYMOUS_ : 0) |      //
+-                     (shared ? MAP_SHARED : MAP_PRIVATE)),  //
+-                    fd, offset, "linear")) != want) {
++    if ((got = LinearMmap(want, size, sysprot,                    //
++                          (method |                               //
++                           (fd == -1 ? MAP_ANONYMOUS_ : 0) |      //
++                           (shared ? MAP_SHARED : MAP_PRIVATE)),  //
++                          fd, offset)) != want) {
+       if (got == MAP_FAILED && errno == ENOMEM && !mutated) {
+         LOGF("host system returned ENOMEM");
+         return -1;
+@@ -1187,7 +1225,7 @@
+                 &executable_code_was_made_non_executable, &mutated, &vss_delta,
+                 &rss_delta);
+   for (rc = i = 0; i < ranges.i; ++i) {
+-    if (Munmap(ToHost(ranges.p[i].a), ranges.p[i].b - ranges.p[i].a)) {
++    if (LinearMunmap(ToHost(ranges.p[i].a), ranges.p[i].b - ranges.p[i].a)) {
+       LOGF("failed to %s subrange"
+            " [%" PRIx64 ",%" PRIx64 ") within requested range"
+            " [%" PRIx64 ",%" PRIx64 "): %s",
+@@ -1405,7 +1443,7 @@
+     for (i = 0; i < ranges.i; ++i) {
+       a = ROUNDDOWN(ranges.p[i].a, pagesize);
+       b = ranges.p[i].b;
+-      if (Mprotect(ToHost(a), b - a, sysprot, "linear")) {
++      if (LinearMprotect(ToHost(a), b - a, sysprot)) {
+         LOGF("failed to %s subrange"
+              " [%" PRIx64 ",%" PRIx64 ") within requested range"
+              " [%" PRIx64 ",%" PRIx64 "): %s",
+@@ -1507,8 +1545,8 @@
+ FinishedCrawling:
+   if (HasLinearMapping()) {
+     for (i = 0; i < ranges.i; ++i) {
+-      if (Msync(ToHost(ranges.p[i].a), ranges.p[i].b - ranges.p[i].a, sysflags,
+-                "linear")) {
++      if (LinearMsync(ToHost(ranges.p[i].a), ranges.p[i].b - ranges.p[i].a,
++                      sysflags)) {
+         LOGF("failed to %s subrange"
+              " [%" PRIx64 ",%" PRIx64 ") within requested range"
+              " [%" PRIx64 ",%" PRIx64 "): %s",
+--- a/blink/modrm.c	2026-12-22 18:56:39.504685900 -0800
++++ b/blink/modrm.c	2026-12-22 18:56:37.027876800 -0800
+@@ -303,6 +303,10 @@
+   } else {
+     v = ComputeAddress(A);
+     SetReadAddr(m, v, n);
++#ifdef __wasm__
++    if (HasLinearMapping() && !(v & (n - 1)))
++      return ToHost(v);
++#endif
+     if ((v & (n - 1)) || !(p = LookupAddress(m, v))) {
+       ThrowSegmentationFault(m, v);
+     }
+--- a/blink/tunables.h	2026-12-22 18:56:39.829327000 -0800
++++ b/blink/tunables.h	2026-12-22 18:56:37.021368300 -0800
+@@ -37,6 +37,11 @@
+ #define kSkewGuestMin 0x780000000000  // cosmo uses 0x7000'00000000 area
+ #define kSkewGuestMax 0x800000000000  // x86-64 user address space
+ extern int64_t g_skew;
++#elif defined(BLINK_WASM_DIRECT)
++// Direct mode for wasm: the guest's memory is one block inside our own wasm
++// memory. A guest address plus kSkew is the address in wasm memory, and nothing
++// is checked. Everything below kSkew belongs to Blink itself.
++#define kSkew 0x02000000
+ #else
+ #define kSkew 0
+ #endif
+@@ -46,7 +51,11 @@
+ #define kAutomapStart  0x200000000000
+ #define kAutomapEnd    0x400000000000
+ #define kDynInterpAddr 0x454000000000
++#ifdef BLINK_WASM_DIRECT
++#define kStackTop      0x04000000
++#else
+ #define kStackTop      0x500000000000
++#endif
+ 
+ #define kRealSize  (16 * 1024 * 1024)  // size of ram for real mode
+ #define kMaxGrowDown  (8 * 1024 * 1024)

@@ -1,0 +1,18 @@
+# See src/main.rs. This is not a part of the tests, because its dependencies take a while to build.
+[package]
+name = "wci-with-docker"
+description = "A real Docker that also runs Compose projects as wci does"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+futures = "0.3"
+getrandom = "0.4"
+serde_json = "1"
+tokio = { version = "1", features = ["io-util", "macros", "net", "process", "rt", "time"] }
+wci-api = { path = "../../../core/crates/api" }
+wci-compose = { path = "../../../core/crates/compose" }
+wci-core = { path = "../../../core/crates/wci-core" }

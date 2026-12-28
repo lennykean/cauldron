@@ -1,0 +1,70 @@
+Keep the focus in the window when a view that has it goes away.
+
+A browser gives the focus to nobody when a frame that has it leaves the page, and sends no event. This happens when the
+extensions start again while somebody works in a view of one. Keys then do nothing until the next click, and the new host
+hears that the window is not in front. Nothing corrected that, so VS Code's Git, for example, saw no change any more.
+
+diff --git a/src/vs/workbench/api/browser/mainThreadWindow.ts b/src/vs/workbench/api/browser/mainThreadWindow.ts
+index 7d49839..b5c21f5 100644
+--- a/src/vs/workbench/api/browser/mainThreadWindow.ts
++++ b/src/vs/workbench/api/browser/mainThreadWindow.ts
+@@ -3,6 +3,8 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { addDisposableListener, EventType } from '../../../base/browser/dom.js';
++import { mainWindow } from '../../../base/browser/window.js';
+ import { Event } from '../../../base/common/event.js';
+ import { DisposableStore } from '../../../base/common/lifecycle.js';
+ import { URI, UriComponents } from '../../../base/common/uri.js';
+@@ -29,6 +31,8 @@ export class MainThreadWindow implements MainThreadWindowShape {
+ 
+ 		Event.latch(hostService.onDidChangeFocus)
+ 			(this.proxy.$onDidChangeWindowFocus, this.proxy, this.disposables);
++		// For VS Code, nothing has changed when the window had the focus all the time but for the moment of $getInitialState.
++		this.disposables.add(addDisposableListener(mainWindow, EventType.FOCUS, () => this.proxy.$onDidChangeWindowFocus(hostService.hasFocus)));
+ 		userActivityService.onDidChangeIsActive(this.proxy.$onDidChangeWindowActive, this.proxy, this.disposables);
+ 		this.registerNativeHandle();
+ 	}
+diff --git a/src/vs/workbench/contrib/webview/browser/overlayWebview.ts b/src/vs/workbench/contrib/webview/browser/overlayWebview.ts
+index 431fb99..f32a143 100644
+--- a/src/vs/workbench/contrib/webview/browser/overlayWebview.ts
++++ b/src/vs/workbench/contrib/webview/browser/overlayWebview.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { keepFocus } from '../../../../code/browser/chromeExtension/focus.js';
+ import { getWindow, getWindowById } from '../../../../base/browser/dom.js';
+ import { IMouseWheelEvent } from '../../../../base/browser/mouseEvent.js';
+ import { OverlayLayoutElement } from '../../../../base/browser/overlayLayoutElement.js';
+@@ -96,7 +97,7 @@ export class OverlayWebview extends Disposable implements IOverlayWebview {
+ 	override dispose() {
+ 		this._isDisposed = true;
+ 
+-		this._overlayLayout?.dispose();
++		keepFocus(this._overlayLayout?.root, () => this._overlayLayout?.dispose());
+ 		this._overlayLayout = undefined;
+ 		this._overlayCorners.clear();
+ 
+diff --git a/src/vs/workbench/contrib/webview/browser/webviewElement.ts b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+index 7946baa..fedfbfc 100644
+--- a/src/vs/workbench/contrib/webview/browser/webviewElement.ts
++++ b/src/vs/workbench/contrib/webview/browser/webviewElement.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { keepFocus } from '../../../../code/browser/chromeExtension/focus.js';
+ import { tellOfFile } from '../../../../code/browser/installedExtensions/failures.js';
+ import { isFirefox } from '../../../../base/browser/browser.js';
+ import { addDisposableListener, EventType, getWindow, getWindowById } from '../../../../base/browser/dom.js';
+@@ -358,7 +359,7 @@ export class WebviewElement extends Disposable implements IWebviewElement, Webvi
+ 	override dispose(): void {
+ 		this._disposed = true;
+ 
+-		this.element?.remove();
++		keepFocus(this.element, () => this.element?.remove());
+ 		this._element = undefined;
+ 		this._mountContainer = undefined;
+ 

@@ -1,0 +1,81 @@
+# docker cp, diff, commit, export and import.
+
+$ docker run --name $n-box alpine sh -c 'echo new > /root/new; echo more >> /etc/motd; rm /etc/hostname /etc/issue; mkdir -p /srv/a/b; ln -s /etc/motd /srv/link' > /dev/null
+  rm: can't remove '/etc/hostname': Resource busy
+$ docker diff $n-box | sort -k2
+  C /etc
+  D /etc/issue
+  C /etc/motd
+  C /root
+  A /root/new
+  C /srv
+  A /srv/a
+  A /srv/a/b
+  A /srv/link
+$ docker cp $n-box:/root/new copied; cat copied
+  new
+$ docker cp $n-box:/root/new - | tar -tvf - | awk '{ print $1, $NF }'
+  -rw-r--r-- new
+$ docker cp -L $n-box:/srv/link followed; tail -1 followed
+  more
+$ docker cp $n-box:/srv/link link; readlink link
+  /etc/motd
+$ docker cp $n-box:/srv srv; find srv | sort
+  srv
+  srv/a
+  srv/a/b
+  srv/link
+$ docker cp $n-box:/nothing there
+  Error response from daemon: Could not find the file /nothing in container box
+[1]
+$ echo from the host > file; docker cp file $n-box:/root/
+$ mkdir -p folder/deep; echo 1 > folder/one; echo 2 > folder/deep/two; docker cp folder $n-box:/opt
+$ docker cp folder/. $n-box:/opt/contents
+$ docker cp file $n-box:/no/such/folder/file
+  Error response from daemon: Could not find the file /no/such/folder in container box
+[1]
+$ docker cp $n-box:/opt - | tar -tf - | sort
+  opt/
+  opt/contents/
+  opt/contents/deep/
+  opt/contents/deep/two
+  opt/contents/one
+  opt/folder/
+  opt/folder/deep/
+  opt/folder/deep/two
+  opt/folder/one
+$ docker start $n-box > /dev/null; docker wait $n-box
+  1
+$ docker run -d --name $n-live alpine sleep 1000 > /dev/null
+$ docker cp file $n-live:/srv/renamed
+$ docker exec $n-live sh -c 'cat /srv/renamed; echo changed > /srv/renamed'
+  from the host
+$ docker cp $n-live:/srv/renamed - | tar -xOf -
+  changed
+
+# An image from a container.
+$ docker commit --message 'from a test' --author somebody $n-box $n-image:1 | wc -c | tr -d ' '
+  72
+$ docker run --rm $n-image:1 cat /root/new /root/file /opt/folder/deep/two
+  new
+  from the host
+  2
+$ docker run --rm $n-image:1 sh -c 'ls /etc/issue; readlink /srv/link'
+  ls: /etc/issue: No such file or directory
+  /etc/motd
+$ docker image inspect --format '{{.Comment}} {{.Author}} {{.Config.Cmd}} {{len .RootFS.Layers}}' $n-image:1
+  from a test somebody [sh -c echo new > /root/new; echo more >> /etc/motd; rm /etc/hostname /etc/issue; mkdir -p /srv/a/b; ln -s /etc/motd /srv/link] 2
+$ docker history --format '{{.Comment}} {{.CreatedBy}}' $n-image:1 | head -1
+  from a test sh -c echo new > /root/new; echo more >> /et…
+
+# All files of a container as an archive, and an image from such an archive.
+$ docker export $n-box > box.tar; tar -tf box.tar | grep -E '^(root/new|etc/issue|srv/link|opt/contents/one)$' | sort
+  opt/contents/one
+  root/new
+  srv/link
+$ docker import --message imported box.tar $n-image:2 | wc -c | tr -d ' '
+  72
+$ docker run --rm $n-image:2 cat /root/new
+  new
+$ docker image inspect --format '{{.Comment}} {{json .Config.Cmd}} {{len .RootFS.Layers}}' $n-image:2
+  imported null 1

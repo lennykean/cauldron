@@ -1,0 +1,19 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== apk-add: 3180 ms (d802d2)
+(1/2) Installing oniguruma (6.9.10-r0)
+(2/2) Installing jq (1.8.2-r0)
+Executing busybox-1.38.0-r9.trigger
+OK: 9423 KiB in 18 packages
+[2,4]
+jq
+/usr/bin/jq is owned by jq-1.8.2-r0
+(1/1) Purging jq (1.8.2-r0)
+Executing busybox-1.38.0-r9.trigger
+OK: 9036 KiB in 17 packages
+/usr/bin/jq
+0
+oniguruma
+

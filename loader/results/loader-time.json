@@ -1,0 +1,43 @@
+{
+ "date": "2026-12-23T02:12:16.521Z",
+ "results": [
+  {
+   "program": "arith",
+   "bytesIn": 27829,
+   "save": "never",
+   "checkins": 6.689999997615814
+  },
+  {
+   "program": "matmul",
+   "bytesIn": 19218,
+   "save": "never",
+   "checkins": 2.905000001192093
+  },
+  {
+   "program": "fib",
+   "bytesIn": 27723,
+   "save": "never",
+   "checkins": 3.2100000083446503
+  },
+  {
+   "program": "zlib",
+   "bytesIn": 85529,
+   "save": "never",
+   "checkins": 7.689999997615814
+  },
+  {
+   "program": "lua",
+   "bytesIn": 265642,
+   "save": "fork",
+   "checkins": 18.855000019073486,
+   "stackSaving": 6258.909999996424
+  },
+  {
+   "program": "sqlite",
+   "bytesIn": 1162925,
+   "save": "fork",
+   "checkins": 101.0450000166893,
+   "stackSaving": 1389.3100000023842
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+Notice the timer of progress displays
+
+On wosix, a signal handler runs at the end of a call. A loop that only computes makes none,
+so the display would stop.
+
+--- a/progress.c
++++ b/progress.c
+@@ -114,9 +114,13 @@ static void display(struct progress *progress, uint64_t n, const char *done)
+ 	const char *tp;
+ 	struct strbuf *counters_sb = &progress->counters_sb;
+ 	int show_update = 0;
+-	int update = !!progress_update;
++	int update;
+ 	int last_count_len = counters_sb->len;
+ 
++#ifdef __wosix__
++	getppid(); /* the shortest call that looks for signals */
++#endif
++	update = !!progress_update;
+ 	progress_update = 0;
+ 
+ 	if (progress->delay && (!update || --progress->delay))

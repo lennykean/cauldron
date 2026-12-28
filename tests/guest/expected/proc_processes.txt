@@ -1,0 +1,77 @@
+[child]
+comm sleeper
+cwd /usr, root /
+exe is the same: 1
+parent 1 1
+sleeps: 1
+open files: 1
+exit 0
+then its files are gone: ENOENT
+[another_program]
+cmdline my program.@sleep., last one.
+environ COLOR=blue.
+comm proc_processes
+exit 0
+[stopped]
+stopped: 1
+T (stopped)
+goes on: 1
+exit 0
+[zombie]
+ended: 1
+Z (zombie)
+parent 1
+comm proc_processes
+cmdline has 0 bytes
+exe ENOENT, cwd ENOENT
+kill(child, 0) = 0
+exit 7
+then its files are gone: ENOENT
+[opened_before_it_ended]
+read(fd, text, sizeof text) = ESRCH
+openat(folder, "stat", O_RDONLY) = ESRCH
+[list_of_processes]
+this one 1, the child 1
+wrong 0
+the child when it has ended 0
+[threads]
+before: 1
+with another one: 2, status says 2
+its name is second thread, that of the first one proc_processes
+Pid 1, Tgid 1
+after it has ended: 1
+[by_the_number_of_a_thread]
+listed: 0
+its name is second thread
+Pid 1, Tgid 1
+exe is the same: 1
+maps: 1
+the first thread: 1
+this process by its thread: 1
+from another process: second thread
+after it has ended: 1
+a thread about itself: 1
+[for_other_users]
+opens(path_of(parent, "status"), O_RDONLY) = 0
+opens(path_of(parent, "cmdline"), O_RDONLY) = 0
+opens(path_of(parent, "stat"), O_RDONLY) = 0
+opens(path_of(parent, "environ"), O_RDONLY) = EACCES
+opens(path_of(parent, "maps"), O_RDONLY) = EACCES
+opens(path_of(parent, "fd"), O_RDONLY) = EACCES
+readlink(path_of(parent, "exe"), text, sizeof text) = EACCES
+readlink(path_of(parent, "cwd"), text, sizeof text) = EACCES
+exit 0
+[limits]
+Limit                     Soft Limit           Hard Limit           Units     
+open files: 1024 524288 files
+stack: 8388608 unlimited bytes
+file size: unlimited unlimited bytes
+open files: 100 200 files
+[oom_score_adj]
+0
+300
+write(fd, "-500", 4) = EACCES
+write(fd, "2000", 4) = EINVAL
+write(fd, "x", 1) = EINVAL
+in a child: 300
+0

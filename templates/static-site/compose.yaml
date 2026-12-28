@@ -1,0 +1,10 @@
+# The site as it runs in production, on http://localhost:8080:
+#
+#   docker compose up --build
+
+services:
+  site:
+    build: .
+    ports:
+      - "8080:80"
+    restart: unless-stopped

@@ -1,0 +1,167 @@
+[needs_a_promise]
+FILTER(ANSWER(SECCOMP_RET_ALLOW)) = EACCES
+exit 0
+[answers]
+refused_call() = EDOM
+getpid() > 0 = 1
+refused_call() = 0
+exit 0
+refused_call() = error 4095
+exit 0
+refused_call() == getppid() = 1
+refused_call() = ENOSYS
+exit 0
+[arguments]
+argument 0, half 0: 0x123
+argument 0, half 1: 0x765
+argument 1, half 0: 0x124
+argument 1, half 1: 0x766
+argument 2, half 0: 0x125
+argument 2, half 1: 0x767
+argument 3, half 0: 0x126
+argument 3, half 1: 0x768
+argument 4, half 0: 0x127
+argument 4, half 1: 0x769
+argument 5, half 0: 0x128
+argument 5, half 1: 0x76a
+refused_call() = ENETDOWN
+exit 0
+[call_place]
+0 bytes off: -100
+exit 0
+1 bytes off: -101
+exit 0
+[strictest]
+kill the process, then kill the thread: killed by SIGSYS
+kill the thread, then kill the process: killed by SIGSYS
+kill the thread, then trap: killed by SIGSYS
+trap, then kill the thread: killed by SIGSYS
+trap, then error: killed by SIGSYS
+error, then trap: killed by SIGSYS
+error, then trace: exit 33
+trace, then error: exit 33
+trace, then log: exit 38
+log, then trace: exit 38
+log, then allow: exit 1
+allow, then log: exit 1
+allow, then unknown: killed by SIGSYS
+unknown, then allow: killed by SIGSYS
+unknown, then unknown, but late: killed by SIGSYS
+unknown, but late, then unknown: killed by SIGSYS
+[inherited]
+filters: 0
+filters: 2
+a new thread: EDOM
+a child: EDOM
+with a filter of its own: EXDEV, filters: 3
+the parent: EDOM, filters: 2
+a new program: EDOM
+mode 2
+exit 0
+[vfork]
+in the child: -1 EDOM, exit 3
+refused_call() == getppid() = 1
+a new program: EDOM
+exit 0
+refused_call() == getppid() = 1
+exit 0
+[all_threads]
+the other thread has a filter of its own: 0
+0
+FILTER_WITH(SECCOMP_FILTER_FLAG_TSYNC | SECCOMP_FILTER_FLAG_TSYNC_ESRCH, FOR_GETPPID, ANSWER(SECCOMP_RET_ERRNO | EXDEV)) = 0
+this thread: EXDEV
+the other thread: EXDEV
+exit 0
+the other thread has a filter of its own: 1
+that thread
+FILTER_WITH(SECCOMP_FILTER_FLAG_TSYNC | SECCOMP_FILTER_FLAG_TSYNC_ESRCH, FOR_GETPPID, ANSWER(SECCOMP_RET_ERRNO | EXDEV)) = ESRCH
+this thread: allowed
+the other thread: 1
+exit 0
+[trap]
+SIGSYS, code 1, error 43981, call getppid, architecture right, result as before
+result as before, the right address: 1
+exit 0
+[trap_changes]
+SIGSYS, code 1, error 0, call getppid, architecture right, result as before
+result -33
+killed by SIGSYS
+killed by SIGSYS
+[kill]
+killed by SIGSYS
+killed by SIGSYS
+killed by SIGSYS
+killed by SIGSYS
+[kill_a_thread]
+only this one is left: 1
+only this one is left: 1
+only this one is left: 1
+killed by SIGSYS
+killed by SIGSYS
+[wrong_programs]
+set_filter(many, 0) = EINVAL
+set_filter(many, 4097) = EINVAL
+set_filter(NULL, 1) = EINVAL
+set_filter((Step *)8, 1) = EFAULT
+prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, NULL) = EFAULT
+prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, 8) = EFAULT
+prctl(PR_SET_SECCOMP, 7, many) = EINVAL
+prctl(PR_SET_SECCOMP, SECCOMP_MODE_STRICT) = EINVAL
+FILTER(BPF_STMT(BPF_LD | BPF_IMM, 1)) = EINVAL
+FILTER(BPF_STMT(BPF_RET | BPF_X, 1)) = EINVAL
+BPF_STMT(BPF_LD | BPF_W | BPF_ABS, 1): EINVAL
+BPF_STMT(BPF_LD | BPF_W | BPF_ABS, 60): 0
+BPF_STMT(BPF_LD | BPF_W | BPF_ABS, 64): EINVAL
+BPF_STMT(BPF_LD | BPF_H | BPF_ABS, 0): EINVAL
+BPF_STMT(BPF_LD | BPF_W | BPF_IND, 0): EINVAL
+BPF_STMT(BPF_LD | BPF_W | BPF_LEN, 0): 0
+BPF_STMT(BPF_LDX | BPF_W | BPF_LEN, 0): 0
+BPF_STMT(BPF_LDX | BPF_B | BPF_MSH, 0): EINVAL
+BPF_STMT(BPF_ST, 15), BPF_STMT(BPF_LD | BPF_MEM, 15): 0
+BPF_STMT(BPF_ST, 16): EINVAL
+BPF_STMT(BPF_LD | BPF_MEM, 0): EINVAL
+BPF_STMT(BPF_STX, 3), BPF_STMT(BPF_LDX | BPF_MEM, 4): EINVAL
+BPF_STMT(BPF_ALU | BPF_DIV | BPF_K, 0): EINVAL
+killed by SIGSYS
+3 to 7 large ones: 1, then ENOMEM
+hundreds of small ones: 1, then ENOMEM
+getpid() > 0 = 1
+the child: exit 0
+exit 0
+[which_actions]
+0x80000000: 0
+0: 0
+0x30000: 0
+0x50000: 0
+0x7ff00000: 0
+0x7ffc0000: 0
+0x7fff0000: 0
+0x12340000: EOPNOTSUPP
+0x50001: EOPNOTSUPP
+syscall(SYS_seccomp, SECCOMP_GET_ACTION_AVAIL, 1, &actions[0]) = EINVAL
+syscall(SYS_seccomp, SECCOMP_GET_ACTION_AVAIL, 0, NULL) = EFAULT
+syscall(SYS_seccomp, 99, 0, NULL) = EINVAL
+syscall(SYS_seccomp, SECCOMP_SET_MODE_STRICT, 0, NULL) = EINVAL
+flag 0: EFAULT
+flag 0x1: EFAULT
+flag 0x2: EFAULT
+flag 0x4: EFAULT
+flag 0x10: EFAULT
+flag 0x100000: EINVAL
+[random]
+seed 0, block 0: ab26f9f01001136f
+seed 0, block 1: cdb7a765bd96996b
+seed 0, block 2: b8073a157ee46d3e
+seed 0, block 3: fc8e992f6a132c0e
+seed 1, block 0: 8687287eed8fe01a
+seed 1, block 1: 62589692c8b76a76
+seed 1, block 2: 7660ff3068bc6dc0
+seed 1, block 3: 56d24fada86d5647
+seed 2, block 0: 5c4c863141ce7677
+seed 2, block 1: fe923fc67e2c5716
+seed 2, block 2: 6d9a99263c617bdc
+seed 2, block 3: 68367bc90a1645b2
+seed 3, block 0: 4c3d0012358cd278
+seed 3, block 1: 2244bcebfc6bc1fa
+seed 3, block 2: 646d18621c916dca
+seed 3, block 3: bf99006e4c8ff8b3

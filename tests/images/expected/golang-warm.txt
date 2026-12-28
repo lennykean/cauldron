@@ -1,0 +1,58 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== build: 2450 ms (1e8f63)
+hello from Go linux arm64 []
+hello
+hello.go
+
+=== run: 2690 ms (c32fe2)
+squares 328350
+counted 10000 map[0:1000 1:1000 2:1000 3:1000 4:1000 5:1000 6:1000 7:1000 8:1000 9:1000]
+ping-pong 50000
+context deadline exceeded true
+three ticks
+collected true
+once
+0 false
+
+=== build-static: 43110 ms (ff5b06)
+ 7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00
+ 02 00 3e 00
+
+=== vet: 6040 ms (dd4172)
+1
+--- stderr
+cmd/main.go:18:14: fmt.Printf format %s has arg 5 of wrong type int
+
+=== test: 4770 ms (0ab69b)
+\x3d== RUN   TestAdd
+\x3d== RUN   TestAdd/[]
+\x3d== RUN   TestAdd/[1_2_39]
+--- PASS: TestAdd (Ns)
+    --- PASS: TestAdd/[] (Ns)
+    --- PASS: TestAdd/[1_2_39] (Ns)
+\x3d== RUN   TestWrong
+    adder_test.go:23: 2 + 2 is not 5
+--- FAIL: TestWrong (Ns)
+\x3d== RUN   ExampleAdd
+--- PASS: ExampleAdd (Ns)
+FAIL
+FAIL	example.com/adder	Ns
+FAIL	example.com/adder/cmd [build failed]
+FAIL
+1
+--- stderr
+# example.com/adder/cmd
+cmd/main.go:18:14: fmt.Printf format %s has arg 5 of wrong type int
+
+=== compile-error: 5717 ms (e04a47)
+1
+--- stderr
+# command-line-arguments
+./x.go:2:15: declared and not used: x
+
+=== build-time: 2760 ms (df30c8)
+hello from Go linux arm64 []
+

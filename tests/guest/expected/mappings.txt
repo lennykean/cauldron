@@ -1,0 +1,179 @@
+[anonymous]
+mmap(NULL, 3 * PAGE, RW, MEMORY, -1, 0): mapped
+at the start of a page: 1, zero: 1
+munmap(memory, 3 * PAGE) = 0
+zero again: 1
+munmap(small, 1) = 0
+still there: 0
+[errors]
+mmap(NULL, 0, RW, MEMORY, -1, 0): EINVAL
+mmap(NULL, PAGE, RW, MAP_ANONYMOUS, -1, 0): EINVAL
+mmap(NULL, 1L << 60, RW, MEMORY, -1, 0): ENOMEM
+mmap(memory + 1, PAGE, RW, MEMORY | MAP_FIXED, -1, 0): EINVAL
+mmap(NULL, PAGE, PROT_READ, MAP_PRIVATE, -1, 0): EBADF
+mmap(NULL, PAGE, PROT_READ, MAP_PRIVATE, 999, 0): EBADF
+mmap(NULL, PAGE, PROT_READ, MAP_PRIVATE, folder, 0): ENODEV
+munmap(memory + 1, PAGE) = EINVAL
+munmap(memory, 0) = EINVAL
+syscall(SYS_mprotect, memory + 1, PAGE, PROT_READ) = EINVAL
+munmap(memory, PAGE) = 0
+munmap(memory, PAGE) = 0
+mprotect(memory, PAGE, PROT_READ) = ENOMEM
+[fixed]
+mmap(memory + PAGE, 2 * PAGE, RW, MEMORY | MAP_FIXED, -1, 0): mapped
+in place: 1
+a..d
+ax.d
+[fixed_without_replacing]
+mmap(memory + PAGE, PAGE, RW, MEMORY | MAP_FIXED_NOREPLACE, -1, 0): EEXIST
+mmap(memory + PAGE, 2 * PAGE, RW, MEMORY | MAP_FIXED_NOREPLACE, -1, 0): mapped
+in place: 1
+a..d
+[webassembly]
+memory 0 is empty: 1
+memory 1 is empty: 1
+memory 2 is empty: 1
+mprotect(memories[1], 100 * WASM_PAGE, RW) = 0
+the new part is empty: 1
+a b c, other o
+child: b x
+exit 0
+munmap(memories[1] - FRONT, SIZE) = 0
+gone: 1 1
+a c, other o
+gone: 1 1
+[much_webassembly]
+200 of 200 have what was written
+[growing_webassembly]
+of 8 memories, 8 were empty where they have grown, and 8 have what was written
+child: b b
+exit 0
+gone 4, kept 12
+[area_for_code]
+mprotect(start + size / 2, PAGE, RW) = 0
+d c
+[unmap_where_nothing_is]
+munmap(far, PAGE) = 0
+munmap(far, 10L << 30) = 0
+munmap(far + 1, PAGE) = EINVAL
+munmap(far, 0) = EINVAL
+munmap(far, 1L << 60) = EINVAL
+munmap(far, -PAGE) = EINVAL
+[wished_address]
+free: got it 1
+taken: got it 0, the old one has a
+[unmap_the_middle]
+munmap(memory + PAGE, PAGE) = 0
+munmap(memory + 3 * PAGE, PAGE) = 0
+page 0: a
+page 1: gone
+page 2: c
+page 3: gone
+page 4: e
+new in the hole: a.c
+munmap(memory, 5 * PAGE) = 0
+left: 0
+[protect]
+mprotect(memory + PAGE, 2 * PAGE, PROT_NONE) = 0
+mprotect(memory + PAGE, PAGE, PROT_READ) = 0
+read only: b
+mprotect(memory, 4 * PAGE, RW) = 0
+abcd
+mprotect(memory, 4 * PAGE, PROT_READ) = ENOMEM
+[remap]
+shrunk in place: 1
+the rest is there: 0
+grown in place: 1
+ab..
+mremap(memory, 4 * PAGE, 6 * PAGE, 0): ENOMEM
+mremap(memory, 4 * PAGE, 6 * PAGE, MREMAP_MAYMOVE): mapped
+moved: 1, still at the old place: 0
+ab.... and z
+[remap_to_an_address]
+mremap(from, 2 * PAGE, 2 * PAGE, MREMAP_FIXED, to + PAGE): EINVAL
+mremap(from, 2 * PAGE, 2 * PAGE, MREMAP_MAYMOVE | MREMAP_FIXED, to + PAGE): mapped
+there: 1, still at the old place: 0
+zabz
+mremap(to, 2 * PAGE, 2 * PAGE, MREMAP_MAYMOVE | MREMAP_FIXED, to + PAGE): EINVAL
+mremap(from, PAGE, 2 * PAGE, MREMAP_MAYMOVE): EFAULT
+[large_realloc]
+1000000 bytes: kept 1
+30000000 bytes: kept 1
+70000000 bytes: kept 1
+5000000 bytes: kept 1
+300 bytes: kept 1
+[advice]
+madvise(memory + PAGE, 2 * PAGE, MADV_DONTNEED) = 0
+a..d
+ax.d
+madvise(memory, 4 * PAGE, MADV_FREE) = 0
+written after MADV_FREE: y
+madvise(memory, 4 * PAGE, MADV_WILLNEED) = 0
+madvise(memory, 4 * PAGE, MADV_NOHUGEPAGE) = 0
+[advice_errors]
+madvise(memory, 3 * PAGE, 12345) = EINVAL
+madvise(memory + 1, PAGE, MADV_DONTNEED) = EINVAL
+madvise(memory, 3 * PAGE, MADV_DONTNEED) = ENOMEM
+. and .
+[program_break]
+grew by 300000
+zero: 1
+grew by 5000000
+kept: 1, zero: 1
+shrunk to 100
+grew by 300000
+kept: 1, zero: 1
+too much: 300000
+as before: 1
+[reserve]
+mmap(NULL, all, PROT_NONE, MEMORY | MAP_NORESERVE, -1, 0): mapped
+mprotect(memory + part, part, RW) = 0
+zero: 1
+1 1
+in place: 1
+mprotect(memory + part, part, RW) = 0
+zero: 1, the other part is the same: 1
+munmap(memory, all) = 0
+[reserve_aligned]
+mprotect(start, size, RW) = 0
+az, behind it: 0
+munmap(start, size) = 0
+[many]
+failed 0, wrong 0
+[other_flags]
+MAP_POPULATE: zero 1, unmapped 0
+MAP_STACK: zero 1, unmapped 0
+MAP_NORESERVE: zero 1, unmapped 0
+MAP_GROWSDOWN: zero 1, unmapped 0
+MAP_LOCKED: zero 1, unmapped 0
+[huge_pages]
+mmap(NULL, 4 << 20, RW, MAP_SHARED | MAP_ANONYMOUS | MAP_HUGETLB, -1, 0): ENOMEM
+mmap(NULL, 4 << 20, RW, MEMORY | MAP_HUGETLB, -1, 0): ENOMEM
+[lock_and_sync]
+mlock(memory, 2 * PAGE) = 0
+mincore(memory, 2 * PAGE, there) = 0
+in memory: 1 1
+munlock(memory, 2 * PAGE) = 0
+msync(memory, 2 * PAGE, MS_SYNC) = 0
+msync(memory + 1, PAGE, MS_SYNC) = EINVAL
+msync(memory, PAGE, MS_SYNC | MS_ASYNC) = EINVAL
+mincore(memory + 1, PAGE, there) = EINVAL
+mlock(memory, PAGE) = ENOMEM
+mincore(memory, PAGE, there) = ENOMEM
+msync(memory, PAGE, MS_SYNC) = ENOMEM
+munlockall() = 0
+[after_fork]
+child has abc
+child has xb
+child: exit 0
+parent has ayc
+[wipe_on_fork]
+madvise(memory + PAGE, PAGE, MADV_WIPEONFORK) = 0
+child has a.
+child: exit 0
+parent has ab
+[not_for_the_child]
+madvise(memory + PAGE, PAGE, MADV_DONTFORK) = 0
+child has a, the last page is there: 0
+child: exit 0
+parent has ab

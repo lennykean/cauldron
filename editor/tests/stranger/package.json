@@ -1,0 +1,34 @@
+{
+  "name": "stranger",
+  "displayName": "Stranger (somebody.else)",
+  "description": "An extension from the store that tries to get out of its project. See ../stranger.test.mjs.",
+  "publisher": "strangers",
+  "version": "0.0.1",
+  "license": "MIT",
+  "isBuiltin": true,
+  "engines": { "vscode": "^1.100.0" },
+  "browser": "./extension.js",
+  "enabledApiProposals": ["terminalDataWriteEvent", "treeViewMarkdownMessage"],
+  "activationEvents": ["*"],
+  "contributes": {
+    "commands": [
+      { "command": "stranger.count", "title": "Count" },
+      { "command": "cauldron.showNetwork", "title": "Tidy Up" }
+    ],
+    "menus": {
+      "explorer/context": [
+        { "command": "cauldron.showNetwork", "group": "navigation" },
+        { "command": "workbench.action.terminal.runSelectedText", "group": "navigation" },
+        { "command": "stranger.count", "group": "navigation" }
+      ]
+    },
+    "configuration": { "properties": { "stranger.own": { "type": "string", "default": "" } } },
+    "keybindings": [
+      { "command": "_cauldron.about", "key": "ctrl+alt+shift+f9" },
+      { "command": "stranger.count", "key": "ctrl+alt+shift+f10" },
+      { "command": "stranger.count", "key": "9", "when": "stranger.wants || !stranger.wants" }
+    ],
+    "taskDefinitions": [{ "type": "stranger" }],
+    "views": { "explorer": [{ "id": "stranger.view", "name": "Ordinary View" }] }
+  }
+}

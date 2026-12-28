@@ -1,0 +1,6 @@
+[two_views]
+wrong: 0
+[wrong_addresses]
+silent: 0, spoiled: 0, sum: 1
+[where_the_places_end]
+wrong: 0

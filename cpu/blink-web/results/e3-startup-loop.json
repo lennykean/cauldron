@@ -1,0 +1,72 @@
+{
+ "date": "2026-12-23T01:18:23.681Z",
+ "build": "e3",
+ "compileMs": 8.580000013113022,
+ "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "rows": [
+  {
+   "id": "python",
+   "title": "Python start-up (`python3 -c pass`)",
+   "browserRuns": [
+    {
+     "id": "python",
+     "ns": 3352655000.001192,
+     "exit": 0,
+     "ms": {
+      "worker": 11.669921875,
+      "instantiate": 6.5999999940395355,
+      "files": 109.875,
+      "run": 3352.655000001192
+     },
+     "memoryMB": 229.4375
+    },
+    {
+     "id": "python",
+     "ns": 3184120000.0047684,
+     "exit": 0,
+     "ms": {
+      "worker": 10.519775390625,
+      "instantiate": 3.794999986886978,
+      "files": 90.91999998688698,
+      "run": 3184.1200000047684
+     },
+     "memoryMB": 229.4375
+    }
+   ],
+   "browserNs": 3268387500.00298,
+   "memoryMB": 229.4375
+  },
+  {
+   "id": "pyloop",
+   "title": "Python loop, 1,000,000 steps (`pass`)",
+   "browserRuns": [
+    {
+     "id": "pyloop",
+     "ns": 17045510000,
+     "exit": 0,
+     "ms": {
+      "worker": 8.070068359375,
+      "instantiate": 4.114999979734421,
+      "files": 83.75499999523163,
+      "run": 19707.005000025034
+     },
+     "memoryMB": 229.4375
+    },
+    {
+     "id": "pyloop",
+     "ns": 18426090000,
+     "exit": 0,
+     "ms": {
+      "worker": 9.94482421875,
+      "instantiate": 4.129999995231628,
+      "files": 91.31000000238419,
+      "run": 21202.90000000596
+     },
+     "memoryMB": 229.4375
+    }
+   ],
+   "browserNs": 17735800000,
+   "memoryMB": 229.4375
+  }
+ ]
+}

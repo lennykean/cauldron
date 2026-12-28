@@ -1,0 +1,125 @@
+# Networks and volumes.
+
+$ docker network create --label color=red $n-net | wc -c | tr -d ' '
+  65
+$ docker network create $n-net
+  Error response from daemon: network with name net already exists
+[1]
+$ docker network ls --filter name=$n-net --format '{{.Name}} {{.Driver}} {{.Scope}} {{.Labels}}'
+  net bridge local color=red
+$ docker network ls --filter name=$n-net
+  NETWORK ID  NAME  DRIVER  SCOPE
+  <id>  net  bridge  local
+$ docker network inspect --format '{{.Name}} {{.Driver}} {{.Internal}} {{.EnableIPv6}} {{json .Labels}} {{len .Containers}}' $n-net
+  net bridge false false {"color":"red"} 0
+$ docker run -d --name $n-srv --network $n-net --network-alias service alpine sh -c 'while true; do echo "hello from $(hostname -i)" | nc -l -p 80; done' > /dev/null
+$ docker run --rm --network $n-net alpine sh -c "for name in $n-srv service; do until nc \$name 80 < /dev/null; do sleep 0.1; done; done"
+  hello from <address>
+  hello from <address>
+$ docker run --rm --network $n-net --name $n-client alpine sh -c "nslookup service 127.0.0.11 | grep -A1 'Name:'"
+  Name:	service
+  Address: <address>
+$ docker run --rm alpine sh -c "nc -w 1 $n-srv 80"
+  nc: bad address 'srv'
+[1]
+$ docker network inspect --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{end}}' $n-net
+  srv <address>/16
+$ docker network rm $n-net 2>&1 | sed 's/ id / /'
+  Error response from daemon: error while removing network: network net has active endpoints (name:"srv" id:"<id>")
+  exit status 1
+$ docker run -d --name $n-late alpine sleep 1000 > /dev/null
+$ docker network connect --alias other $n-net $n-late
+$ docker network connect $n-net $n-late 2>&1 | head -1
+  Error response from daemon: endpoint with name late already exists in network net
+$ docker exec $n-late sh -c 'until nc service 80 < /dev/null; do sleep 0.1; done; ls /sys/class/net | tr "\n" " "'
+  hello from <address>
+  eth0 eth1 lo
+$ docker inspect --format '{{range $name, $it := .NetworkSettings.Networks}}{{$name}} {{$it.Aliases}} {{end}}' $n-late
+  bridge [] net [other]
+$ docker network disconnect $n-net $n-late
+$ docker exec $n-late sh -c 'nc -w 1 service 80 < /dev/null'
+  nc: bad address 'service'
+[1]
+$ docker run --rm --network none alpine sh -c 'ls /sys/class/net; nc -w 1 1.1.1.1 80 < /dev/null'
+  lo
+[1]
+$ docker rm -f $n-srv $n-late
+  srv
+  late
+$ docker network rm $n-net
+  net
+$ docker network rm $n-net
+  Error response from daemon: network net not found
+  exit status 1
+[1]
+$ docker network inspect $n-net
+  []
+  Error response from daemon: network net not found
+[1]
+$ docker network rm bridge
+  Error response from daemon: bridge is a pre-defined network and cannot be removed
+  exit status 1
+[1]
+
+# Volumes.
+$ docker volume create --label color=red $n-data
+  data
+$ docker volume create $n-data
+  data
+$ docker run --rm -v $n-data:/data alpine sh -c 'echo kept > /data/file; mkdir /data/folder; echo inside > /data/folder/file'
+$ docker run --rm -v $n-data:/data:ro alpine sh -c 'cat /data/file; touch /data/no'
+  kept
+  touch: /data/no: Read-only file system
+[1]
+$ docker run --rm --mount type=volume,src=$n-data,dst=/part,volume-subpath=folder alpine cat /part/file
+  inside
+$ docker volume ls --filter name=$n-data
+  DRIVER  VOLUME NAME
+  local  data
+$ docker volume ls --filter name=$n- --filter label=color=red --format '{{.Name}} {{.Driver}} {{.Scope}} {{.Labels}}'
+  data local local color=red
+$ docker volume inspect --format '{{.Name}} {{.Driver}} {{.Scope}} {{json .Labels}} {{json .Options}}' $n-data
+  data local local {"color":"red"} null
+$ docker run -d --name $n-user -v $n-data:/data -v /anonymous alpine sleep 1000 > /dev/null
+$ docker inspect --format '{{range .Mounts}}{{.Type}} {{.Destination}} {{.Driver}} {{.Mode}} {{.RW}},{{end}}' $n-user | tr ',' '\n' | sort
+  
+  volume /anonymous local  true
+  volume /data local z true
+$ docker volume ls -q --filter name=$n- --filter dangling=true
+$ docker volume rm $n-data 2>&1 | sed 's/ - \[.*//'
+  Error response from daemon: remove data: volume is in use
+$ docker rm -f -v $n-user
+  user
+$ docker volume ls -q --filter name=$n- --filter dangling=true
+  data
+$ docker volume rm $n-data
+  data
+$ docker volume rm $n-data
+  Error response from daemon: get data: no such volume
+[1]
+$ docker volume inspect $n-data
+  []
+  Error response from daemon: get data: no such volume
+[1]
+$ docker run --rm -v $n-made:/data alpine true
+$ docker volume rm $n-made
+  made
+
+# What another container has mounted, also without a name.
+$ docker run --name $n-source -v /data -v $n-named:/named alpine sh -c 'echo one > /data/file; echo two > /named/file'
+$ docker run --rm --volumes-from $n-source alpine cat /data/file /named/file
+  one
+  two
+$ docker run --rm --volumes-from $n-source:ro alpine sh -c 'cat /data/file; echo no > /data/file'
+  one
+  sh: line 0: can't create /data/file: Read-only file system
+[1]
+$ docker run --rm --volumes-from $n-nothing alpine true
+  docker: Error response from daemon: No such container: nothing
+  
+  Run 'docker run --help' for more information
+[125]
+$ docker rm -v $n-source
+  source
+$ docker volume rm $n-named
+  named

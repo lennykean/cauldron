@@ -1,0 +1,17 @@
+{
+  "name": "@cauldron/node-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/fork.ts",
+    "./build": "./build.ts"
+  },
+  "dependencies": {
+    "@cauldron/node-api": "file:../node-api",
+    "@cauldron/sync-files": "file:../sync-files"
+  },
+  "devDependencies": {
+    "rolldown": "^1.5.1"
+  }
+}

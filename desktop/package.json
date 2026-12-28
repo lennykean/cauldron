@@ -1,0 +1,33 @@
+{
+  "name": "cauldron-views",
+  "private": true,
+  "type": "module",
+  "description": "The views of the container tools: containers, image pulls, previews, volumes, a live view of the container network and more",
+  "engines": {
+    "node": ">=25"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "check": "tsc && tsc -p src/views",
+    "unit": "node --import ./test/names.ts --test \"src/**/*.test.ts\"",
+    "e2e": "playwright test",
+    "test": "npm run check && npm run unit && npm run e2e",
+    "screenshots": "node scripts/screenshots.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vscode/codicons": "^0.0.46-24",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

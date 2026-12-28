@@ -1,0 +1,30 @@
+[everything_is_there]
+0 bytes are not zero
+8 of 8 places are right
+[other_memory]
+8 of 8 places are right
+[threads]
+700000 turns
+[signals]
+mprotect(page, PAGE, PROT_READ) == 0 = 1
+SIGSEGV, the address is right: 1
+mprotect(page, PAGE, PROT_READ | PROT_WRITE) == 0 = 1
+still here
+[fork]
+in the child, 8 of 8 places are right
+then 8
+in its child, 8 are right
+exit 0
+exit 0
+in the parent, 8 are right
+[exec]
+  <from the large program> 0 places are not zero, then 8 are right
+exit 3
+  <from a small one> 0 places are not zero, then 8 are right
+  and a small program
+exit 0
+8 of 8 places are right
+[heap]
+(more = end_of_data(20 << 20)) == end + (20 << 20) = 1
+at the end, 8 of 8 places are right
+end_of_data(-(20 << 20)) == end = 1

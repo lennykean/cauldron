@@ -1,0 +1,59 @@
+{
+  "name": "cauldron-extension",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "api-client",
+    "container-tools",
+    "debugging",
+    "dev-proxy",
+    "git",
+    "js-debug",
+    "languages",
+    "logins",
+    "node-api",
+    "node-worker",
+    "panel",
+    "shared",
+    "extension-packs",
+    "sync-files",
+    "test-support",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "proxy": "node dev-proxy/src/main.ts",
+    "dev": "npm run dev -w panel",
+    "build": "npm run build -w panel",
+    "typecheck": "tsc -p . && tsc -p panel",
+    "test": "npm run typecheck && npm run test:agents && npm run test:shared && npm run test:client && npm run test:proxy && npm run test:container-tools && npm run test:git && npm run test:logins && npm run test:node-api && npm run test:sync-files && npm run test:extension-packs && npm run test:node-worker && npm run test:debugging && npm run test:js-debug && npm run test:from-desktop && npm run test:languages && npm run test:panel",
+    "test:agents": "node --test \"agents/test/*.test.ts\"",
+    "test:shared": "node --test \"shared/test/*.test.ts\"",
+    "test:client": "node --test \"api-client/test/*.test.ts\"",
+    "test:proxy": "node --test \"dev-proxy/test/*.test.ts\"",
+    "test:container-tools": "node --test \"container-tools/test/*.test.ts\"",
+    "test:git": "node --test \"git/test/*.test.ts\"",
+    "test:logins": "node --test \"logins/test/*.test.ts\"",
+    "test:node-api": "node --test \"node-api/test/*.test.ts\"",
+    "test:debugging": "node --test --test-force-exit --test-concurrency=1 \"debugging/test/*.test.ts\"",
+    "test:languages": "node --test \"languages/test/*.test.ts\"",
+    "test:js-debug": "node --test --test-force-exit \"js-debug/test/*.test.ts\"",
+    "test:from-desktop": "node --test \"from-desktop/test/*.test.ts\"",
+    "test:tools": "node --test container-tools/test/files-engine.test.ts container-tools/test/programs-engine.test.ts container-tools/test/ready-engine.test.ts container-tools/test/terminals.test.ts container-tools/test/compose-schema.test.ts container-tools/test/glob.test.ts",
+    "test:panel": "node ../tools/chrome.ts && npm run build && node --test --test-concurrency=1 \"panel/test/*.test.ts\"",
+    "test:engine": "node ../tools/chrome.ts && npm run build && node --test --test-concurrency=1 \"panel/test/{engine,scry,everything}.test.ts\"",
+    "test:editor": "node ../tools/chrome.ts && npm run build && node --test \"panel/test/editor.test.ts\"",
+    "screenshots": "node ../tools/chrome.ts && npm run build && node scripts/screenshots.ts",
+    "screenshots:editor": "node ../tools/chrome.ts && npm run build && node scripts/editor-screenshots.ts",
+    "test:extension-packs": "node --test \"extension-packs/test/*.test.ts\"",
+    "test:sync-files": "node --test \"sync-files/test/*.test.ts\"",
+    "test:node-worker": "node --test \"node-worker/test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

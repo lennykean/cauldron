@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>How many wasm memories?</title>
+<script type="module">
+// Every process has its own wasm memory. How many can exist at the same time?
+import { report, reportErrors } from './report.js';
+reportErrors();
+
+const worker = () => new Promise((resolve) => {
+  const worker = new Worker('./limits-worker.js', { type: 'module' });
+  worker.onmessage = () => resolve({
+    worker,
+    ask: (question) => new Promise((answer) => {
+      worker.onmessage = ({ data }) => answer(data);
+      worker.postMessage(question);
+    }),
+  });
+});
+const count = async (workers, descriptor) => {
+  const all = await Promise.all(Array.from({ length: workers }, worker));
+  const counts = await Promise.all(all.map(({ ask }) => ask(descriptor)));
+  for (const { worker } of all) worker.terminate();
+  await new Promise((resolve) => setTimeout(resolve, 1500)); // Let Chrome free them
+  return counts;
+};
+const cases = {
+  'one worker, 64 KiB each': [1, { initial: 1 }],
+  'one worker, 64 KiB each, never more': [1, { initial: 1, maximum: 1 }],
+  'one worker, shared': [1, { initial: 1, maximum: 65536, shared: true }],
+  'eight workers together, shared': [8, { initial: 1, maximum: 65536, shared: true }],
+};
+for (const [name, [workers, descriptor]] of Object.entries(cases)) {
+  const counts = await count(workers, descriptor);
+  await report({ name, counts });
+}
+report({ done: true });
+</script>

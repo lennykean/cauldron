@@ -1,0 +1,13 @@
+[package]
+name = "translator"
+description = "The translator as a module of its own, for code that all containers share"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+arm64.workspace = true
+translate.workspace = true

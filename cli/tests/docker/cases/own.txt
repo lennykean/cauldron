@@ -1,0 +1,936 @@
+# The commands that only Cauldron has. See own.rs for how this file works.
+@env CAULDRON_CONTAINER=terminal
+
+$ cauldron moment-save
+> POST /cauldron/v1/state/moments {}
+< 200 {"id": "3f9a51c0d2e4b678", "name": null}
+| 3f9a51c0d2e4b678
+
+$ cauldron moment-save before the migration
+> POST /cauldron/v1/state/moments {"name": "before the migration"}
+< 200 {"id": "3f9a51c0d2e4b678", "name": "before the migration"}
+| 3f9a51c0d2e4b678
+
+$ cauldron moment-save
+> POST /cauldron/v1/state/moments {}
+< 507 {"message": "The moments that have to stay fill the limit of 1GB"}
+! The moments that have to stay fill the limit of 1GB
+= 1
+
+# The machine goes back to the moment while the command waits: it does not get an answer.
+$ cauldron moment-save
+> POST /cauldron/v1/state/moments {}
+< nothing
+> GET /cauldron/v1/state
+< 200 {"current": "3f9a51c0d2e4b678", "moments": [], "size": 0, "limit": 0, "automatic": true}
+| 3f9a51c0d2e4b678
+! The machine has gone back to this moment.
+
+$ cauldron moment-save
+> POST /cauldron/v1/state/moments {}
+< 404 {"message": "page not found"}
+! the engine at tcp://127.0.0.1:2375 has no /cauldron/v1/state, so it is not Cauldron's, or an old one
+= 1
+
+$ cauldron moment-ls
+> GET /cauldron/v1/state
+< 200 {"current": "e5000000000000000", "size": 9000000, "limit": 1000000000, "automatic": true, "moments": [
+<+ {"id": "a1000000000000000", "parent": null, "time": NOW-600000, "cause": "request", "name": "before the migration", "size": 5000000, "pause": 30, "events": []},
+<+ {"id": "b2000000000000000", "parent": "a1000000000000000", "time": NOW-500000, "cause": "time", "name": null, "size": 100000, "pause": 5, "events": []},
+<+ {"id": "b3000000000000000", "parent": "b2000000000000000", "time": NOW-400000, "cause": "time", "name": null, "size": 100000, "pause": 5, "events": []},
+<+ {"id": "b4000000000000000", "parent": "b3000000000000000", "time": NOW-300000, "cause": "time", "name": null, "size": 200000, "pause": 5, "events": [{"time": NOW-300010, "type": "container", "action": "die", "id": "1", "name": "db", "project": null, "exitCode": 1, "exec": null}]},
+<+ {"id": "b5000000000000000", "parent": "b4000000000000000", "time": NOW-200000, "cause": "restore", "name": null, "size": 200000, "pause": 5, "events": []},
+<+ {"id": "e5000000000000000", "parent": "a1000000000000000", "time": NOW-2000, "cause": "time", "name": null, "size": 200000, "pause": 5, "events": []}
+<+ ]}
+|   MOMENT            SAVED              SIZE      NAME                   WHAT HAPPENED
+| * e50000000000      2 seconds ago      200kB                            
+| │ ○ b50000000000    3 minutes ago      200kB     <before going back>    
+| │ ○ b40000000000    5 minutes ago      200kB                            db failed (1)
+| │ ○ b30000000000    6 minutes ago      100kB                            
+| ○─╯ a10000000000    10 minutes ago     5MB       before the migration   
+! 
+! Nothing happened around 1 more moments. To see them, add --all
+
+$ cauldron moment-ls -q --no-trunc
+> GET /cauldron/v1/state
+< 200 {"current": "a1000000000000000", "moments": [{"id": "a1000000000000000", "parent": null, "time": NOW-600000, "cause": "time", "name": null, "size": 5, "events": []}]}
+| a1000000000000000
+
+$ cauldron moment-list --format '{{.ID}} {{.Name}} {{.Cause}} {{.CreatedSince}} {{.Size}} {{.Pause}} {{json .Events}}'
+> GET /cauldron/v1/state
+< 200 {"current": "a1000000000000000", "moments": [{"id": "a1000000000000000", "parent": null, "time": NOW-600000, "cause": "file", "name": null, "size": 5, "pause": 3, "events": []}]}
+| a10000000000 <from a file> file 10 minutes ago 5B 3ms ""
+
+$ cauldron moment-ls
+> GET /cauldron/v1/state
+< 200 {"current": null, "moments": [], "removed": [], "size": 0, "limit": 0, "automatic": false}
+|   MOMENT   SAVED     SIZE      NAME      WHAT HAPPENED
+
+$ cauldron moment-restore 'before the migration'
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "a1", "time": NOW-600000, "name": "before the migration"}, {"id": "b2", "parent": "a1", "time": NOW-1000}]}
+> POST /cauldron/v1/state/moments/a1/restore {"save": true}
+< 200 {"saved": {"id": "c3", "parent": "b2", "time": NOW-0, "cause": "restore"}, "pause": 40}
+| c3
+! Going back to "before the migration", saved 10 minutes ago
+! To undo this, run 'cauldron moment-restore c3'
+
+$ cauldron moment-restore 5m
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "a1", "time": NOW-600000}, {"id": "b2", "time": NOW-1000}]}
+> POST /cauldron/v1/state/moments/a1/restore {"save": true}
+< 507 {"message": "The moments that have to stay fill the limit of 1GB"}
+! Going back to a1, saved 10 minutes ago
+! The moments that have to stay fill the limit of 1GB
+= 1
+
+$ cauldron moment-restore --no-save a
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "a1", "time": NOW-600000}, {"id": "b2", "time": NOW-1000}]}
+| WARNING! Everything goes back to a1, saved 10 minutes ago.
+| The present will be lost, with all changes since then.
+|- Are you sure you want to continue? [y/N]
+
+$ cauldron moment-restore --no-save -f a1
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "a1", "time": NOW-600000}, {"id": "b2", "time": NOW-1000}]}
+> POST /cauldron/v1/state/moments/a1/restore {"save": false}
+< 200 {"saved": null, "pause": 40}
+! Going back to a1, saved 10 minutes ago
+
+$ cauldron moment-restore nope
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "b2", "time": NOW-1000}]}
+! No such moment: nope
+= 1
+
+$ cauldron moment-rename b2 after lunch
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "b2", "time": NOW-1000}]}
+> POST /cauldron/v1/state/moments/b2 {"name": "after lunch"}
+< 204
+
+$ cauldron moment-rename 'after lunch'
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "b2", "name": "after lunch", "time": NOW-1000}]}
+> POST /cauldron/v1/state/moments/b2 {"name": null}
+< 204
+
+$ cauldron moment-rm a1 nope b
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "a1", "time": NOW-2000}, {"id": "b2", "time": NOW-1000}]}
+> DELETE /cauldron/v1/state/moments/a1
+< 204
+> DELETE /cauldron/v1/state/moments/b2
+< 409 {"message": "The present goes on from this moment"}
+| a1
+! No such moment: nope
+! The present goes on from this moment
+= 1
+
+$ cauldron moment-inspect -f '{{.name}} {{range .containers}}{{.Names}}{{end}} {{len .volumes}}' b2
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "b2", "time": NOW-1000}]}
+> GET /cauldron/v1/state/moments/b2
+< 200 {"id": "b2", "name": "lunch", "containers": [{"Names": ["/web"]}], "images": ["nginx"], "volumes": [], "networks": []}
+| lunch [/web] 0
+
+$ cauldron moment-inspect b2
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "b2", "time": NOW-1000}]}
+> GET /cauldron/v1/state/moments/b2
+< 200 {"id": "b2", "volumes": ["data"]}
+| [
+|     {
+|         "id": "b2",
+|         "volumes": [
+|             "data"
+|         ]
+|     }
+| ]
+
+$ cauldron moment-export -o saved.moment b2 && cat saved.moment
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "b2", "time": NOW-1000}]}
+> GET /cauldron/v1/state/moments/b2/file
+< 200 all that was
+| all that was
+
+$ cauldron moment-export b2
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "b2", "time": NOW-1000}]}
+> GET /cauldron/v1/state/moments/b2/file
+< 200 all that was
+| all that was
+
+@file saved.moment all that was
+$ cauldron moment-import saved.moment
+> POST /cauldron/v1/state/file {"bytes": 12}
+< 200 {"id": "f4", "parent": null, "cause": "file"}
+| f4
+
+@input some bytes
+$ cauldron moment-import -
+> POST /cauldron/v1/state/file {"bytes": 10}
+< 200 {"error": "This file is from another version of Cauldron"}
+! This file is from another version of Cauldron
+= 1
+
+$ cauldron moment-import nowhere
+! open nowhere: no such file or directory
+= 1
+
+$ cauldron moment-settings
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "b2", "time": NOW-1000}], "size": 312000000, "limit": 1000000000, "automatic": true}
+| Automatic: true
+| Moments: 1
+| Size: 312MB
+| Limit: 1GB
+
+$ cauldron moment-settings --automatic=false --limit 2g
+> POST /cauldron/v1/state {"automatic": false, "limit": 2147483648}
+< 204
+> GET /cauldron/v1/state
+< 200 {"current": null, "moments": [], "size": 0, "limit": 2147483648, "automatic": false}
+| Automatic: false
+| Moments: 0
+| Size: 0B
+| Limit: 2.147GB
+
+$ cauldron moment-restore
+! cauldron: 'cauldron moment-restore' requires 1 argument
+! 
+! Usage:  cauldron moment-restore [OPTIONS] MOMENT
+! 
+! Run 'cauldron moment-restore --help' for more information
+= 1
+
+$ cauldron moment-rm --help
+| Usage:  cauldron moment-rm MOMENT [MOMENT...]
+| 
+| Remove one or more moments
+| 
+| Aliases:
+|   cauldron moment-rm, cauldron moment-remove
+
+$ docker __complete moment-restore ""
+> GET /cauldron/v1/state
+< 200 {"current": "b2", "moments": [{"id": "a1", "time": NOW-600000, "name": "lunch"}, {"id": "b2", "parent": "a1", "time": NOW-60000, "cause": "request", "name": "two words", "events": [{"type": "container", "action": "start", "id": "1", "name": "web"}]}, {"id": "c3", "parent": "b2", "time": NOW-1000}]}
+| c3	1 second ago
+| b2	two words, About a minute ago: web started
+| lunch	10 minutes ago
+| :4
+
+@input 0123456789abcdef\n
+$ cauldron bridge-on --token-stdin
+> POST /cauldron/v1/network {"bridge": {"token": "0123456789abcdef"}}
+< 204
+> GET /cauldron/v1/network?stream=1
+< 200 {"bridge": {"url": null, "status": "connecting", "problem": null, "message": "Connecting to cauldron-bridge."}, "refused": []}
+<+ {"bridge": {"url": null, "status": "on", "problem": null, "message": "Containers can reach the internet through cauldron-bridge."}, "refused": []}
+| Containers can reach the internet through cauldron-bridge.
+
+@input 0123456789abcdef
+$ cauldron bridge-on --token-stdin --url ws://127.0.0.1:9000/
+> POST /cauldron/v1/network {"bridge": {"token": "0123456789abcdef", "url": "ws://127.0.0.1:9000/"}}
+< 204
+> GET /cauldron/v1/network?stream=1
+< 200 {"origin": "http://cauldron.localhost:2739", "bridge": {"url": "ws://127.0.0.1:9000/", "status": "off", "problem": "unreachable", "message": "cauldron-bridge does not answer."}, "refused": []}
+|   cauldron-bridge --origin http://cauldron.localhost:2739
+! Cauldron keeps trying. To stop that, run 'cauldron bridge-off'
+! 
+! cauldron-bridge does not answer.
+= 1
+
+$ cauldron bridge-on
+> GET /cauldron/v1/network
+< 200 {"own": true, "bridge": null, "refused": []}
+> POST /cauldron/v1/network {"bridge": {}}
+< 204
+> GET /cauldron/v1/network?stream=1
+< 200 {"own": true, "bridge": {"own": true, "url": null, "status": "on", "problem": null, "message": "Containers can reach the internet through cauldron-bridge."}, "refused": []}
+| Containers can reach the internet through cauldron-bridge.
+
+@terminal 24 80
+@type "Token: " 0123456789abcdef\n
+$ cauldron bridge-on
+> GET /cauldron/v1/network
+< 200 {"origin": "http://cauldron.localhost:2739", "own": false, "bridge": null, "refused": []}
+> POST /cauldron/v1/network {"bridge": {"token": "0123456789abcdef"}}
+< 204
+> GET /cauldron/v1/network?stream=1
+< 200 {"bridge": {"url": null, "status": "off", "problem": "wrongToken", "message": "cauldron-bridge does not accept this token."}, "refused": []}
+| Start cauldron-bridge on your PC. It prints a token.
+|   cauldron-bridge --origin http://cauldron.localhost:2739
+| Token: 
+| cauldron-bridge does not accept this token.
+= 1
+
+$ cauldron bridge-on
+> GET /cauldron/v1/network
+< 200 {"own": false, "bridge": null, "refused": []}
+! cannot ask for the token without a terminal. Use --token-stdin
+= 1
+
+$ cauldron bridge-on --token-stdin
+! token is empty
+= 1
+
+$ cauldron bridge-off
+> POST /cauldron/v1/network {"bridge": null}
+< 204
+
+$ cauldron bridge-status
+> GET /cauldron/v1/network
+< 200 {"bridge": null, "refused": []}
+| cauldron-bridge is off. To use it, run 'cauldron bridge-on'
+
+$ cauldron bridge-status
+> GET /cauldron/v1/network
+< 200 {"bridge": {"url": null, "status": "on", "problem": null, "message": "Containers can reach the internet through cauldron-bridge."}, "refused": [
+<+ {"time": NOW-600000, "container": "aa00", "host": "api.stripe.com", "port": 443, "reason": "bridgeOff", "blocked": null, "message": "This app tried to reach api.stripe.com.", "advice": "Turn on cauldron-bridge to allow it."},
+<+ {"time": NOW-5000, "container": "0123456789abcdef", "host": "10.0.0.1", "port": 22, "reason": "blocked", "blocked": null, "message": "This app tried to reach 10.0.0.1 on port 22, which is a private address.", "advice": "To allow it, start cauldron-bridge with --allow 10.0.0.1."}
+<+ ]}
+> GET /containers/json?all=1
+< 200 [{"Id": "aa00", "Names": ["/db/web", "/web"]}]
+| Containers can reach the internet through cauldron-bridge.
+| 
+| CONTAINER      WHEN             WHAT DID NOT WORK
+| 0123456789ab   5 seconds ago    This app tried to reach 10.0.0.1 on port 22, which is a private address. To allow it, start cauldron-bridge with --allow 10.0.0.1.
+| web            10 minutes ago   This app tried to reach api.stripe.com. Turn on cauldron-bridge to allow it.
+
+$ cauldron bridge-status
+> GET /cauldron/v1/network
+< 200 {"origin": "http://cauldron.localhost:2739", "bridge": {"url": "ws://10.0.0.5:9000/", "status": "connecting", "problem": "unreachable", "message": "cauldron-bridge does not answer."}, "refused": []}
+| cauldron-bridge does not answer.
+| Its address is ws://10.0.0.5:9000/. Everything that containers send goes there.
+|   cauldron-bridge --origin http://cauldron.localhost:2739
+
+$ cauldron bridge-status -f '{{.bridge.status}} {{len .refused}}'
+> GET /cauldron/v1/network
+< 200 {"bridge": {"status": "connecting"}, "refused": []}
+| connecting 0
+
+$ cauldron live-view
+> GET /containers/json?all=1
+< 200 [{"Id": "aa00", "Names": ["/web"], "Image": "nginx"}, {"Id": "bb00", "Names": ["/web/db", "/db"], "Image": "postgres"}]
+> GET /cauldron/v1/machine?interval=500&stream=1
+< 200 {"time": 1000, "cpus": 4, "memory": {"used": 1, "total": 2}, "processes": [], "connections": [], "events": []}
+<+ {"time": 1500, "cpus": 4, "memory": {"used": 1, "total": 2}, "processes": [
+<+ {"container": "bb00", "pid": 1, "parent": 0, "name": "postgres", "command": "postgres -c shared_buffers=128MB", "user": "postgres", "state": "sleeping", "threads": 1, "started": 1000, "cpu": 125, "memory": 1048576, "listening": []},
+<+ {"container": "aa00", "pid": 1, "parent": 0, "name": "nginx", "command": "nginx: master process nginx -g daemon off;", "user": "root", "state": "running", "threads": 1, "started": 500, "cpu": 20, "memory": 3145728, "listening": []}
+<+ ], "connections": [], "events": []}
+| CONTAINER   PID       USER       CPU %     MEM USAGE   TIME      COMMAND
+| db          1         postgres   25.00%    1MiB        0:00.12   postgres -c shared_buffers=128MB
+| web         1         root       0.00%     3MiB        0:00.02   nginx: master process nginx -g daemon off;
+
+$ cauldron live-view --format '{{.Container}} {{.PID}} {{.Ports}}' web
+> GET /containers/json?all=1
+< 200 [{"Id": "aa00", "Names": ["/web"], "Image": "nginx"}, {"Id": "bb00", "Names": ["/db"], "Image": "postgres"}]
+> GET /cauldron/v1/machine?interval=500&stream=1
+< 200 {"time": 1000, "processes": []}
+<+ {"time": 1500, "processes": [{"container": "bb00", "pid": 1}, {"container": "aa00", "pid": 7, "listening": [{"protocol": "tcp", "address": "::", "port": 80}]}]}
+| web 7 80
+
+$ cauldron live-view nope
+> GET /containers/json?all=1
+< 200 []
+! No such container: nope
+= 1
+
+# Somebody else answers the question, for example in the editor.
+@terminal 24 80
+$ cauldron compose -p shop up --no-start
+> POST /cauldron/v1/projects/up {"project": {"container": "terminal", "folder": "/place/work", "name": "shop", "environment": {"CAULDRON_CONTAINER": "terminal", "COMPOSE_MENU": "false", "HOME": "/place/home", "LANG": "en_US.UTF-8", "TERM": "xterm", "TZ": "America/New_York"}}, "ask": true, "noStart": true}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "up", "project": "shop"}
+<+ {"time": 1, "type": "question", "question": 1, "text": "Volume \"data\" exists but is not the same. Recreate (data will be lost)?", "default": false}
+<~ {"time": 1, "type": "answer", "question": 1, "yes": true}
+<+ {"time": 1, "type": "end", "code": 0}
+| Volume "data" exists but is not the same. Recreate (data will be lost)? [y/N]: y
+
+# Builds. The engine reads the files itself, so the command only says where they are.
+@file app/Dockerfile FROM alpine
+$ cauldron build -t shop app
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "/place/work/app"}, "tags": ["shop"]}
+< 200 {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z"}, {"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine"}, {"digest": "sha256:c", "name": "[2/3] COPY . /app"}, {"digest": "sha256:d", "name": "[3/3] RUN make"}]}
+<+ {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z", "completed": "2026-12-23T18:00:00.04Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z"}]}
+<+ {"statuses": [{"id": "4f4fb700ef54", "vertex": "sha256:b", "name": "extracting", "total": 3000000, "current": 3000000, "timestamp": "2026-12-23T18:00:01Z", "started": "2026-12-23T18:00:00.2Z", "completed": "2026-12-23T18:00:01Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z", "completed": "2026-12-23T18:00:01.1Z"}]}
+<+ {"vertexes": [{"digest": "sha256:c", "name": "[2/3] COPY . /app", "started": "2026-12-23T18:00:01.1Z", "completed": "2026-12-23T18:00:01.1Z", "cached": true}]}
+<+ {"vertexes": [{"digest": "sha256:d", "name": "[3/3] RUN make", "started": "2026-12-23T18:00:01.1Z"}]}
+<+ {"logs": [{"vertex": "sha256:d", "stream": 1, "data": "Y2MgbWFpbi5jCmxkIG1haW4ubw==", "timestamp": "2026-12-23T18:00:01.35Z"}]}
+<+ {"vertexes": [{"digest": "sha256:d", "name": "[3/3] RUN make", "started": "2026-12-23T18:00:01.1Z", "completed": "2026-12-23T18:00:02.6Z"}]}
+<+ {"vertexes": [{"digest": "sha256:e", "name": "exporting to image", "started": "2026-12-23T18:00:02.6Z"}]}
+<+ {"statuses": [{"id": "naming to docker.io/library/shop", "vertex": "sha256:e", "name": "", "total": 0, "current": 0, "timestamp": "2026-12-23T18:00:02.7Z", "started": "2026-12-23T18:00:02.7Z", "completed": "2026-12-23T18:00:02.7Z"}]}
+<+ {"vertexes": [{"digest": "sha256:e", "name": "exporting to image", "started": "2026-12-23T18:00:02.6Z", "completed": "2026-12-23T18:00:02.7Z"}]}
+<+ {"image": "sha256:0123456789ab"}
+! #1 [internal] load build definition from Dockerfile
+! #1 DONE 0.0s
+!
+! #2 [1/3] FROM docker.io/library/alpine
+! #2 extracting 4f4fb700ef54 3.00MB / 3.00MB 0.8s done
+! #2 DONE 1.0s
+!
+! #3 [2/3] COPY . /app
+! #3 CACHED
+!
+! #4 [3/3] RUN make
+! #4 0.250 cc main.c
+! #4 0.250 ld main.o
+! #4 DONE 1.5s
+!
+! #5 exporting to image
+! #5 naming to docker.io/library/shop done
+! #5 DONE 0.1s
+
+$ cauldron build -q app
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "/place/work/app"}}
+< 200 {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z"}, {"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine"}, {"digest": "sha256:c", "name": "[2/3] COPY . /app"}, {"digest": "sha256:d", "name": "[3/3] RUN make"}]}
+<+ {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z", "completed": "2026-12-23T18:00:00.04Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z"}]}
+<+ {"statuses": [{"id": "4f4fb700ef54", "vertex": "sha256:b", "name": "extracting", "total": 3000000, "current": 3000000, "timestamp": "2026-12-23T18:00:01Z", "started": "2026-12-23T18:00:00.2Z", "completed": "2026-12-23T18:00:01Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z", "completed": "2026-12-23T18:00:01.1Z"}]}
+<+ {"vertexes": [{"digest": "sha256:c", "name": "[2/3] COPY . /app", "started": "2026-12-23T18:00:01.1Z", "completed": "2026-12-23T18:00:01.1Z", "cached": true}]}
+<+ {"vertexes": [{"digest": "sha256:d", "name": "[3/3] RUN make", "started": "2026-12-23T18:00:01.1Z"}]}
+<+ {"logs": [{"vertex": "sha256:d", "stream": 1, "data": "Y2MgbWFpbi5jCmxkIG1haW4ubw==", "timestamp": "2026-12-23T18:00:01.35Z"}]}
+<+ {"vertexes": [{"digest": "sha256:d", "name": "[3/3] RUN make", "started": "2026-12-23T18:00:01.1Z", "completed": "2026-12-23T18:00:02.6Z"}]}
+<+ {"vertexes": [{"digest": "sha256:e", "name": "exporting to image", "started": "2026-12-23T18:00:02.6Z"}]}
+<+ {"statuses": [{"id": "naming to docker.io/library/shop", "vertex": "sha256:e", "name": "", "total": 0, "current": 0, "timestamp": "2026-12-23T18:00:02.7Z", "started": "2026-12-23T18:00:02.7Z", "completed": "2026-12-23T18:00:02.7Z"}]}
+<+ {"vertexes": [{"digest": "sha256:e", "name": "exporting to image", "started": "2026-12-23T18:00:02.6Z", "completed": "2026-12-23T18:00:02.7Z"}]}
+<+ {"image": "sha256:0123456789ab"}
+| sha256:0123456789ab
+
+$ cauldron build --build-arg A=b --build-arg HOME --no-cache --pull --target x -f app/Dockerfile --build-context other=docker-image://busybox app
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "/place/work/app"}, "contexts": {"other": {"image": "busybox"}}, "dockerfile": "/place/work/app/Dockerfile", "target": "x", "args": {"A": "b", "HOME": "/place/home"}, "noCache": true, "pull": true}
+< 200 {"warnings": [{"rule": "StageNameCasing", "description": "Stage names should be lowercase", "message": "Stage name 'Build' should be lowercase", "url": "https://docs.docker.com/go/dockerfile/rule/stage-name-casing/", "file": "Dockerfile", "first_line": 1, "last_line": 1, "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM alpine AS Build\n   2 |     COPY . /app\n--------------------\n"}]}
+<+ {"image": "sha256:0123456789ab"}
+! 
+!  [33m1 warning found (use cauldron --debug to expand):
+! [0m - StageNameCasing: Stage name 'Build' should be lowercase (line 1)
+
+$ printf 'FROM alpine\n' | cauldron build -f - app
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "/place/work/app"}, "dockerfileInline": "FROM alpine\n"}
+< 200 {"image": "sha256:0123456789ab"}
+
+$ cauldron build app
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "/place/work/app"}}
+< 200 {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z"}, {"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine"}, {"digest": "sha256:c", "name": "[2/3] COPY . /app"}, {"digest": "sha256:d", "name": "[3/3] RUN make"}]}
+<+ {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z", "completed": "2026-12-23T18:00:00.04Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z"}]}
+<+ {"statuses": [{"id": "4f4fb700ef54", "vertex": "sha256:b", "name": "extracting", "total": 3000000, "current": 3000000, "timestamp": "2026-12-23T18:00:01Z", "started": "2026-12-23T18:00:00.2Z", "completed": "2026-12-23T18:00:01Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z", "completed": "2026-12-23T18:00:01.1Z"}]}
+<+ {"vertexes": [{"digest": "sha256:c", "name": "[2/3] COPY . /app", "started": "2026-12-23T18:00:01.1Z", "completed": "2026-12-23T18:00:01.1Z", "cached": true}]}
+<+ {"vertexes": [{"digest": "sha256:d", "name": "[3/3] RUN make", "started": "2026-12-23T18:00:01.1Z"}]}
+<+ {"logs": [{"vertex": "sha256:d", "stream": 1, "data": "Y2MgbWFpbi5jCmxkIG1haW4ubw==", "timestamp": "2026-12-23T18:00:01.35Z"}]}
+<+ {"vertexes": [{"digest": "sha256:d", "name": "[3/3] RUN make", "started": "2026-12-23T18:00:01.1Z", "completed": "2026-12-23T18:00:02.6Z", "error": "process \"/bin/sh -c make\" did not complete successfully: exit code: 2"}]}
+<+ {"error": {"message": "process \"/bin/sh -c make\" did not complete successfully: exit code: 2", "file": "Dockerfile", "first_line": 3, "last_line": 3, "excerpt": "Dockerfile:3\n--------------------\n   2 |     COPY . /app\n   3 | >>> RUN make\n   4 |     \n--------------------\n", "exit_code": 2}}
+! #1 [internal] load build definition from Dockerfile
+! #1 DONE 0.0s
+!
+! #2 [1/3] FROM docker.io/library/alpine
+! #2 extracting 4f4fb700ef54 3.00MB / 3.00MB 0.8s done
+! #2 DONE 1.0s
+!
+! #3 [2/3] COPY . /app
+! #3 CACHED
+!
+! #4 [3/3] RUN make
+! #4 0.250 cc main.c
+! #4 0.250 ld main.o
+! #4 ERROR: process "/bin/sh -c make" did not complete successfully: exit code: 2
+! ------
+!  > [3/3] RUN make:
+! 0.250 cc main.c
+! 0.250 ld main.o
+! ------
+! Dockerfile:3
+! --------------------
+!    2 |     COPY . /app
+!    3 | >>> RUN make
+!    4 |     
+! --------------------
+! ERROR: failed to build: failed to solve: process "/bin/sh -c make" did not complete successfully: exit code: 2
+= 1
+
+$ cauldron build -q app
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "/place/work/app"}}
+< 200 {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z"}, {"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine"}, {"digest": "sha256:c", "name": "[2/3] COPY . /app"}, {"digest": "sha256:d", "name": "[3/3] RUN make"}]}
+<+ {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z", "completed": "2026-12-23T18:00:00.04Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z"}]}
+<+ {"statuses": [{"id": "4f4fb700ef54", "vertex": "sha256:b", "name": "extracting", "total": 3000000, "current": 3000000, "timestamp": "2026-12-23T18:00:01Z", "started": "2026-12-23T18:00:00.2Z", "completed": "2026-12-23T18:00:01Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z", "completed": "2026-12-23T18:00:01.1Z"}]}
+<+ {"vertexes": [{"digest": "sha256:c", "name": "[2/3] COPY . /app", "started": "2026-12-23T18:00:01.1Z", "completed": "2026-12-23T18:00:01.1Z", "cached": true}]}
+<+ {"vertexes": [{"digest": "sha256:d", "name": "[3/3] RUN make", "started": "2026-12-23T18:00:01.1Z"}]}
+<+ {"logs": [{"vertex": "sha256:d", "stream": 1, "data": "Y2MgbWFpbi5jCmxkIG1haW4ubw==", "timestamp": "2026-12-23T18:00:01.35Z"}]}
+<+ {"vertexes": [{"digest": "sha256:d", "name": "[3/3] RUN make", "started": "2026-12-23T18:00:01.1Z", "completed": "2026-12-23T18:00:02.6Z", "error": "process \"/bin/sh -c make\" did not complete successfully: exit code: 2"}]}
+<+ {"error": {"message": "process \"/bin/sh -c make\" did not complete successfully: exit code: 2", "file": "Dockerfile", "first_line": 3, "last_line": 3, "excerpt": "Dockerfile:3\n--------------------\n   2 |     COPY . /app\n   3 | >>> RUN make\n   4 |     \n--------------------\n", "exit_code": 2}}
+! Dockerfile:3
+! --------------------
+!    2 |     COPY . /app
+!    3 | >>> RUN make
+!    4 |     
+! --------------------
+! ERROR: failed to build: failed to solve: process "/bin/sh -c make" did not complete successfully: exit code: 2
+= 1
+
+$ cauldron build --check app
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "/place/work/app"}, "check": true}
+< 200 {"warnings": [{"rule": "StageNameCasing", "description": "Stage names should be lowercase", "message": "Stage name 'Build' should be lowercase", "url": "https://docs.docker.com/go/dockerfile/rule/stage-name-casing/", "file": "Dockerfile", "first_line": 1, "last_line": 1, "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM alpine AS Build\n   2 |     COPY . /app\n--------------------\n"}]}
+<+ {"checked": true}
+| Check complete, 1 warning has been found!
+|
+| WARNING: StageNameCasing - https://docs.docker.com/go/dockerfile/rule/stage-name-casing/
+| Stage name 'Build' should be lowercase
+| Dockerfile:1
+| --------------------
+|    1 | >>> FROM alpine AS Build
+|    2 |     COPY . /app
+| --------------------
+= 1
+
+$ cauldron build --check app
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "/place/work/app"}, "check": true}
+< 200 {"checked": true}
+| Check complete, no warnings found.
+
+$ cauldron build https://example.com/x.git
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "https://example.com/x.git"}}
+< 501 {"message": "Cauldron cannot build from an address yet"}
+! ERROR: failed to build: Cauldron cannot build from an address yet
+= 1
+
+$ cauldron build app
+> POST /cauldron/v1/build {"context": {"container": "terminal", "path": "/place/work/app"}}
+< 200 {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z"}, {"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine"}, {"digest": "sha256:c", "name": "[2/3] COPY . /app"}, {"digest": "sha256:d", "name": "[3/3] RUN make"}]}
+<+ {"vertexes": [{"digest": "sha256:a", "name": "[internal] load build definition from Dockerfile", "started": "2026-12-23T18:00:00Z", "completed": "2026-12-23T18:00:00.04Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z"}]}
+<+ {"statuses": [{"id": "4f4fb700ef54", "vertex": "sha256:b", "name": "extracting", "total": 3000000, "current": 3000000, "timestamp": "2026-12-23T18:00:01Z", "started": "2026-12-23T18:00:00.2Z", "completed": "2026-12-23T18:00:01Z"}]}
+<+ {"vertexes": [{"digest": "sha256:b", "name": "[1/3] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00.1Z", "completed": "2026-12-23T18:00:01.1Z"}]}
+<+ {"vertexes": [{"digest": "sha256:c", "name": "[2/3] COPY . /app", "started": "2026-12-23T18:00:01.1Z", "completed": "2026-12-23T18:00:01.1Z", "cached": true}]}
+<+ {"vertexes": [{"digest": "sha256:d", "name": "[3/3] RUN make", "started": "2026-12-23T18:00:01.1Z"}]}
+<+ {"logs": [{"vertex": "sha256:d", "stream": 1, "data": "Y2MgbWFpbi5jCmxkIG1haW4ubw==", "timestamp": "2026-12-23T18:00:01.35Z"}]}
+! #1 [internal] load build definition from Dockerfile
+! #1 DONE 0.0s
+!
+! #2 [1/3] FROM docker.io/library/alpine
+! #2 extracting 4f4fb700ef54 3.00MB / 3.00MB 0.8s done
+! #2 DONE 1.0s
+!
+! #3 [2/3] COPY . /app
+! #3 CACHED
+!
+! #4 [3/3] RUN make
+! #4 0.250 cc main.c
+! #4 0.250 ld main.o
+! ERROR: failed to build: the engine has ended the connection before the build was done
+= 1
+
+# Builds of projects. The steps go to the output, and the lines about the project to the errors.
+$ cauldron compose -p shop build web
+> POST /cauldron/v1/projects/build {"project": {"container": "terminal", "folder": "/place/work", "name": "shop", "environment": {"CAULDRON_CONTAINER": "terminal", "COMPOSE_MENU": "false", "HOME": "/place/home", "LANG": "en_US.UTF-8", "TERM": "xterm", "TZ": "America/New_York"}}, "services": ["web"]}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "build", "project": "shop"}
+<+ {"time": 1, "type": "progress", "id": "Image shop-web", "kind": "image", "name": "shop-web", "service": "web", "status": "working", "text": "Building"}
+<+ {"time": 1, "type": "build", "service": "web", "vertexes": [{"digest": "1/a", "name": "[1/2] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00Z"}]}
+<+ {"time": 1, "type": "build", "service": "web", "vertexes": [{"digest": "1/a", "name": "[1/2] FROM docker.io/library/alpine", "started": "2026-12-23T18:00:00Z", "completed": "2026-12-23T18:00:00.1Z", "cached": true}]}
+<+ {"time": 1, "type": "build", "service": "web", "vertexes": [{"digest": "1/b", "name": "[2/2] RUN make", "started": "2026-12-23T18:00:00.1Z"}]}
+<+ {"time": 1, "type": "build", "service": "web", "logs": [{"vertex": "1/b", "stream": 1, "data": "Y2MgbWFpbi5jCg==", "timestamp": "2026-12-23T18:00:00.35Z"}]}
+<+ {"time": 1, "type": "build", "service": "web", "vertexes": [{"digest": "1/b", "name": "[2/2] RUN make", "started": "2026-12-23T18:00:00.1Z", "completed": "2026-12-23T18:00:01.6Z"}]}
+<+ {"time": 1, "type": "build", "service": "web", "image": "sha256:0123456789ab"}
+<+ {"time": 1, "type": "progress", "id": "Image shop-web", "kind": "image", "name": "shop-web", "service": "web", "status": "done", "text": "Built"}
+<+ {"time": 1, "type": "end", "code": 0}
+| #1 [1/2] FROM docker.io/library/alpine
+| #1 CACHED
+|
+| #2 [2/2] RUN make
+| #2 0.250 cc main.c
+| #2 DONE 1.5s
+!  Image shop-web Building 
+!  Image shop-web Built 
+
+$ cauldron compose -p shop build web 2> /dev/null
+> POST /cauldron/v1/projects/build {"project": {"container": "terminal", "folder": "/place/work", "name": "shop", "environment": {"CAULDRON_CONTAINER": "terminal", "COMPOSE_MENU": "false", "HOME": "/place/home", "LANG": "en_US.UTF-8", "TERM": "xterm", "TZ": "America/New_York"}}, "services": ["web"]}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "build", "project": "shop"}
+<+ {"time": 1, "type": "progress", "id": "Image shop-web", "kind": "image", "name": "shop-web", "service": "web", "status": "working", "text": "Building"}
+<+ {"time": 1, "type": "build", "service": "web", "vertexes": [{"digest": "1/b", "name": "[2/2] RUN make", "started": "2026-12-23T18:00:00.1Z"}]}
+<+ {"time": 1, "type": "build", "service": "web", "logs": [{"vertex": "1/b", "stream": 1, "data": "Y2MgbWFpbi5jCg==", "timestamp": "2026-12-23T18:00:00.35Z"}]}
+<+ {"time": 1, "type": "build", "service": "web", "vertexes": [{"digest": "1/b", "name": "[2/2] RUN make", "started": "2026-12-23T18:00:00.1Z", "completed": "2026-12-23T18:00:01.6Z", "error": "process \"/bin/sh -c make\" did not complete successfully: exit code: 2"}]}
+<+ {"time": 1, "type": "build", "service": "web", "error": {"message": "process \"/bin/sh -c make\" did not complete successfully: exit code: 2", "excerpt": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN make\n   3 |     \n--------------------\n", "exit_code": 2}}
+<+ {"time": 1, "type": "end", "code": 1, "error": "Dockerfile:2\n--------------------\n   1 |     FROM alpine\n   2 | >>> RUN make\n   3 |     \n--------------------\nfailed to solve: process \"/bin/sh -c make\" did not complete successfully: exit code: 2"}
+| #1 [2/2] RUN make
+| #1 0.250 cc main.c
+| #1 ERROR: process "/bin/sh -c make" did not complete successfully: exit code: 2
+| ------
+|  > [2/2] RUN make:
+| 0.250 cc main.c
+| ------
+= 1
+
+$ cauldron compose -p shop build -q web
+> POST /cauldron/v1/projects/build {"project": {"container": "terminal", "folder": "/place/work", "name": "shop", "environment": {"CAULDRON_CONTAINER": "terminal", "COMPOSE_MENU": "false", "HOME": "/place/home", "LANG": "en_US.UTF-8", "TERM": "xterm", "TZ": "America/New_York"}}, "services": ["web"]}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "build", "project": "shop"}
+<+ {"time": 1, "type": "progress", "id": "Image shop-web", "kind": "image", "name": "shop-web", "service": "web", "status": "working", "text": "Building"}
+<+ {"time": 1, "type": "build", "service": "web", "vertexes": [{"digest": "1/b", "name": "[2/2] RUN make", "started": "2026-12-23T18:00:00.1Z", "completed": "2026-12-23T18:00:01.6Z", "error": "process \"/bin/sh -c make\" did not complete successfully: exit code: 2"}]}
+<+ {"time": 1, "type": "build", "service": "web", "error": {"message": "process \"/bin/sh -c make\" did not complete successfully: exit code: 2"}}
+<+ {"time": 1, "type": "end", "code": 1, "error": "failed to solve: process \"/bin/sh -c make\" did not complete successfully: exit code: 2"}
+!  Image shop-web Building 
+! failed to solve: process "/bin/sh -c make" did not complete successfully: exit code: 2
+= 1
+
+$ cauldron compose -p shop build --check web job
+> POST /cauldron/v1/projects/build {"project": {"container": "terminal", "folder": "/place/work", "name": "shop", "environment": {"CAULDRON_CONTAINER": "terminal", "COMPOSE_MENU": "false", "HOME": "/place/home", "LANG": "en_US.UTF-8", "TERM": "xterm", "TZ": "America/New_York"}}, "services": ["web", "job"], "check": true}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "build", "project": "shop"}
+<+ {"time": 1, "type": "progress", "id": "Image shop-web", "kind": "image", "name": "shop-web", "service": "web", "status": "working", "text": "Building"}
+<+ {"time": 1, "type": "progress", "id": "Image shop-job", "kind": "image", "name": "shop-job", "service": "job", "status": "working", "text": "Building"}
+<+ {"time": 1, "type": "build", "service": "web", "warnings": [{"rule": "StageNameCasing", "description": "Stage names should be lowercase", "message": "Stage name 'Build' should be lowercase", "url": "https://docs.docker.com/go/dockerfile/rule/stage-name-casing/", "file": "Dockerfile", "first_line": 1, "last_line": 1, "excerpt": "Dockerfile:1\n--------------------\n   1 | >>> FROM alpine AS Build\n   2 |     COPY . /app\n--------------------\n"}]}
+<+ {"time": 1, "type": "build", "service": "web", "checked": true}
+<+ {"time": 1, "type": "build", "service": "job", "checked": true}
+<+ {"time": 1, "type": "end", "code": 1, "error": "failed to execute bake: exit status 1"}
+| job
+|
+| Check complete, no warnings found.
+|
+| web
+|
+| Check complete, 1 warning has been found!
+|
+| WARNING: StageNameCasing - https://docs.docker.com/go/dockerfile/rule/stage-name-casing/
+| Stage name 'Build' should be lowercase
+| Dockerfile:1
+| --------------------
+|    1 | >>> FROM alpine AS Build
+|    2 |     COPY . /app
+| --------------------
+!  Image shop-web Building 
+!  Image shop-job Building 
+! failed to execute bake: exit status 1
+= 1
+
+# Files change, and an image is built again.
+$ cauldron compose -p shop watch
+> POST /cauldron/v1/projects/watch {"project": {"container": "terminal", "folder": "/place/work", "name": "shop", "environment": {"CAULDRON_CONTAINER": "terminal", "COMPOSE_MENU": "false", "HOME": "/place/home", "LANG": "en_US.UTF-8", "TERM": "xterm", "TZ": "America/New_York"}}, "prune": true}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "watch", "project": "shop"}
+<+ {"time": 1, "type": "progress", "id": "Container shop-web-1", "kind": "container", "name": "shop-web-1", "service": "web", "status": "done", "text": "Running"}
+<+ {"time": 1, "type": "log", "container": "", "name": "#watch", "service": "", "stream": "stdout", "text": "Watch enabled"}
+<+ {"time": 1, "type": "log", "container": "", "name": "#watch", "service": "", "stream": "stdout", "text": "Rebuilding service(s) [\"web\"] after changes were detected..."}
+<+ {"time": 1, "type": "progress", "id": "Image shop-web", "kind": "image", "name": "shop-web", "service": "web", "status": "working", "text": "Building"}
+<+ {"time": 1, "type": "build", "service": "web", "vertexes": [{"digest": "1/b", "name": "[2/2] RUN make", "started": "2026-12-23T18:00:00.1Z"}]}
+<+ {"time": 1, "type": "build", "service": "web", "logs": [{"vertex": "1/b", "stream": 1, "data": "Y2MgbWFpbi5jCg==", "timestamp": "2026-12-23T18:00:00.35Z"}]}
+<+ {"time": 1, "type": "build", "service": "web", "vertexes": [{"digest": "1/b", "name": "[2/2] RUN make", "started": "2026-12-23T18:00:00.1Z", "completed": "2026-12-23T18:00:01.6Z"}]}
+<+ {"time": 1, "type": "build", "service": "web", "image": "sha256:0123456789ab"}
+<+ {"time": 1, "type": "progress", "id": "Image shop-web", "kind": "image", "name": "shop-web", "service": "web", "status": "done", "text": "Built"}
+<+ {"time": 1, "type": "log", "container": "", "name": "#watch", "service": "", "stream": "stdout", "text": "service(s) [\"web\"] successfully built"}
+<+ {"time": 1, "type": "end", "code": 0}
+| Watch enabled
+| Rebuilding service(s) ["web"] after changes were detected...
+| #1 [2/2] RUN make
+| #1 0.250 cc main.c
+| #1 DONE 1.5s
+| service(s) ["web"] successfully built
+!  Container shop-web-1 Running 
+!  Image shop-web Building 
+!  Image shop-web Built 
+
+# On a terminal, a push says for which computers the image is.
+@env NO_COLOR=1
+@terminal 24 80
+$ cauldron push acme/app:1
+> POST /images/docker.io/acme/app/push?tag=1
+>: x-registry-auth e30=
+< 200 {"status": "The push refers to repository [docker.io/acme/app]"}
+<+ {"status": "1: digest: sha256:0123 size: 1000"}
+> GET /images/acme/app:1/json
+< 200 {"Id": "sha256:0123", "Os": "linux", "Architecture": "arm64"}
+| The push refers to repository [docker.io/acme/app]
+| 1: digest: sha256:0123 size: 1000
+|
+|  Info -> acme/app:1 is for arm64, like this PC. Most servers need an image for amd64.
+
+@env NO_COLOR=
+$ cauldron push acme/app:1
+> POST /images/docker.io/acme/app/push?tag=1
+>: x-registry-auth e30=
+< 200 {"status": "1: digest: sha256:0123 size: 1000"}
+| 1: digest: sha256:0123 size: 1000
+
+# Projects to work in.
+$ cauldron project-ls
+> GET /cauldron/v1/environments
+< 200 [
+<+ {"name": "shop", "container": "c1c1c1c1c1c1c1c1", "state": "running", "image": "node:24-slim", "folder": "/workspaces/shop", "volume": "shop", "source": {"git": "https://github.com/acme/shop.git"}, "git": {"address": "https://github.com/acme/shop.git", "branch": "main"}, "created": NOW-900000, "used": NOW-300000},
+<+ {"name": "api", "container": "c2c2c2c2c2c2c2c2", "state": "exited", "image": "acme/api-dev:2", "folder": "/workspaces/api", "volume": "api", "source": {"image": "acme/api-dev:2"}, "created": NOW-900000, "used": NOW-7300000},
+<+ {"name": "old", "folder": "/workspaces/old", "volume": "old", "source": {"git": "git@github.com:acme/old.git"}, "git": {"branch": "fix/login"}, "created": NOW-900000},
+<+ {"name": "new", "folder": "/workspaces/new", "source": {"git": "https://github.com/acme/new"}, "created": NOW-1000, "operation": {"id": "a1", "command": "create", "project": "new", "started": NOW-1000}}
+<+ ]
+| NAME      STATUS                BRANCH      IMAGE            FROM
+| shop      running               main        node:24-slim     github.com/acme/shop
+| api       stopped 2 hours ago               acme/api-dev:2   acme/api-dev:2
+| old       only files            fix/login                    git@github.com:acme/old
+| new       is made                                            github.com/acme/new
+
+$ cauldron project-ls -q
+> GET /cauldron/v1/environments
+< 200 [{"name": "api", "folder": "/a", "created": 1}, {"name": "shop", "folder": "/a", "created": 1}]
+| api
+| shop
+
+$ cauldron project-list --format '{{.Name}} {{.Folder}} {{.Volume}} {{.Container}} {{.UsedSince}}'
+> GET /cauldron/v1/environments
+< 200 [{"name": "shop", "container": "c1c1", "state": "paused", "folder": "/workspaces/shop", "volume": "shop", "created": 1, "used": NOW-7300000}]
+| shop /workspaces/shop shop c1c1 2 hours ago
+
+$ cauldron project-ls
+> GET /cauldron/v1/environments
+< 404 {"message": "page not found"}
+! the engine at tcp://127.0.0.1:2375 has no /cauldron/v1/environments, so it is not Cauldron's, or an old one
+= 1
+
+$ cauldron project-stop shop nope
+> POST /cauldron/v1/environments/stop {"name": "shop"}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "stop", "project": "shop"}
+<+ {"time": 1, "type": "end", "code": 0}
+> POST /cauldron/v1/environments/stop {"name": "nope"}
+< 404 {"message": "There is no environment nope."}
+| shop
+! There is no environment nope.
+= 1
+
+$ cauldron project-rebuild shop --no-cache
+> POST /cauldron/v1/environments/rebuild {"name": "shop", "configuration": null, "service": null, "noCache": true}
+< 501 {"message": "`rebuild` cannot choose anything yet, only make the same container again"}
+! `rebuild` cannot choose anything yet, only make the same container again
+= 1
+
+$ cauldron project-rm shop
+> POST /cauldron/v1/environments/rm {"name": "shop", "volumes": false}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "rm", "project": "shop"}
+<+ {"time": 1, "type": "end", "code": 0}
+| shop
+
+@input n\n
+$ cauldron project-rm -v shop
+| WARNING! This removes all files of shop, also what is not pushed, and the data of its containers.
+|- Are you sure you want to continue? [y/N]
+
+$ cauldron project-remove -vf shop
+> POST /cauldron/v1/environments/rm {"name": "shop", "volumes": true}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "rm", "project": "shop"}
+<+ {"time": 1, "type": "end", "code": 0}
+| shop
+
+# `open` makes what is not there, and opens it as soon as somebody can work in it.
+@terminal 24 80
+$ cauldron open --branch dev acme/shop
+> GET /cauldron/v1/environments
+< 200 [{"name": "api", "folder": "/workspaces/api", "source": {"git": "https://github.com/acme/api"}, "created": 1}]
+> POST /cauldron/v1/environments/create {"name": null, "from": {"git": "acme/shop", "branch": "dev"}, "configuration": null, "service": null, "login": null}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "create", "project": "shop"}
+<+ {"time": 1, "type": "environment", "environment": {"name": "shop", "container": "c1", "state": "running", "folder": "/workspaces/shop"}}
+> GET /containers/c1/json
+< 200 {"Id": "c1", "State": {"Running": true}, "Config": {"Tty": false}}
+> POST /containers/c1/exec {"Tty": true, "ConsoleSize": [24, 80], "AttachStdin": true, "AttachStderr": true, "AttachStdout": true, "WorkingDir": "/workspaces/shop", "Cmd": ["sh", "-c", "command -v bash > /dev/null && exec bash; exec sh"]}
+< 201 {"Id": "e1"}
+>> POST /exec/e1/start
+< 101 hello
+> POST /exec/e1/resize?h=24&w=80
+< 200
+> GET /exec/e1/json
+< 200 {"ID": "e1", "Running": false, "ExitCode": 3}
+| hello
+= 3
+
+# The same without a terminal, in a project that is there, and with a command.
+$ cauldron open git@github.com:acme/shop.git npm test
+> GET /cauldron/v1/environments
+< 200 [{"name": "shop", "folder": "/workspaces/shop", "source": {"git": "https://github.com/acme/shop"}, "created": 1}]
+> POST /cauldron/v1/environments/open {"name": "shop"}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "open", "project": "shop"}
+<+ {"time": 1, "type": "step", "step": "containers", "status": "working", "text": "Starting shop"}
+<+ {"time": 1, "type": "step", "step": "containers", "status": "done", "text": "shop runs"}
+<+ {"time": 1, "type": "environment", "environment": {"name": "shop", "container": "c1", "state": "running", "folder": "/workspaces/shop", "user": "node", "variables": {"A": "b c"}}}
+> GET /containers/c1/json
+< 200 {"Id": "c1", "State": {"Running": true}, "Config": {"Tty": false}}
+> POST /containers/c1/exec {"User": "node", "Tty": false, "AttachStdin": true, "AttachStderr": true, "AttachStdout": true, "WorkingDir": "/workspaces/shop", "Env": ["A=b c"], "Cmd": ["npm", "test"]}
+< 409 {"message": "container c1 is not running"}
+!  Containers Starting shop 
+!  Containers shop runs 
+! Error response from daemon: container c1 is not running
+= 1
+
+# What fails before anybody can work there.
+$ cauldron open acme/shop
+> GET /cauldron/v1/environments
+< 200 []
+> POST /cauldron/v1/environments/create {"name": null, "from": {"git": "acme/shop"}, "configuration": null, "service": null, "login": null}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "create", "project": "shop"}
+<+ {"time": 1, "type": "step", "step": "files", "status": "working", "text": "Cloning github.com/acme/shop"}
+<+ {"time": 1, "type": "step", "step": "files", "status": "working", "text": "Cloning github.com/acme/shop", "current": 40, "total": 100}
+<+ {"time": 1, "type": "step", "step": "files", "status": "error", "reason": "login", "text": "github.com does not show acme/shop without a login. It is private, or it does not exist."}
+<+ {"time": 1, "type": "end", "code": 1, "error": "github.com does not show acme/shop without a login. It is private, or it does not exist."}
+!  Files Cloning github.com/acme/shop 
+!  Files github.com does not show acme/shop without a login. It is private, or it does not exist. 
+! github.com does not show acme/shop without a login. It is private, or it does not exist.
+= 1
+
+$ cauldron open shpo
+> GET /cauldron/v1/environments
+< 200 []
+> POST /cauldron/v1/environments/create {"name": null, "from": {"image": "shpo"}, "configuration": null, "service": null, "login": null}
+< 200 {"time": 1, "type": "operation", "id": "a1", "command": "create", "project": "shpo"}
+<+ {"time": 1, "type": "step", "step": "image", "status": "error", "reason": "login", "text": "shpo cannot be had without a login. It is private, or it does not exist."}
+<+ {"time": 1, "type": "end", "code": 1, "error": "shpo cannot be had without a login. It is private, or it does not exist."}
+!  Image shpo cannot be had without a login. It is private, or it does not exist. 
+! There is no project shpo, and no image shpo.
+! For a new, empty project: cauldron open --name shpo python+node
+= 1
+
+# As with the editor of a desktop. Here, a project brings its folder along.
+$ cauldron open .
+! . is a folder, and this opens a project, a repository or an image.
+! For a new, empty project: cauldron open --name shop python+node
+! For what is there: cauldron project-ls
+= 1
+
+$ cauldron open --name shop python+cobol
+> GET /cauldron/v1/environments
+< 200 []
+> POST /cauldron/v1/environments/create {"name": "shop", "from": {"template": "python-cobol"}, "configuration": null, "service": null, "login": null}
+< 400 {"message": "There is no template python-cobol."}
+! There is no template python-cobol.
+= 1
+
+$ cauldron open --service db shop
+> GET /cauldron/v1/environments
+< 200 [{"name": "shop", "folder": "/workspaces/shop", "service": "web", "created": 1}]
+! shop is there already, and --service is for new projects.
+= 1
+
+$ cauldron open --name shop node:24
+> GET /cauldron/v1/environments
+< 200 [{"name": "shop", "folder": "/workspaces/shop", "source": {"git": "https://github.com/acme/shop"}, "created": 1}]
+! There is already a project shop, and it comes from github.com/acme/shop.
+= 1
+
+$ cauldron open --branch main node:24
+> GET /cauldron/v1/environments
+< 200 []
+! --branch is for repositories, and node:24 is none.
+= 1
+
+$ docker open acme/shop
+! docker: unknown command: docker open
+!
+! Run 'docker --help' for more information
+= 1
+
+# The container of a project says how it starts.
+$ cauldron exec shop npm test
+> GET /containers/shop/json
+< 200 {"Id": "c1", "State": {"Running": false}, "Config": {"Labels": {"cauldron.environment": "shop"}}}
+> POST /containers/shop/exec {"Tty": false, "AttachStderr": true, "AttachStdout": true, "Cmd": ["npm", "test"]}
+< 409 {"message": "container c1 is not running"}
+! Error response from daemon: container c1 is not running
+! shop is stopped. To start it, run 'cauldron project-start shop'
+= 1
+
+# A container that is ready, but off, starts with the name that the project's files give it.
+$ cauldron start mail
+> POST /containers/mail/start
+< 404 {"message":"No such container: mail"}
+> GET /containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.service%3Dmail%22%3Atrue%7D%7D
+< 200 [{"Id":"5ae1","Names":["/shop-mail-1"],"State":"created"}]
+> POST /containers/5ae1/start
+< 204
+| mail
+
+$ cauldron start mail
+> POST /containers/mail/start
+< 404 {"message":"No such container: mail"}
+> GET /containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.service%3Dmail%22%3Atrue%7D%7D
+< 200 [{"Id":"5ae1","Names":["/shop-mail-1"]},{"Id":"77c0","Names":["/blog-mail-1"]}]
+! Several containers belong to mail: shop-mail-1, blog-mail-1. Name one of them.
+! failed to start containers: mail
+= 1
+
+$ docker start mail
+> POST /containers/mail/start
+< 404 {"message":"No such container: mail"}
+! Error response from daemon: No such container: mail
+! failed to start containers: mail
+= 1
+
+$ cauldron login-ls
+> GET /cauldron/v1/logins
+< 200 {"lock": "none", "refusals": [], "logins": [
+<+ {"id": "a1", "kind": "git", "site": "github.com", "name": "ada", "isSecret": true, "used": {"time": NOW-120000}, "permissions": [{"project": {"id": "1", "name": "shop"}, "at": "github.com/acme/shop"}, {"project": {"id": "1", "name": "shop"}, "at": "github.com/acme/api"}, {"project": {"id": "2", "name": "blog"}, "at": "github.com/acme/blog"}]},
+<+ {"id": "b2", "kind": "variable", "site": "", "name": "EDITOR", "isSecret": false, "permissions": []},
+<+ {"id": "c3", "kind": "file", "site": "", "name": "/root/.claude/.credentials.json", "isSecret": true, "permissions": []}
+<+ ]}
+| KIND       NAME                          FOR          PROJECTS     USED
+| Git        ada                           github.com   blog, shop   2 minutes ago
+| variable   EDITOR                                     all          
+| file       ~/.claude/.credentials.json                             
+
+$ cauldron login-list -q
+> GET /cauldron/v1/logins
+< 200 {"lock": "closed", "logins": []}
+! They are locked. The window of Cauldron asks for the key.
+
+$ cauldron login-ls
+> GET /cauldron/v1/logins
+< 403 {"message": "Only the person can see and change their logins"}
+! Only the person can see and change their logins
+= 1
+
+# After 3 seconds, a command says what it waits for. The disk does one thing after the other.
+$ docker rm old
+> DELETE /v1.54/containers/old
+<4s 204
+> GET /cauldron/v1/machine
+< 200 {"waitsFor": "copying files of an image to a volume"}
+| old
+! Waiting for the disk, which is copying files of an image to a volume
+
+# If something else takes long, or the engine does not know, it only waits.
+$ docker rm old
+> DELETE /v1.54/containers/old
+<4s 204
+> GET /cauldron/v1/machine
+< 404 {"message": "page not found"}
+| old
+
+# Another program on the PC has a port. Docker would not start the container. Here it runs, and has the port in previews.
+$ docker start web
+> POST /v1.54/containers/web/start
+< 204
+<: x-cauldron-warnings ["Port 8080 did not open on this PC, because another program uses it."]
+| web
+! WARNING: Port 8080 did not open on this PC, because another program uses it.
+
+$ docker restart web
+> POST /v1.54/containers/web/restart
+< 204
+<: x-cauldron-warnings ["Port 8080 did not open on this PC, because another program uses it."]
+| web
+! WARNING: Port 8080 did not open on this PC, because another program uses it.
+
+# A script reads this one, so it hears nothing.
+$ docker ps -q
+> GET /v1.54/containers/json
+< 200 []
+<: x-cauldron-warnings ["web: Port 8080 did not open on this PC, because another program uses it."]
+
+# The default endpoint is the only available context. A named one cannot silently use it.
+$ cauldron --context shop context ls -q
+! Failed to initialize: unable to resolve docker endpoint: context "shop": Cauldron has only the default context. Use --host or DOCKER_HOST for another engine
+= 1
+
+$ docker context use shop
+! docker: Cauldron has no command context use: it has only the default context. For another engine, use --host or DOCKER_HOST
+= 1
+
+$ docker context inspect shop
+| []
+! context "shop": context not found
+= 1

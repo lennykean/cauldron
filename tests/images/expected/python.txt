@@ -1,0 +1,430 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 0 ms (68bd62)
+Python 3.13.18
+
+=== print: 60 ms (ca9c1a)
+hello
+
+=== exit-code: exit 3, 100 ms (00fdbc)
+
+=== exception: exit 1, 830 ms (77b82e)
+--- stderr
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import nosuchmodule
+ModuleNotFoundError: No module named 'nosuchmodule'
+
+=== read-input: 140 ms (c1686e)
+42
+
+=== script-from-input: 150 ms (519738)
+0
+1
+2
+
+=== json-and-text: 950 ms (51f4e6)
+{"list": [1, 2.5, null, true], "name": "Gr\u00fc\u00dfe", "nested": {"key": "value\n\t\"quoted\""}}
+True 11
+Expecting value: line 1 column 12 (char 11)
+[('ann', 'example'), ('bob', 'test')]
+2 and 44 and 666
+['a', 'b', 'c', 'd'] True
+1606938044258990275541962092341162602522202993782792835301376 -4 1 (3, 2) 0.30000000000000004 inf 2 0x1.c000000000000p+2
+1.4142135623730951 3.141592653589793 0.8414709848078965 2.718281828459045 2.302585092994046 15511210043330985984000000 10000000000
+0.1428571428571428571428571429 11/12 (-3+4j)
+1.41421356237309504880168872420969807856967187537694807317668
+00042|left    |+1.235e+04 0xff 1,234,567 50.0%    mid   |
+SS ǆ àé 5 e697a5e69cace8aa9e �
+The quick brown fox
+jumps over the lazy
+dog 1-2
+01000000feff0300000000000000 (3.1415927410125732,)
+AAECAwQFBgcICQ== 256
+[('i', 4), ('s', 4)] deque([2, 3, 4], maxlen=3)
+[['a', 'b,c', 'd'], ['1', '2', '3']]
+{'x': '1'} ['text', None] b'<a x="1"><b>text</b><b /></a>'
+0.6394267984578837 4 [94, 35, 31, 28] 0.2974745204017183
+2024-02-29T12:00:00+00:00 2025-03-01 1709208000.0 Thursday 060 08
+
+=== hashes: 1020 ms (4175e7)
+md5 fd9e81b156d2de86516165f7b248e163
+sha1 a708fd97d2632741c0a4d94ef3dc5d89
+sha256 7662477756dfd4331017c993f07276f7
+sha512 198e7c3ff39be23ddd4169ff21301fbf
+sha3_256 b247572196f38030000d42e323abc8a0
+blake2b 878df10e359e9a82b5cfa61fc2005ab6
+blake2s e04c8ea4da6f0f92f9152ded5ce1b531
+hmac 3e864220dc07f2e2f05bd2bd35d2483e
+pbkdf2 632c2812e46d4604102ba7618e9d6d7d
+scrypt 16dbc8906763c7f048977a68f9d305f7
+crc32 237867328 adler32 133694188
+zlib True True
+bz2 True True
+lzma True True
+16 True
+
+=== files: 920 ms (3f85d8)
+first line 11 ['zweite', 'Zeile', 'äöü', 'third']
+b'third\n'
+b'FIRST line\nzweite Ze'
+-rw-r--r-- 20 1 0
+1700000000123456789
+a ['b'] ['link', 'two.txt']
+a/b ['c'] ['one.txt']
+a/b/c [] []
+[('b', True, False), ('link', False, True), ('two.txt', False, False)]
+['a/b/one.txt', 'a/two.txt']
+two.txt True
+['a', 'copy', 'moved', 'text'] 1 two.txt
+False
+missing FileNotFoundError ENOENT
+is a folder IsADirectoryError EISDIR
+exists FileExistsError EEXIST
+not empty OSError ENOTEMPTY
+not a folder NotADirectoryError ENOTDIR
+exclusive FileExistsError EEXIST
+bad descriptor OSError EBADF
+9 True
+False
+0
+b'through a pipe' False
+True True
+
+=== locale-and-time: 1640 ms (29559e)
+2024-07-01 08:00:00 EDT -0400
+2024-07-01 17:30:00 IST +0530
+2024-07-01 22:30:00 +1030 +1030
+True
+1970-01-01 01:00:00 CET -3600 1
+True True True
+True True
+Linux aarch64 CPython little 9223372036854775807
+test test /root /root
+True True 4096 utf-8
+C.UTF-8;C;C;C;C;C True get_terminal_size
+
+=== memory: 1690 ms (caaa7a)
+b'hello' -1 1048576
+b'from a fork'
+10000 b'56789'
+b'ABCD45'
+b'written'
+b'mine' b'ABCD'
+b'789'
+73243
+MemoryError
+True
+1000000 5888890
+19999900000
+900
+maximum recursion depth exceeded
+[50000]
+True
+
+=== c-library: 760 ms (1ecc9c)
+True 4 5 65
+2.5
+12 b'text 42 1.50'
+-1 No such file or directory
+[1, 2, 3, 4, 5, 7, 8, 9]
+0 True
+True
+
+=== sqlite: 2019 ms (affc8f)
+[('Ann', 30), ('Cy', 41)]
+(3, 32.0, 'Ann+Bob+Cy')
+(50,)
+('delete',)
+UNIQUE constraint failed: numbers.n
+(1000, 499500)
+['test.db']
+(20000,)
+('wal',)
+UNIQUE constraint failed: numbers.n
+(1001, 519500)
+['test.db', 'test.db-shm', 'test.db-wal']
+(20000,)
+(80,) ('ok',)
+
+=== crash: 460 ms (775ae0)
+139
+134
+--- stderr
+Fatal Python error: Segmentation fault
+
+Current thread 0xN (most recent call first):
+  File "/tmp/crash.py", line 10 in outer
+  File "/tmp/crash.py", line 13 in <module>
+Segmentation fault
+Fatal Python error: Aborted
+
+Current thread 0xN (most recent call first):
+  File "/tmp/crash.py", line 10 in outer
+  File "/tmp/crash.py", line 13 in <module>
+Aborted
+
+=== crash-process-1: 1042 ms (10f1ee)
+--- stderr
+Fatal Python error: Segmentation fault
+
+Current thread 0xN (most recent call first):
+  File "/tmp/crash.py", line 10 in outer
+  File "/tmp/crash.py", line 13 in <module>
+
+=== threads: 600 ms (4795ba)
+80000 worker-0 False 1
+True
+False
+True
+got [0, 1, 2]
+['before', 'after', 'after', 'after']
+False
+main
+True
+True
+the program ends, although a thread still runs
+
+=== processes: 1553 ms (6dc94d)
+hello
+
+CompletedProcess(args='echo $GREETING | tr a-z A-Z; exit 3', returncode=3, stdout=b'HI\n', stderr=b'')
+through standard input
+/usr
+CompletedProcess(args=['/usr/local/bin/python3', '-c', 'import sys; print(sys.argv[1:]); sys.exit(7)', 'a b', 'c'], returncode=7, stdout="['a b', 'c']\n", stderr='')
+-9 b'out\nerr\n'
+FileNotFoundError No such file or directory
+PermissionError Permission denied
+Command '['false']' returned non-zero exit status 1.
+Command '['sleep', '1000']' timed out after 0.2 seconds
+one None
+two None
+0
+b'100000' 0
+True
+-15
+b'0077\n'
+b'extra\n'
+b'into a file\n'
+[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+5 popen
+in the child True
+9
+ChildProcessError
+echo took the place of Python
+
+=== signals: 870 ms (ca2caf)
+['SIGUSR1']
+True
+True
+interrupted a read
+KeyboardInterrupt
+True SIGUSR2
+None
+SIGUSR1
+0
+BrokenPipeError
+-15
+
+=== multiprocessing-fork: 1180 ms (4cec58)
+fork
+('child', 'a message') [1, 2, 3]
+0
+1500 True
+[0, 1, 4, 9, 16, 25, 36, 49, 64, 81] True
+[0, 1, 4, 9, 16] 144
+can't multiply sequence by non-int of type 'str'
+b'hello'
+[(0, 0), (1, 10), (2, 20)] [0, 1, 2]
+4 -15
+
+=== multiprocessing-spawn: 2910 ms (8e4fb8)
+spawn
+('child', 'a message') [1, 2, 3]
+0
+1500 True
+[0, 1, 4, 9, 16, 25, 36, 49, 64, 81] True
+[0, 1, 4, 9, 16] 144
+can't multiply sequence by non-int of type 'str'
+b'hello'
+[(0, 0), (1, 10), (2, 20)] [0, 1, 2]
+4 -15
+
+=== multiprocessing-forkserver: 1871 ms (4c6324)
+forkserver
+('child', 'a message') [1, 2, 3]
+0
+1500 True
+[0, 1, 4, 9, 16, 25, 36, 49, 64, 81] True
+[0, 1, 4, 9, 16] 144
+can't multiply sequence by non-int of type 'str'
+b'hello'
+[(0, 0), (1, 10), (2, 20)] [0, 1, 2]
+4 -15
+
+=== futures: 1990 ms (2d46dc)
+ThreadPoolExecutor [101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157]
+[1, 2, 4, 8, 16]
+ValueError('this one fails')
+not done yet
+True
+ProcessPoolExecutor [101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157]
+[1, 2, 4, 8, 16]
+ValueError('this one fails')
+not done yet
+True
+
+=== sockets: 2410 ms (9d1143)
+127.0.0.1 True AF_INET SOCK_STREAM
+True True
+b'hello'
+b'' 10 b'still open'
+b''
+Connection refused
+EADDRINUSE
+TimeoutError
+Resource temporarily unavailable
+(0, 0)
+b'take this' b'from the file of another process'
+True
+b'first' b'second' True
+[]
+[(True, 1)] []
+[17]
+True
+[21]
+[b'0 enil\n', b'1 enil\n', b'2 enil\n', b'3 enil\n', b'4 enil\n']
+127.0.0.1 443 b'\x5cx01\x5cx02\x5cx03\x5cx04'
+{'127.0.0.1'}
+
+=== async: 2410 ms (a5dcb7)
+['THIRD', 'FIRST', 'SECOND'] ['first', 'second', 'third']
+TimeoutError
+CancelledError
+[0, 1, 2, 3, 4]
+(b'through cat', None) 0
+(b'out\n', b'err\n') 3
+[['CLIENT 0 0', 'CLIENT 0 1', 'CLIENT 0 2'], ['CLIENT 1 0', 'CLIENT 1 1', 'CLIENT 1 2'], ['CLIENT 2 0', 'CLIENT 2 1', 'CLIENT 2 2'], ['CLIENT 3 0', 'CLIENT 3 1', 'CLIENT 3 2']]
+b'OVER A UNIX SOCKET\n'
+got SIGTERM
+499500 True
+('127.0.0.1', 80)
+
+=== web: 2430 ms (3aa55f)
+200 text/html b'<h1>hello</h1>\n'
+True
+201 b'{"path": "/add", "sum": 6}'
+404 File not found
+200 b'<h1>hello</h1>\n' 11
+[200, 200, 200, 200, 200, 200, 200, 200, 200, 200]
+[Errno 111] Connection refused
+
+=== unittest: exit 1, 1140 ms (db0c49)
+--- stderr
+test_add (test_calculator.CalculatorTest.test_add) ... ok
+test_divide (test_calculator.CalculatorTest.test_divide) ... ok
+test_skipped (test_calculator.CalculatorTest.test_skipped) ... skipped 'to see that this works'
+test_wrong (test_calculator.CalculatorTest.test_wrong) ... FAIL
+
+======================================================================
+FAIL: test_wrong (test_calculator.CalculatorTest.test_wrong)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/test_calculator.py", line 19, in test_wrong
+    self.assertEqual(calculator.add(2, 2), 5)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 5
+
+----------------------------------------------------------------------
+Ran 4 tests in Ns
+
+FAILED (failures=1, skipped=1)
+
+=== doctest: 1150 ms (a87af1)
+Trying:
+    divide(6, 3)
+Expecting:
+    2.0
+ok
+2 items had no tests:
+    calculator
+    calculator.add
+1 item passed all tests:
+   1 test in calculator.divide
+1 test in 3 items.
+1 passed.
+Test passed.
+
+=== compileall: 872 ms (cb7d08)
+Compiling 'calculator.py'...
+calculator.cpython-313.pyc
+
+=== json-tool: 950 ms (ae2d8e)
+{
+    "b": [
+        1,
+        2
+    ],
+    "a": null
+}
+
+=== pip-version: 8930 ms (b29ff4)
+pip 26.2.2 from /usr/local/lib/python3.13/site-packages/pip (python 3.13)
+
+=== pip-list: 7800 ms (2be399)
+Package Version
+------- -------
+pip     26.2.2
+
+=== pip-install: exit 127, 5879 ms (ff2f63)
+Processing ./greeting-1.0-py3-none-any.whl
+Installing collected packages: greeting
+Successfully installed greeting-1.0
+hello from the package
+Version: 1.0
+Found existing installation: greeting 1.0
+Uninstalling greeting-1.0:
+  Successfully uninstalled greeting-1.0
+--- stderr
+sh: line 4: greet: not found
+
+=== venv: 2520 ms (0744f6)
+/env/bin/python
+/env True
+
+=== venv-pip: 21610 ms (de6c9b)
+pip 26.2.2 from /tmp/env/lib/python3.13/site-packages/pip (python 3.13)
+Processing ./greeting-1.0-py3-none-any.whl
+Installing collected packages: greeting
+Successfully installed greeting-1.0
+hello from the package
+
+=== interactive: 1190 ms (714e67)
+>>> 6 * 7\r
+42\r
+>>> for i in range(2):\r
+...     print(i)\r
+... \r
+0\r
+1\r
+>>> exit()\r
+
+=== curses: 120 ms (5b0d0e)
+\e[?1049h\e[22;0;0t\e[1;24r\e(B\e[m\e[4l\e[?7h\e[?1h\e=\e[39;49m\e[39;49m\e[37m\e[40m\e[H\e[2J\e[3;6H\e(B\e[0;1m\e[39;49m\e[37m\e[40min the middle\e(B\e[m\e[39;49m\e[37m\e[40m\e[4;6Hq 24 80\e[?1l\e>\e[39;49m\r\e[24d\e[K\e[24;1H\e[?1049l\e[23;0;0t\r\e[?1l\e>\e[?1034l
+\ No newline at the end
+
+=== start: 600 ms (55531a)
+
+=== nbody: 290 ms (a9bedc)
+-0.169075164
+-0.169057007
+
+=== objects: 1190 ms (105fde)
+28657
+100 48510000
+120000 101 100
+25997
+shape 49
+

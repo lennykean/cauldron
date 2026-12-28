@@ -1,0 +1,13 @@
+# What Cauldron does with this project. Everything else is in compose.yaml.
+dev:
+  image: node:24-alpine
+  setup:
+    - npm --prefix api ci
+  depends_on: [db]
+
+services:
+  # Shows the mails that the shop would send, on http://localhost:48025.
+  mail:
+    image: axllent/mailpit:v1.29
+    start: on-demand
+    ports: ["48025:8025"]

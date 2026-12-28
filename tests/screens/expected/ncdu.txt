@@ -1,0 +1,279 @@
+=== start
+|$
+(cursor 1:3)
+=== type "ncdu /usr/share\r"
+|ncdu ~ Use the arrow keys to navigate, press ? for help
+|--- /usr/share -----------------------------------------------------------------
+|    SIZE /terminfo
+|    SIZE /zsh
+|    SIZE /mc
+|  SIZE /slsh
+|  SIZE /screen
+|  SIZE /apk
+|   SIZE /pam
+|   SIZE /fish
+|    SIZE /udhcpc
+|    SIZE /fzf
+|e   SIZE [           ] /misc
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|*Total disk usage:  SIZE   Apparent size:   SIZE   Items: 4199
+(cursor 3:1, second screen)
+ 1:1-50 inverse
+ 1:51-51 bold inverse
+ 1:52-80 inverse
+ 3:1-80 inverse
+ 24:1-19 bold inverse
+ 24:20-80 inverse
+=== type "\u001b[B"
+|ncdu ~ Use the arrow keys to navigate, press ? for help
+|--- /usr/share -----------------------------------------------------------------
+|    SIZE /terminfo
+|    SIZE /zsh
+|    SIZE /mc
+|  SIZE /slsh
+|  SIZE /screen
+|  SIZE /apk
+|   SIZE /pam
+|   SIZE /fish
+|    SIZE /udhcpc
+|    SIZE /fzf
+|e   SIZE [           ] /misc
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|*Total disk usage:  SIZE   Apparent size:   SIZE   Items: 4199
+(cursor 4:1, second screen)
+ 1:1-50 inverse
+ 1:51-51 bold inverse
+ 1:52-80 inverse
+ 4:1-80 inverse
+ 24:1-19 bold inverse
+ 24:20-80 inverse
+=== type "\r"
+|ncdu ~ Use the arrow keys to navigate, press ? for help
+|--- /usr/share/zsh -------------------------------------------------------------
+|                          /..
+|    SIZE /functions
+|   SIZE /plugins
+|   SIZE /5.9.2
+|e   SIZE [           ] /site-functions
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|*Total disk usage:   SIZE   Apparent size:   SIZE   Items: 866
+(cursor 3:1, second screen)
+ 1:1-50 inverse
+ 1:51-51 bold inverse
+ 1:52-80 inverse
+ 3:1-80 inverse
+ 24:1-19 bold inverse
+ 24:20-80 inverse
+=== type "i"
+|ncdu ~ Use the arrow keys to navigate, press ? for help
+|--- /usr/share/zsh -------------------------------------------------------------
+|                          /..
+|    SIZE /functions
+|   SIZE /plugins
+|   SIZE /5.9.2
+|e   SIZE [           ] /site-functions
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|*Total disk usage:   SIZE   Apparent size:   SIZE   Items: 866
+(cursor 3:1, second screen)
+ 1:1-50 inverse
+ 1:51-51 bold inverse
+ 1:52-80 inverse
+ 3:1-80 inverse
+ 24:1-19 bold inverse
+ 24:20-80 inverse
+=== type "i"
+|ncdu ~ Use the arrow keys to navigate, press ? for help
+|--- /usr/share/zsh -------------------------------------------------------------
+|                          /..
+|    SIZE /functions
+|   SIZE /plugins
+|   SIZE /5.9.2
+|e   SIZE [           ] /site-functions
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|*Total disk usage:   SIZE   Apparent size:   SIZE   Items: 866
+(cursor 3:1, second screen)
+ 1:1-50 inverse
+ 1:51-51 bold inverse
+ 1:52-80 inverse
+ 3:1-80 inverse
+ 24:1-19 bold inverse
+ 24:20-80 inverse
+=== type "n"
+|ncdu ~ Use the arrow keys to navigate, press ? for help
+|--- /usr/share/zsh -------------------------------------------------------------
+|                          /..
+|   SIZE /5.9.2
+|    SIZE /functions
+|   SIZE /plugins
+|e   SIZE [           ] /site-functions
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|*Total disk usage:   SIZE   Apparent size:   SIZE   Items: 866
+(cursor 3:1, second screen)
+ 1:1-50 inverse
+ 1:51-51 bold inverse
+ 1:52-80 inverse
+ 3:1-80 inverse
+ 24:1-19 bold inverse
+ 24:20-80 inverse
+=== type "?"
+|ncdu ~ Use the arrow keys to navigate, press ? for help
+|--- /usr/share/zsh -------------------------------------------------------------
+|                          /..
+|   SIZE /5.9.2
+|    SIZE /functions
+|   40.0 Ki┌───ncdu help─────────────────1:Keys───2:Format───3:About──┐
+|e   4.0 Ki│                                                          │
+|          │       up, k  Move cursor up                              │
+|          │     down, j  Move cursor down                            │
+|          │ right/enter  Open selected directory                     │
+|          │  left, <, h  Open parent directory                       │
+|          │           n  Sort by name (ascending/descending)         │
+|          │           s  Sort by size (ascending/descending)         │
+|          │           C  Sort by items (ascending/descending)        │
+|          │           M  Sort by mtime (-e flag)                     │
+|          │           d  Delete selected file or directory           │
+|          │           t  Toggle dirs before files when sorting       │
+|          │                        -- more --                        │
+|          │                                         Press q to close │
+|          └──────────────────────────────────────────────────────────┘
+|
+|
+|
+|*Total disk usage:   SIZE   Apparent size:   SIZE   Items: 866
+(cursor 18:46, second screen)
+ 1:1-50 inverse
+ 1:51-51 bold inverse
+ 1:52-80 inverse
+ 3:1-80 inverse
+ 6:15-23 bold
+ 6:41-41 bold inverse
+ 6:42-46 inverse
+ 6:50-50 bold
+ 6:61-61 bold
+ 8:19-23 bold
+ 9:17-23 bold
+ 10:13-23 bold
+ 11:14-23 bold
+ 12:23-23 bold
+ 13:23-23 bold
+ 14:23-23 bold
+ 15:23-23 bold
+ 16:23-23 bold
+ 17:23-23 bold
+ 19:59-59 bold
+ 24:1-19 bold inverse
+ 24:20-80 inverse
+=== type "q"
+|ncdu ~ Use the arrow keys to navigate, press ? for help
+|--- /usr/share/zsh -------------------------------------------------------------
+|                          /..
+|   SIZE /5.9.2
+|    SIZE /functions
+|   SIZE /plugins
+|e   SIZE [           ] /site-functions
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|
+|*Total disk usage:   SIZE   Apparent size:   SIZE   Items: 866
+(cursor 3:1, second screen)
+ 1:1-50 inverse
+ 1:51-51 bold inverse
+ 1:52-80 inverse
+ 3:1-80 inverse
+ 24:1-19 bold inverse
+ 24:20-80 inverse
+=== type "q"
+|$ ncdu /usr/share
+|$
+(cursor 2:3)

@@ -1,0 +1,330 @@
+[trace_me]
+ptrace(PTRACE_TRACEME, 0, NULL, NULL) = 0
+ptrace(PTRACE_TRACEME, 0, NULL, NULL) = EPERM
+stopped by SIGSTOP
+waitpid(child, NULL, WNOHANG | WUNTRACED) = 0
+it goes on
+exit 7
+ptrace(PTRACE_CONT, child, NULL, NULL) = ESRCH
+[signals]
+stopped by SIGUSR1
+handled: 10
+stopped by SIGUSR2
+stopped by SIGCHLD
+stopped by SIGTERM
+killed by SIGTERM
+[other_signals]
+stopped by SIGTERM: SIGTERM, SI_USER from itself
+it did not get SIGTERM
+stopped by SIGUSR1: SIGUSR1, SI_USER from itself
+handled SIGUSR2 from the parent
+stopped by SIGUSR2: SIGUSR2, SI_USER from itself
+ptrace(PTRACE_SETSIGINFO, child, NULL, &info) = 0
+now SIGUSR2, SI_QUEUE from itself
+stopped by SIGCONT
+killed by SIGKILL
+[causes]
+SIGSTOP, SI_TKILL from itself
+stopped by SIGUSR1: SIGUSR1, SI_USER from itself
+stopped by SIGUSR1: SIGUSR1, SI_TKILL from itself
+stopped by SIGUSR1: SIGUSR1, SI_QUEUE from itself
+with 1234
+stopped by SIGSEGV: SIGSEGV, SEGV_MAPERR
+at 16
+killed by SIGSEGV
+[memory]
+22 33
+ebodyan 
+syscall(SYS_ptrace, PTRACE_PEEKDATA, child, &numbers[1], &word) = 0
+2222, here 22
+syscall(SYS_ptrace, PTRACE_PEEKDATA, child, 16, &word) = EIO
+syscall(SYS_ptrace, PTRACE_POKEDATA, child, 16, 1) = EIO
+syscall(SYS_ptrace, PTRACE_PEEKDATA, child, &numbers[1], 16) = EFAULT
+11 2222 3333, somebodyan write here
+exit 0
+[calling_functions]
+stopped by SIGSEGV: SIGSEGV, SEGV_MAPERR
+it has returned: yes
+12034
+stopped by SIGSEGV: SIGSEGV, SEGV_MAPERR
+it has returned: yes
+56078
+goes on: 5006
+exit 0
+[registers_stay]
+they have not changed: 1
+they are as we want them: 1
+stopped by SIGSEGV: SIGSEGV, SEGV_MAPERR
+0x1122334455667788 -1
+killed by SIGKILL
+[sets_of_registers]
+general registers
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &all) = 0
+as large as the structure: 1
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &one) = 0
+8 bytes, not more: 1
+ptrace(PTRACE_SETREGSET, child, (void *)(long)set, &one) = 0
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &odd) = EINVAL
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &none) = 0
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &wrong) = EFAULT
+ptrace(PTRACE_SETREGSET, child, (void *)(long)set, &wrong) = EFAULT
+floating point
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &all) = 0
+as large as the structure: 1
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &one) = 0
+8 bytes, not more: 1
+ptrace(PTRACE_SETREGSET, child, (void *)(long)set, &one) = 0
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &odd) = EINVAL
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &none) = 0
+ptrace(PTRACE_GETREGSET, child, (void *)(long)set, &wrong) = EFAULT
+ptrace(PTRACE_SETREGSET, child, (void *)(long)set, &wrong) = EFAULT
+ptrace(PTRACE_GETREGSET, child, (void *)0x777, &all) = EINVAL
+ptrace(PTRACE_GETREGSET, child, (void *)NT_PRSTATUS, (void *)16) = EFAULT
+exit 0
+[floating_point]
+stopped by SIGTRAP: a breakpoint
+it is 1.5
+it is 42.25
+exit 0
+[breakpoints]
+stopped by SIGTRAP: a breakpoint
+there: 1, with 1
+stopped by SIGTRAP: a step
+stopped by SIGTRAP: a breakpoint
+there: 1, with 2
+stopped by SIGTRAP: a step
+stopped by SIGTRAP: a breakpoint
+there: 1, with 3
+stopped by SIGTRAP: a step
+sum: 216
+exit 0
+[steps]
+stopped by SIGTRAP: a breakpoint
+stopped by SIGTRAP: a step at instruction 2
+stopped by SIGTRAP: a step at instruction 4
+stopped by SIGTRAP: a step at instruction 5
+stopped by SIGTRAP: a step over a call at instruction 6
+stopped by SIGTRAP: a step at instruction 7
+stopped by SIGTRAP: a step at instruction 8
+stopped by SIGTRAP: a step at somewhere else
+99
+exit 0
+[steps_through_a_handler]
+stopped by SIGUSR1: SIGUSR1, SI_USER from itself
+stopped by SIGTRAP: a handler
+at the handler: 1
+stopped by SIGTRAP: a step
+stopped by SIGTRAP: a step
+stopped by SIGTRAP: a step over a call
+the handler is over
+exit 0
+[blocked_and_ignored]
+stopped by SIGTRAP: a breakpoint
+2
+SIGTRAP is blocked: 0
+SIGUSR1 waits: 1
+stopped by SIGUSR1
+killed by SIGUSR1
+[blocked_signals]
+ptrace(PTRACE_GETSIGMASK, child, 8, &set) = 0
+fffffffc7ffbfeff
+ptrace(PTRACE_SETSIGMASK, child, 8, &set) = 0
+ptrace(PTRACE_GETSIGMASK, child, 8, &set) = 0
+200
+ptrace(PTRACE_GETSIGMASK, child, 16, &set) = EINVAL
+ptrace(PTRACE_SETSIGMASK, child, 4, &set) = EINVAL
+SIGUSR1 is blocked: 0
+stopped by SIGUSR1
+[exec]
+stopped by SIGTRAP
+SI_USER: 1
+hello from the next program
+exit 3
+[exec_as_an_event]
+ptrace(PTRACE_SETOPTIONS, child, NULL, (void *)PTRACE_O_TRACEEXEC) = 0
+stopped by SIGTRAP with event exec: exec
+ptrace(PTRACE_GETEVENTMSG, child, NULL, &message) = 0
+the number that it had before: 1
+hello from the next program
+exit 3
+[exec_after_vfork]
+stopped by SIGTRAP
+SI_USER: 1
+hello from a child of vfork
+exit 3
+[two_programs]
+stopped by SIGTRAP
+killed by SIGTRAP
+[attach]
+S (sleeping), traced by nobody
+ptrace(PTRACE_ATTACH, child, NULL, NULL) = 0
+stopped by SIGSTOP: SIGSTOP, SI_KERNEL
+t (tracing stop), traced by us
+ptrace(PTRACE_ATTACH, child, NULL, NULL) = EPERM
+S (sleeping), traced by us
+ptrace(PTRACE_DETACH, child, NULL, NULL) = ESRCH
+stopped by SIGSTOP: SIGSTOP, SI_USER from here
+ptrace(PTRACE_DETACH, child, NULL, NULL) = 0
+S (sleeping), traced by nobody
+the call has gone on
+exit 0
+[call_while_it_waits]
+stopped by SIGSTOP
+stopped by SIGSEGV: SIGSEGV, SEGV_MAPERR
+it has returned: yes
+21043
+ptrace(PTRACE_DETACH, child, NULL, NULL) = 0
+the call has gone on
+exit 0
+[attach_to_a_sleeper]
+stopped by SIGSTOP
+stopped by SIGSTOP
+stopped by SIGSTOP
+nanosleep(&time, NULL) = 0
+it took as long as it had to
+exit 0
+[attach_to_a_busy_one]
+stopped by SIGSTOP
+it rests: 1
+it runs: 1
+stopped by SIGUSR1
+ptrace(PTRACE_DETACH, child, NULL, (void *)SIGTERM) = 0
+killed by SIGTERM
+[breakpoint_in_hot_code]
+stopped by SIGTRAP with event stop
+stopped by SIGTRAP: a breakpoint
+at the function: 1, with the right value: 1
+stopped by SIGTRAP: a step
+stopped by SIGTRAP: a breakpoint
+at the function: 1, with the right value: 1
+stopped by SIGTRAP: a step
+stopped by SIGTRAP with event stop
+stopped by SIGTRAP: a breakpoint
+at the function: 1, with the right value: 1
+stopped by SIGTRAP: a step
+stopped by SIGTRAP: a breakpoint
+at the function: 1, with the right value: 1
+stopped by SIGTRAP: a step
+stopped by SIGTRAP with event stop
+stopped by SIGTRAP: a breakpoint
+at the function: 1, with the right value: 1
+stopped by SIGTRAP: a step
+stopped by SIGTRAP: a breakpoint
+at the function: 1, with the right value: 1
+stopped by SIGTRAP: a step
+killed by SIGKILL
+[seize]
+ptrace(PTRACE_SEIZE, child, NULL, (void *)(1L << 30)) = EIO
+ptrace(PTRACE_SEIZE, child, (void *)1, NULL) = EIO
+ptrace(PTRACE_SEIZE, child, NULL, (void *)PTRACE_O_TRACEEXEC) = 0
+waitpid(child, NULL, WNOHANG | __WALL) = 0
+ptrace(PTRACE_CONT, child, NULL, NULL) = ESRCH
+ptrace(PTRACE_INTERRUPT, child, NULL, NULL) = 0
+stopped by SIGTRAP with event stop: stop
+t (tracing stop), traced by us
+ptrace(PTRACE_INTERRUPT, child, NULL, NULL) = 0
+ptrace(PTRACE_CONT, child, NULL, NULL) = 0
+stopped by SIGTRAP with event stop: stop
+ptrace(PTRACE_DETACH, child, NULL, NULL) = 0
+the call has gone on
+exit 0
+ptrace(PTRACE_INTERRUPT, child, NULL, NULL) = EIO
+exit 0
+[group_stops]
+stopped by SIGSTOP: SIGSTOP, SI_USER from here
+stopped by SIGSTOP: EINVAL
+t (tracing stop), traced by us
+it runs
+stopped by SIGCONT: SIGCONT, SI_USER from here
+it still runs
+exit 0
+[group_stops_as_events]
+stopped by SIGSTOP: SIGSTOP, SI_USER from here
+stopped by SIGSTOP with event stop: SIGSTOP, code 32787
+ptrace(PTRACE_DETACH, child, NULL, NULL) = 0
+stopped by SIGSTOP
+T (stopped), traced by nobody
+exit 0
+[attach_to_a_stopped_one]
+stopped by SIGSTOP
+ptrace(PTRACE_ATTACH, child, NULL, NULL) = 0
+stopped by SIGSTOP
+ptrace(PTRACE_DETACH, child, NULL, NULL) = 0
+exit 0
+[kill]
+killed by SIGKILL
+ptrace(PTRACE_KILL, child, NULL, NULL) = 0
+killed by SIGKILL
+[end_of_the_tracer]
+the child has stopped for SIGUSR1
+the tracer: exit 0
+it goes on alone
+the child: exit 0
+the child has stopped for SIGUSR1
+the tracer: exit 0
+the child: killed by SIGUSR1
+the child has stopped for SIGUSR1
+the tracer: exit 0
+the child: killed by SIGKILL
+[waiting]
+SIGCHLD: CLD_TRAPPED, status 19, from the child: 1
+waitid(P_PID, child, &info, WEXITED | WNOHANG | (i == 0 ? WNOWAIT : 0)) = 0
+CLD_TRAPPED, status 19
+waitid(P_PID, child, &info, WEXITED | WNOHANG | (i == 0 ? WNOWAIT : 0)) = 0
+CLD_TRAPPED, status 19
+waitid(P_PID, child, &info, WEXITED | WNOHANG | (i == 0 ? WNOWAIT : 0)) = 0
+nothing, status 0
+CLD_TRAPPED, status 0x405
+SIGCHLD: CLD_TRAPPED, status 0x5
+hello from here
+exit 3
+SIGCHLD: CLD_EXITED, status 3
+[mistakes]
+nobody traces it
+ptrace(PTRACE_CONT, child, NULL, NULL) = ESRCH
+ptrace(PTRACE_KILL, child, NULL, NULL) = ESRCH
+syscall(SYS_ptrace, 0x5555, child, NULL, NULL) = ESRCH
+ptrace(PTRACE_CONT, 999999, NULL, NULL) = ESRCH
+ptrace(PTRACE_ATTACH, 999999, NULL, NULL) = ESRCH
+ptrace(PTRACE_ATTACH, 0, NULL, NULL) = ESRCH
+ptrace(PTRACE_ATTACH, -1, NULL, NULL) = ESRCH
+ptrace(PTRACE_ATTACH, getpid(), NULL, NULL) = EPERM
+it is not stopped
+ptrace(PTRACE_CONT, child, NULL, NULL) = ESRCH
+ptrace(PTRACE_DETACH, child, NULL, NULL) = ESRCH
+ptrace(PTRACE_SETOPTIONS, child, NULL, NULL) = ESRCH
+syscall(SYS_ptrace, PTRACE_PEEKDATA, child, &numbers, &word) = ESRCH
+syscall(SYS_ptrace, 0x5555, child, NULL, NULL) = ESRCH
+it is stopped
+stopped by SIGTRAP with event stop
+syscall(SYS_ptrace, 0x5555, child, NULL, NULL) = EIO
+ptrace(PTRACE_CONT, child, NULL, (void *)65) = EIO
+ptrace(PTRACE_CONT, child, NULL, (void *)-1) = EIO
+ptrace(PTRACE_SINGLESTEP, child, NULL, (void *)65) = EIO
+ptrace(PTRACE_DETACH, child, NULL, (void *)65) = EIO
+ptrace(PTRACE_SETOPTIONS, child, NULL, (void *)(1L << 30)) = EINVAL
+ptrace(PTRACE_SETOPTIONS, child, NULL, (void *)(PTRACE_O_TRACESYSGOOD | PTRACE_O_TRACEFORK | PTRACE_O_EXITKILL)) = 0
+ptrace(PTRACE_GETSIGINFO, child, NULL, (void *)16) = EFAULT
+ptrace(PTRACE_GETEVENTMSG, child, NULL, (void *)16) = EFAULT
+it has ended
+ptrace(PTRACE_CONT, child, NULL, NULL) = ESRCH
+ptrace(PTRACE_ATTACH, child, NULL, NULL) = EPERM
+killed by SIGKILL
+[who_may]
+ptrace(PTRACE_ATTACH, children[i], NULL, NULL) = EPERM
+ptrace(PTRACE_SEIZE, children[i], NULL, NULL) = EPERM
+ptrace(PTRACE_ATTACH, children[i], NULL, NULL) = EPERM
+ptrace(PTRACE_SEIZE, children[i], NULL, NULL) = EPERM
+ptrace(PTRACE_ATTACH, children[i], NULL, NULL) = EPERM
+ptrace(PTRACE_SEIZE, children[i], NULL, NULL) = EPERM
+exit 0
+exit 0
+exit 0
+ptrace(PTRACE_TRACEME, 0, NULL, NULL) = 0
+stopped by SIGSTOP
+stopped by SIGSTOP
+exit 0
+[set_user_id]
+user 1000 0 0, group 1000 0 0
+stopped by SIGTRAP
+killed by SIGTRAP

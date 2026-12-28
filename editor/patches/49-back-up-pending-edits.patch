@@ -1,0 +1,152 @@
+Start pending text backups when a tab is hidden or the editor asks whether to leave.
+
+Keep the version check and the ordinary deadline. The browser may stop the tab
+before the write finishes. Other providers can replace their own data while
+taking a backup, so only advance resolved text snapshots. Keep the existing
+shutdown warning while a stored backup or a write already sent to storage
+is waiting for removal. Shutdown can cancel the removal after a save or discard.
+
+diff --git a/src/vs/workbench/services/workingCopy/common/workingCopyBackupTracker.ts b/src/vs/workbench/services/workingCopy/common/workingCopyBackupTracker.ts
+--- a/src/vs/workbench/services/workingCopy/common/workingCopyBackupTracker.ts
++++ b/src/vs/workbench/services/workingCopy/common/workingCopyBackupTracker.ts
+@@ -102,7 +102,9 @@
+ 	// Given https://github.com/microsoft/vscode/issues/158038, we explicitly
+ 	// do not store `IWorkingCopy` but the identifier in the map, since it
+ 	// looks like GC is not running for the working copy otherwise.
+-	protected readonly pendingBackupOperations = new Map<IWorkingCopyIdentifier, { disposable: IDisposable; cancel: () => void }>();
++	protected readonly pendingBackupOperations = new Map<IWorkingCopyIdentifier, { disposable: IDisposable; cancel: () => void; startEarly?: () => void }>();
++	// A first write can commit after its token is canceled, before hasBackupSync sees it.
++	protected readonly writingBackups = new Set<IWorkingCopyIdentifier>();
+ 
+ 	private suspended = false;
+ 
+@@ -176,7 +178,12 @@
+ 		// Schedule new backup
+ 		const workingCopyIdentifier = { resource: workingCopy.resource, typeId: workingCopy.typeId };
+ 		const cts = new CancellationTokenSource();
+-		const handle = setTimeout(async () => {
++		const delay = this.getBackupScheduleDelay(workingCopy);
++		let started = false;
++		let earlyAttempt: Promise<void> | undefined;
++
++		const createBackup = async (early: boolean) => {
++			started = true;
+ 			if (cts.token.isCancellationRequested) {
+ 				return;
+ 			}
+@@ -196,8 +203,16 @@
+
+-						await this.workingCopyBackupService.backup(workingCopy, backup.content, this.getContentVersion(workingCopy), backup.meta, cts.token);
++						this.writingBackups.add(workingCopyIdentifier);
++						try {
++							await this.workingCopyBackupService.backup(workingCopy, backup.content, this.getContentVersion(workingCopy), backup.meta, cts.token);
++						} finally {
++							this.writingBackups.delete(workingCopyIdentifier);
++						}
+ 					}
+ 				} catch (error) {
+ 					this.logService.error(error);
++					if (early) {
++						return; // keep the ordinary attempt if the user stays
++					}
+ 				}
+ 			}
+ 
+@@ -206,10 +221,26 @@
+ 			if (!cts.token.isCancellationRequested) {
+ 				this.doClearPendingBackupOperation(workingCopyIdentifier);
+ 			}
+-		}, this.getBackupScheduleDelay(workingCopy));
++		};
++
++		const handle = setTimeout(async () => {
++			if (earlyAttempt) {
++				await earlyAttempt;
++				// Success, cancellation or a newer edit removed this exact operation.
++				if (!this.pendingBackupOperations.has(workingCopyIdentifier)) {
++					return;
++				}
++			}
++			await createBackup(false);
++		}, delay);
+ 
+ 		// Keep in map for disposal as needed
+ 		this.pendingBackupOperations.set(workingCopyIdentifier, {
++			startEarly: () => {
++				if (!started && delay === WorkingCopyBackupTracker.DEFAULT_BACKUP_SCHEDULE_DELAYS.default) {
++					earlyAttempt = createBackup(true).catch(error => this.logService.error(error));
++				}
++			},
+ 			cancel: () => {
+ 				this.logService.trace(`[backup tracker] clearing pending backup creation`, workingCopy.resource.toString(), workingCopy.typeId);
+ 
+diff --git a/src/vs/workbench/services/workingCopy/browser/workingCopyBackupTracker.ts b/src/vs/workbench/services/workingCopy/browser/workingCopyBackupTracker.ts
+--- a/src/vs/workbench/services/workingCopy/browser/workingCopyBackupTracker.ts
++++ b/src/vs/workbench/services/workingCopy/browser/workingCopyBackupTracker.ts
+@@ -3,6 +3,9 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { addDisposableListener } from '../../../../base/browser/dom.js';
++import { mainWindow } from '../../../../base/browser/window.js';
++import { BaseTextEditorModel } from '../../../common/editor/textEditorModel.js';
+ import { IWorkingCopyBackupService } from '../common/workingCopyBackup.js';
+ import { IWorkbenchContribution } from '../../../common/contributions.js';
+ import { IFilesConfigurationService } from '../../filesConfiguration/common/filesConfigurationService.js';
+@@ -27,7 +30,48 @@
+ 		@IEditorService editorService: IEditorService,
+ 	) {
+ 		super(workingCopyBackupService, workingCopyService, logService, lifecycleService, filesConfigurationService, workingCopyEditorService, editorService);
++
++		this._register(addDisposableListener(mainWindow.document, 'visibilitychange', () => {
++			if (mainWindow.document.hidden && this.filesConfigurationService.isHotExitEnabled) {
++				this.startPendingTextBackups();
++			}
++		}));
++	}
++
++	private startPendingTextBackups(): void {
++		// A snapshot can itself trigger changes. Leave those on their own timers.
++		for (const [identifier, operation] of [...this.pendingBackupOperations]) {
++			if (!operation.startEarly) {
++				continue;
++			}
++
++			try {
++				const copy = this.workingCopyService.get(identifier);
++				if (copy instanceof BaseTextEditorModel && copy.isResolved() && copy.backupDelay === undefined) {
++					operation.startEarly();
++				}
++			} catch (error) {
++				// A lookup failure must never prevent the synchronous veto.
++				this.logService.error(error);
++			}
++		}
+ 	}
+ 
+ 	protected onFinalBeforeShutdown(reason: ShutdownReason): boolean {
++		// Only discards lack startEarly. Closing cancels queued removals and
++		// would bring the old text back even though the working copy is clean.
++		for (const [identifier, operation] of this.pendingBackupOperations) {
++			if (operation.startEarly) {
++				continue;
++			}
++			const writing = [...this.writingBackups].some(copy =>
++				copy.typeId === identifier.typeId && copy.resource.toString() === identifier.resource.toString());
++			if (writing || this.workingCopyBackupService.hasBackupSync(identifier)) {
++				this.logService.warn('Unload veto: pending backup discard');
++				if (this.filesConfigurationService.isHotExitEnabled) {
++					this.startPendingTextBackups();
++				}
++				return true;
++			}
++		}
+
+@@ -48,6 +92,7 @@
+ 		for (const modifiedWorkingCopy of modifiedWorkingCopies) {
+ 			if (!this.workingCopyBackupService.hasBackupSync(modifiedWorkingCopy, this.getContentVersion(modifiedWorkingCopy))) {
+ 				this.logService.warn('Unload veto: pending backups');
++				this.startPendingTextBackups();
+ 
+ 				return true; // modified without backup: veto
+ 			}

@@ -1,0 +1,149 @@
+.card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: min(340px, calc(100% - 16px));
+  padding: 9px 12px 10px;
+  border: 1px solid var(--vscode-editorHoverWidget-border, var(--edge));
+  border-radius: var(--round);
+  background: var(--vscode-editorHoverWidget-background, var(--popup));
+  color: var(--vscode-editorHoverWidget-foreground, var(--text));
+  box-shadow: var(--shadow);
+  font-size: var(--small);
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  animation: show var(--quick) var(--ease);
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+.card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.card b {
+  color: var(--strong);
+  font-weight: 600;
+}
+
+.card header span,
+.card p,
+.card small {
+  color: var(--soft);
+  font-size: inherit;
+}
+
+.card p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card header span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.load {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin: 8px 0 2px;
+}
+
+.card table {
+  width: 100%;
+  margin: 7px 0 0;
+  border-collapse: collapse;
+}
+
+.card td {
+  padding: 0;
+}
+
+.card td:first-child {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: var(--tiny);
+}
+
+.card td:not(:first-child) {
+  padding-left: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.card td i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+}
+
+.card dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  column-gap: 18px;
+  margin: 5px 0 0;
+}
+
+.card dt {
+  color: var(--soft);
+}
+
+.card dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* As threads look when data runs through them. */
+.request,
+.reply {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin-right: 7px;
+  border-radius: 1px;
+  vertical-align: middle;
+  background: linear-gradient(to right, transparent, var(--strong));
+}
+
+.reply {
+  background: linear-gradient(to left, transparent, var(--reply));
+}
+
+.arrow {
+  display: inline-block;
+  width: 12px;
+  height: 1px;
+  margin: 0 5px 0 3px;
+  vertical-align: middle;
+  background: currentColor;
+}
+
+.arrow::after {
+  content: '';
+  display: block;
+  width: 5px;
+  height: 5px;
+  margin-left: 6px;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: translateY(-2.5px) rotate(45deg);
+}

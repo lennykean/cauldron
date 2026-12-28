@@ -1,0 +1,33 @@
+.nothing {
+  min-height: 20px;
+  color: var(--faint);
+}
+
+.name {
+  color: var(--strong);
+}
+
+.reach {
+  display: flex;
+  align-items: center;
+  gap: 2px 10px;
+  min-width: 0;
+}
+
+.reach button {
+  margin: 0 -4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.reach button:hover {
+  background: var(--hover);
+}
+
+.also {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--faint);
+}

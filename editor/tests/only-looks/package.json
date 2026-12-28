@@ -1,0 +1,20 @@
+{
+  "name": "only-looks",
+  "displayName": "Only Looks",
+  "description": "Has no code and only a theme, so it is everywhere. See ../stranger.test.mjs.",
+  "publisher": "strangers",
+  "version": "0.0.1",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "label": "Only Looks",
+        "uiTheme": "vs-dark",
+        "path": "./theme.json"
+      }
+    ]
+  }
+}

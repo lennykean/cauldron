@@ -1,0 +1,59 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== version: 20 ms (068c7e)
+memcached 1.6.47
+
+=== entrypoint: 491 ms (d5a9df)
+memcached 1.6.47
+
+=== set-and-get: 1080 ms (d561ba)
+STORED\r
+VALUE key 0 5\r
+value\r
+END\r
+END\r
+VALUE key 0 5 2\r
+value\r
+END\r
+DELETED\r
+END\r
+server ended with 0
+
+=== commands: 2150 ms (81f85a)
+STORED\r
+42\r
+41\r
+STORED\r
+VALUE n 0 3\r
+415\r
+END\r
+NOT_STORED\r
+VA 3 s3 t-1\r
+415\r
+TOUCHED\r
+ERROR\r
+OK\r
+END\r
+server ended with 0
+
+=== expiry: 2990 ms (7c3fcc)
+STORED\r
+VALUE key 0 1\r
+x\r
+END\r
+gone
+server ended with 0
+
+=== large-values: 1800 ms (1c808c)
+same
+server ended with 0
+
+=== many-keys: 5260 ms (606b56)
+VALUE key777 0 5\r
+value\r
+END\r
+STAT curr_items 50000\r
+server ended with 0
+

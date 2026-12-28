@@ -1,0 +1,145 @@
+Feed filters and read from them in turns
+
+A filter of .gitattributes needs somebody who writes to it while git reads its output. That
+was a thread, or a copy of git made with fork().
+
+--- a/convert.c
++++ b/convert.c
+@@ -19,6 +19,9 @@
+ #include "trace.h"
+ #include "utf8.h"
+ #include "merge-ll.h"
++#ifdef __wosix__
++#include "compat/nonblock.h"
++#endif
+ 
+ /*
+  * convert.c - convert a file when checking it out and checking it in.
+@@ -632,8 +635,80 @@ struct filter_params {
+ 	int fd;
+ 	const char *cmd;
+ 	const char *path;
++#ifdef __wosix__
++	struct strbuf *dst;
++#endif
+ };
+ 
++#ifdef __wosix__
++/*
++ * Feeds a filter and reads what it writes, in turns. Without threads, nobody else could
++ * do one of the two. Returns whether the filter did not get its input.
++ */
++static int feed_and_read(struct child_process *filter, struct filter_params *params)
++{
++	char buffer[8192];
++	const char *src = params->src;
++	size_t len = src ? params->size : 0;
++	int has_more = !src;
++	int err = 0;
++
++	if (enable_pipe_nonblock(filter->in) < 0)
++		die_errno("unable to make pipe non-blocking");
++	for (;;) {
++		struct pollfd pfd[2] = { { .events = POLLOUT }, { .events = POLLIN } };
++
++		if (filter->in >= 0 && !len && has_more) {
++			ssize_t count = xread(params->fd, buffer, sizeof(buffer));
++
++			if (count < 0)
++				err = 1;
++			has_more = count > 0;
++			src = buffer;
++			len = has_more ? count : 0;
++		}
++		if (filter->in >= 0 && !len) {
++			if (close(filter->in))
++				err = 1;
++			filter->in = -1;
++		}
++		if (filter->in < 0 && filter->out < 0)
++			return err;
++
++		pfd[0].fd = filter->in;
++		pfd[1].fd = filter->out;
++		if (poll(pfd, ARRAY_SIZE(pfd), -1) < 0) {
++			if (errno == EINTR)
++				continue;
++			die_errno("poll failed");
++		}
++		if (pfd[0].revents) {
++			ssize_t count = write(filter->in, src, len);
++
++			if (count >= 0) {
++				src += count;
++				len -= count;
++			} else if (errno != EINTR && errno != EAGAIN) {
++				/* A filter does not have to read everything. */
++				if (errno != EPIPE)
++					err = 1;
++				len = has_more = 0;
++			}
++		}
++		if (pfd[1].revents) {
++			ssize_t count = strbuf_read_once(params->dst, filter->out, 0);
++
++			if (count < 0)
++				error(_("read from external filter '%s' failed"), params->cmd);
++			if (count <= 0) {
++				close(filter->out);
++				filter->out = -1;
++			}
++		}
++	}
++}
++#endif
++
+ static int filter_buffer_or_fd(int in UNUSED, int out, void *data)
+ {
+ 	/*
+@@ -670,6 +745,9 @@ static int filter_buffer_or_fd(int in UNUSED, int out, void *data)
+ 
+ 	sigchain_push(SIGPIPE, SIG_IGN);
+ 
++#ifdef __wosix__
++	write_err = feed_and_read(&child_process, params);
++#else
+ 	if (params->src) {
+ 		write_err = (write_in_full(child_process.in,
+ 					   params->src, params->size) < 0);
+@@ -683,6 +761,7 @@ static int filter_buffer_or_fd(int in UNUSED, int out, void *data)
+ 
+ 	if (close(child_process.in))
+ 		write_err = 1;
++#endif
+ 	if (write_err)
+ 		error(_("cannot feed the input to external filter '%s'"),
+ 		      params->cmd);
+@@ -715,6 +794,9 @@ static int apply_single_file_filter(const char *path, const char *src, size_t le
+ 	async.proc = filter_buffer_or_fd;
+ 	async.data = &params;
+ 	async.out = -1;
++#ifdef __wosix__
++	params.dst = &nbuf;
++#endif
+ 	params.src = src;
+ 	params.size = len;
+ 	params.fd = fd;
+@@ -722,6 +804,10 @@ static int apply_single_file_filter(const char *path, const char *src, size_t le
+ 	params.path = path;
+ 
+ 	fflush(NULL);
++#ifdef __wosix__
++	if (filter_buffer_or_fd(-1, -1, &params))
++		err = error(_("external filter '%s' failed"), cmd);
++#else
+ 	if (start_async(&async))
+ 		return 0;	/* error was already reported */
+ 
+@@ -734,6 +820,7 @@ static int apply_single_file_filter(const char *path, const char *src, size_t le
+ 	if (finish_async(&async)) {
+ 		err = error(_("external filter '%s' failed"), cmd);
+ 	}
++#endif
+ 
+ 	if (!err) {
+ 		strbuf_swap(dst, &nbuf);

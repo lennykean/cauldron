@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    // The workbench and the simulation include machine/ and core/web, and those are written without it.
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["."]
+}

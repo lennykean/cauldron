@@ -1,0 +1,9 @@
+[package]
+name = "bridge-client"
+version = "0.1.0"
+edition = "2024"
+description = "The browser's end of the link to cauldron-bridge, for wasm"
+publish = false
+
+[dependencies]
+smoltcp = { version = "0.14", default-features = false, features = ["std", "medium-ip", "proto-ipv4", "socket-tcp"] }

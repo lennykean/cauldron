@@ -1,0 +1,47 @@
+/* The whole output of a row. Its line at the left goes up to the sign. */
+.output,
+.nothing,
+.layers {
+  margin: 2px 16px 10px calc(var(--lead) - 9px);
+  padding-left: 3px;
+  border-left: 1px solid var(--edge);
+}
+
+.output {
+  display: grid;
+}
+
+.nothing {
+  min-height: 30px;
+  padding: 6px 15px;
+  color: var(--faint);
+}
+
+.layers {
+  padding-left: 18px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.layers li {
+  display: grid;
+  grid-template-columns: 13ch minmax(60px, 320px) 1fr;
+  align-items: center;
+  gap: 12px;
+  height: 20px;
+}
+
+.layers li[data-state='waiting'],
+.layers li[data-state='there'] {
+  color: var(--faint);
+}
+
+.bar {
+  height: 4px;
+  border-radius: 1.5px;
+  background: linear-gradient(to right, color-mix(in srgb, var(--text) 82%, transparent) calc(var(--part) * 100%), color-mix(in srgb, var(--text) 14%, transparent) 0);
+}
+
+.layers li[data-state='there'] .bar {
+  background: color-mix(in srgb, var(--text) 40%, transparent);
+}

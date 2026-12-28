@@ -1,0 +1,52 @@
+[events]
+io_uring_setup: EPERM
+io_uring_enter: EPERM
+io_uring_register: EPERM
+fanotify_init: EPERM
+userfaultfd: EPERM
+perf_event_open: EPERM
+bpf: EPERM
+futex_waitv: EINVAL
+epoll_pwait2: EBADF
+[processes]
+clone3: ENOSYS
+pidfd_open: EINVAL
+pidfd_getfd: EPERM
+pidfd_send_signal: EBADF
+process_madvise: EPERM
+kcmp: EPERM
+setns: EPERM
+membarrier: EINVAL
+rseq: EINVAL
+seccomp: EINVAL
+unshare(CLONE_NEWUSER): EPERM
+unshare(CLONE_NEWNET): EPERM
+unshare(CLONE_FILES): EPERM
+[files_and_mounts]
+mount: EPERM
+umount2: EPERM
+pivot_root: EPERM
+fsopen: EPERM
+open_tree: EPERM
+mount_setattr: EPERM
+open_by_handle_at: EPERM
+quotactl: EPERM
+swapon: EPERM
+openat2: EINVAL
+close_range: EINVAL
+faccessat2: EINVAL
+[the_whole_system]
+reboot: EPERM
+kexec_load: EPERM
+init_module: EPERM
+delete_module: EPERM
+syslog: EPERM
+acct: EPERM
+sethostname: EPERM
+setdomainname: EPERM
+settimeofday: EPERM
+clock_settime: EPERM
+add_key: EPERM
+request_key: EPERM
+keyctl: EPERM
+lookup_dcookie: EPERM

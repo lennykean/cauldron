@@ -1,0 +1,667 @@
+{
+  "client": "Docker version 29.5.0, build 98f1464960",
+  "steps": [
+    {
+      "line": "docker build nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: unable to prepare context: path \"nope\" not found\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build not-a-folder",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: unable to prepare context: path \"not-a-folder\" not found\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: docker: 'docker buildx build' requires 1 argument\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build a b",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: docker: 'docker buildx build' requires 1 argument\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --nope ok",
+      "code": 125,
+      "out": [],
+      "err": [
+        "unknown flag: --nope\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --shm-size x ok",
+      "code": 125,
+      "out": [],
+      "err": [
+        "invalid argument \"x\" for \"--shm-size\" flag: invalid size: 'x'\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --ulimit x ok",
+      "code": 125,
+      "out": [],
+      "err": [
+        "invalid argument \"x\" for \"--ulimit\" flag: invalid ulimit argument: x\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build -t UPPER ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: invalid tag \"UPPER\": repository name must be lowercase\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build -t a: ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: invalid tag \"a:\": invalid reference format\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build -t a -t b/UPPER:x ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: invalid tag \"b/UPPER:x\": repository name must be lowercase\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --add-host nope ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: invalid host nope\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build -f - -",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: invalid argument: can't use stdin for both build context and dockerfile\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --no-cache --no-cache-filter x ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: --no-cache and --no-cache-filter cannot currently be used together\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --build-context a ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: invalid context value: a, expected key=value\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --build-context a=nope ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: failed to get build context a: stat nope: no such file or directory\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --build-context =ok ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: invalid context name : invalid reference format\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --secret id=x,src=nope ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: failed to stat nope: stat nope: no such file or directory\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --secret src=x ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: secret missing ID\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --secret id ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: invalid field 'id' must be a key=value pair\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --secret type=vault,id=x ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: unsupported secret type \"vault\"\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --secret id=x,nope=y ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: unexpected key 'nope' in 'nope=y'\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --output type=local ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: dest is required for local exporter\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --output a=b,c ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: invalid value c\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --output dest=x,a=b ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: type is required for output\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --label =x ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: invalid key-value pair \"=x\": empty key\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --build-arg =x ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: invalid key-value pair \"=x\": empty key\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --progress nope ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: invalid progress mode nope\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --progress tty ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to get console: provided file is not a console\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --progress plain -q ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: progress=plain and quiet cannot be used together\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --builder nope ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: no builder \"nope\" found\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --iidfile /nope/x -q nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: unable to prepare context: path \"nope\" not found\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --iidfile x -o out ok",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: local and tar exporters are incompatible with image ID file\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker build --platform a/b/c/d nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: \"a/b/c/d\": cannot parse platform specifier: invalid argument\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker image build",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: docker: 'docker buildx build' requires 1 argument\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker image build nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: unable to prepare context: path \"nope\" not found\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker builder build",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: docker: 'docker buildx build' requires 1 argument\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker builder build --nope",
+      "code": 125,
+      "out": [],
+      "err": [
+        "unknown flag: --nope\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx build",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: docker: 'docker buildx build' requires 1 argument\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx build nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: failed to build: unable to prepare context: path \"nope\" not found\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx b a b",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: docker: 'docker buildx build' requires 1 argument\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx build --nope ok",
+      "code": 125,
+      "out": [],
+      "err": [
+        "unknown flag: --nope\n",
+        "\n",
+        "Usage:  docker buildx build [OPTIONS] PATH | URL | -\n",
+        "\n",
+        "Run 'docker buildx build --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx nope",
+      "code": 1,
+      "out": [
+        "Usage:  docker buildx [OPTIONS] COMMAND\n",
+        "\n",
+        "Extended build capabilities with BuildKit\n",
+        "\n",
+        "Options:\n",
+        "      --builder string   Override the configured builder instance\n",
+        "  -D, --debug            Enable debug logging\n",
+        "\n",
+        "Management Commands:\n",
+        "  dap         Start debug adapter protocol compatible debugger\n",
+        "  history     Commands to work on build records\n",
+        "  imagetools  Commands to work on images in registry\n",
+        "  policy      Commands for working with build policies\n",
+        "\n",
+        "Commands:\n",
+        "  bake        Build from a file\n",
+        "  build       Start a build\n",
+        "  create      Create a new builder instance\n",
+        "  dial-stdio  Proxy current stdio streams to builder instance\n",
+        "  du          Disk usage\n",
+        "  inspect     Inspect current builder instance\n",
+        "  ls          List builder instances\n",
+        "  prune       Remove build cache\n",
+        "  rm          Remove one or more builder instances\n",
+        "  stop        Stop builder instance\n",
+        "  use         Set the current builder instance\n",
+        "  version     Show buildx version information\n",
+        "\n",
+        "Run 'docker buildx COMMAND --help' for more information on a command.\n",
+        "\n",
+        "Experimental commands and flags are hidden. Set BUILDX_EXPERIMENTAL=1 to show them.\n"
+      ],
+      "err": [
+        "ERROR: unknown command: \"nope\"\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx --nope",
+      "code": 125,
+      "out": [],
+      "err": [
+        "unknown flag: --nope\n",
+        "\n",
+        "Usage:  docker buildx\n",
+        "\n",
+        "Run 'docker buildx --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx du nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: docker: 'docker buildx du' accepts no arguments\n",
+        "\n",
+        "Usage:  docker buildx du\n",
+        "\n",
+        "Run 'docker buildx du --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx du --nope",
+      "code": 125,
+      "out": [],
+      "err": [
+        "unknown flag: --nope\n",
+        "\n",
+        "Usage:  docker buildx du\n",
+        "\n",
+        "Run 'docker buildx du --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx prune --nope",
+      "code": 125,
+      "out": [],
+      "err": [
+        "unknown flag: --nope\n",
+        "\n",
+        "Usage:  docker buildx prune\n",
+        "\n",
+        "Run 'docker buildx prune --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker builder prune nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "ERROR: docker: 'docker buildx prune' accepts no arguments\n",
+        "\n",
+        "Usage:  docker buildx prune\n",
+        "\n",
+        "Run 'docker buildx prune --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker builder prune --nope",
+      "code": 125,
+      "out": [],
+      "err": [
+        "unknown flag: --nope\n",
+        "\n",
+        "Usage:  docker buildx prune\n",
+        "\n",
+        "Run 'docker buildx prune --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker builder nope",
+      "code": 1,
+      "out": [
+        "Usage:  docker buildx [OPTIONS] COMMAND\n",
+        "\n",
+        "Extended build capabilities with BuildKit\n",
+        "\n",
+        "Options:\n",
+        "      --builder string   Override the configured builder instance\n",
+        "                         (default \"default\")\n",
+        "  -D, --debug            Enable debug logging\n",
+        "\n",
+        "Management Commands:\n",
+        "  dap         Start debug adapter protocol compatible debugger\n",
+        "  history     Commands to work on build records\n",
+        "  imagetools  Commands to work on images in registry\n",
+        "  policy      Commands for working with build policies\n",
+        "\n",
+        "Commands:\n",
+        "  bake        Build from a file\n",
+        "  build       Start a build\n",
+        "  create      Create a new builder instance\n",
+        "  dial-stdio  Proxy current stdio streams to builder instance\n",
+        "  du          Disk usage\n",
+        "  inspect     Inspect current builder instance\n",
+        "  ls          List builder instances\n",
+        "  prune       Remove build cache\n",
+        "  rm          Remove one or more builder instances\n",
+        "  stop        Stop builder instance\n",
+        "  use         Set the current builder instance\n",
+        "  version     Show buildx version information\n",
+        "\n",
+        "Run 'docker buildx COMMAND --help' for more information on a command.\n",
+        "\n",
+        "Experimental commands and flags are hidden. Set BUILDX_EXPERIMENTAL=1 to show them.\n"
+      ],
+      "err": [
+        "ERROR: unknown command: \"nope\"\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx",
+      "code": 0,
+      "out": [
+        "Usage:  docker buildx [OPTIONS] COMMAND\n",
+        "\n",
+        "Extended build capabilities with BuildKit\n",
+        "\n",
+        "Options:\n",
+        "      --builder string   Override the configured builder instance\n",
+        "  -D, --debug            Enable debug logging\n",
+        "\n",
+        "Management Commands:\n",
+        "  dap         Start debug adapter protocol compatible debugger\n",
+        "  history     Commands to work on build records\n",
+        "  imagetools  Commands to work on images in registry\n",
+        "  policy      Commands for working with build policies\n",
+        "\n",
+        "Commands:\n",
+        "  bake        Build from a file\n",
+        "  build       Start a build\n",
+        "  create      Create a new builder instance\n",
+        "  dial-stdio  Proxy current stdio streams to builder instance\n",
+        "  du          Disk usage\n",
+        "  inspect     Inspect current builder instance\n",
+        "  ls          List builder instances\n",
+        "  prune       Remove build cache\n",
+        "  rm          Remove one or more builder instances\n",
+        "  stop        Stop builder instance\n",
+        "  use         Set the current builder instance\n",
+        "  version     Show buildx version information\n",
+        "\n",
+        "Run 'docker buildx COMMAND --help' for more information on a command.\n",
+        "\n",
+        "Experimental commands and flags are hidden. Set BUILDX_EXPERIMENTAL=1 to show them.\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker builder",
+      "code": 0,
+      "out": [
+        "Usage:  docker buildx [OPTIONS] COMMAND\n",
+        "\n",
+        "Extended build capabilities with BuildKit\n",
+        "\n",
+        "Options:\n",
+        "      --builder string   Override the configured builder instance\n",
+        "                         (default \"default\")\n",
+        "  -D, --debug            Enable debug logging\n",
+        "\n",
+        "Management Commands:\n",
+        "  dap         Start debug adapter protocol compatible debugger\n",
+        "  history     Commands to work on build records\n",
+        "  imagetools  Commands to work on images in registry\n",
+        "  policy      Commands for working with build policies\n",
+        "\n",
+        "Commands:\n",
+        "  bake        Build from a file\n",
+        "  build       Start a build\n",
+        "  create      Create a new builder instance\n",
+        "  dial-stdio  Proxy current stdio streams to builder instance\n",
+        "  du          Disk usage\n",
+        "  inspect     Inspect current builder instance\n",
+        "  ls          List builder instances\n",
+        "  prune       Remove build cache\n",
+        "  rm          Remove one or more builder instances\n",
+        "  stop        Stop builder instance\n",
+        "  use         Set the current builder instance\n",
+        "  version     Show buildx version information\n",
+        "\n",
+        "Run 'docker buildx COMMAND --help' for more information on a command.\n",
+        "\n",
+        "Experimental commands and flags are hidden. Set BUILDX_EXPERIMENTAL=1 to show them.\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker buildx version",
+      "code": 0,
+      "out": [
+        "github.com/docker/buildx v0.34.1 Homebrew\n"
+      ],
+      "err": [],
+      "exchanges": []
+    }
+  ]
+}

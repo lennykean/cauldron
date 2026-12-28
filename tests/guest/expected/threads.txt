@@ -1,0 +1,92 @@
+[create_and_join]
+pthread_create(&thread, NULL, add_one, (void *)41): 0
+pthread_join(thread, &value): 0
+it returned 42
+[ending_in_a_function]
+7
+[numbers]
+the first thread has the number of the process: 1
+the other one: same process 1, same parent 1, own number 1
+[list_in_proc]
+one thread: 1
+with two more: 3
+they returned 3
+only one is left: 1
+[hundred_threads]
+all of them were there at the same time
+sum 9900
+[one_after_another]
+sum 20100
+[detached]
+all have run: 1
+all are gone: 1
+[joining_later]
+pthread_tryjoin_np(thread, &value): EBUSY
+pthread_timedjoin_np(thread, &value, &limit): ETIMEDOUT
+pthread_timedjoin_np(thread, &value, &limit): 0
+it returned 5
+[size_of_the_stack]
+pthread_attr_setstacksize(&attributes, 100): EINVAL
+pthread_attr_setstacksize(&attributes, 16 << 20): 0
+pthread_create(&thread, &attributes, use_stack, (void *)(15 << 20)): 0
+it used 15360 KB
+[stack_from_the_program]
+pthread_attr_setstack(&attributes, own_stack, 256 * 1024): 0
+pthread_create(&thread, &attributes, look_at_stack, NULL): 0
+the thread ran on it: 1
+[finding_the_stack]
+the first thread: 1
+another thread: 1
+[own_errno]
+the thread has its own: 1
+the first thread still has ENOENT
+[thread_local_variables]
+  number 7, 0 of the zeros are wrong, aligned 1
+one thread returns 17
+  number 7, 0 of the zeros are wrong, aligned 1
+the next one returns 27
+the first thread has 1
+[keys]
+pthread_key_create(&key, say_value): 0
+  at first: 0
+  destructor: 2
+2
+  at first: 0
+without a value, there is no destructor: 0
+the first thread still has 1
+pthread_key_delete(key): 0
+[destructor_that_sets_the_value_again]
+  at first: 0
+the destructor ran 4 times
+[once]
+it ran 1 time, and 10 threads waited for it
+[names]
+  a new thread has the name of the one that started it: first
+pthread_setname_np(pthread_self(), "worker 1"): 0
+  worker 1
+the first thread is still called first
+pthread_setname_np(thread, "worker 2"): 0
+pthread_setname_np(thread, "a very long name"): ERANGE
+worker 2
+  the first thread has renamed it: worker 2
+[first_thread_ends_first]
+  the first thread has ended with 5
+  the number of the process is still in use: 1
+exit 0
+[process_ends_while_threads_run]
+the first thread calls exit: exit 3
+  atexit
+another thread calls exit: exit 4
+killed: killed by SIGKILL
+[crash_in_a_thread]
+killed by SIGSEGV
+[ending_together]
+30 of 30 processes returned the right code
+[c11_threads]
+a second lock: busy 1
+  call_once
+  destructor: 9
+thrd_create: 1, thrd_join: 1
+it returned 42
+waiting for nothing: timed out 1
+thrd_sleep: 0

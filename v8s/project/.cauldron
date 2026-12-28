@@ -1,0 +1,34 @@
+dev:
+  image: docker:28-cli
+  setup: []
+services:
+  k3s:
+    image: rancher/k3s:v1.37.4-k3s1
+    hostname: k3s
+    command:
+      - server
+      - --disable-agent
+      - --disable=traefik,servicelb,metrics-server,coredns,local-storage,runtimes
+      - --disable-network-policy
+      - --disable-cloud-controller
+      - --disable-helm-controller
+      - --disable-kube-proxy
+      - --flannel-backend=none
+      - --tls-san=k3s
+    volumes:
+      - etc:/etc/rancher
+      - data:/var/lib/rancher/k3s
+  node:
+    build: ./node
+    start: on-demand
+    # It ends when the control plane is not there yet, or goes away.
+    restart: on-failure
+    environment:
+      KUBERNETES_MASTER: https://k3s:6443
+      KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+    volumes:
+      - etc:/etc/rancher:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+volumes:
+  etc:
+  data:

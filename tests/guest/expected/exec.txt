@@ -1,0 +1,134 @@
+[simple]
+hello from echo
+exit 0
+hello from the shell
+exit 3
+  <one>
+  <>
+  < two	>
+exit 5
+[environment]
+  ONE: 1
+  TWO: with = and space
+  THREE: not set
+exit 0
+  ONE: not set
+  FOUR: 4
+exit 0
+[long_arguments]
+  1 arguments and 0 variables, 100001 bytes, checksums right: 1 1
+1 + 0 of 100000 bytes: exit 0
+  3000 arguments and 0 variables, 153000 bytes, checksums right: 1 1
+3000 + 0 of 50 bytes: exit 0
+  0 arguments and 1000 variables, 201000 bytes, checksums right: 1 1
+0 + 1000 of 200 bytes: exit 0
+  8 arguments and 7 variables, 1500015 bytes, checksums right: 1 1
+8 + 7 of 100000 bytes: exit 0
+[too_large]
+  1 arguments and 0 variables, 131072 bytes, checksums right: 1 1
+1 + 0 of 131071 bytes: exit 0
+  E2BIG
+1 + 0 of 131072 bytes: exit 77
+  E2BIG
+0 + 1 of 131072 bytes: exit 77
+  E2BIG
+25 + 0 of 100000 bytes: exit 77
+[files]
+  file 0: abc
+  file 1: EBADF
+  file 2: abc
+  file 3: EBADF
+  file 4: EBADF
+  file 5: def
+exit 0
+the parent goes on at 3
+[signals]
+  SIGUSR1: default, blocked 0, pending 0
+  SIGUSR2: ignored, blocked 0, pending 0
+  SIGHUP: default, blocked 1, pending 1
+  SIGCHLD: default, blocked 0, pending 0
+  a stack for signals: 0
+  the alarm still runs: 1
+exit 0
+[what_stays]
+  folder /inside, umask 027
+  process 1, parent 1, group 1, session 1
+  open files 123, nice 5
+exit 0
+[errors]
+execl("missing", "x", NULL): ENOENT
+exit 77
+execl("", "x", NULL): ENOENT
+exit 77
+execl("text/inside", "x", NULL): ENOTDIR
+exit 77
+execl("text", "x", NULL): EACCES
+exit 77
+execl("text", "x", NULL): ENOEXEC
+exit 77
+execl("folder", "x", NULL): EACCES
+exit 77
+execl("loop", "x", NULL): ELOOP
+exit 77
+execl(name, "x", NULL): ENAMETOOLONG
+exit 77
+execl("foreign", "x", NULL): ENOEXEC
+exit 77
+[failure_changes_nothing]
+exec: ENOENT
+the memory is still here, the handler got SIGUSR1, the file is open 1
+the next one works
+exit 0
+[busy]
+execl("./program", "program", "@arguments", NULL): ETXTBSY
+exit 77
+  <nobody writes to it now>
+exit 5
+[writing_to_a_running_program]
+while it runs: ETXTBSY
+rename("new", "program") = 0
+exit 0
+  <the new one>
+exit 5
+[fexecve]
+  <through a file descriptor>
+exit 5
+  <through a file descriptor>
+exit 5
+fexecve(999, arguments, environ): EBADF
+exit 77
+[execveat]
+  <execveat>
+exit 5
+exec_at(folder, "link", AT_SYMLINK_NOFOLLOW): ELOOP
+exit 77
+exec_at(folder, "missing", 0): ENOENT
+exit 77
+  <execveat>
+exit 5
+  <execveat>
+exit 5
+exec_at(file, "", 0): ENOENT
+exit 77
+[names_in_proc]
+  exe: copy
+  cmdline: <first name>
+  cmdline: <@in_proc>
+  cmdline: <argument>
+  cmdline: <>
+  comm: copy
+exit 0
+  exe: exec
+  cmdline: <second name>
+  cmdline: <@in_proc>
+  comm: a-link-with-a-l
+exit 0
+[from_thread]
+  the same process 1, this is the main thread 1, threads: 1
+exit 7
+[with_a_new_thread]
+exit 9
+130 of 130 have ended
+[fifty_in_a_row]
+  the last one is the same process: 1, and got the sum 1275
+exit 8

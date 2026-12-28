@@ -1,0 +1,361 @@
+=== settings
+FROM alpine
+MAINTAINER Somebody <somebody@example.com>
+LABEL a=1 b="two words" "c d"=3
+LABEL com.example.long="first \
+second" d='single $HOME'
+ENV A=1 B="$A" C='$A' D=a\ b
+ENV OLD form with  spaces
+EXPOSE 80 443/tcp 53/udp 8000-8002
+EXPOSE 80
+USER 1000:1000
+VOLUME /data /more
+VOLUME ["/json", "/with space"]
+STOPSIGNAL SIGTERM
+STOPSIGNAL 9
+WORKDIR /srv
+WORKDIR app
+HEALTHCHECK --interval=5m --timeout=3s --start-period=1.5s --start-interval=100ms --retries=3 CMD wget -q localhost || exit 1
+SHELL ["/bin/ash", "-e", "-c"]
+ENTRYPOINT echo entry
+CMD ["a", "b \"c\""]
+
+=== commands
+FROM alpine
+CMD echo hello   world
+ENTRYPOINT ["/bin/echo", "hi"]
+
+=== command-first
+FROM alpine AS base
+CMD ["from", "base"]
+ENTRYPOINT ["/one"]
+FROM base
+ENTRYPOINT ["/two"]
+
+=== command-of-this-stage
+FROM alpine
+CMD ["stays"]
+ENTRYPOINT ["/two"]
+ENTRYPOINT ["/three"]
+
+=== empty-commands
+FROM alpine
+CMD []
+ENTRYPOINT []
+
+=== broken-json
+FROM alpine
+CMD ["a", 'b']
+ENTRYPOINT ["a" "b"]
+
+=== health-forms
+FROM alpine
+HEALTHCHECK CMD ["wget", "-q", "x"]
+HEALTHCHECK NONE
+HEALTHCHECK --interval=0s --retries=0 CMD true
+
+=== variables
+FROM alpine
+ENV A=a B=bb EMPTY= PATHS=/usr/local/lib:/usr/lib FILE=archive.tar.gz
+ENV C=${A}x D=$B/x E=${EMPTY:-default} F=${EMPTY-default} G=${NOPE-unset} H=${A:+yes} I=${NOPE:+yes} J=${EMPTY+set}
+ENV K=${FILE#*.} L=${FILE##*.} M=${FILE%.*} N=${FILE%%.*} O=${PATHS/usr/opt} P=${PATHS//usr/opt}
+ENV Q=\$A R="\$A" S='${A}' T="a\"b" U=${A}$B V=$$ W="$A'$B'"
+ENV X=1 Y=$X
+ENV X=2 Z=$X
+ENV A=${A}${A}
+LABEL x=$A y="$B c"
+WORKDIR /$A/${B}
+
+=== predefined --build-arg NAME=given --build-arg UNUSED=1 --build-arg TARGETVARIANT=v9
+ARG VERSION=latest
+ARG NAME=default OTHER=${VERSION}-x
+FROM alpine:${VERSION} AS first
+ARG VERSION
+ARG NAME OTHER
+ARG TARGETARCH TARGETOS TARGETPLATFORM TARGETVARIANT BUILDPLATFORM BUILDARCH TARGETSTAGE
+ARG NEVER
+ARG LATER=$NAME-later
+LABEL all="$VERSION $NAME $OTHER $TARGETARCH $TARGETOS $TARGETPLATFORM $TARGETVARIANT $BUILDPLATFORM $BUILDARCH $TARGETSTAGE $LATER"
+RUN echo "$NAME" > /name
+ENV NAME=env
+RUN echo "$NAME" > /name2
+ARG NAME=again
+RUN echo "$NAME" > /name3
+
+=== arguments-of-base --build-arg X=1
+FROM alpine AS one
+ARG X Y=2
+ENV Z=3
+FROM one AS two
+RUN env | grep -v HOSTNAME > /env
+LABEL x=$X y=$Y z=$Z
+
+=== proxies --build-arg HTTP_PROXY=http://proxy.invalid:1 --build-arg no_proxy=localhost
+FROM alpine
+RUN env | grep -i proxy | sort > /proxies
+LABEL proxy="$HTTP_PROXY"
+
+=== shell-commands
+FROM alpine
+RUN echo one && \
+    # a comment in the middle
+    echo two \
+
+    && echo three
+RUN ["echo", "$HOME"]
+RUN ["/bin/sh", "-c", "echo json > /json"]
+SHELL ["/bin/sh", "-ec"]
+RUN echo with "quotes" '$HOME' $HOME \$HOME > /quotes
+CMD echo $HOME
+
+=== here-documents
+FROM alpine
+RUN <<EOF
+echo one > /one
+echo $HOME > /home-variable
+EOF
+RUN <<-'EOF' cat > /cat
+	tabs
+	$HOME
+EOF
+RUN <<EOF
+#!/bin/sh
+echo "$0" > /script
+EOF
+RUN <<A cat > /a && cat <<B > /b
+first
+A
+second
+B
+RUN cat <<EOF > /many
+$HOME and \$HOME
+EOF
+COPY <<one.txt <<"two.txt" /copied/
+hello $HOME
+one.txt
+hello $HOME
+two.txt
+COPY <<-EOF /tabs
+	hello "$HOME" \$HOME '$PATH'
+		more
+EOF
+ADD <<EOF /added
+EOF
+
+=== copy
+FROM alpine
+COPY a.txt /
+COPY a.txt b.txt /two/
+COPY a.txt renamed
+COPY dir /dir
+COPY dir/ .
+COPY *.txt /texts/
+COPY d?r/*.md /docs/
+COPY --chown=1000:1000 dir /owned/
+COPY --chown=nobody a.txt /nobody
+COPY --chmod=600 a.txt /private
+COPY --chmod=u+x,go-r a.txt b.txt /changed/
+COPY --link a.txt /linked/
+COPY --exclude=*.md dir /no-docs/
+COPY ["a.txt", "with space.txt", "/json files/"]
+COPY . /all
+
+=== copy-parents
+FROM alpine
+COPY --parents dir/sub/deep.txt /parents/
+COPY --parents dir/./sub/deep.txt /pivot/
+COPY --parents **/*.txt /everywhere/
+
+=== copy-with-variables
+FROM alpine
+ARG FROM=a.txt
+ENV TO=/target OWNER=1:2 MODE=640
+COPY --chown=$OWNER --chmod=${MODE} $FROM $TO/
+
+=== copy-to-links
+FROM alpine
+RUN mkdir -p /real/folder && ln -s real /absolute && ln -s /real/folder /to-folder && ln -s ../real/folder /real/relative
+COPY a.txt /absolute/
+COPY dir /to-folder
+COPY a.txt /real/relative/new/
+
+=== add
+FROM alpine
+ADD a.txt /added/
+ADD archive.tar /unpacked/
+ADD archive.tar.gz /unpacked-gz/
+ADD --unpack=false archive.tar /packed/
+ADD --chown=5:6 archive.tar /owned/
+ADD not-an-archive.tar.gz /as-it-is/
+COPY archive.tar /copied/
+
+=== folders
+FROM alpine
+WORKDIR /
+WORKDIR relative
+WORKDIR ../up/./here/
+USER nobody
+WORKDIR /home/nobody/new/deep
+WORKDIR /etc
+RUN pwd > /tmp/folder
+
+=== only-relative
+FROM alpine
+WORKDIR app
+RUN touch file
+
+=== stages
+FROM alpine AS Build
+RUN mkdir /out && echo built > /out/file && echo x > /out/x
+FROM alpine AS unused
+RUN exit 1
+FROM scratch AS files
+COPY --from=build /out/file /
+FROM alpine
+COPY --from=files / /files/
+COPY --from=0 /out/ /out/
+COPY --from=BUILD /out/x /x
+COPY --from=busybox /bin/busybox /busybox
+
+=== target --target middle --label added=yes --label from=options
+FROM alpine AS first
+RUN echo 1 > /1
+FROM first AS middle
+LABEL from=file
+RUN echo 2 > /2
+FROM middle
+RUN exit 1
+
+=== scratch
+FROM scratch
+COPY a.txt /
+ENV A=1
+
+=== only-settings
+FROM scratch
+LABEL a=b
+
+=== triggers
+FROM alpine
+ONBUILD ARG WHO=nobody
+ONBUILD RUN echo "$WHO" > /who
+ONBUILD COPY a.txt /triggered/
+ONBUILD COPY <<EOF /here
+trigger $WHO
+EOF
+ONBUILD WORKDIR /triggered
+CMD ["x"]
+
+=== triggered --build-arg WHO=me
+FROM cauldron-build-triggers
+RUN pwd > /folder
+
+=== triggers-of-a-stage
+FROM alpine AS base
+ONBUILD RUN echo trigger > /trigger
+ONBUILD COPY --from=busybox /bin/busybox /bb
+RUN echo base > /base
+FROM base
+RUN cat /trigger > /copy
+FROM base
+
+=== escape
+# escape=`
+FROM alpine
+ENV A=C:\folder B=`$HOME
+RUN echo one `
+  two > /file
+
+=== directives
+# syntax=docker/dockerfile:1 and a comment
+# check=skip=all
+# just a comment
+FROM alpine
+cmd ["x"]
+
+=== lower-case
+from alpine as base
+run echo x > /x
+copy a.txt /
+from base
+env A=1
+
+=== odd-spaces
+	# a comment with a tab
+
+  FROM   alpine   AS   base
+	RUN		echo a	b > /ab
+   ENV  A=1   B=2
+LABEL   a = b
+
+=== mounts
+FROM alpine AS other
+RUN mkdir /files && echo other > /files/other.txt
+FROM alpine
+WORKDIR /work
+RUN --mount=type=bind,target=/context cp /context/a.txt /from-bind
+RUN --mount=from=other,source=/files,target=/files --mount=type=tmpfs,target=/tmp/fast,size=1m cp /files/other.txt /tmp/fast/ && cp /tmp/fast/other.txt /from-other
+RUN --mount=type=cache,target=/cache --mount=type=cache,target=relative,id=named,mode=700,uid=5 stat -c '%a %u' relative > /cache-mode
+RUN --mount=type=bind,source=dir,target=dir,rw echo lost > dir/lost
+RUN --network=none cat /sys/class/net/lo/address > /network
+RUN --mount=type=secret,id=missing true
+
+=== links
+FROM alpine AS one
+RUN echo 1 > /1
+FROM alpine
+RUN mkdir /target
+COPY --link --from=one /1 /target/1
+COPY --link --chown=7 a.txt /target/a.txt
+RUN cat /target/1 > /2
+
+=== platform --platform linux/arm64
+FROM --platform=$BUILDPLATFORM alpine AS build
+RUN echo x > /x
+FROM alpine
+COPY --from=build /x /
+
+=== comments
+# the first line
+FROM alpine
+# in between
+
+RUN echo a \
+# without spaces
+  && echo b > /b
+# the last line
+
+=== many-steps
+FROM alpine
+RUN echo 1 > /1
+RUN echo 2 > /1
+RUN rm /1
+RUN true
+RUN chmod 700 /tmp
+RUN ln -s /tmp /link && mkfifo /fifo
+RUN ln /bin/busybox /hard
+RUN rm -rf /media && mkdir /media && touch /media/new
+RUN adduser -D someone
+USER someone
+RUN touch ~/mine && id > ~/id
+COPY --chown=someone:someone a.txt /home/someone/
+
+=== copy-from-later
+FROM alpine
+COPY --from=later /x /
+FROM alpine AS later
+
+=== copy-several-to-file
+FROM alpine
+COPY a.txt b.txt /x
+
+=== copy-unknown-user
+FROM alpine
+COPY --chown=nobodyatall a.txt /
+
+=== two-arguments
+FROM alpine
+USER a b
+
+=== nothing
+FROM scratch

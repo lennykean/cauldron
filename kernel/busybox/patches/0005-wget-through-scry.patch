@@ -1,0 +1,35 @@
+Get https addresses through Scry.
+
+Containers have no way of their own to other computers. Scry is Cauldron's way to the
+web: it gets a plain request, makes the encrypted connection through the browser, and
+checks the certificate, which BusyBox cannot do. See docs/networking.md.
+
+--- a/networking/wget.c
++++ b/networking/wget.c
+@@ -532,12 +532,25 @@
+ }
+ #endif
+ 
++/* https://host/path becomes http://scry/https/host/path */
++static char *url_through_scry(const char *url)
++{
++	const char *host, *end;
++
++	host = is_prefixed_with(url, "https://");
++	if (!host)
++		return xstrdup(url);
++	end = host + strcspn(host, "/?#");
++	return xasprintf("http://scry/https/%.*s%s%s",
++		(int)(end - host), host, *end == '/' ? "" : "/", end);
++}
++
+ static void parse_url(const char *src_url, struct host_info *h)
+ {
+ 	char *url, *p, *sp;
+ 
+ 	free(h->allocated);
+-	h->allocated = url = xstrdup(src_url);
++	h->allocated = url = url_through_scry(src_url);
+ 
+ 	h->protocol = P_HTTP;
+ 	p = strstr(url, "://");

@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A page that disappears</title>
+<script type="module">
+  // Attaches to a container with the port that it gets.
+  import { DockerClient, MessageConnection, messagePortChannel } from '/extension/api-client/src/index.ts';
+  import { appear } from '/core/web/presence.ts';
+
+  addEventListener('message', async ({ data: { name, container }, ports: [port] }) => {
+    await appear(name, 'client');
+    parent.postMessage('ready', '*');
+    const docker = new DockerClient(new MessageConnection(messagePortChannel(port)));
+    globalThis.session = await docker.containers.attach(container);
+    parent.postMessage('attached', '*');
+  });
+</script>

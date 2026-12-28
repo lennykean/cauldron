@@ -1,0 +1,154 @@
+.tab {
+  padding: 4px 16px 32px;
+  user-select: text;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 880px);
+  gap: 4px 24px;
+  padding: 14px 0;
+}
+
+.section + .section {
+  border-top: 1px solid var(--line);
+}
+
+.section > :first-child p {
+  color: var(--faint);
+  font-size: var(--small);
+  line-height: 16px;
+}
+
+.shell {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  padding: 7px 4px 7px 10px;
+  border-radius: var(--round);
+  background: var(--vscode-textCodeBlock-background, var(--raised));
+}
+
+.shell pre {
+  flex: 1;
+  padding: 2px 0;
+  overflow-x: auto;
+  color: var(--strong);
+  line-height: 18px;
+}
+
+.shell > :last-child {
+  margin: -2px 0;
+}
+
+.item + .item {
+  margin-left: 14px;
+}
+
+.alias {
+  margin-left: 10px;
+  color: var(--faint);
+}
+
+.alias code {
+  color: var(--text);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+.secret {
+  color: var(--faint);
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.secret:hover {
+  color: var(--text);
+}
+
+.inherited {
+  margin-top: 4px;
+  color: var(--soft);
+}
+
+.inherited summary {
+  width: max-content;
+  color: var(--faint);
+  cursor: pointer;
+}
+
+.inherited summary:hover {
+  color: var(--text);
+}
+
+.checks {
+  margin-top: 6px;
+}
+
+.checks li {
+  display: grid;
+  grid-template-columns: 14px 62px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  color: var(--soft);
+}
+
+.checks li > span {
+  align-self: center;
+}
+
+.checks time {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.checks code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.checks [data-bad] {
+  color: var(--bad-text);
+}
+
+.checks [data-bad] code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.id {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.more {
+  margin-top: 8px;
+}
+
+.raw {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -8px;
+  padding: 6px 0;
+  background: var(--ground);
+}
+
+.json {
+  color: var(--text);
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@container (max-width: 640px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "cauldron-loader-prototype",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Prototype: add check-ins and stack saving to compiled wasm programs, and measure the cost",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs",
+    "bench": "node scripts/bench.mjs"
+  },
+  "dependencies": {
+    "binaryen": "132.0.0"
+  }
+}

@@ -1,0 +1,15 @@
+.repaired {
+  overflow-wrap: anywhere;
+}
+
+.repaired summary {
+  margin-top: 8px;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.repaired ul {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}

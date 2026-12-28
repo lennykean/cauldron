@@ -1,0 +1,50 @@
+[deep_recursion]
+child: back from 2000 levels, 0 wrong values
+exit 3
+parent: back from 2000 levels, 0 wrong values
+[from_thread]
+it has its thread-local value 5 and its stack 6
+it is the main thread now: 1
+the thread that was counting is gone: 1
+it can start new threads: 7
+exit 4
+in the parent, the other thread goes on: 1
+[thread_returns]
+a child whose only thread returns: exit 0
+[from_many_threads]
+4 threads started 10 children each: 40 are right
+[from_handler]
+child: back from the handler, the signal is blocked 0
+the child can do the same: exit 6
+exit 5
+parent: back from the handler, the signal is blocked 0
+[from_handler_in_a_computation]
+a timer forked 5 times during a computation, wrong results: 0
+[registers]
+child: 0 general registers and 0 vector registers have changed
+exit 0
+parent: 0 general registers and 0 vector registers have changed
+[atfork]
+prepare 2
+prepare 1
+child 1
+child 2
+child
+exit 0
+exit 0
+parent 1
+parent 2
+child
+exit 0
+exit 0
+[generations]
+the last of 30 generations got a list with the sum 30
+[one_after_another]
+100 of 100 children are right
+[signals]
+child: blocked 1, pending 0, alarm 0
+unblocking
+got SIGUSR1
+exit 0
+parent: blocked 1, pending 1, alarm 1
+got SIGUSR1

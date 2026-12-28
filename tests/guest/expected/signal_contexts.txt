@@ -1,0 +1,42 @@
+[registers]
+in the handler: SIGUSR1, from this process: 1, code -6
+x0 0, x2 10, x8 131
+pc is behind the call: 1
+sp is above the frame: 1, aligned: 1
+flags 60000000, fault address 0
+after it: x0 0, x8 131
+[vectors]
+magic 46508001, size 528
+the end: 0, 0
+v8 8888888888888888 8888888888888888
+v31 31003100310031 31003100310031
+rounding 400000
+after it: v8 8888888888888888 8888888888888888, v30 3030303030303030, v31 0 77, rounding 0
+[change_registers]
+x0 4242, x21 2121, flags 80000000
+[inject_a_call]
+called 100 times
+called often enough: 1, sum 0
+[breakpoint]
+SIGTRAP, code 1, at the instruction: 1
+SIGTRAP, code 1, at the instruction: 1
+[undefined]
+SIGILL, code 1, at the instruction: 1
+SIGILL, code 1, at the instruction: 1
+SIGILL, code 1, at the instruction: 1
+[jump_to_nowhere]
+SIGSEGV, code 1, address 0, pc 0
+SIGSEGV, code 1, address 100, pc 100
+SIGSEGV, code 1, address 7ffffff000, pc 7ffffff000
+SIGBUS, code 1, address 102, pc 102
+SIGSEGV, code 2, address 30000000, pc 30000000
+SIGSEGV, code 1, address 30000000, pc 30000000
+this one works
+SIGBUS, code 1, address 30000002, pc 30000002
+SIGBUS, code 1, address 30000005, pc 30000005
+[change_mask]
+SIGUSR2 was blocked before: 1
+afterwards SIGUSR1 0, SIGUSR2 0, SIGHUP 1
+[frame_records]
+the next record has x29 and x30 of the program: 1 1
+the record is above the context: 1

@@ -1,0 +1,25 @@
+{
+  "name": "kernel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node wosix/generate.mjs",
+    "build": "./build-kernel.sh && ./build-programs.sh && ./build-busybox.sh",
+    "build:all": "npm run build && node build.mjs",
+    "test": "node test/run.mjs && node test/run.mjs --chrome",
+    "test:node": "node test/run.mjs",
+    "test:chrome": "node test/run.mjs --chrome",
+    "test:heap": "node test/heap.mjs",
+    "test:calls": "node test/calls.mjs",
+    "test:stress": "node test/stress.mjs",
+    "test:tools": "node test/tools.mjs",
+    "test:linux": "node test/linux.mjs",
+    "bench": "node test/bench.mjs",
+    "bench:linux": "docker run --rm --name cauldron-kernel-native --cpus 4 --memory 4g -v ./test/native:/src:ro cauldron-kernel-toolchain:3 sh -c \"clang -O2 -w /src/linux.c -o /tmp/linux && /tmp/linux\"",
+    "try": "node test/try.mjs",
+    "serve": "node test/serve.mjs"
+  },
+  "devDependencies": {
+    "smol-toml": "^1.4.2"
+  }
+}

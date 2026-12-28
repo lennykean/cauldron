@@ -1,0 +1,142 @@
+docker attach --help
+docker build --help
+@differs
+docker builder --help
+docker builder build --help
+docker builder prune --help
+@differs
+docker buildx --help
+@differs
+docker buildx b --help
+@differs
+docker buildx build --help
+@differs
+docker buildx du --help
+@differs
+docker buildx prune --help
+@differs
+docker buildx version --help
+docker commit --help
+docker container --help
+docker container attach --help
+docker container commit --help
+docker container cp --help
+docker container create --help
+docker container diff --help
+docker container exec --help
+docker container export --help
+docker container inspect --help
+docker container kill --help
+docker container list --help
+docker container logs --help
+docker container ls --help
+docker container pause --help
+docker container port --help
+docker container prune --help
+docker container ps --help
+docker container remove --help
+docker container rename --help
+docker container restart --help
+docker container rm --help
+docker container run --help
+docker container start --help
+docker container stats --help
+docker container stop --help
+docker container top --help
+docker container unpause --help
+docker container update --help
+docker container wait --help
+docker cp --help
+docker create --help
+docker diff --help
+docker events --help
+docker exec --help
+docker export --help
+docker history --help
+docker image --help
+docker image build --help
+docker image history --help
+docker image import --help
+docker image inspect --help
+docker image list --help
+docker image load --help
+docker image ls --help
+docker image prune --help
+docker image pull --help
+docker image push --help
+docker image remove --help
+docker image rm --help
+docker image save --help
+docker image tag --help
+docker images --help
+docker import --help
+docker info --help
+docker inspect --help
+docker kill --help
+docker load --help
+docker login --help
+docker logout --help
+docker logs --help
+docker network --help
+docker network connect --help
+docker network create --help
+docker network disconnect --help
+docker network inspect --help
+docker network list --help
+docker network ls --help
+docker network prune --help
+docker network remove --help
+docker network rm --help
+docker pause --help
+docker port --help
+docker ps --help
+docker pull --help
+docker push --help
+docker rename --help
+docker restart --help
+docker rm --help
+docker rmi --help
+docker run --help
+docker save --help
+docker search --help
+docker start --help
+docker stats --help
+docker stop --help
+docker system --help
+docker system df --help
+docker system events --help
+docker system info --help
+docker system prune --help
+docker tag --help
+docker top --help
+docker unpause --help
+docker update --help
+docker version --help
+docker volume --help
+docker volume create --help
+docker volume inspect --help
+docker volume list --help
+docker volume ls --help
+docker volume prune --help
+docker volume remove --help
+docker volume rm --help
+docker wait --help
+@differs
+docker --help
+@differs
+docker help
+@differs
+docker -h
+docker run -it --help
+docker ps --help extra
+docker --help ps
+docker container --help ls
+@terminal 24 80
+docker run --help
+@terminal 24 60
+docker ps --help
+@terminal 24 200
+@differs
+docker --help
+@terminal 24 80
+docker container --help

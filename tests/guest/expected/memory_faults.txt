@@ -1,0 +1,70 @@
+[taken_away]
+used = memory[PAGE]
+  SIGSEGV, nothing is there, address right
+  without a handler: killed by SIGSEGV
+memory[PAGE] = 1
+  SIGSEGV, nothing is there, address right
+  without a handler: killed by SIGSEGV
+[no_access]
+used = memory[5]
+  SIGSEGV, not allowed, address right
+  without a handler: killed by SIGSEGV
+memory[5] = 1
+  SIGSEGV, not allowed, address right
+  without a handler: killed by SIGSEGV
+[read_only]
+memory[5] = 1
+  SIGSEGV, not allowed, address right
+  without a handler: killed by SIGSEGV
+constant[0] = 'C'
+  SIGSEGV, not allowed, address right
+  without a handler: killed by SIGSEGV
+*(volatile char *)test_read_only = 0
+  SIGSEGV, not allowed, address right
+  without a handler: killed by SIGSEGV
+[not_executable]
+code()
+  SIGSEGV, not allowed, address right
+  without a handler: killed by SIGSEGV
+[beyond_a_file]
+used = memory[2 * PAGE]
+  SIGBUS, beyond the end, address right
+  without a handler: killed by SIGBUS
+used = memory[PAGE]
+  SIGBUS, beyond the end, address right
+  without a handler: killed by SIGBUS
+[stack_overflow]
+enough
+exit 0
+killed by SIGSEGV
+killed by SIGSEGV
+  SIGSEGV
+exit 0
+[stack_overflow_in_a_thread]
+killed by SIGSEGV
+[repaired_by_the_handler]
+repaired 2
+.cd. and b.
+exit 0
+[stop_at_a_page]
+stopped 20 times, 0 mistakes
+exit 0
+[reach_below_the_stack]
+stopped 20 times, 0 mistakes
+exit 0
+[jump_out_of_the_handler]
+caught 1000
+exit 0
+[in_calls]
+pread(fd, memory, 10, 0) = EFAULT
+pwrite(fd, memory, 10, 100) = 10
+pwrite(fd, memory + 2 * PAGE, 10, 100) = EFAULT
+pread(fd, memory + 2 * PAGE, 10, 0) = EFAULT
+pread(fd, memory + 2 * PAGE, 10, 0) = EFAULT
+stat(memory + 2 * PAGE, (struct stat *)(memory + PAGE)) = EFAULT
+open(memory + 2 * PAGE - 4, O_RDONLY) = EFAULT
+[partly_there]
+pread(fd, memory + PAGE - 4, 10, 0) = 4
+0123
+pwrite(fd, memory + PAGE - 4, 10, 100) = 4
+size 104

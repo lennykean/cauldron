@@ -1,0 +1,55 @@
+Refresh extension-contributed terminal profiles when extensions finish registering.
+
+TerminalProfileService only listens to onDidChangeExtensions (which fires on dynamic adds/removals,
+not initial extension registration). If it starts before extension manifests finish scanning, it
+caches an empty contributed profile list and sets _platformConfigJustRefreshed = true, so opening a
+default contributed profile later misses it and tries to launch a local backend.
+
+diff --git a/src/vs/workbench/contrib/terminal/browser/terminalProfileService.ts b/src/vs/workbench/contrib/terminal/browser/terminalProfileService.ts
+--- a/src/vs/workbench/contrib/terminal/browser/terminalProfileService.ts
++++ b/src/vs/workbench/contrib/terminal/browser/terminalProfileService.ts
+@@ -75,6 +75,7 @@ export class TerminalProfileService extends Disposable implements ITerminalProfi
+ 		// in web, we don't want to show the dropdown unless there's a web extension
+ 		// that contributes a profile
+ 		this._register(this._extensionService.onDidChangeExtensions(() => this.refreshAvailableProfiles()));
++		this._register(this._extensionService.onDidRegisterExtensions(() => { void this._refreshAvailableProfilesNow(); }));
+ 
+ 		this._webExtensionContributedProfileContextKey = TerminalContextKeys.webExtensionContributedProfile.bindTo(this._contextKeyService);
+ 		this._updateWebContextKey();
+@@ -286,18 +287,32 @@ export class TerminalProfileService extends Disposable implements ITerminalProfi
+ 		// prevents recursion with the MainThreadTerminalService call to create terminal
+ 		// and defers to the provided launch config when an executable is provided
+ 		if (shellLaunchConfig && !shellLaunchConfig.extHostTerminalId && !hasKey(shellLaunchConfig, { executable: true })) {
++			const findOverridden = () => this._defaultProfileOverride && this.contributedProfiles.find(
++				p => p.extensionIdentifier === this._defaultProfileOverride!.extensionIdentifier && p.id === this._defaultProfileOverride!.id
++			);
+ 			// Programmatic override takes priority over configuration
+ 			if (this._defaultProfileOverride) {
+-				const overridden = this.contributedProfiles.find(
+-					p => p.extensionIdentifier === this._defaultProfileOverride!.extensionIdentifier && p.id === this._defaultProfileOverride!.id
+-				);
++				let overridden = findOverridden();
++				if (!overridden) {
++					await this._extensionService.whenInstalledExtensionsRegistered();
++					await this._refreshAvailableProfilesNow();
++					overridden = findOverridden();
++				}
+ 				if (overridden) {
+ 					return overridden;
+ 				}
+ 			}
+ 			const key = await this.getPlatformKey();
+ 			const defaultProfileName = this._configurationService.getValue(`${TerminalSettingPrefix.DefaultProfile}${key}`);
+-			const contributedDefaultProfile = this.contributedProfiles.find(p => p.title === defaultProfileName);
++			if (!defaultProfileName) {
++				return undefined;
++			}
++			let contributedDefaultProfile = this.contributedProfiles.find(p => p.title === defaultProfileName);
++			if (!contributedDefaultProfile) {
++				await this._extensionService.whenInstalledExtensionsRegistered();
++				await this._refreshAvailableProfilesNow();
++				contributedDefaultProfile = this.contributedProfiles.find(p => p.title === defaultProfileName);
++			}
+ 			return contributedDefaultProfile;
+ 		}
+ 		return undefined;

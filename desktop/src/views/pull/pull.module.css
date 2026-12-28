@@ -1,0 +1,163 @@
+.page {
+  height: 100%;
+  overflow: auto;
+  padding: 14px 16px 24px;
+}
+
+.page > * {
+  max-width: 860px;
+}
+
+.page header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 28px;
+}
+
+.page h1 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+.search {
+  position: sticky;
+  top: -14px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  padding: 10px 0;
+  background: var(--ground);
+}
+
+.search > label {
+  flex: 1;
+  height: 28px;
+}
+
+.search > button {
+  height: 28px;
+}
+
+.problem {
+  padding: 4px 0 8px;
+  color: var(--bad-text);
+}
+
+.note {
+  padding: 12px 0 24px;
+  color: var(--soft);
+}
+
+.results {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr) auto auto;
+  column-gap: 16px;
+  margin: 0 -8px;
+}
+
+.results li,
+.results button {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.results button {
+  align-items: center;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--round);
+  color: var(--soft);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.results button:hover,
+.results button:focus-visible {
+  background: var(--hover);
+}
+
+.description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.here {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--faint);
+}
+
+.results .nothing {
+  display: block;
+  padding: 6px 8px;
+  color: var(--soft);
+}
+
+.state {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  min-height: 24px;
+  margin-bottom: 14px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.percent {
+  min-width: 3.4ch;
+  color: var(--strong);
+  font-size: var(--large);
+  font-weight: 600;
+}
+
+.failed {
+  color: var(--bad-text);
+  user-select: text;
+}
+
+.back {
+  flex: none;
+  margin-left: auto;
+  color: var(--link);
+  cursor: pointer;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.strata {
+  position: relative;
+}
+
+.layer {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.layer code {
+  color: var(--text);
+}
+
+.layer[data-state='waiting'],
+.layer[data-state='waiting'] code {
+  color: var(--faint);
+}
+
+.size {
+  margin-left: auto;
+}

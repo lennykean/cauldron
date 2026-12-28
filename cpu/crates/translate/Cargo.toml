@@ -1,0 +1,10 @@
+[package]
+name = "translate"
+description = "Turns hot guest code into wasm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+guest.workspace = true
+wasm.workspace = true

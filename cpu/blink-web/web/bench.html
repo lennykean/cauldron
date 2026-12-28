@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Blink measurements</title>
+<pre id="log"></pre>
+<script type="module">
+// Runs sets of measurements and posts every result to the server.
+import { run, load } from './run.js';
+import { SETS } from './workloads.js';
+
+const query = new URLSearchParams(location.search);
+const builds = (query.get('build') ?? 'single').split(',');
+const only = query.get('only')?.split(',');
+const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+const post = (path, data) => fetch(path, { method: 'POST', body: JSON.stringify(data) });
+
+try {
+  if (!crossOriginIsolated) throw new Error('page is not cross-origin isolated');
+  const { compileMs } = await load(builds[0]);
+  await post('/info', { compileMs, browser: navigator.userAgent.match(/Chrome\/[\d.]+/)?.[0] ?? navigator.userAgent });
+  for (const w of query.get('set').split(',').flatMap((s) => SETS[s])) {
+    if (only && !only.includes(w.id)) continue;
+    for (let i = 0; i < (+query.get('runs') || w.runs.browser); i++) {
+      // Taking turns spreads whatever else the PC is doing over all builds.
+      for (const build of w.build ? [w.build] : builds) {
+        const r = await run(w.argv, { build, copy: w.id, image: w.image, programs: w.programs, env: w.env });
+        const ns = w.timer === 'self' ? +r.stdout.split(/\s+/)[1] : r.ms.run * 1e6;
+        log(`${w.id} ${build} ${(ns / 1e6).toFixed(1)} ms, exit ${r.exit} ${r.stderr}`);
+        await post('/run', { id: w.id, build, ns, ...r });
+      }
+    }
+  }
+  await post('/done', {});
+} catch (e) {
+  log(e.stack ?? e);
+  await post('/done', { error: String(e.stack ?? e) });
+}
+</script>

@@ -1,0 +1,219 @@
+[defaults]
+CPU: unlimited, at most unlimited
+FSIZE: unlimited, at most unlimited
+DATA: unlimited, at most unlimited
+STACK: 8388608, at most unlimited
+CORE: unlimited, at most unlimited
+RSS: unlimited, at most unlimited
+NPROC: unlimited, at most unlimited
+MEMLOCK: 8388608, at most 8388608
+LOCKS: unlimited, at most unlimited
+MSGQUEUE: 819200, at most 819200
+NICE: 0, at most 0
+RTPRIO: 0, at most 0
+RTTIME: unlimited, at most unlimited
+16: EINVAL
+-1: EINVAL
+[changing_limits]
+CALL(prlimit64, 0, RLIMIT_CORE, &limit, NULL) = 0
+CORE: 100, at most 200
+CALL(prlimit64, 0, RLIMIT_CORE, &limit, NULL) = EINVAL
+CALL(prlimit64, 0, RLIMIT_CORE, &limit, &old) = 0
+before: 100, at most 200
+CALL(prlimit64, 0, RLIMIT_CORE, &limit, NULL) = EPERM
+CALL(prlimit64, 0, RLIMIT_CORE, &limit, NULL) = EPERM
+CALL(prlimit64, 0, RLIMIT_CORE, &limit, NULL) = 0
+CALL(prlimit64, 0, RLIMIT_CORE, &limit, NULL) = EPERM
+a child's CORE: 0, at most 0
+exit 0
+exit 0
+CALL(prlimit64, 0, RLIMIT_CORE, 8, NULL) = EFAULT
+CALL(prlimit64, 0, RLIMIT_CORE, NULL, 8) = EFAULT
+CALL(prlimit64, 99999999, RLIMIT_CORE, NULL, &limit) = ESRCH
+CALL(prlimit64, getpid(), RLIMIT_CORE, NULL, &limit) = 0
+CALL(prlimit64, getppid(), RLIMIT_CORE, NULL, &limit) = 0
+CALL(prlimit64, -1, RLIMIT_CORE, NULL, &limit) = ESRCH
+CALL(prlimit64, 0, RLIMIT_CORE, NULL, NULL) = 0
+CALL(getrlimit, RLIMIT_CORE, &limit) = 0
+CALL(getrlimit, 16, &limit) = EINVAL
+CALL(getrlimit, RLIMIT_CORE, 8) = EFAULT
+CALL(setrlimit, RLIMIT_CORE, &limit) = 0
+CALL(setrlimit, 16, &limit) = EINVAL
+CALL(setrlimit, RLIMIT_CORE, 8) = EFAULT
+CALL(prlimit64, getppid(), RLIMIT_CORE, NULL, &limit) = EPERM
+exit 0
+[too_many_files]
+then EMFILE
+dup(0) = EMFILE
+dup2(0, 9) = 9
+dup2(0, 10) = EBADF
+fcntl(0, F_DUPFD, 10) = EINVAL
+sysconf(_SC_OPEN_MAX) = 10
+CALL(prlimit64, 0, RLIMIT_NOFILE, &limit, NULL) = EPERM
+exit 0
+[file_size]
+write(fd, "0123456", 7) = 7
+write(fd, "0123456", 7) = 3
+write(fd, "0123456", 7) = EFBIG
+ftruncate(fd, 11) = EFBIG
+ftruncate(fd, 5) = 0
+killed by SIGXFSZ
+[priorities]
+CALL(getpriority, PRIO_PROCESS, 0) = 20
+CALL(setpriority, PRIO_PROCESS, 0, 5) = 0
+CALL(getpriority, PRIO_PROCESS, 0) = 15
+CALL(setpriority, PRIO_PROCESS, 0, 4) = EACCES
+CALL(setpriority, PRIO_PROCESS, 0, 5) = 0
+CALL(setpriority, PRIO_PROCESS, 0, 100) = 0
+CALL(getpriority, PRIO_PROCESS, 0) = 1
+CALL(setpriority, PRIO_PROCESS, 0, -100) = EACCES
+CALL(getpriority, PRIO_PROCESS, 0) = 1
+exit 0
+exit 0
+CALL(setpriority, PRIO_PGRP, 0, 3) = 0
+CALL(getpriority, PRIO_PGRP, 0) = 17
+CALL(getpriority, PRIO_USER, 12345) = ESRCH
+CALL(getpriority, PRIO_USER, 0) = 20
+CALL(getpriority, 3, 0) = EINVAL
+CALL(setpriority, 3, 0, 0) = EINVAL
+CALL(getpriority, PRIO_PROCESS, 99999999) = ESRCH
+CALL(setpriority, PRIO_PROCESS, 99999999, 0) = ESRCH
+exit 0
+CALL(setpriority, PRIO_PROCESS, parent, 0) = EPERM
+CALL(setpriority, PRIO_PROCESS, 0, -1) = EACCES
+exit 0
+[scheduler]
+CALL(sched_getscheduler, 0) = 0
+CALL(sched_getparam, 0, &parameter) = 0
+0
+policy -1: EINVAL to EINVAL
+policy 0: 0 to 0
+policy 1: 1 to 99
+policy 2: 1 to 99
+policy 3: 0 to 0
+policy 4: EINVAL to EINVAL
+policy 5: 0 to 0
+policy 6: 0 to 0
+policy 7: EINVAL to EINVAL
+policy 8: EINVAL to EINVAL
+setscheduler(0, 0) = 0
+setscheduler(0, 1) = EINVAL
+now 0
+setscheduler(1, 0) = EINVAL
+setscheduler(1, 1) = EPERM
+now 0
+setscheduler(2, 0) = EINVAL
+setscheduler(2, 1) = EPERM
+now 0
+setscheduler(3, 0) = 0
+setscheduler(3, 1) = EINVAL
+now 3
+setscheduler(4, 0) = EINVAL
+setscheduler(4, 1) = EINVAL
+now 3
+setscheduler(5, 0) = 0
+setscheduler(5, 1) = EINVAL
+now 5
+setscheduler(6, 0) = EINVAL
+setscheduler(6, 1) = EINVAL
+now 5
+setscheduler(7, 0) = EINVAL
+setscheduler(7, 1) = EINVAL
+now 5
+exit 0
+CALL(sched_getscheduler, 0) = 3
+CALL(sched_getscheduler, 0) = 3
+exit 0
+CALL(sched_setscheduler, 0, SCHED_OTHER | 0x40000000, &parameter) = 0
+CALL(sched_getscheduler, 0) = 1073741824
+CALL(sched_getscheduler, 0) = 0
+exit 0
+CALL(sched_setparam, 0, &parameter) = 0
+CALL(sched_setparam, 0, &parameter) = EINVAL
+CALL(sched_setparam, 0, 8) = EFAULT
+CALL(sched_setparam, 0, 0) = EINVAL
+CALL(sched_getparam, 0, 0) = EINVAL
+CALL(sched_setscheduler, 0, 0, 0) = EINVAL
+CALL(sched_setscheduler, 99999999, 0, &parameter) = ESRCH
+CALL(sched_getscheduler, 99999999) = ESRCH
+CALL(sched_getscheduler, -1) = EINVAL
+CALL(sched_getparam, 99999999, &parameter) = ESRCH
+exit 0
+CALL(sched_rr_get_interval, 99999999, &time) = ESRCH
+CALL(sched_rr_get_interval, 0, 8) = EFAULT
+CALL(sched_yield) = 0
+[scheduler_attributes]
+CALL(sched_getattr, 0, &a, sizeof a, 0) = 0
+size 56, policy 0, flags 0, nice 0, priority 0, 0 0 0
+CALL(sched_getattr, 0, &a, 47, 0) = EINVAL
+CALL(sched_getattr, 0, &a, 48, 0) = 0
+size 48
+CALL(sched_getattr, 0, &a, 5000, 0) = EINVAL
+CALL(sched_getattr, 0, &a, 56, 1) = EINVAL
+CALL(sched_getattr, 0, 0, 56, 0) = EINVAL
+CALL(sched_getattr, 0, 8, 56, 0) = EFAULT
+CALL(sched_getattr, -1, &a, 56, 0) = EINVAL
+CALL(sched_getattr, 99999999, &a, 56, 0) = ESRCH
+CALL(sched_setattr, 0, &a, 0) = 0
+CALL(sched_getscheduler, 0) = 3
+CALL(getpriority, PRIO_PROCESS, 0) = 17
+CALL(sched_setattr, 0, &a, 0) = EPERM
+CALL(sched_setattr, 0, &a, 0) = EPERM
+CALL(sched_setattr, 0, &a, 0) = 0
+CALL(sched_setattr, 0, &a, 0) = E2BIG
+CALL(sched_setattr, 0, &a, 1) = EINVAL
+CALL(sched_setattr, 0, 0, 0) = EINVAL
+CALL(sched_setattr, 0, 8, 0) = EFAULT
+exit 0
+[processors]
+CALL(sched_getaffinity, 0, 7, mask) = EINVAL
+CALL(sched_getaffinity, 0, 9, mask) = EINVAL
+CALL(sched_getaffinity, 0, 0, mask) = EINVAL
+CALL(sched_getaffinity, 0, 128, 8) = EFAULT
+CALL(sched_getaffinity, 99999999, 128, mask) = ESRCH
+CALL(sched_getaffinity, 0, 128, mask) >= 8 = 1
+CALL(sched_setaffinity, 0, 8, mask) = 0
+2
+CALL(getcpu, &cpu, &node, 0) = 0
+on 1, node 0
+a child: 2
+exit 0
+CALL(sched_setaffinity, 0, 8, mask) = EINVAL
+CALL(sched_setaffinity, 0, 1, mask) = 0
+1
+CALL(sched_setaffinity, 0, 0, mask) = EINVAL
+CALL(sched_setaffinity, 0, 8, 8) = EFAULT
+CALL(sched_setaffinity, 99999999, 8, mask) = ESRCH
+exit 0
+CALL(getcpu, 0, 0, 0) = 0
+CALL(getcpu, 8, 0, 0) = EFAULT
+[io_priorities]
+CALL(ioprio_get, 1, 0) = 0
+CALL(ioprio_get, 1, 99999999) = ESRCH
+CALL(ioprio_get, 9, 0) = EINVAL
+class 0: 0
+class 0, 5: EINVAL
+now 0
+class 1: EPERM
+class 1, 5: EPERM
+now 0
+class 2: 0
+class 2, 5: 0
+now 16389
+class 3: 0
+class 3, 5: 0
+now 24581
+class 4: EINVAL
+class 4, 5: EINVAL
+now 24581
+CALL(ioprio_set, 1, 0, 2 << 13 | 8) = 0
+CALL(ioprio_set, 9, 0, 0) = EINVAL
+exit 0
+[usage]
+getrusage(RUSAGE_THREAD, &after) = 0
+getrusage(5, &after) = EINVAL
+CALL(getrusage, RUSAGE_SELF, 8) = EFAULT
+[clock_ticks]
+100 ticks per second
+CALL(times, 0) != -1 = 1
+CALL(times, 8) = EFAULT

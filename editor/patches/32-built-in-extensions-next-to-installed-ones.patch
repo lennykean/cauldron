@@ -1,0 +1,252 @@
+Run VS Code's own extensions next to installed ones that ask for them.
+
+An extension can only use another one that is in its worker. Those of Cauldron are in the other worker, so an installed
+extension that needs Git or TypeScript did nothing, and nobody heard why. The host now says what an extension has asked
+for, and overlay/src/vs/code/browser/installedExtensions/builtIns.ts decides what has to change at the next start.
+
+diff --git a/src/vs/workbench/api/browser/mainThreadCommands.ts b/src/vs/workbench/api/browser/mainThreadCommands.ts
+index 9384b9e..6707a5d 100644
+--- a/src/vs/workbench/api/browser/mainThreadCommands.ts
++++ b/src/vs/workbench/api/browser/mainThreadCommands.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { commandBefore } from '../../../code/browser/installedExtensions/builtIns.js';
+ import { DisposableMap, IDisposable } from '../../../base/common/lifecycle.js';
+ import { revive } from '../../../base/common/marshalling.js';
+ import { CommandsRegistry, ICommandMetadata, ICommandService } from '../../../platform/commands/common/commands.js';
+@@ -92,6 +93,11 @@ export class MainThreadCommands implements MainThreadCommandsShape {
+ 		return this._commandService.executeCommand<T>(id, ...args);
+ 	}
+ 
++	async $mayRun(id: string): Promise<boolean> {
++		const first = commandBefore(id);
++		return !first || await this._commandService.executeCommand(first, id) !== false;
++	}
++
+ 	$getCommands(): Promise<string[]> {
+ 		return Promise.resolve([...CommandsRegistry.getCommands().keys()]);
+ 	}
+diff --git a/src/vs/workbench/api/browser/mainThreadExtensionService.ts b/src/vs/workbench/api/browser/mainThreadExtensionService.ts
+index 1b9a36b..ed49172 100644
+--- a/src/vs/workbench/api/browser/mainThreadExtensionService.ts
++++ b/src/vs/workbench/api/browser/mainThreadExtensionService.ts
+@@ -3,11 +3,12 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { missed } from '../../../code/browser/installedExtensions/builtIns.js';
+ import { tellOfError } from '../../../code/browser/installedExtensions/failures.js';
+ import { toAction } from '../../../base/common/actions.js';
+ import { VSBuffer } from '../../../base/common/buffer.js';
+ import { CancellationToken } from '../../../base/common/cancellation.js';
+-import { SerializedError, transformErrorFromSerialization } from '../../../base/common/errors.js';
++import { onUnexpectedError, SerializedError, transformErrorFromSerialization } from '../../../base/common/errors.js';
+ import { FileAccess } from '../../../base/common/network.js';
+ import Severity from '../../../base/common/severity.js';
+ import { URI, UriComponents } from '../../../base/common/uri.js';
+@@ -79,6 +80,9 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
+ 	$onDidActivateExtension(extensionId: ExtensionIdentifier, codeLoadingTime: number, activateCallTime: number, activateResolvedTime: number, activationReason: ExtensionActivationReason): void {
+ 		this._internalExtensionService._onDidActivateExtension(extensionId, codeLoadingTime, activateCallTime, activateResolvedTime, activationReason);
+ 	}
++	$missesExtension(extensionId: ExtensionIdentifier, wanted: string): void {
++		this._extensionService.getExtension(extensionId.value).then(extension => missed(extension, wanted)).catch(onUnexpectedError);
++	}
+ 	$onExtensionRuntimeError(extensionId: ExtensionIdentifier, data: SerializedError): void {
+ 		const error = transformErrorFromSerialization(data);
+ 		this._internalExtensionService._onExtensionRuntimeError(extensionId, error);
+@@ -93,6 +97,9 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
+ 
+ 		if (missingExtensionDependency) {
+ 			const extension = await this._extensionService.getExtension(extensionId.value);
++			if (await missed(extension, missingExtensionDependency.dependency, true)) {
++				return;
++			}
+ 			if (extension) {
+ 				const local = await this._extensionsWorkbenchService.queryLocal();
+ 				const installedDependency = local.find(i => areSameExtensions(i.identifier, { id: missingExtensionDependency.dependency }));
+diff --git a/src/vs/workbench/api/common/extHost.api.impl.ts b/src/vs/workbench/api/common/extHost.api.impl.ts
+index 6569e11..a1f6391 100644
+--- a/src/vs/workbench/api/common/extHost.api.impl.ts
++++ b/src/vs/workbench/api/common/extHost.api.impl.ts
+@@ -613,6 +613,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
+ 			? extHostTypes.ExtensionKind.Workspace
+ 			: extHostTypes.ExtensionKind.UI;
+ 
++		const missed = new Set<string>();
+ 		const extensions: typeof vscode.extensions = {
+ 			getExtension(extensionId: string, includeFromDifferentExtensionHosts?: boolean): vscode.Extension<any> | undefined {
+ 				if (!isProposedApiEnabled(extension, 'extensionsAny')) {
+@@ -628,6 +629,10 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
+ 						return new Extension(extensionService, extension.identifier, foreign, extensionKind /* TODO@alexdima THIS IS WRONG */, true);
+ 					}
+ 				}
++				if (!missed.has(extensionId)) {
++					missed.add(extensionId);
++					rpcProtocol.getProxy(MainContext.MainThreadExtensionService).$missesExtension(extension.identifier, `${extensionId}`);
++				}
+ 				return undefined;
+ 			},
+ 			get all(): vscode.Extension<any>[] {
+diff --git a/src/vs/workbench/api/common/extHost.protocol.ts b/src/vs/workbench/api/common/extHost.protocol.ts
+index 2e44edf..ef125da 100644
+--- a/src/vs/workbench/api/common/extHost.protocol.ts
++++ b/src/vs/workbench/api/common/extHost.protocol.ts
+@@ -158,6 +158,8 @@ export interface MainThreadCommandsShape extends IDisposable {
+ 	$fireCommandActivationEvent(id: string): void;
+ 	$executeCommand(id: string, args: unknown[] | SerializableObjectWithBuffers<unknown[]>, retry: boolean): Promise<unknown | undefined>;
+ 	$getCommands(): Promise<string[]>;
++	/** Cauldron can ask the person something before a command of VS Code's own extensions. False if the command should not run. */
++	$mayRun(id: string): Promise<boolean>;
+ }
+ 
+ export interface CommentProviderFeatures {
+@@ -2138,6 +2140,8 @@ export interface MainThreadExtensionServiceShape extends IDisposable {
+ 	$onDidActivateExtension(extensionId: ExtensionIdentifier, codeLoadingTime: number, activateCallTime: number, activateResolvedTime: number, activationReason: ExtensionActivationReason): void;
+ 	$onExtensionActivationError(extensionId: ExtensionIdentifier, error: SerializedError, missingExtensionDependency: MissingExtensionDependency | null): Promise<void>;
+ 	$onExtensionRuntimeError(extensionId: ExtensionIdentifier, error: SerializedError): void;
++	/** `extensionId` has asked for another extension that is not in its host. */
++	$missesExtension(extensionId: ExtensionIdentifier, wanted: string): void;
+ 	$setPerformanceMarks(marks: performance.PerformanceMark[]): Promise<void>;
+ 	$asBrowserUri(uri: UriComponents): Promise<UriComponents>;
+ 	/**
+diff --git a/src/vs/workbench/api/common/extHostCommands.ts b/src/vs/workbench/api/common/extHostCommands.ts
+index df21579..ecec469 100644
+--- a/src/vs/workbench/api/common/extHostCommands.ts
++++ b/src/vs/workbench/api/common/extHostCommands.ts
+@@ -254,6 +254,11 @@ export class ExtHostCommands implements ExtHostCommandsShape {
+ 			}
+ 		}
+ 
++		// Also the buttons of its views come through here, which run it by another name.
++		if (command.extension?.isBuiltin && !await this.#proxy.$mayRun(id)) {
++			return undefined as T;
++		}
++
+ 		const stopWatch = StopWatch.create();
+ 		try {
+ 			return await callback.apply(thisArg, args);
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts b/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
+index 937d850..e373d85 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsWorkbenchService.ts
+@@ -5,6 +5,7 @@
+ 
+ import * as nls from '../../../../nls.js';
+ import * as semver from '../../../../base/common/semver/semver.js';
++import { isNeighbour } from '../../../../code/browser/installedExtensions/builtIns.js';
+ import { Event, Emitter } from '../../../../base/common/event.js';
+ import { index } from '../../../../base/common/arrays.js';
+ import { equals } from '../../../../base/common/objects.js';
+@@ -1972,7 +1973,7 @@ export class ExtensionsWorkbenchService extends Disposable implements IExtension
+ 
+ 					if (isSameExtensionRunning) {
+ 						// Different version or target platform of same extension is running. Requires reload to run the current version
+-						if (!runningExtension.isUnderDevelopment && (extension.version !== runningExtension.version || extension.local.targetPlatform !== runningExtension.targetPlatform)) {
++						if (!runningExtension.isUnderDevelopment && !isNeighbour(runningExtension) && (extension.version !== runningExtension.version || extension.local.targetPlatform !== runningExtension.targetPlatform)) {
+ 							const productCurrentVersion = this.getProductCurrentVersion();
+ 							const productUpdateVersion = this.getProductUpdateVersion();
+ 							if (productUpdateVersion
+diff --git a/src/vs/workbench/services/extensions/browser/extensionService.ts b/src/vs/workbench/services/extensions/browser/extensionService.ts
+index f9d95c5..b6a0ece 100644
+--- a/src/vs/workbench/services/extensions/browser/extensionService.ts
++++ b/src/vs/workbench/services/extensions/browser/extensionService.ts
+@@ -3,18 +3,21 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { changeOfBuiltIns, forgetBuiltInsFor, listenToMissed, missedByManifests, projectOfWindow, withBuiltIns } from '../../../../code/browser/installedExtensions/builtIns.js';
++import { forgetFailuresOf, tell } from '../../../../code/browser/installedExtensions/failures.js';
+ import { mainWindow } from '../../../../base/browser/window.js';
+ import { Schemas } from '../../../../base/common/network.js';
+ import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+ import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
+ import { ExtensionKind } from '../../../../platform/environment/common/environment.js';
+-import { ExtensionIdentifier, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
++import { ExtensionIdentifier, IExtension, IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
+ import { IFileService } from '../../../../platform/files/common/files.js';
++import { localize } from '../../../../nls.js';
+ import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
+ import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+ import { IAutomatedWindow, getLogs } from '../../../../platform/log/browser/log.js';
+ import { ILogService } from '../../../../platform/log/common/log.js';
+-import { INotificationService } from '../../../../platform/notification/common/notification.js';
++import { INotificationHandle, INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
+ import { IProductService } from '../../../../platform/product/common/productService.js';
+ import { PersistentConnectionEventType } from '../../../../platform/remote/common/remoteAgentConnection.js';
+ import { IRemoteAuthorityResolverService, RemoteAuthorityResolverError, ResolverResult } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
+@@ -113,6 +116,64 @@ export class ExtensionService extends AbstractExtensionService implements IExten
+ 		});
+ 
+ 		this._initFetchFileSystem();
++		this._register(extensionManagementService.onDidUninstallExtension(({ identifier, error }) => {
++			if (!error) {
++				this._uninstalled.add(identifier.id.toLowerCase());
++				forgetBuiltInsFor(identifier.id);
++				forgetFailuresOf(identifier.id);
++			}
++		}));
++		this._register(extensionManagementService.onDidInstallExtensions(all => all.filter(({ local }) => local).forEach(({ identifier }) => this._uninstalled.delete(identifier.id.toLowerCase()))));
++		const and = (names: string[]) => names.map(name => `'${name}'`).join(', ');
++		let question: INotificationHandle | undefined;
++		listenToMissed({
++			ask: next => {
++				const old = question;
++				question = undefined;
++				old?.close();
++				if (!next) {
++					return;
++				}
++				const { names, wanted, decide, drop } = next;
++				// Until somebody answers, such an extension often shows nothing at all, so this does not go away by itself.
++				const shown = question = this._notificationService.prompt(Severity.Info, names.length === 1
++					? localize('needs built-in extensions', "'{0}' can work together with {1}. Extensions restart for this, which ends debugging.", names[0], and(wanted))
++					: localize('some need built-in extensions', "{0} can work together with {1}. Extensions restart for this, which ends debugging.", and(names), and(wanted)), [
++					{ label: localize('restart extensions', "Restart Extensions"), run: () => { decide(true); this._restartForBuiltIns(); } },
++					...projectOfWindow() ? [{ label: localize('together only here', "Only in This Project"), run: () => { decide(true, true); this._restartForBuiltIns(); } }] : [],
++					{ label: localize('not together', "Don't Use Together"), run: () => decide(false) },
++				], { sticky: true });
++				this._register(shown.onDidClose(() => {
++					if (question === shown) {
++						question = undefined;
++						drop();
++					}
++				}));
++			},
++			tellMissing: (by, name, missing) => tell(by, localize('misses built-in extensions', "'{0}' asks for {1}, which cannot run here. Some features may not work.", name, and(missing))),
++		});
++		const askForManifests = () => void missedByManifests(this.extensions).catch(error => this._logService.error(error));
++		this.whenInstalledExtensionsRegistered().then(askForManifests);
++		this._register(this.onDidChangeExtensions(askForManifests));
++	}
++
++	/** Since this page has been loaded. */
++	private readonly _uninstalled = new Set<string>();
++
++	private async _restartForBuiltIns(): Promise<void> {
++		if (await this.stopExtensionHosts(localize('extensions run together', "Extensions restart to work together."))) {
++			await this.startExtensionHosts();
++		}
++	}
++
++	override async startExtensionHosts(updates: { toAdd: IExtension[]; toRemove: string[] } = { toAdd: [], toRemove: [] }): Promise<void> {
++		// One that runs stays until its host ends. It would start again with the next one, although somebody has removed it.
++		const uninstalled = this.extensions.map(({ identifier }) => identifier.value).filter(id => this._uninstalled.has(id.toLowerCase()) && !updates.toAdd.some(one => one.identifier.id.toLowerCase() === id.toLowerCase()));
++		updates = { ...updates, toRemove: [...new Set([...updates.toRemove, ...uninstalled])] };
++		const removed = new Set(updates.toRemove.map(id => id.toLowerCase()));
++		const { toAdd, toRemove } = await changeOfBuiltIns([...this.extensions.filter(({ identifier }) => !removed.has(identifier.value.toLowerCase())), ...updates.toAdd.map(extension => toExtensionDescription(extension))], this._logService)
++			.catch(error => (this._logService.error(error), { toAdd: [], toRemove: [] }));
++		await super.startExtensionHosts({ toAdd: [...updates.toAdd, ...toAdd], toRemove: [...updates.toRemove, ...toRemove] });
+ 	}
+ 
+ 	private _initFetchFileSystem(): void {
+@@ -146,7 +207,7 @@ export class ExtensionService extends AbstractExtensionService implements IExten
+ 				} catch (error) {
+ 					this._logService.error(error);
+ 				}
+-				return dedupExtensions(system, user, [], development, this._logService);
++				return withBuiltIns(dedupExtensions(system, user, [], development, this._logService), extension => this._extensionEnablementService.isEnabled(extension), this._logService);
+ 			})();
+ 		}
+ 		return this._scanWebExtensionsPromise;

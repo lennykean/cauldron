@@ -1,0 +1,258 @@
+A process has one thread.
+
+wosix has no call that starts another one yet. The locks that std has for such
+systems are small, and need no futex. `thread::spawn` returns an error.
+
+--- std/src/sys/pal/unix/stack_overflow.rs
++++ std/src/sys/pal/unix/stack_overflow.rs
+@@ -28,6 +28,7 @@ impl Drop for Handler {
+ 
+ #[cfg(all(
+     not(miri),
++    not(target_vendor = "wosix"),
+     any(
+         target_os = "linux",
+         target_os = "freebsd",
+@@ -41,11 +42,25 @@ impl Drop for Handler {
+ ))]
+ mod thread_info;
+ 
++// The stack lies at the start of the memory of a wasm program. One that uses all of it
++// ends with SIGSEGV, and no handler can run then.
++#[cfg(target_vendor = "wosix")]
++mod imp {
++    pub unsafe fn init() {}
++
++    pub fn make_handler(_main_thread: bool) -> super::Handler {
++        super::Handler::null()
++    }
++
++    pub unsafe fn drop_handler(_data: *mut libc::c_void) {}
++}
++
+ // miri doesn't model signals nor stack overflows and this code has some
+ // synchronization properties that we don't want to expose to user code,
+ // hence we disable it on miri.
+ #[cfg(all(
+     not(miri),
++    not(target_vendor = "wosix"),
+     any(
+         target_os = "linux",
+         target_os = "freebsd",
+--- std/src/sys/sync/condvar/mod.rs
++++ std/src/sys/sync/condvar/mod.rs
+@@ -1,4 +1,8 @@
+ cfg_select! {
++    target_vendor = "wosix" => {
++        mod no_threads;
++        pub use no_threads::Condvar;
++    }
+     any(
+         all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+--- std/src/sys/sync/condvar/no_threads.rs
++++ std/src/sys/sync/condvar/no_threads.rs
+@@ -20,6 +20,12 @@ impl Condvar {
+     pub fn notify_all(&self) {}
+ 
+     pub unsafe fn wait(&self, _mutex: &Mutex) {
++        // As on Linux, this waits for a notification that cannot come.
++        #[cfg(target_vendor = "wosix")]
++        loop {
++            unsafe { libc::pause() };
++        }
++        #[cfg(not(target_vendor = "wosix"))]
+         panic!("condvar wait not supported")
+     }
+ 
+--- std/src/sys/sync/futex/mod.rs
++++ std/src/sys/sync/futex/mod.rs
+@@ -1,4 +1,5 @@
+ cfg_select! {
++    target_vendor = "wosix" => {}
+     any(
+         target_os = "linux",
+         target_os = "android",
+--- std/src/sys/sync/mutex/mod.rs
++++ std/src/sys/sync/mutex/mod.rs
+@@ -1,4 +1,8 @@
+ cfg_select! {
++    target_vendor = "wosix" => {
++        mod no_threads;
++        pub use no_threads::Mutex;
++    }
+     any(
+         all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+--- std/src/sys/sync/once/mod.rs
++++ std/src/sys/sync/once/mod.rs
+@@ -8,6 +8,10 @@
+ // should help the fast path on call sites.
+ 
+ cfg_select! {
++    target_vendor = "wosix" => {
++        mod no_threads;
++        pub use no_threads::{Once, OnceState};
++    }
+     any(
+         all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+--- std/src/sys/sync/rwlock/mod.rs
++++ std/src/sys/sync/rwlock/mod.rs
+@@ -1,4 +1,8 @@
+ cfg_select! {
++    target_vendor = "wosix" => {
++        mod no_threads;
++        pub use no_threads::RwLock;
++    }
+     any(
+         all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+--- std/src/sys/sync/thread_parking/mod.rs
++++ std/src/sys/sync/thread_parking/mod.rs
+@@ -1,4 +1,8 @@
+ cfg_select! {
++    target_vendor = "wosix" => {
++        mod wosix;
++        pub use wosix::Parker;
++    }
+     any(
+         all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+--- /dev/null
++++ std/src/sys/sync/thread_parking/wosix.rs
+@@ -0,0 +1,40 @@
++//! Parking for a process that has one thread.
++//!
++//! Nobody else can call `unpark`, so only a token that is there already, the time or
++//! a signal ends the wait. A caller of `park` has to expect that it returns early.
++
++use crate::pin::Pin;
++use crate::sync::atomic::{Atomic, AtomicBool, Ordering::Relaxed};
++use crate::thread::sleep;
++use crate::time::Duration;
++
++#[cfg(target_has_threads)]
++compile_error!("wosix has threads now, so this needs a parker that can be woken up");
++
++pub struct Parker {
++    token: Atomic<bool>,
++}
++
++impl Parker {
++    pub unsafe fn new_in_place(parker: *mut Parker) {
++        unsafe { parker.write(Parker { token: AtomicBool::new(false) }) }
++    }
++
++    pub unsafe fn park(self: Pin<&Self>) {
++        if !self.token.swap(false, Relaxed) {
++            unsafe { libc::pause() };
++            self.token.store(false, Relaxed);
++        }
++    }
++
++    pub unsafe fn park_timeout(self: Pin<&Self>, dur: Duration) {
++        if !self.token.swap(false, Relaxed) {
++            sleep(dur);
++            self.token.store(false, Relaxed);
++        }
++    }
++
++    pub fn unpark(self: Pin<&Self>) {
++        self.token.store(true, Relaxed);
++    }
++}
+--- std/src/sys/thread/mod.rs
++++ std/src/sys/thread/mod.rs
+@@ -1,4 +1,14 @@
+ cfg_select! {
++    target_vendor = "wosix" => {
++        mod wosix;
++        pub use wosix::*;
++        #[expect(dead_code)]
++        mod unsupported;
++        pub use unsupported::{DEFAULT_MIN_STACK_SIZE, set_name};
++        #[expect(dead_code)]
++        mod unix;
++        pub use unix::{current_os_id, sleep, sleep_until, yield_now};
++    }
+     target_os = "hermit" => {
+         mod hermit;
+         pub use hermit::{DEFAULT_MIN_STACK_SIZE, Thread, available_parallelism, sleep, yield_now};
+--- /dev/null
++++ std/src/sys/thread/wosix.rs
+@@ -0,0 +1,30 @@
++//! wosix starts a process with one thread, and has no call yet that adds another.
++
++use crate::io;
++use crate::num::NonZero;
++use crate::thread::ThreadInit;
++
++pub struct Thread(!);
++
++impl Thread {
++    // unsafe: see thread::Builder::spawn_unchecked for safety requirements
++    pub unsafe fn new(_stack: usize, _init: Box<ThreadInit>) -> io::Result<Thread> {
++        Err(io::Error::UNSUPPORTED_PLATFORM)
++    }
++
++    pub fn join(self) {
++        self.0
++    }
++
++    pub fn id(&self) -> libc::pthread_t {
++        self.0
++    }
++
++    pub fn into_id(self) -> libc::pthread_t {
++        self.0
++    }
++}
++
++pub fn available_parallelism() -> io::Result<NonZero<usize>> {
++    Ok(NonZero::<usize>::MIN)
++}
+--- std/src/sys/thread_local/mod.rs
++++ std/src/sys/thread_local/mod.rs
+@@ -36,6 +36,7 @@
+ cfg_select! {
+     any(
+         all(target_family = "wasm", not(target_feature = "atomics"), not(target_os = "wasi")),
++        target_vendor = "wosix",
+         target_os = "uefi",
+         target_os = "zkvm",
+         target_os = "trusty",
+@@ -66,6 +67,7 @@ cfg_select! {
+ /// single callback that runs all of the destructors in the list.
+ #[cfg(all(
+     target_thread_local,
++    not(target_vendor = "wosix"),
+     not(all(target_family = "wasm", not(target_feature = "atomics"), not(target_os = "wasi")))
+ ))]
+ pub(crate) mod destructors {
+@@ -107,6 +109,7 @@ pub(crate) mod guard {
+         }
+         any(
+             all(target_family = "wasm", not(target_os = "wasi")),
++            target_vendor = "wosix",
+             target_os = "uefi",
+             target_os = "zkvm",
+             target_os = "trusty",
+@@ -150,6 +153,7 @@ pub(crate) mod guard {
+ /// with a pointer which we can get and set to store our data.
+ pub(crate) mod key {
+     cfg_select! {
++        target_vendor = "wosix" => {}
+         any(
+             all(not(target_vendor = "apple"), not(target_family = "wasm"), target_family = "unix"),
+             all(not(target_thread_local), target_vendor = "apple"),
+--- test/src/lib.rs
++++ test/src/lib.rs
+@@ -667,6 +667,7 @@ pub fn run_test(
+             // level.
+             let supports_threads = !cfg!(target_os = "emscripten")
+                 && !cfg!(target_family = "wasm")
++                && !cfg!(target_vendor = "wosix")
+                 && !cfg!(target_os = "zkvm");
+             if supports_threads {
+                 let cfg = thread::Builder::new().name(name.as_slice().to_owned());

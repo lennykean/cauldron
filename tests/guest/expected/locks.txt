@@ -1,0 +1,63 @@
+[exclusive]
+flock(first, LOCK_EX) = 0
+flock(second, LOCK_EX | LOCK_NB) = EAGAIN
+flock(second, LOCK_SH | LOCK_NB) = EAGAIN
+flock(first, LOCK_EX | LOCK_NB) = 0
+flock(first, LOCK_UN) = 0
+flock(first, LOCK_UN) = 0
+flock(second, LOCK_EX | LOCK_NB) = 0
+[shared]
+flock(first, LOCK_SH) = 0
+flock(second, LOCK_SH | LOCK_NB) = 0
+flock(third, LOCK_EX | LOCK_NB) = EAGAIN
+flock(first, LOCK_UN) = 0
+flock(third, LOCK_EX | LOCK_NB) = EAGAIN
+flock(second, LOCK_UN) = 0
+flock(third, LOCK_EX | LOCK_NB) = 0
+[convert]
+flock(first, LOCK_SH) = 0
+flock(second, LOCK_SH | LOCK_NB) = 0
+flock(first, LOCK_EX | LOCK_NB) = EAGAIN
+flock(second, LOCK_EX | LOCK_NB) = 0
+flock(first, LOCK_SH | LOCK_NB) = EAGAIN
+[close_releases]
+flock(copy, LOCK_EX | LOCK_NB) = 0
+close(first) = 0
+flock(second, LOCK_EX | LOCK_NB) = EAGAIN
+close(copy) = 0
+flock(second, LOCK_EX | LOCK_NB) = 0
+flock(copy, LOCK_UN) = 0
+flock(first, LOCK_EX | LOCK_NB) = 0
+[errors]
+flock(999, LOCK_EX) = EBADF
+flock(fd, 0) = EINVAL
+flock(fd, LOCK_EX | LOCK_SH) = EINVAL
+flock(reader, LOCK_EX) = 0
+flock(folder, LOCK_EX) = 0
+[with_a_child]
+child, through the parent's: 0
+child, through its own: EAGAIN
+closed by the parent, but not by the child: EAGAIN
+exit 0
+closed by both: 0
+[waiting]
+parent gives it back
+child has it
+exit 0
+[interrupted]
+flock(own, LOCK_EX) = EINTR
+exit 0
+[killed]
+flock(fd, LOCK_EX | LOCK_NB) = EAGAIN
+killed by SIGKILL
+flock(fd, LOCK_EX | LOCK_NB) = 0
+[after_exec]
+after exec: 0
+through another opening: EAGAIN
+exit 0
+[count_with_flock]
+flock: 4000, failed 0
+[count_with_fcntl]
+fcntl: 4000, failed 0
+[count_with_open_file_locks]
+open file: 4000, failed 0

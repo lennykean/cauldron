@@ -1,0 +1,69 @@
+[flags_for_recv]
+recv(c.server, text, 10, MSG_DONTWAIT) = EAGAIN
+ioctl(c.server, FIONREAD, &waiting) = 0
+11 bytes are waiting
+recv(c.server, text, 5, MSG_PEEK) = 5
+hello
+recv(c.server, text, 6, 0) = 6
+hello 
+recv(c.server, NULL, 3, MSG_TRUNC) = 3
+recv(c.server, text, 20, 0) = 2
+ld
+[wait_for_all]
+recv(c.server, text, 12, MSG_WAITALL) = 12
+first second
+recv(c.server, text, 12, MSG_WAITALL) = 4
+rest
+[timeouts]
+read(c.server, &byte, 1) = EAGAIN
+waited long enough
+EAGAIN, sent some: 1, but not everything: 1
+accept(server, NULL, NULL) = EAGAIN
+waited long enough
+[full_buffers]
+write: EAGAIN, then poll waits: 1
+room for more than 65536 bytes: 1
+everything arrived: 1, then EAGAIN
+OUT
+write: EAGAIN, then poll waits: 1
+room for more than 65536 bytes: 1
+everything arrived: 1, then EAGAIN
+OUT
+write: EAGAIN, then poll waits: 1
+room for more than 65536 bytes: 1
+everything arrived: 1, then EAGAIN
+OUT
+[several_buffers]
+writev(c.client, parts, 4) = 13
+recvmsg(c.server, &message, MSG_WAITALL) = 13
+<one > <two three>, flags 0, name 0 bytes
+sendmsg(c.server, &message, MSG_NOSIGNAL) = 8
+readv(c.client, to, 2) = 8
+<one > <two >
+[send_file]
+sendfile(c.client, file, &offset, 30000) = 30000
+offset 30000, position 50000
+sendfile(c.client, file, NULL, 5000) = 5000
+sendfile(c.client, file, NULL, 1000000) = 15000
+position 50000
+sendfile(c.client, file, NULL, 1000000) = 0
+received 50000
+sendfile(file, c.server, NULL, 10) = EINVAL
+[tiny_writes]
+sent 2000
+write(c.client, "", 0) = 0
+recv(c.server, text, sizeof text, MSG_WAITALL) = 2000
+right: 1
+OUT
+[one_long_write]
+received 5000000
+child: exit 0
+written 5000000
+[interrupted]
+read(c.server, &byte, 1) = EINTR
+accept(server, NULL, NULL) = EINTR
+a part was written: 1
+accept(server, NULL, NULL) = EINTR
+[restarted]
+read "data"
+the handler ran: 1

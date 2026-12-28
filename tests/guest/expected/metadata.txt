@@ -1,0 +1,170 @@
+[file]
+stat("file", &st) = 0
+file 644, 1 links, owner 0:0
+size 5, 8 blocks of 512 bytes, best in pieces of 4096
+stat("other", &other) = 0
+size 0, 0 blocks
+another file: 1, on the same device: 1
+stat("none", &st) = ENOENT
+stat("", &st) = ENOENT
+stat("file/x", &st) = ENOTDIR
+[folder]
+folder 755, 2 links, owner 0:0
+folder 755, 4 links, owner 0:0
+folder 755, 2 links, owner 0:0
+[symbolic_link]
+link 777, 1 links, owner 0:0
+size 4
+points to a file, size 5
+lstat("broken", &st) = 0
+stat("broken", &st) = ENOENT
+[hard_links]
+link("file", "second") = 0
+the same file: 1
+file 644, 2 links, owner 0:0
+file 600, 2 links, owner 0:0, changed
+unlink("file") = 0
+file 600, 1 links, owner 0:0
+[open_files]
+fstat(null, &st) = 0
+character device 666, number 1:3
+fstat(folder, &st) = 0
+folder
+fstat(ends[0], &st) = 0
+pipe 600, size 0
+fstat(socket_, &st) = 0
+socket
+[fstatat]
+fstatat(folder, "file", &st, 0) = 0
+fstatat(folder, "link", &st, AT_SYMLINK_NOFOLLOW) = 0
+link
+fstatat(file, "", &st, AT_EMPTY_PATH) = 0
+size 5
+fstatat(file, "", &st, 0) = ENOENT
+fstatat(file, "x", &st, 0) = ENOTDIR
+fstatat(999, "/", &st, 0) = 0
+fstatat(999, "file", &st, 0) = EBADF
+fstatat(folder, "file", &st, 0x40000) = EINVAL
+[statx]
+statx(AT_FDCWD, "file", AT_STATX_SYNC_AS_STAT, STATX_BASIC_STATS | STATX_BTIME, &more) = 0
+all basic facts: 1, time of birth: 1
+file 644, 1 links, size 5, 8 blocks
+the same as stat: 1
+born when it was written: 1
+statx(fd, "", AT_EMPTY_PATH, STATX_SIZE, &more) = 0
+size 5
+statx(AT_FDCWD, "none", 0, STATX_ALL, &more) = ENOENT
+statx(AT_FDCWD, "file", 0x40000, STATX_ALL, &more) = EINVAL
+[mode_with_umask]
+before: 22
+file 640, 1 links, owner 0:0
+file 640, 1 links, owner 0:0
+folder 750, 2 links, owner 0:0
+before: 27
+file 7777, 1 links, owner 0:0
+folder 1777, 2 links, owner 0:0
+before: 777
+file 666, 1 links, owner 0:0
+[chmod]
+chmod("file", 0751) = 0
+file 751, 1 links, owner 0:0
+chmod("file", 07644) = 0
+file 7644, 1 links, owner 0:0
+fchmod(fd, 0600) = 0
+file 600, 1 links, owner 0:0
+chmod("link", 0640) = 0
+link 777, 1 links, owner 0:0, file 640, 1 links, owner 0:0
+fchmodat(AT_FDCWD, "file", 0604, 0) = 0
+fchmodat(AT_FDCWD, "link", 0600, AT_SYMLINK_NOFOLLOW) = EOPNOTSUPP
+fchmodat(AT_FDCWD, "file", 0606, AT_SYMLINK_NOFOLLOW) = 0
+file 606, 1 links, owner 0:0
+chmod("folder", 01777) = 0
+folder 1777, 2 links, owner 0:0
+chmod("none", 0600) = ENOENT
+fchmod(999, 0600) = EBADF
+[chown]
+chown("file", 1000, 2000) = 0
+file 644, 1 links, owner 1000:2000
+chown("file", -1, 3000) = 0
+file 644, 1 links, owner 1000:3000
+fchown(fd, 5, -1) = 0
+file 644, 1 links, owner 5:3000
+lchown("link", 7, 8) = 0
+link 777, 1 links, owner 7:8, file 644, 1 links, owner 5:3000
+chown("link", 9, 10) = 0
+link 777, 1 links, owner 7:8, file 644, 1 links, owner 9:10
+fchownat(fd, "", 11, 12, AT_EMPTY_PATH) = 0
+fchownat(AT_FDCWD, "link", 13, 14, AT_SYMLINK_NOFOLLOW) = 0
+link 777, 1 links, owner 13:14, file 644, 1 links, owner 11:12
+chown("none", 0, 0) = ENOENT
+[setuid_bits_vanish]
+chown("file", 0, 0) = 0
+file 755, 1 links, owner 0:0
+chown("file", 0, 0) = 0
+file 2745, 1 links, owner 0:0
+chown("folder", 0, 0) = 0
+folder 6755, 2 links, owner 0:0
+file 6777, 1 links, owner 0:0
+exit 0
+file 777, 1 links, owner 0:0, by a user
+exit 0
+file 777, 1 links, owner 0:0, b
+exit 0
+file 777, 1 links, owner 0:0, b
+[access]
+access("file", F_OK) = 0
+access("file", R_OK | W_OK) = 0
+access("file", X_OK) = EACCES
+access("folder", R_OK | W_OK | X_OK) = 0
+access("file", X_OK) = 0
+access("none", F_OK) = ENOENT
+access("broken", F_OK) = ENOENT
+access("file/x", F_OK) = ENOTDIR
+access("file", 8) = EINVAL
+faccessat(AT_FDCWD, "file", R_OK, AT_EACCESS) = 0
+faccessat(AT_FDCWD, "broken", F_OK, AT_SYMLINK_NOFOLLOW) = 0
+access("/sys/kernel", W_OK) = EROFS
+[nodes]
+mkfifo("pipe", 0666) = 0
+pipe 644, 1 links, owner 0:0
+mkfifo("pipe", 0666) = EEXIST
+mknod("file", S_IFREG | 0640, 0) = 0
+file 640, 1 links, owner 0:0
+mknod("socket", S_IFSOCK | 0600, 0) = 0
+socket 600, 1 links, owner 0:0
+mknod("folder", S_IFDIR | 0755, 0) = EPERM
+mknod("link", S_IFLNK | 0777, 0) = EINVAL
+mknod("null", S_IFCHR | 0666, makedev(1, 3)) = 0
+character device 644, 1 links, owner 0:0, number 1:3
+write(null, "gone", 4) = 4
+mknod("disk", S_IFBLK | 0600, makedev(8, 0)) = 0
+opens("disk", O_RDONLY) = EPERM
+opens("socket", O_RDONLY) = ENXIO
+[file_systems]
+/: type 0x794c7630, blocks of 4096, names up to 255
+/tmp: type 0x794c7630, blocks of 4096, names up to 255
+/dev/shm: type 0x1021994, blocks of 4096, names up to 255
+/dev: type 0x1021994, blocks of 4096, names up to 255
+/dev/pts: type 0x1cd1, blocks of 4096, names up to 255
+/dev/mqueue: type 0x19800202, blocks of 4096, names up to 255
+/proc: type 0x9fa0, blocks of 4096, names up to 255
+/sys: type 0x62656572, blocks of 4096, names up to 255
+/sys/fs/cgroup: type 0x63677270, blocks of 4096, names up to 255
+statvfs("/tmp", &vfs) = 0
+has space: 1, uses some: 1
+read only: 0
+/proc has 0 blocks
+/sys is read only: 1
+fstatfs(fd, &fs) = 0
+/dev/shm has 64 MB
+statfs("none", &fs) = ENOENT
+[devices_of_mounts]
+/: the same as /tmp
+/etc: the same as /tmp
+/etc/passwd: the same as /tmp
+/dev: another
+/dev/shm: another
+/dev/null: another
+/proc: another
+/proc/1: another
+/sys: another

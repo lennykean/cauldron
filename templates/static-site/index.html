@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Acme</title>
+    <meta name="description" content="Acme designs and builds websites." />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header>
+      <a class="name" href="/">Acme</a>
+      <nav>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+        <button id="theme" aria-label="Light or dark">◐</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="intro">
+        <h1>We design and build websites</h1>
+        <p>From the first sketch to the server, for teams that want to know what they get and when.</p>
+        <a class="button" href="#contact">Start a project</a>
+      </section>
+
+      <section id="services">
+        <h2>Services</h2>
+        <div class="cards">
+          <article>
+            <h3>Design</h3>
+            <p>Interviews, sketches and prototypes that people can try before anybody writes code.</p>
+          </article>
+          <article>
+            <h3>Development</h3>
+            <p>Pages that load fast, work with a keyboard, and are easy to change next year.</p>
+          </article>
+          <article>
+            <h3>Hosting</h3>
+            <p>Updates, backups, and somebody who answers when something does not work.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="contact">
+        <h2>Contact</h2>
+        <p>Write to <a href="mailto:hello@example.com">hello@example.com</a>. We answer within a day.</p>
+      </section>
+    </main>
+
+    <footer>© 2026 Acme</footer>
+  </body>
+</html>

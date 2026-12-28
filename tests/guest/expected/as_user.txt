@@ -1,0 +1,45 @@
+[identity]
+user 1000 1000 1000, group 1000 1000 1000
+groups 1000 2000
+HOME /home/user
+[no_capabilities]
+effective 0, permitted 0, inheritable 0
+bounding set has chown: 1
+setuid(0) = EPERM
+setuid(1000) = 0
+setgid(2000) = EPERM
+setgid(1000) = 0
+[own_files]
+mine
+chmod("file", 0600) = 0
+chown("file", -1, 2000) = 0
+chown("file", 0, -1) = EPERM
+100600 1000:2000
+[files_of_the_image]
+opens("/etc/passwd", O_RDONLY) = 0
+opens("/etc/passwd", O_WRONLY) = EACCES
+opens("/etc/shadow", O_RDONLY) = EACCES
+mkdir("/data", 0755) = EACCES
+opens("/home/user/new", O_WRONLY | O_CREAT) = 0
+unlink("/home/user/new") = 0
+opens("/etc/hosts", O_RDONLY) = 0
+opens("/etc/hosts", O_WRONLY) = EACCES
+opens("/etc/resolv.conf", O_RDONLY) = 0
+[standard_files]
+opens("/dev/stdin", O_RDONLY) = 0
+opens("/dev/stdout", O_WRONLY) = 0
+opens("/dev/stderr", O_WRONLY) = 0
+opens("/dev/null", O_RDWR) = 0
+owner of the output 1000
+[own_process]
+opens("/proc/self/environ", O_RDONLY) = 0
+opens("/proc/self/maps", O_RDONLY) = 0
+owner 1000:1000
+[low_port]
+bind(fd, (struct sockaddr *)&address, sizeof address) = 0
+listen(fd, 5) = 0
+socket(AF_INET, SOCK_RAW, IPPROTO_ICMP) = EPERM
+[after_exec]
+user 1000 1000 1000, group 1000 1000 1000
+effective 0, permitted 0, inheritable 0
+exit 0

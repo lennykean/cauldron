@@ -1,0 +1,18 @@
+Let VS Code's service worker answer for our page of webviews as well, see patch 05.
+
+Without it, addresses in the content are replaced by blob: ones. That comes too late for a script that the content
+adds itself, and a script from a blob: address cannot import its neighbours: many extensions are built like that.
+
+diff --git a/src/vs/workbench/contrib/webview/browser/pre/service-worker.js b/src/vs/workbench/contrib/webview/browser/pre/service-worker.js
+index 7b93d77..b91cab5 100644
+--- a/src/vs/workbench/contrib/webview/browser/pre/service-worker.js
++++ b/src/vs/workbench/contrib/webview/browser/pre/service-worker.js
+@@ -887,7 +887,7 @@ async function getOuterIframeClient(webviewId) {
+ 	const allClients = await sw.clients.matchAll({ includeUncontrolled: true });
+ 	return allClients.filter(client => {
+ 		const clientUrl = new URL(client.url);
+-		const hasExpectedPathName = (clientUrl.pathname === `${rootPath}/` || clientUrl.pathname === `${rootPath}/index.html` || clientUrl.pathname === `${rootPath}/index-no-csp.html`);
++		const hasExpectedPathName = (clientUrl.pathname === `${rootPath}/` || clientUrl.pathname === `${rootPath}/index.html` || clientUrl.pathname === `${rootPath}/index-no-csp.html` || clientUrl.pathname === `${rootPath}/sandboxed.html`);
+ 		return hasExpectedPathName && clientUrl.searchParams.get('id') === webviewId;
+ 	});
+ }

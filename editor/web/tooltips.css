@@ -1,0 +1,8 @@
+/* Pure-label compact tooltips (such as the status-bar "Notifications" hover directly above the bell icon)
+   must never intercept clicks on notification buttons like "Configure..." underneath them.
+   Note: CSS forbids nested :has() inside :has(), so keep all :has() selectors flat. */
+.monaco-workbench .context-view:has(.workbench-hover.compact):not(:has(.workbench-hover-container.locked, .workbench-hover.compact a, .workbench-hover.compact button, .workbench-hover.compact .action-label, .workbench-hover.compact .hover-action, .workbench-hover.compact .monaco-action-bar)),
+.monaco-workbench .workbench-hover-container:not(.locked):has(.workbench-hover.compact):not(:has(.workbench-hover.compact a, .workbench-hover.compact button, .workbench-hover.compact .action-label, .workbench-hover.compact .hover-action, .workbench-hover.compact .monaco-action-bar)),
+.monaco-workbench .context-view:not(:has(.workbench-hover-container.locked)) .workbench-hover.compact:not(:has(a, button, .action-label, .hover-action, .monaco-action-bar)) {
+  pointer-events: none;
+}

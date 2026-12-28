@@ -1,0 +1,70 @@
+[what_is_there]
+it begins at a multiple: 1
+zeros: 1 1 1
+<the first> <the last>
+a pointer and back: 1
+5 1
+[objects]
+round 0: 6078536861
+round 5: 6079048295
+round 10: 6079388213
+round 15: 6079360755
+empty again: 1
+[kinds_of_access]
+5082512 99.653
+copied: 1
+100000 50000 50000
+180bd9f2c2b64
+[calls]
+write(ends[1], memory + 100, 15) = 15
+read(ends[0], memory + MB, 100) = 15
+<through a pipe>
+writev(ends[1], parts, 2) = 9
+readv(ends[0], (struct iovec[]){{memory + 5000, 4}, {memory + 6000, 100}}, 2) = 9
+<in p> <arts>
+chdir(folder) = 0
+getcwd(found, 100) == found = 1
+</tmp>
+stat(folder, status) = 0
+a folder: 1
+write(ends[1], heap + 100, 1) = EFAULT
+write(ends[1], unpack(0), 1) = EFAULT
+write(ends[1], unpack(1), 1) = EFAULT
+write(ends[1], base + HEAP_AT - 1, 1) = EFAULT
+read(ends[0], heap + 100, 3) = EFAULT
+read(ends[0], base + ZEROS_AT, 3) = EFAULT
+read(ends[0], memory + 100, 3) = 3
+<abcough a pipe>
+write(ends[1], base + GAP + 5 * MB, 1) = EFAULT
+[faults]
+a null pointer: SIGSEGV, the address is right: 1
+a field of it: SIGSEGV, the address is right: 1
+writing to the page of zeros: SIGSEGV, the address is right: 1
+the closed part: SIGSEGV, the address is right: 1
+in front of the heap: SIGSEGV, the address is right: 1
+far behind it: SIGSEGV, the address is right: 1
+a page that cannot be written: SIGSEGV, the address is right: 1
+a page that is gone: SIGSEGV, the address is right: 1
+in its place: 1
+n
+by force: 1
+empty: 1
+[threads]
+1200 turns, sum 5940000
+[fork]
+in the child: 516364 514700
+in its child: 515756 <of child>
+exit 0
+exit 7
+in the parent: 516364 <>
+another program
+exit 0
+[shared_memory]
+exit 0
+1374386913280, and nothing here: 1
+the same: 1
+[maps]
+zeros: 4096 bytes r--p
+closed: 4 MB ---p
+open: rw-p
+in order: 1

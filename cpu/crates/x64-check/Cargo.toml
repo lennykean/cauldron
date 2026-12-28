@@ -1,0 +1,13 @@
+[package]
+name = "x64-check"
+description = "Compares the x86-64 CPU with other ones, instruction by instruction"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+guest.workspace = true
+x64.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

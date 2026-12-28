@@ -1,0 +1,14 @@
+[package]
+name = "rust-std-test"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Programs that print what they see. Linux and wosix must print the same."
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+panic = "abort"
+
+[workspace]

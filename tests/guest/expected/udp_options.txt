@@ -1,0 +1,85 @@
+[options]
+SO_BROADCAST: 0 at first, setting 1: 0, then 1
+SO_REUSEADDR: 0 at first, setting 1: 0, then 1
+SO_REUSEPORT: 0 at first, setting 1: 0, then 1
+IP_TTL: 64 at first, setting 10: 0, then 10
+IP_TTL: 10 at first, setting 0: EINVAL, then 10
+IP_TOS: 0 at first, setting 16: 0, then 16
+IP_MTU_DISCOVER: 1 at first, setting 2: 0, then 2
+IP_PKTINFO: 0 at first, setting 1: 0, then 1
+IP_RECVERR: 0 at first, setting 1: 0, then 1
+IP_MULTICAST_TTL: 1 at first, setting 3: 0, then 3
+IP_MULTICAST_LOOP: 1 at first, setting 0: 0, then 0
+an option for IPv6: ENOPROTOOPT
+an option for TCP: ENOPROTOOPT
+setsockopt(fd, IPPROTO_IP, IP_MULTICAST_TTL, &byte, 1) = 0
+option(fd, IPPROTO_IP, IP_MULTICAST_TTL) = 5
+[options_for_ipv6]
+IPV6_V6ONLY: 0 at first, setting 1: 0, then 1
+IPV6_UNICAST_HOPS: 64 at first, setting 10: 0, then 10
+IPV6_UNICAST_HOPS: 10 at first, setting -1: 0, then 64
+IPV6_TCLASS: 0 at first, setting 16: 0, then 16
+IPV6_MTU_DISCOVER: 1 at first, setting 2: 0, then 2
+IPV6_RECVPKTINFO: 0 at first, setting 1: 0, then 1
+IPV6_MULTICAST_HOPS: 1 at first, setting 3: 0, then 3
+IPV6_MULTICAST_LOOP: 1 at first, setting 0: 0, then 0
+IP_TOS: 0 at first, setting 16: 0, then 16
+IP_PKTINFO: 0 at first, setting 1: 0, then 1
+[destination]
+"one" from 127.0.0.1, to 127.0.0.1 on interface 1, local address 127.0.0.1
+"two" from 127.0.0.1, to 127.0.0.2 on interface 1, local address 127.0.0.2
+sendmsg(server, &message, 0) = 6
+"answer" from 127.0.0.2
+[destination_for_ipv6]
+"IPv6" from ::1, to ::1 on interface 1
+"IPv4" from ::ffff:127.0.0.1, to ::ffff:127.0.0.2 on interface 1
+[hops_and_classes]
+"plain" from 127.0.0.1, IP_TTL 64 (4 bytes), IP_TOS 0 (1 bytes)
+"set" from 127.0.0.1, IP_TTL 10 (4 bytes), IP_TOS 0x2 (1 bytes)
+"IPv6" from ::1, IPV6_HOPLIMIT 64 (4 bytes), IPV6_TCLASS 0x2 (4 bytes)
+[time_of_arrival]
+set_option(server, SOL_SOCKET, SO_TIMESTAMP, 1) = 0
+between sending and receiving: 1
+[error_queue]
+EAGAIN
+send_to(client, "lost", nobody) = 4
+poll: OUT|ERR
+ECONNREFUSED
+"lost" from 127.0.0.1, ECONNREFUSED, origin 2, type 3, code 3, from 127.0.0.1, MSG_ERRQUEUE
+poll: OUT
+EAGAIN
+[shared_port]
+SO_REUSEADDR on both: 0
+only on the first: EADDRINUSE
+only on the second: EADDRINUSE
+SO_REUSEPORT on both: 0
+only on the first: EADDRINUSE
+only on the second: EADDRINUSE
+received 128, both have some: 1, those of a client together: 1
+[broadcast]
+send_to(client, "to all", address("127.255.255.255", port)) = EACCES
+connect_to(client, address("127.255.255.255", port)) = EACCES
+set_option(client, SOL_SOCKET, SO_BROADCAST, 1) = 0
+send_to(client, "to all", address("127.255.255.255", port)) = 6
+"to all"
+from 127.0.0.1
+without a network: ENETUNREACH
+[multicast]
+setsockopt(members[i], IPPROTO_IP, IP_ADD_MEMBERSHIP, &group, sizeof group) = 0
+setsockopt(members[i], IPPROTO_IP, IP_ADD_MEMBERSHIP, &group, sizeof group) = 0
+again: EADDRINUSE
+setsockopt(sender, IPPROTO_IP, IP_MULTICAST_IF, &group.imr_interface, sizeof group.imr_interface) = 0
+send_to(sender, "to the group", address("224.0.0.251", port)) = 12
+"to the group"
+"to the group"
+setsockopt(members[0], IPPROTO_IP, IP_DROP_MEMBERSHIP, &group, sizeof group) = 0
+again: EADDRNOTAVAIL
+not a group: EINVAL
+[groups_of_others]
+send_to(sender, "nobody has joined", to) = 17
+EAGAIN
+send_to(sender, "somebody has", to) = 12
+"somebody has"
+set_option(member, IPPROTO_IP, IP_MULTICAST_ALL, 0) = 0
+send_to(sender, "not for this one", to) = 16
+EAGAIN

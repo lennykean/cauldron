@@ -1,0 +1,150 @@
+/* Shared Suspended overlay for the workbench and extension side panel.
+ * Uses the active workbench editor widget surface (background, foreground, 1px widget border)
+ * with tested light and dark pre-editor fallbacks so a dark editor never shows a white box. */
+
+.cauldron-suspended-dimmed {
+  filter: grayscale(1);
+  opacity: 0.3;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cauldron-suspended-obscured {
+  visibility: hidden !important;
+  pointer-events: none;
+  user-select: none;
+}
+
+html[data-cauldron-suspended='true'][data-cauldron-backdrop='true'] {
+  background: var(--cauldron-suspended-backdrop);
+}
+
+dialog.cauldron-suspended-overlay {
+  --cauldron-overlay-bg: var(--vscode-editorWidget-background, var(--vscode-editor-background, #f3f3f3));
+  --cauldron-overlay-fg: var(--vscode-editorWidget-foreground, var(--vscode-foreground, #1f1f1f));
+  --cauldron-overlay-border: var(--vscode-editorWidget-border, var(--vscode-widget-border, #c8c8c8));
+  --cauldron-overlay-button-bg: var(--vscode-button-background, #0078d4);
+  --cauldron-overlay-button-fg: var(--vscode-button-foreground, #ffffff);
+  --cauldron-overlay-button-hover: var(--vscode-button-hoverBackground, #026ec1);
+  --cauldron-overlay-focus: var(--vscode-focusBorder, #0078d4);
+  --cauldron-overlay-error: var(--vscode-errorForeground, #a1260d);
+
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  outline: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  dialog.cauldron-suspended-overlay {
+    --cauldron-overlay-bg: var(--vscode-editorWidget-background, var(--vscode-editor-background, #252526));
+    --cauldron-overlay-fg: var(--vscode-editorWidget-foreground, var(--vscode-foreground, #cccccc));
+    --cauldron-overlay-border: var(--vscode-editorWidget-border, var(--vscode-widget-border, #454545));
+    --cauldron-overlay-error: var(--vscode-errorForeground, #f14c4c);
+  }
+}
+
+dialog.cauldron-suspended-overlay[data-theme='dark'] {
+  --cauldron-overlay-bg: #252526;
+  --cauldron-overlay-fg: #cccccc;
+  --cauldron-overlay-border: #454545;
+  --cauldron-overlay-error: #f14c4c;
+}
+
+dialog.cauldron-suspended-overlay[data-theme='light'] {
+  --cauldron-overlay-bg: #f3f3f3;
+  --cauldron-overlay-fg: #1f1f1f;
+  --cauldron-overlay-border: #c8c8c8;
+  --cauldron-overlay-error: #a1260d;
+}
+
+dialog.cauldron-suspended-overlay::backdrop {
+  background: transparent;
+}
+
+dialog.cauldron-suspended-overlay[open] {
+  display: grid;
+  place-items: center;
+}
+
+.cauldron-suspended-patch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+  border: 1px solid var(--cauldron-overlay-border);
+  border-radius: 6px;
+  box-shadow: none;
+  background: var(--cauldron-overlay-bg);
+  color: var(--cauldron-overlay-fg);
+  font-family: var(--vscode-font-family, var(--font, system-ui, sans-serif));
+}
+
+.cauldron-suspended-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--cauldron-overlay-fg);
+}
+
+.cauldron-suspended-error {
+  margin: 0;
+  max-width: 300px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--cauldron-overlay-error);
+  overflow-wrap: anywhere;
+}
+
+.cauldron-suspended-resume {
+  appearance: none;
+  min-width: 120px;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cauldron-overlay-button-bg);
+  color: var(--cauldron-overlay-button-fg);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 28px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.cauldron-suspended-resume:hover:not(:disabled) {
+  background: var(--cauldron-overlay-button-hover);
+}
+
+.cauldron-suspended-resume:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cauldron-suspended-resume:focus-visible {
+  outline: 1px solid var(--cauldron-overlay-focus);
+  outline-offset: 2px;
+}
+
+.cauldron-suspended-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

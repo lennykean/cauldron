@@ -1,0 +1,167 @@
+[one_command_after_another]
+| $ cat
+| cat is ready
+| cat got "one\n"
+| cat got "two\n"
+| cat: exit 0
+| $ reader
+| reader got "three\n"
+| reader: exit 0
+| $ exit
+exit 0
+[started_with_exec]
+| $ exec cat
+| cat is ready
+| cat got "one\n"
+| cat: killed by SIGINT
+| $ exec reader
+| reader got "two\n"
+| reader: exit 0
+| $ exit
+exit 0
+[end_of_file_ends_the_shell]
+| $ reader
+| reader got ""
+| reader: exit 0
+| $ 
+exit 0
+[interrupt]
+| $ cat
+| cat is ready
+| cat: killed by SIGINT
+| $ cat
+| cat is ready
+| cat: killed by SIGQUIT
+| $ exit
+exit 0
+[stop_and_continue]
+| $ cat
+| cat is ready
+| cat: stopped by SIGTSTP
+| $ fg
+| cat goes on
+| cat got "one\n"
+| cat: stopped by SIGTSTP
+| $ fg
+| cat goes on
+| cat: killed by SIGINT
+| $ exit
+exit 0
+[continue_in_background]
+| $ worker
+| worker is ready
+| worker: stopped by SIGTSTP
+| $ bg
+| $ news
+| worker: continued
+| $ worker is done
+| news
+| worker: exit 7
+| $ exit
+exit 0
+[two_jobs]
+| $ cat
+| cat is ready
+| cat: stopped by SIGTSTP
+| $ reader
+| reader got "for the reader\n"
+| reader: exit 0
+| $ fg
+| cat goes on
+| cat got "for cat\n"
+| cat: exit 0
+| $ exit
+exit 0
+[background_job_reads]
+| $ reader &
+| $ news
+| reader: stopped by SIGTTIN
+| $ fg
+| reader goes on
+| reader got "one\n"
+| reader: exit 0
+| $ exit
+exit 0
+[pipeline]
+| $ upper | cat
+| cat is ready
+| cat got "READY\n"
+| cat got "ONE\n"
+| upper: exit 0
+| cat: exit 0
+| $ exit
+exit 0
+[pipeline_with_signals]
+| $ upper | cat
+| cat is ready
+| cat got "READY\n"
+| upper: stopped by SIGTSTP
+| cat: stopped by SIGTSTP
+| $ fg
+| upper goes on
+| cat got "ONE\n"
+| upper: killed by SIGINT
+| cat: killed by SIGINT
+| $ exit
+exit 0
+[pipeline_that_nobody_reads]
+| $ flood | first
+| first got "flood\n"
+| flood: killed by SIGPIPE
+| first: exit 0
+| $ exit
+exit 0
+[program_with_a_full_screen]
+| $ editor
+| editor is ready
+| key "a"
+| key "\x03"
+| key "b"
+| editor: stopped by SIGTSTP
+| $ reader
+| reader got "line\n"
+| reader: exit 0
+| $ fg
+| editor goes on
+| editor is back
+| key "c"
+| editor: exit 0
+| $ exit
+exit 0
+[settings_after_a_mess]
+| $ mess
+| mess: exit 0
+| $ reader
+| reader got "line\n"
+| reader: exit 0
+| $ exit
+exit 0
+[shell_in_a_shell]
+| $ shell
+| $ cat
+| cat is ready
+| cat: stopped by SIGTSTP
+| $ fg
+| cat goes on
+| cat: killed by SIGINT
+| $ exit
+| shell: exit 0
+| $ reader
+| reader got "one\n"
+| reader: exit 0
+| $ exit
+exit 0
+[shell_ends_before_a_stopped_job]
+survivor: SIGHUP 1, SIGCONT 1
+| $ survivor
+| survivor is ready
+| survivor: stopped by SIGTSTP
+| $ exit
+exit 0
+[signals_about_children]
+CLD_STOPPED SIGSTOP
+waitpid: the child, stopped by SIGSTOP
+CLD_CONTINUED SIGCONT
+waitpid: the child, continued
+CLD_KILLED SIGTERM
+waitpid: the child, killed by SIGTERM

@@ -1,0 +1,19 @@
+[package]
+name = "testclient"
+version = "0.1.0"
+edition = "2024"
+description = "Plays the part of the browser in the tests of cauldron-bridge"
+publish = false
+
+[dependencies]
+bytes = "1"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+lexopt = "0.3"
+serde_json = "1"
+socket2 = "0.6"
+smoltcp = { version = "0.14", default-features = false, features = ["std", "medium-ip", "proto-ipv4", "socket-tcp"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt-multi-thread", "time"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nix = { version = "0.31", default-features = false, features = ["ioctl", "socket", "uio"] }

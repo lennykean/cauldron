@@ -1,0 +1,21 @@
+{
+  "name": "cauldron-terminal",
+  "private": true,
+  "type": "module",
+  "description": "Builds the image of Cauldron's terminal. The packages are only for its tests",
+  "engines": {
+    "node": ">=25"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "check": "tsc -p .",
+    "test": "npm run check && node --test \"test/*.test.ts\"",
+    "shell": "node test/shell.ts",
+    "sessions": "node test/sessions.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "@xterm/headless": "^6.0.0",
+    "typescript": "^7.1.2"
+  }
+}

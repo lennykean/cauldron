@@ -1,0 +1,148 @@
+--- a/blink/blink.c	2026-12-22 18:48:29.430417800 -0800
++++ b/blink/blink.c	2026-12-22 18:48:27.073915100 -0800
+@@ -154,6 +154,10 @@
+   int syssig;
+   struct sigaction sa;
+   unassert(!IsSignalIgnoredByDefault(sig));
++#if defined(__EMSCRIPTEN__) && defined(HAVE_FORK)
++  if (m->system->isfork)
++    cauldron_exit_child(sig);
++#endif
+   KillOtherThreads(m->system);
+ #ifdef HAVE_JIT
+   DisableJit(&m->system->jit);  // unmapping exec pages is slow
+@@ -264,6 +268,11 @@
+       }
+     }
+     memcpy(m->system->rlim, old->system->rlim, sizeof(old->system->rlim));
++#if defined(__EMSCRIPTEN__) && defined(HAVE_FORK)
++    // the host doesn't know about our child processes
++    m->tid = m->system->pid = old->system->pid;
++    m->system->isfork = old->system->isfork;
++#endif
+     // posix says the signal mask and pending signals survive execve()
+     m->sigmask = old->sigmask;
+     m->signals = old->signals;
+--- a/blink/syscall.c	2026-12-22 18:48:29.564292500 -0800
++++ b/blink/syscall.c	2026-12-22 18:45:58.716105000 -0800
+@@ -357,6 +357,10 @@
+ 
+ _Noreturn void SysExitGroup(struct Machine *m, int rc) {
+   THR_LOGF("pid=%d tid=%d SysExitGroup", m->system->pid, m->tid);
++#if defined(__EMSCRIPTEN__) && defined(HAVE_FORK)
++  if (m->system->isfork)
++    cauldron_exit_child((rc & 255) << 8);
++#endif
+ #if defined(__EMSCRIPTEN__) && defined(NDEBUG)
+   // the browser discards the memory and all other threads of this process.
+   // stopping the threads ourselves would hang, since they can't be signaled
+@@ -410,7 +414,82 @@
+ #endif
+ }
+ 
++#if defined(__EMSCRIPTEN__) && defined(HAVE_FORK)
++// see src/fork.js
++static struct {
++  int pid;
++  struct Machine *m;
++  u64 flags, stack, ctid;
++} g_child;
++
++static struct Zombie {
++  int pid, status;
++} g_zombies[256];
++static int g_zombiecount;
++
++EMSCRIPTEN_KEEPALIVE void RunForkedChild(void) {
++  struct Machine *m = g_child.m;
++  _Atomic(i32) *ctid_ptr;
++  m->tid = m->system->pid = g_child.pid;
++  m->system->isfork = true;
++  g_zombiecount = 0;
++  if (g_child.stack)
++    Put64(m->sp, g_child.stack);
++  if ((g_child.flags & (CLONE_CHILD_SETTID_LINUX | CLONE_CHILD_CLEARTID_LINUX)) &&
++      !(g_child.ctid & (sizeof(i32) - 1)) &&
++      (ctid_ptr = (_Atomic(i32) *)LookupAddress(m, g_child.ctid))) {
++    if (g_child.flags & CLONE_CHILD_SETTID_LINUX)
++      atomic_store_explicit(ctid_ptr, Little32(m->tid), memory_order_release);
++    if (g_child.flags & CLONE_CHILD_CLEARTID_LINUX)
++      m->ctid = g_child.ctid;
++  }
++  // leave the system call, the way Blink() does it after a signal
++  Put64(m->ax, 0);
++  m->oplen = 0;
++  m->sysdepth = 0;
++  m->sigdepth = 0;
++  m->nofault = false;
++  m->insyscall = false;
++  CollectPageLocks(m);
++  CollectGarbage(m, 0);
++  Blink(m);
++}
++
++static int ForkWasm(struct Machine *m, u64 flags, u64 stack, u64 ctid) {
++  int pid, status;
++  if (g_zombiecount == ARRAYLEN(g_zombies))
++    return eagain();
++  g_child.pid = pid = cauldron_new_pid();
++  g_child.m = m;
++  g_child.flags = flags;
++  g_child.stack = stack;
++  g_child.ctid = ctid;
++  status = cauldron_run_child();
++  g_zombies[g_zombiecount].pid = pid;
++  g_zombies[g_zombiecount++].status = status;
++  return pid;
++}
++
++static int WaitWasm(int pid, int *status) {
++  int i;
++  for (i = 0; i < g_zombiecount; ++i) {
++    if (pid <= 0 || g_zombies[i].pid == pid) {
++      pid = g_zombies[i].pid;
++      *status = g_zombies[i].status;
++      memmove(g_zombies + i, g_zombies + i + 1,
++              (--g_zombiecount - i) * sizeof(*g_zombies));
++      return pid;
++    }
++  }
++  errno = ECHILD;
++  return -1;
++}
++#endif
++
+ static int Fork(struct Machine *m, u64 flags, u64 stack, u64 ctid) {
++#if defined(__EMSCRIPTEN__) && defined(HAVE_FORK)
++  return ForkWasm(m, flags, stack, ctid);
++#endif
+   int pid, newpid = 0;
+   _Atomic(int) *ctid_ptr;
+   unassert(!m->path.jb);
+@@ -4207,8 +4286,12 @@
+   } else {
+     getrusage(pid < 0 ? -pid : pid, &hrusage);
+   }
++#if defined(__EMSCRIPTEN__) && defined(HAVE_FORK)
++  rc = WaitWasm(pid, &wstatus);
++#else
+   RESTARTABLE(rc = waitpid(pid, &wstatus, options));
+ #endif
++#endif
+   if (rc != -1 && rc != 0) {
+     if (opt_out_wstatus_addr) {
+ #ifdef WIFCONTINUED
+--- a/blink/syscall.h	2026-12-22 18:48:28.932110800 -0800
++++ b/blink/syscall.h	2026-12-22 18:45:58.716105000 -0800
+@@ -66,6 +66,11 @@
+ int SysPipe2(struct Machine *, i64, i32);
+ int SysIoctl(struct Machine *, int, u64, i64);
+ _Noreturn void SysExitGroup(struct Machine *, int);
++#if defined(__EMSCRIPTEN__) && defined(HAVE_FORK)
++int cauldron_new_pid(void);
++int cauldron_run_child(void);
++_Noreturn void cauldron_exit_child(int);
++#endif
+ _Noreturn void SysExit(struct Machine *, int);
+ 
+ int GetDirFildes(int);

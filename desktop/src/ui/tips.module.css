@@ -1,0 +1,23 @@
+.tip {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  border: 1px solid var(--vscode-editorHoverWidget-border, var(--edge));
+  padding: 3px 8px;
+  display: flex;
+  gap: 8px;
+  max-width: min(320px, 100vw - 12px);
+  overflow-wrap: anywhere;
+  background: var(--vscode-editorHoverWidget-background);
+  color: var(--vscode-editorHoverWidget-foreground, var(--text));
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent);
+  font-size: var(--small);
+  line-height: 16px;
+  border-radius: var(--round);
+  pointer-events: none;
+}
+
+.tip:not(:popover-open) {
+  display: none;
+}
+

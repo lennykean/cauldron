@@ -1,0 +1,30 @@
+{
+	"files": {
+		"package.json": "{\n  \"name\": \"shop\",\n  \"private\": true,\n  \"devDependencies\": {\n    \"eslint\": \"9.18.0\"\n  }\n}",
+		"eslint.config.js": "module.exports = [{ files: ['bad.js'], rules: { 'no-unused-vars': 'error' } }];\n",
+		".editorconfig": "root = true\n\n[*.js]\nindent_style = space\nindent_size = 3\n",
+		"sum.js": "const list = [1, 2, 3];\n\nfor (const number of list) {\n\tconsole.log(number);\n}\n",
+		"bad.js": "const forgotten = 1;\n",
+		"bad.py": "import os\n\nprint('hello')\n"
+	},
+	"extensions": [
+		{
+			"id": "EditorConfig.EditorConfig",
+			"file": "sum.js",
+			"selector": ".statusbar-item",
+			"shows": "Spaces: 3"
+		},
+		{
+			"id": "dbaeumer.vscode-eslint",
+			"file": "bad.js",
+			"selector": ".statusbar-item, .squiggly-error",
+			"shows": "(^|\\n)\\s*1\\s+0"
+		},
+		{
+			"id": "charliermarsh.ruff",
+			"file": "bad.py",
+			"selector": ".statusbar-item",
+			"shows": "(^|\\n)\\s*\\d\\s+1"
+		}
+	]
+}

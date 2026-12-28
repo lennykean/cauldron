@@ -1,0 +1,53 @@
+--- a/blink/linux.h	2026-12-22 18:39:28.742330000 -0800
++++ b/blink/linux.h	2026-12-22 18:39:15.859369500 -0800
+@@ -237,7 +237,9 @@
+ 
+ #define FUTEX_WAIT_LINUX           0
+ #define FUTEX_WAKE_LINUX           1
++#define FUTEX_REQUEUE_LINUX        3
+ #define FUTEX_WAIT_BITSET_LINUX    9
++#define FUTEX_WAKE_BITSET_LINUX    10
+ #define FUTEX_PRIVATE_FLAG_LINUX   128
+ #define FUTEX_CLOCK_REALTIME_LINUX 256
+ 
+--- a/blink/syscall.c	2026-12-22 18:39:29.423926800 -0800
++++ b/blink/syscall.c	2026-12-22 18:39:15.865392700 -0800
+@@ -707,6 +707,15 @@
+     if (!(0 <= timeout.tv_nsec && timeout.tv_nsec < 1000000000)) {
+       return einval();
+     }
++    if (op != FUTEX_WAIT_LINUX) {
++      // FUTEX_WAIT_BITSET says when to stop, rather than how long to wait
++      struct timespec clock;
++      unassert(!clock_gettime(op & FUTEX_CLOCK_REALTIME_LINUX ? CLOCK_REALTIME
++                                                              : CLOCK_MONOTONIC,
++                              &clock));
++      timeout = CompareTime(timeout, clock) > 0 ? SubtractTime(timeout, clock)
++                                                : GetZeroTime();
++    }
+     deadline = AddTime(now, timeout);
+   } else {
+     deadline = GetMaxTime();
+@@ -798,11 +807,18 @@
+       return SysFutexWake(m, uaddr, val);
+     case FUTEX_WAIT_BITSET_LINUX:
+     case FUTEX_WAIT_BITSET_LINUX | FUTEX_CLOCK_REALTIME_LINUX:
+-      // will be supported soon
+-      // avoid logging when cosmo feature checks this
+-      if (!m->system->iscosmo)
++      if (val3 != 0xffffffff)  // only the mask that matches everything
+         goto DefaultCase;
+-      return einval();
++      return SysFutexWait(m, uaddr, op, val, timeout_addr);
++    case FUTEX_WAKE_BITSET_LINUX:
++      if (val3 != 0xffffffff)
++        goto DefaultCase;
++      return SysFutexWake(m, uaddr, val);
++    case FUTEX_REQUEUE_LINUX:
++      // waking waiters is allowed instead of moving them to another futex,
++      // since they check again whether they have to wait. here timeout_addr
++      // is how many may be moved
++      return SysFutexWake(m, uaddr, val + (u32)timeout_addr);
+     default:
+     DefaultCase:
+       LOGF("unsupported %s op %#x", "futex", op);

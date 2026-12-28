@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><title>Loader time</title>
+<script type="module">
+import { changeProgram } from './library.js';
+import { report, reportErrors } from './report.js';
+reportErrors();
+
+const bytes = async (url) => new Uint8Array(await (await fetch(url)).arrayBuffer());
+const { programs } = JSON.parse(new URLSearchParams(location.search).get('options'));
+const library = await WebAssembly.compile(await bytes('/build/loader.wasm'));
+const median = (list) => list.toSorted((a, b) => a - b)[list.length >> 1];
+
+// Warm up loader.wasm JIT once before timing.
+changeProgram(library, await bytes(`/build/programs/${programs[0]}.wasm`), 'save=anywhere,names=strip');
+
+for (const program of programs) {
+  const original = await bytes(`/build/programs/${program}.wasm`);
+  const measure = (options, rounds = original.length > 5e6 ? 3 : 5) => {
+    const times = [];
+    let out;
+    for (let i = 0; i < rounds; i++) {
+      const start = performance.now();
+      out = changeProgram(library, original, `${options},names=strip`);
+      times.push(performance.now() - start);
+    }
+    return { ms: median(times), bytesOut: out.wasm.length, saves: out.report.meta.savesStack };
+  };
+  const checkins = measure('save=never');
+  const fork = measure('save=fork');
+  const anywhere = measure('save=anywhere');
+  await report({
+    program,
+    bytesIn: original.length,
+    checkinsMs: checkins.ms,
+    forkMs: fork.saves ? fork.ms : null,
+    forkBytes: fork.saves ? fork.bytesOut : null,
+    anywhereMs: anywhere.ms,
+    anywhereBytes: anywhere.bytesOut,
+  });
+}
+report({ done: true });
+</script>

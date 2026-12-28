@@ -1,0 +1,28 @@
+{
+  "name": "@cauldron/panel",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt build"
+  },
+  "dependencies": {
+    "@cauldron/api-client": "file:../api-client",
+    "@cauldron/container-tools": "file:../container-tools",
+    "@cauldron/git": "file:../git",
+    "@cauldron/shared": "file:../shared",
+    "@vscode/codicons": "0.0.46-24",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cauldron/dev-proxy": "file:../dev-proxy",
+    "@cauldron/test-support": "file:../test-support",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@wxt-dev/module-react": "^1.2.2",
+    "axe-core": "^4.14.1",
+    "wxt": "^0.21.5"
+  }
+}

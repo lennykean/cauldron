@@ -1,0 +1,17 @@
+Notice signals in loops such as `while :; do :; done`.
+
+On wosix, a signal handler runs at the end of a call. The shell runs its own commands
+without any, so Ctrl-C and `trap` had no effect in such a loop.
+
+--- a/shell/ash.c
++++ b/shell/ash.c
+@@ -9677,6 +9677,9 @@
+ 	}
+ 	TRACE(("evaltree(%p: %d, %d) called\n", n, n->type, flags));
+ 
++#ifdef __wosix__
++	getppid(); /* the shortest call that looks for signals */
++#endif
+ 	dotrap();
+ 
+ 	switch (n->type) {

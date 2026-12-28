@@ -1,0 +1,23 @@
+[package]
+name = "cauldron-checkin"
+version = "0.0.0"
+edition = "2024"
+description = "Adds check-ins to a compiled wasm module, so that a kernel can take control of it"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasmparser = "=0.264.0"
+wasm-encoder = { version = "=0.264.0", features = ["wasmparser"] }
+
+[dev-dependencies]
+wat = "=1.264.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

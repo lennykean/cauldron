@@ -1,0 +1,23 @@
+.empty {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 10px;
+  max-width: 460px;
+  min-height: 60%;
+  margin: 0 auto;
+  padding: 40px 20px;
+  color: var(--soft);
+}
+
+.empty p {
+  max-width: 56ch;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

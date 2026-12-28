@@ -1,0 +1,311 @@
+{
+  "client": "Docker version 29.10.2, build 57d3ebd",
+  "steps": [
+    {
+      "line": "docker context ls --format '{{json .}}'",
+      "code": 0,
+      "out": [
+        "{\"Current\":true,\"Description\":\"Current DOCKER_HOST based configuration\",\"DockerEndpoint\":\"unix:///var/run/docker.sock\",\"Error\":\"\",\"Name\":\"default\"}\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context list --format json",
+      "code": 0,
+      "out": [
+        "{\"Current\":true,\"Description\":\"Current DOCKER_HOST based configuration\",\"DockerEndpoint\":\"unix:///var/run/docker.sock\",\"Error\":\"\",\"Name\":\"default\"}\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context ls",
+      "code": 0,
+      "out": [
+        "NAME        DESCRIPTION                               DOCKER ENDPOINT               ERROR\n",
+        "default *   Current DOCKER_HOST based configuration   unix:///var/run/docker.sock   \n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context ls -q",
+      "code": 0,
+      "out": [
+        "default\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context list --quiet --format json",
+      "code": 0,
+      "out": [
+        "default\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context ls --format 'table {{.Name}}\\t{{.DockerEndpoint}}'",
+      "code": 0,
+      "out": [
+        "NAME      DOCKER ENDPOINT\n",
+        "default   unix:///var/run/docker.sock\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context ls --format '{{.Name}}:{{.Description}}:{{.DockerEndpoint}}:{{.Current}}:{{.Error}}'",
+      "code": 0,
+      "out": [
+        "default:Current DOCKER_HOST based configuration:unix:///var/run/docker.sock:true:\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context ls --help",
+      "code": 0,
+      "out": [
+        "Usage:  docker context ls [OPTIONS]\n",
+        "\n",
+        "List contexts\n",
+        "\n",
+        "Aliases:\n",
+        "  docker context ls, docker context list\n",
+        "\n",
+        "Options:\n",
+        "      --format string   Format output using a custom template:\n",
+        "                        'table':            Print output in table format\n",
+        "                        with column headers (default)\n",
+        "                        'table TEMPLATE':   Print output in table format\n",
+        "                        using the given Go template\n",
+        "                        'json':             Print in JSON format\n",
+        "                        'TEMPLATE':         Print output using the given\n",
+        "                        Go template.\n",
+        "                        Refer to https://docs.docker.com/go/formatting/\n",
+        "                        for more information about formatting output with\n",
+        "                        templates\n",
+        "  -q, --quiet           Only show context names\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context ls extra",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker context ls' accepts no arguments\n",
+        "\n",
+        "Usage:  docker context ls [OPTIONS]\n",
+        "\n",
+        "Run 'docker context ls --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker context ls --format '{{.NotAColumn}}'",
+      "code": 1,
+      "out": [],
+      "err": [
+        "template parsing error: template: :1:2: executing \"\" at <.NotAColumn>: can't evaluate field NotAColumn in type *formatter.clientContextContext\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker --host tcp://example.invalid:9000 context ls --format json",
+      "code": 0,
+      "out": [
+        "{\"Current\":true,\"Description\":\"Current DOCKER_HOST based configuration\",\"DockerEndpoint\":\"tcp://example.invalid:9000\",\"Error\":\"\",\"Name\":\"default\"}\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker --host tcp://example.invalid context ls --format json",
+      "code": 0,
+      "out": [
+        "{\"Current\":true,\"Description\":\"Current DOCKER_HOST based configuration\",\"DockerEndpoint\":\"tcp://example.invalid:2375\",\"Error\":\"\",\"Name\":\"default\"}\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker --context default context ls --format table",
+      "code": 0,
+      "out": [
+        "NAME        DESCRIPTION                               DOCKER ENDPOINT               ERROR\n",
+        "default *   Current DOCKER_HOST based configuration   unix:///var/run/docker.sock   \n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context inspect",
+      "code": 0,
+      "out": [
+        "[\n",
+        "    {\n",
+        "        \"Name\": \"default\",\n",
+        "        \"Metadata\": {},\n",
+        "        \"Endpoints\": {\n",
+        "            \"docker\": {\n",
+        "                \"Host\": \"unix:///var/run/docker.sock\",\n",
+        "                \"SkipTLSVerify\": false\n",
+        "            }\n",
+        "        },\n",
+        "        \"TLSMaterial\": {},\n",
+        "        \"Storage\": {\n",
+        "            \"MetadataPath\": \"\\u003cIN MEMORY\\u003e\",\n",
+        "            \"TLSPath\": \"\\u003cIN MEMORY\\u003e\"\n",
+        "        }\n",
+        "    }\n",
+        "]\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context inspect default --format json",
+      "code": 0,
+      "out": [
+        "[{\"Name\":\"default\",\"Metadata\":{},\"Endpoints\":{\"docker\":{\"Host\":\"unix:///var/run/docker.sock\",\"SkipTLSVerify\":false}},\"TLSMaterial\":{},\"Storage\":{\"MetadataPath\":\"\\u003cIN MEMORY\\u003e\",\"TLSPath\":\"\\u003cIN MEMORY\\u003e\"}}]\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context inspect --format '{{.Name}} {{.Endpoints.docker.Host}}'",
+      "code": 0,
+      "out": [
+        "default unix:///var/run/docker.sock\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context inspect --help",
+      "code": 0,
+      "out": [
+        "Usage:  docker context inspect [OPTIONS] [CONTEXT] [CONTEXT...]\n",
+        "\n",
+        "Display detailed information on one or more contexts\n",
+        "\n",
+        "Options:\n",
+        "  -f, --format string   Format output using a custom template:\n",
+        "                        'json':             Print in JSON format\n",
+        "                        'TEMPLATE':         Print output using the given\n",
+        "                        Go template.\n",
+        "                        Refer to https://docs.docker.com/go/formatting/\n",
+        "                        for more information about formatting output with\n",
+        "                        templates\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker --host tcp://example.invalid:9000 context inspect default",
+      "code": 0,
+      "out": [
+        "[\n",
+        "    {\n",
+        "        \"Name\": \"default\",\n",
+        "        \"Metadata\": {},\n",
+        "        \"Endpoints\": {\n",
+        "            \"docker\": {\n",
+        "                \"Host\": \"tcp://example.invalid:9000\",\n",
+        "                \"SkipTLSVerify\": false\n",
+        "            }\n",
+        "        },\n",
+        "        \"TLSMaterial\": {},\n",
+        "        \"Storage\": {\n",
+        "            \"MetadataPath\": \"\\u003cIN MEMORY\\u003e\",\n",
+        "            \"TLSPath\": \"\\u003cIN MEMORY\\u003e\"\n",
+        "        }\n",
+        "    }\n",
+        "]\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context show",
+      "code": 0,
+      "out": [
+        "default\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context show --help",
+      "code": 0,
+      "out": [
+        "Usage:  docker context show\n",
+        "\n",
+        "Print the name of the current context\n"
+      ],
+      "err": [],
+      "exchanges": []
+    },
+    {
+      "line": "docker context show extra",
+      "code": 1,
+      "out": [],
+      "err": [
+        "docker: 'docker context show' accepts no arguments\n",
+        "\n",
+        "Usage:  docker context show\n",
+        "\n",
+        "Run 'docker context show --help' for more information\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker context ls --format '{{json .}}'",
+      "code": 0,
+      "out": [
+        "{\"Current\":true,\"Description\":\"Current DOCKER_HOST based configuration\",\"DockerEndpoint\":\"unix:///var/run/local.sock\",\"Error\":\"\",\"Name\":\"default\"}\n"
+      ],
+      "err": [
+        "Warning: DOCKER_HOST environment variable overrides the active context. To use a context, either set the global --context flag, or unset DOCKER_HOST environment variable.\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker context ls --quiet",
+      "code": 0,
+      "out": [
+        "default\n"
+      ],
+      "err": [
+        "Warning: DOCKER_HOST environment variable overrides the active context. To use a context, either set the global --context flag, or unset DOCKER_HOST environment variable.\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker --host unix:///var/run/explicit.sock context ls --format json",
+      "code": 0,
+      "out": [
+        "{\"Current\":true,\"Description\":\"Current DOCKER_HOST based configuration\",\"DockerEndpoint\":\"unix:///var/run/explicit.sock\",\"Error\":\"\",\"Name\":\"default\"}\n"
+      ],
+      "err": [
+        "Warning: DOCKER_HOST environment variable overrides the active context. To use a context, either set the global --context flag, or unset DOCKER_HOST environment variable.\n"
+      ],
+      "exchanges": []
+    },
+    {
+      "line": "docker context show",
+      "code": 0,
+      "out": [
+        "default\n"
+      ],
+      "err": [],
+      "exchanges": []
+    }
+  ]
+}

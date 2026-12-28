@@ -1,0 +1,382 @@
+=== start
+|Welcome to the MariaDB monitor.  Commands end with ; or \g.
+|Your ID
+|Server version
+|
+|Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+|
+|Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+|
+|MariaDB [(none)]>
+(cursor 9:19)
+ 1:1-59 bold
+ 2:1-31 bold
+ 3:1-70 bold
+ 5:1-68 bold
+ 7:1-78 bold
+=== type "SELECT 1 + 1 AS sum;\r"
+|Welcome to the MariaDB monitor.  Commands end with ; or \g.
+|Your ID
+|Server version
+|
+|Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+|
+|Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+|
+|MariaDB [(none)]> SELECT 1 + 1 AS sum;
+|+-----+
+|| sum |
+|+-----+
+||   2 |
+|+-----+
+|1 row in set (N sec)
+|
+|MariaDB [(none)]>
+(cursor 17:19)
+ 1:1-59 bold
+ 2:1-31 bold
+ 3:1-70 bold
+ 5:1-68 bold
+ 7:1-78 bold
+ 15:1-24 bold
+=== type "SHOW DATABASES;\r"
+|Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+|
+|Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+|
+|MariaDB [(none)]> SELECT 1 + 1 AS sum;
+|+-----+
+|| sum |
+|+-----+
+||   2 |
+|+-----+
+|1 row in set (N sec)
+|
+|MariaDB [(none)]> SHOW DATABASES;
+|+--------------------+
+|| Database           |
+|+--------------------+
+|| information_schema |
+|| mysql              |
+|| performance_schema |
+|| sys                |
+|+--------------------+
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]>
+(cursor 24:19)
+ 1:1-68 bold
+ 3:1-78 bold
+ 11:1-24 bold
+ 22:1-25 bold
+=== type "CREATE DATABASE shop;\r"
+|
+|MariaDB [(none)]> SELECT 1 + 1 AS sum;
+|+-----+
+|| sum |
+|+-----+
+||   2 |
+|+-----+
+|1 row in set (N sec)
+|
+|MariaDB [(none)]> SHOW DATABASES;
+|+--------------------+
+|| Database           |
+|+--------------------+
+|| information_schema |
+|| mysql              |
+|| performance_schema |
+|| sys                |
+|+--------------------+
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]>
+(cursor 24:19)
+ 8:1-24 bold
+ 19:1-25 bold
+ 22:1-36 bold
+=== type "USE shop\r"
+|+-----+
+|| sum |
+|+-----+
+||   2 |
+|+-----+
+|1 row in set (N sec)
+|
+|MariaDB [(none)]> SHOW DATABASES;
+|+--------------------+
+|| Database           |
+|+--------------------+
+|| information_schema |
+|| mysql              |
+|| performance_schema |
+|| sys                |
+|+--------------------+
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]> USE shop
+|Database changed
+|MariaDB [shop]>
+(cursor 24:17)
+ 6:1-24 bold
+ 17:1-25 bold
+ 20:1-36 bold
+ 23:1-16 bold
+=== type "CREATE TABLE t (n INT);\r"
+||   2 |
+|+-----+
+|1 row in set (N sec)
+|
+|MariaDB [(none)]> SHOW DATABASES;
+|+--------------------+
+|| Database           |
+|+--------------------+
+|| information_schema |
+|| mysql              |
+|| performance_schema |
+|| sys                |
+|+--------------------+
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]> USE shop
+|Database changed
+|MariaDB [shop]> CREATE TABLE t (n INT);
+|Query OK, 0 rows affected (N sec)
+|
+|MariaDB [shop]>
+(cursor 24:17)
+ 3:1-24 bold
+ 14:1-25 bold
+ 17:1-36 bold
+ 20:1-16 bold
+ 22:1-37 bold
+=== type "SELECT *\r"
+|+-----+
+|1 row in set (N sec)
+|
+|MariaDB [(none)]> SHOW DATABASES;
+|+--------------------+
+|| Database           |
+|+--------------------+
+|| information_schema |
+|| mysql              |
+|| performance_schema |
+|| sys                |
+|+--------------------+
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]> USE shop
+|Database changed
+|MariaDB [shop]> CREATE TABLE t (n INT);
+|Query OK, 0 rows affected (N sec)
+|
+|MariaDB [shop]> SELECT *
+|    ->
+(cursor 24:8)
+ 2:1-24 bold
+ 13:1-25 bold
+ 16:1-36 bold
+ 19:1-16 bold
+ 21:1-37 bold
+=== type "FROM t;\r"
+|MariaDB [(none)]> SHOW DATABASES;
+|+--------------------+
+|| Database           |
+|+--------------------+
+|| information_schema |
+|| mysql              |
+|| performance_schema |
+|| sys                |
+|+--------------------+
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]> USE shop
+|Database changed
+|MariaDB [shop]> CREATE TABLE t (n INT);
+|Query OK, 0 rows affected (N sec)
+|
+|MariaDB [shop]> SELECT *
+|    -> FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]>
+(cursor 24:17)
+ 10:1-25 bold
+ 13:1-36 bold
+ 16:1-16 bold
+ 18:1-37 bold
+ 22:1-21 bold
+=== type "\u001b[A\r"
+|+--------------------+
+|| information_schema |
+|| mysql              |
+|| performance_schema |
+|| sys                |
+|+--------------------+
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]> USE shop
+|Database changed
+|MariaDB [shop]> CREATE TABLE t (n INT);
+|Query OK, 0 rows affected (N sec)
+|
+|MariaDB [shop]> SELECT *
+|    -> FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]> SELECT * FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]>
+(cursor 24:17)
+ 7:1-25 bold
+ 10:1-36 bold
+ 13:1-16 bold
+ 15:1-37 bold
+ 19:1-21 bold
+ 22:1-21 bold
+=== type "SELECT nothing;\r"
+|| mysql              |
+|| performance_schema |
+|| sys                |
+|+--------------------+
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]> USE shop
+|Database changed
+|MariaDB [shop]> CREATE TABLE t (n INT);
+|Query OK, 0 rows affected (N sec)
+|
+|MariaDB [shop]> SELECT *
+|    -> FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]> SELECT * FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]> SELECT nothing;
+|ERROR 1054 (42S22): Unknown column 'nothing' in 'SELECT'
+|MariaDB [shop]>
+(cursor 24:17, bells 1)
+ 5:1-25 bold
+ 8:1-36 bold
+ 11:1-16 bold
+ 13:1-37 bold
+ 17:1-21 bold
+ 20:1-21 bold
+=== type "SELECT SLEEP(1000);\r"
+|| performance_schema |
+|| sys                |
+|+--------------------+
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]> USE shop
+|Database changed
+|MariaDB [shop]> CREATE TABLE t (n INT);
+|Query OK, 0 rows affected (N sec)
+|
+|MariaDB [shop]> SELECT *
+|    -> FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]> SELECT * FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]> SELECT nothing;
+|ERROR 1054 (42S22): Unknown column 'nothing' in 'SELECT'
+|MariaDB [shop]> SELECT SLEEP(1000);
+(cursor 24:1, bells 1)
+ 4:1-25 bold
+ 7:1-36 bold
+ 10:1-16 bold
+ 12:1-37 bold
+ 16:1-21 bold
+ 19:1-21 bold
+=== type "\u0003"
+|4 rows in set (N sec)
+|
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]> USE shop
+|Database changed
+|MariaDB [shop]> CREATE TABLE t (n INT);
+|Query OK, 0 rows affected (N sec)
+|
+|MariaDB [shop]> SELECT *
+|    -> FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]> SELECT * FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]> SELECT nothing;
+|ERROR 1054 (42S22): Unknown column 'nothing' in 'SELECT'
+|MariaDB [shop]> SELECT SLEEP(1000);
+|^C
+|Ctrl-C -- query killed.
+|ERROR 1317 (70100): Query execution was interrupted
+|MariaDB [shop]>
+(cursor 24:17, bells 2)
+ 1:1-25 bold
+ 4:1-36 bold
+ 7:1-16 bold
+ 9:1-37 bold
+ 13:1-21 bold
+ 16:1-21 bold
+=== type "exit\r"
+|MariaDB [(none)]> CREATE DATABASE shop;
+|Query OK, 1 row affected (N sec)
+|
+|MariaDB [(none)]> USE shop
+|Database changed
+|MariaDB [shop]> CREATE TABLE t (n INT);
+|Query OK, 0 rows affected (N sec)
+|
+|MariaDB [shop]> SELECT *
+|    -> FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]> SELECT * FROM t;
+|Empty set (N sec)
+|
+|MariaDB [shop]> SELECT nothing;
+|ERROR 1054 (42S22): Unknown column 'nothing' in 'SELECT'
+|MariaDB [shop]> SELECT SLEEP(1000);
+|^C
+|Ctrl-C -- query killed.
+|ERROR 1317 (70100): Query execution was interrupted
+|MariaDB [shop]> exit
+|Bye
+(cursor 24:1, bells 2)
+ 2:1-36 bold
+ 5:1-16 bold
+ 7:1-37 bold
+ 11:1-21 bold
+ 14:1-21 bold
+ 23:1-3 bold
+(ended with 0)

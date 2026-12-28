@@ -1,0 +1,252 @@
+$ git clone origin.git one
+Cloning into 'one'...
+warning: You appear to have cloned an empty repository.
+done.
+$ git push -u origin main
+To /work/origin.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+$ git status
+On branch main
+Your branch is up to date with 'origin/main'.
+
+nothing to commit, working tree clean
+$ git remote -v
+origin	/work/origin.git (fetch)
+origin	/work/origin.git (push)
+$ git tag v1
+$ git push --tags
+To /work/origin.git
+ * [new tag]         v1 -> v1
+$ git push origin main:other
+To /work/origin.git
+ * [new branch]      main -> other
+$ git clone origin.git two
+Cloning into 'two'...
+done.
+$ git branch -a
+* main
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/main
+  remotes/origin/other
+$ git log --oneline --decorate
+2754cb3 (HEAD -> main, tag: v1, origin/other, origin/main, origin/HEAD) Second commit
+02ad8d1 First commit
+$ git push
+To /work/origin.git
+   2754cb3..4f202f8  main -> main
+$ git push
+To /work/origin.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to '/work/origin.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+=> 1
+$ git fetch
+From /work/origin
+   2754cb3..4f202f8  main       -> origin/main
+$ git status
+On branch main
+Your branch and 'origin/main' have diverged,
+and have 1 and 1 different commits each, respectively.
+  (use "git pull" if you want to integrate the remote branch with yours)
+
+nothing to commit, working tree clean
+$ git log --oneline --graph --all
+* ddeacef From one
+| * 4f202f8 From two
+|/  
+* 2754cb3 Second commit
+* 02ad8d1 First commit
+$ git pull --rebase
+Rebasing (1/1)Successfully rebased and updated refs/heads/main.
+$ git push
+To /work/origin.git
+   4f202f8..b6a558d  main -> main
+$ git log --oneline --graph
+* b6a558d From one
+* 4f202f8 From two
+* 2754cb3 Second commit
+* 02ad8d1 First commit
+$ git push origin --delete other
+To /work/origin.git
+ - [deleted]         other
+$ git fetch --prune
+$ git ls-remote origin
+b6a558d92bb207255569c808e764c4e011a8bf41	HEAD
+b6a558d92bb207255569c808e764c4e011a8bf41	refs/heads/main
+2754cb33e938ba94f2807514d0231f2568c17cf7	refs/tags/v1
+$ git push origin HEAD~2:main
+To /work/origin.git
+ ! [rejected]        HEAD~2 -> main (non-fast-forward)
+error: failed to push some refs to '/work/origin.git'
+hint: Updates were rejected because the tip of your current branch is behind
+hint: its remote counterpart. If you want to integrate the remote changes,
+hint: use 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+=> 1
+$ git push --force-with-lease origin HEAD~2:main
+To /work/origin.git
+ + b6a558d...2754cb3 HEAD~2 -> main (forced update)
+$ git push origin main
+To /work/origin.git
+   2754cb3..b6a558d  main -> main
+$ git clone --depth 1 file:///work/origin.git shallow
+Cloning into 'shallow'...
+$ git -C shallow log --oneline
+b6a558d From one
+$ git -C shallow fetch --unshallow
+From file:///work/origin
+ * [new tag]         v1         -> v1
+$ git -C shallow rev-list --count HEAD
+4
+$ git clone --bare origin.git mirror.git
+Cloning into bare repository 'mirror.git'...
+done.
+$ git clone --filter=blob:none --no-checkout file:///work/origin.git partial
+Cloning into 'partial'...
+warning: filtering not recognized by server, ignoring
+$ git -C partial rev-list --objects --missing=print HEAD
+b6a558d92bb207255569c808e764c4e011a8bf41
+4f202f819bd1972af8e092a87d93ba6afd794d82
+2754cb33e938ba94f2807514d0231f2568c17cf7
+02ad8d1b57ebf65c748c7f5f92ca3d52dd7f475e
+262571a57af63ef3c1f72cf4455b0514e5636746 
+6a3adff6f6bff03114bc9a424b1a98dca49151dc a
+57838e4422df137958507f734e284efe9a654910 b
+6eaf244c28dbcfe3e5c7c3e40e2d32b9fff690a2 b/c
+39f6d4aa88772c2ddd13c7864d191c9cc4560e71 d
+1e6bc3aa31d898e4f8dfe3992de85ad528a0b2e9 e
+4f14b48a1e979ab5fcbf9e5506eaf889d7a9db48 
+cbd43ad1c6ded3b6ad0f68c2565ce36ef6395a83 
+2d3d18b5035f18a64ddb277e179191f191d47b59 
+$ git pull
+From /work/origin
+   4f202f8..b6a558d  main       -> origin/main
+Updating 4f202f8..b6a558d
+Fast-forward
+ e | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 e
+$ git push
+remote: hook to stdout        
+remote: hook to stderr        
+remote: refs/heads/main        
+remote: after the push        
+To /work/origin.git
+   b6a558d..ed57f95  main -> main
+$ git push
+remote: hook to stdout        
+remote: hook to stderr        
+remote: refs/heads/main        
+To /work/origin.git
+ ! [remote rejected] main -> main (pre-receive hook declined)
+error: failed to push some refs to '/work/origin.git'
+=> 1
+$ git status -sb
+## main...origin/main [ahead 1]
+$ git push origin main main:secret
+remote: hook to stdout        
+remote: hook to stderr        
+remote: refs/heads/main        
+remote: refs/heads/secret        
+remote: update refs/heads/main        
+remote: update refs/heads/secret        
+remote: error: hook declined to update refs/heads/secret        
+remote: after the push        
+To /work/origin.git
+   ed57f95..7fcd875  main -> main
+ ! [remote rejected] main -> secret (hook declined)
+error: failed to push some refs to '/work/origin.git'
+=> 1
+$ git push --porcelain origin main main:secret
+remote: hook to stdout        
+remote: hook to stderr        
+remote: refs/heads/secret        
+remote: update refs/heads/secret        
+remote: error: hook declined to update refs/heads/secret        
+To /work/origin.git
+error: failed to push some refs to '/work/origin.git'
+=	refs/heads/main:refs/heads/main	[up to date]
+!	refs/heads/main:refs/heads/secret	[remote rejected] (hook declined)
+Done
+=> 1
+$ git -c protocol.version=0 fetch origin
+$ git -c protocol.version=0 clone file:///work/two/../origin.git ../v0
+Cloning into '../v0'...
+$ git -c protocol.version=1 ls-remote file:///work/two/../origin.git
+7fcd875d2f121c98595e297dcf6e05f8056305f0	HEAD
+7fcd875d2f121c98595e297dcf6e05f8056305f0	refs/heads/main
+2754cb33e938ba94f2807514d0231f2568c17cf7	refs/tags/v1
+$ git bundle create ../all.bundle --all
+$ git bundle verify ../all.bundle
+The bundle contains these 6 refs:
+../all.bundle is okay
+7fcd875d2f121c98595e297dcf6e05f8056305f0 refs/heads/main
+7fcd875d2f121c98595e297dcf6e05f8056305f0 refs/remotes/origin/HEAD
+7fcd875d2f121c98595e297dcf6e05f8056305f0 refs/remotes/origin/main
+2754cb33e938ba94f2807514d0231f2568c17cf7 refs/remotes/origin/other
+2754cb33e938ba94f2807514d0231f2568c17cf7 refs/tags/v1
+7fcd875d2f121c98595e297dcf6e05f8056305f0 HEAD
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1
+$ git clone ../all.bundle ../from-bundle
+Cloning into '../from-bundle'...
+$ git -C ../from-bundle log --oneline -2
+7fcd875 Refused
+ed57f95 With hooks
+$ git remote add upstream ../one
+$ git fetch upstream
+From ../one
+ * [new branch]      main       -> upstream/main
+$ git remote show upstream
+* remote upstream
+  Fetch URL: ../one
+  Push  URL: ../one
+  HEAD branch: main
+  Remote branch:
+    main tracked
+  Local ref configured for 'git push':
+    main pushes to main (fast-forwardable)
+$ git remote rename upstream one
+$ git remote remove one
+$ git branch -r
+  origin/HEAD -> origin/main
+  origin/main
+  origin/other
+$ git request-pull v1 ../origin.git main
+The following changes since commit 2754cb33e938ba94f2807514d0231f2568c17cf7:
+
+  Second commit (2005-04-07 15:15:13 -0700)
+
+are available in the Git repository at:
+
+  ../origin.git main
+
+for you to fetch changes up to 7fcd875d2f121c98595e297dcf6e05f8056305f0:
+
+  Refused (2005-04-07 15:19:13 -0700)
+
+----------------------------------------------------------------
+A U Thor (4):
+      From two
+      From one
+      With hooks
+      Refused
+
+ d | 3 +++
+ e | 1 +
+ 2 files changed, 4 insertions(+)
+ create mode 100644 d
+ create mode 100644 e
+$ git archive --format=tar HEAD -o ../a.tar
+$ tar -tf ../a.tar
+a
+b/
+b/c
+d
+e
+$ git archive --remote=../origin.git --prefix=p/ --format=tar main -o ../b.tar

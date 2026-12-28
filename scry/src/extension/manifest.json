@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Cauldron Scry",
+  "version": "0.1.0",
+  "description": "Always-on HTTP/HTTPS web proxy worker for Cauldron containers.",
+  "background": {
+    "service_worker": "sw.js",
+    "type": "module"
+  },
+  "permissions": [
+    "offscreen",
+    "webRequest",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
+}

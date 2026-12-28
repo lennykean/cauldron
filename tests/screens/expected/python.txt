@@ -1,0 +1,568 @@
+=== start
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>>
+(cursor 3:5)
+ 3:1-4 bold color 5
+=== type "1 + 1\r"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>>
+(cursor 5:5)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+=== type "def f(x):\rreturn x * 2\r\r"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>>
+(cursor 8:5)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+=== type "f(21)\r"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>>
+(cursor 10:5)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+=== type "\u001b[A\u001b[A"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+(cursor 11:21)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+=== type "\r\r"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>>
+(cursor 13:5)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:1-4 bold color 5
+=== type "import o\t"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import o
+|[ not unique ]
+(cursor 13:13)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:1-4 bold color 5
+=== type "s\r"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>>
+(cursor 14:5)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:1-4 bold color 5
+ 14:1-4 bold color 5
+=== type "os.getp"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+(cursor 14:12)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:1-4 bold color 5
+ 14:1-4 bold color 5
+=== type "\t"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+|[ not unique ]
+(cursor 14:12)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:1-4 bold color 5
+ 14:1-4 bold color 5
+=== type "\u0003"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+|KeyboardInterrupt
+|>>>
+(cursor 16:5)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:1-4 bold color 5
+ 14:1-4 bold color 5
+ 16:1-4 bold color 5
+=== type "print(\"ä€\", end=\"\")\r"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+|KeyboardInterrupt
+|>>> print("ä€", end="")
+|ä€>>>
+(cursor 17:7)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:1-4 bold color 5
+ 14:1-4 bold color 5
+ 16:1-4 bold color 5
+ 17:3-6 bold color 5
+=== type "1 / 0\r"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+|KeyboardInterrupt
+|>>> print("ä€", end="")
+|ä€>>> 1 / 0
+|Traceback (most recent call last):
+|  File "<python-input-6>", line 1, in <module>
+|    1 / 0
+|    ~~^~~
+|ZeroDivisionError: division by zero
+|>>>
+(cursor 23:5)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:1-4 bold color 5
+ 14:1-4 bold color 5
+ 16:1-4 bold color 5
+ 17:3-6 bold color 5
+ 19:8-25 color 5
+ 19:33-33 color 5
+ 19:39-46 color 5
+ 20:5-6 color 1
+ 20:7-7 bold color 1
+ 20:8-9 color 1
+ 21:5-6 color 1
+ 21:7-7 bold color 1
+ 21:8-9 color 1
+ 22:1-17 bold color 5
+ 22:20-35 color 5
+ 23:1-4 bold color 5
+=== type "input(\"name? \")\r"
+|Python
+|Type "help", "copyright", "credits" or "license" for more information.
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+|KeyboardInterrupt
+|>>> print("ä€", end="")
+|ä€>>> 1 / 0
+|Traceback (most recent call last):
+|  File "<python-input-6>", line 1, in <module>
+|    1 / 0
+|    ~~^~~
+|ZeroDivisionError: division by zero
+|>>> input("name? ")
+|name?
+(cursor 24:7)
+ 3:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:1-4 bold color 5
+ 14:1-4 bold color 5
+ 16:1-4 bold color 5
+ 17:3-6 bold color 5
+ 19:8-25 color 5
+ 19:33-33 color 5
+ 19:39-46 color 5
+ 20:5-6 color 1
+ 20:7-7 bold color 1
+ 20:8-9 color 1
+ 21:5-6 color 1
+ 21:7-7 bold color 1
+ 21:8-9 color 1
+ 22:1-17 bold color 5
+ 22:20-35 color 5
+ 23:1-4 bold color 5
+ 24:1-6 bold color 5
+=== type "me\r"
+|>>> 1 + 1
+|2
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+|KeyboardInterrupt
+|>>> print("ä€", end="")
+|ä€>>> 1 / 0
+|Traceback (most recent call last):
+|  File "<python-input-6>", line 1, in <module>
+|    1 / 0
+|    ~~^~~
+|ZeroDivisionError: division by zero
+|>>> input("name? ")
+|name? me
+|'me'
+|>>>
+(cursor 24:5)
+ 1:1-4 bold color 5
+ 3:1-4 bold color 5
+ 4:1-4 bold color 5
+ 5:1-4 bold color 5
+ 6:1-4 bold color 5
+ 8:1-4 bold color 5
+ 9:1-4 bold color 5
+ 10:1-4 bold color 5
+ 11:1-4 bold color 5
+ 12:1-4 bold color 5
+ 14:1-4 bold color 5
+ 15:3-6 bold color 5
+ 17:8-25 color 5
+ 17:33-33 color 5
+ 17:39-46 color 5
+ 18:5-6 color 1
+ 18:7-7 bold color 1
+ 18:8-9 color 1
+ 19:5-6 color 1
+ 19:7-7 bold color 1
+ 19:8-9 color 1
+ 20:1-17 bold color 5
+ 20:20-35 color 5
+ 21:1-4 bold color 5
+ 22:1-6 bold color 5
+ 24:1-4 bold color 5
+=== type "while True: pass\r\r"
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> f(21)
+|42
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+|KeyboardInterrupt
+|>>> print("ä€", end="")
+|ä€>>> 1 / 0
+|Traceback (most recent call last):
+|  File "<python-input-6>", line 1, in <module>
+|    1 / 0
+|    ~~^~~
+|ZeroDivisionError: division by zero
+|>>> input("name? ")
+|name? me
+|'me'
+|>>> while True: pass
+|...
+(cursor 24:1)
+ 1:1-4 bold color 5
+ 2:1-4 bold color 5
+ 3:1-4 bold color 5
+ 4:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:1-4 bold color 5
+ 9:1-4 bold color 5
+ 10:1-4 bold color 5
+ 12:1-4 bold color 5
+ 13:3-6 bold color 5
+ 15:8-25 color 5
+ 15:33-33 color 5
+ 15:39-46 color 5
+ 16:5-6 color 1
+ 16:7-7 bold color 1
+ 16:8-9 color 1
+ 17:5-6 color 1
+ 17:7-7 bold color 1
+ 17:8-9 color 1
+ 18:1-17 bold color 5
+ 18:20-35 color 5
+ 19:1-4 bold color 5
+ 20:1-6 bold color 5
+ 22:1-4 bold color 5
+ 23:1-4 bold color 5
+=== type "\u0003"
+|>>> def f(x):
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+|KeyboardInterrupt
+|>>> print("ä€", end="")
+|ä€>>> 1 / 0
+|Traceback (most recent call last):
+|  File "<python-input-6>", line 1, in <module>
+|    1 / 0
+|    ~~^~~
+|ZeroDivisionError: division by zero
+|>>> input("name? ")
+|name? me
+|'me'
+|>>> while True: pass
+|...
+|^CTraceback (most recent call last):
+|  File "<python-input-8>", line 1, in <module>
+|    while True: pass
+|          ^^^^
+|KeyboardInterrupt
+|>>>
+(cursor 24:5)
+ 1:1-4 bold color 5
+ 2:1-4 bold color 5
+ 3:1-4 bold color 5
+ 4:1-4 bold color 5
+ 5:1-4 bold color 5
+ 7:1-4 bold color 5
+ 8:3-6 bold color 5
+ 10:8-25 color 5
+ 10:33-33 color 5
+ 10:39-46 color 5
+ 11:5-6 color 1
+ 11:7-7 bold color 1
+ 11:8-9 color 1
+ 12:5-6 color 1
+ 12:7-7 bold color 1
+ 12:8-9 color 1
+ 13:1-17 bold color 5
+ 13:20-35 color 5
+ 14:1-4 bold color 5
+ 15:1-6 bold color 5
+ 17:1-4 bold color 5
+ 18:1-4 bold color 5
+ 20:8-25 color 5
+ 20:33-33 color 5
+ 20:39-46 color 5
+ 21:11-14 bold color 1
+ 22:11-14 bold color 1
+ 23:1-17 bold color 5
+ 24:1-4 bold color 5
+=== type "exit()\r"
+|...     return x * 2
+|...
+|>>> import os
+|>>> os.getp
+|KeyboardInterrupt
+|>>> print("ä€", end="")
+|ä€>>> 1 / 0
+|Traceback (most recent call last):
+|  File "<python-input-6>", line 1, in <module>
+|    1 / 0
+|    ~~^~~
+|ZeroDivisionError: division by zero
+|>>> input("name? ")
+|name? me
+|'me'
+|>>> while True: pass
+|...
+|^CTraceback (most recent call last):
+|  File "<python-input-8>", line 1, in <module>
+|    while True: pass
+|          ^^^^
+|KeyboardInterrupt
+|>>> exit()
+(cursor 24:1)
+ 1:1-4 bold color 5
+ 2:1-4 bold color 5
+ 3:1-4 bold color 5
+ 4:1-4 bold color 5
+ 6:1-4 bold color 5
+ 7:3-6 bold color 5
+ 9:8-25 color 5
+ 9:33-33 color 5
+ 9:39-46 color 5
+ 10:5-6 color 1
+ 10:7-7 bold color 1
+ 10:8-9 color 1
+ 11:5-6 color 1
+ 11:7-7 bold color 1
+ 11:8-9 color 1
+ 12:1-17 bold color 5
+ 12:20-35 color 5
+ 13:1-4 bold color 5
+ 14:1-6 bold color 5
+ 16:1-4 bold color 5
+ 17:1-4 bold color 5
+ 19:8-25 color 5
+ 19:33-33 color 5
+ 19:39-46 color 5
+ 20:11-14 bold color 1
+ 21:11-14 bold color 1
+ 22:1-17 bold color 5
+ 23:1-4 bold color 5
+(ended with 0)

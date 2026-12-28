@@ -1,0 +1,9 @@
+ARG REGISTRY=docker.io
+FROM ${REGISTRY}/library/alpine:3.20.5
+
+RUN apk add --no-cache python3
+
+COPY mux.py /usr/local/bin/scry-mux.py
+RUN chmod +x /usr/local/bin/scry-mux.py
+
+ENTRYPOINT ["python3", "-u", "/usr/local/bin/scry-mux.py"]

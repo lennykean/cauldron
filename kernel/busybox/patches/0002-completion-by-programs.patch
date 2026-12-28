@@ -1,0 +1,494 @@
+Let programs complete their own arguments.
+
+BusyBox's line editor only knows commands and files. With this, a file like
+/etc/completion/docker names a command that knows more. The protocol is the one of
+cobra, which Docker's own command and many others in Go speak already. Dev environments
+have such files in /opt/cauldron/etc/completion, because the rest belongs to the image.
+
+The editor keeps the keys that somebody presses while such a command runs. So read_key
+can find more than one key in its buffer.
+
+--- a/include/libbb.h
++++ b/include/libbb.h
+@@ -2112,6 +2112,8 @@
+ #  if ENABLE_SHELL_ASH || ENABLE_SHELL_HUSH
+ 	/* function to fetch additional application-specific names to match */
+ 	get_exe_name_t *get_exe_name;
++	/* the environment for programs, if it is not environ */
++	char **(*get_environ)(void);
+ #  endif
+ # endif
+ # if (ENABLE_FEATURE_USERNAME_COMPLETION || ENABLE_FEATURE_EDITING_FANCY_PROMPT) \
+@@ -2149,6 +2151,23 @@
+ 	FOR_SHELL        = DO_HISTORY | TAB_COMPLETION | USERNAME_COMPLETION | LI_INTERRUPTIBLE,
+ };
+ line_input_t *new_line_input_t(int flags) FAST_FUNC;
++# if ENABLE_FEATURE_TAB_COMPLETION
++/* Programs can complete their own arguments. /etc/completion/NAME holds the command
++ * that does this for the program NAME, for example "docker __completeNoDesc". It gets
++ * all words after the name up to the cursor. The last one can be empty. It writes one
++ * suggestion per line, and then a line ":N". N is a sum of the numbers below. This is
++ * the protocol of cobra, a library that many programs in Go use.
++ * Returns N, or 0 if there is no such command. */
++int ask_completion(char **words, char **env, char *read_key_buffer, char **suggestions) FAST_FUNC;
++enum {
++	COMPLETION_ERROR      = 1,
++	COMPLETION_NO_SPACE   = 2,  /* the word can go on after this */
++	COMPLETION_NO_FILES   = 4,  /* without this, no suggestions mean files */
++	COMPLETION_EXTENSIONS = 8,  /* files, and the suggestions are their extensions */
++	COMPLETION_DIRS       = 16, /* only directories */
++	COMPLETION_KEEP_ORDER = 32,
++};
++# endif
+ # if ENABLE_FEATURE_EDITING_SAVEHISTORY
+ void free_line_input_t(line_input_t *n) FAST_FUNC;
+ # else
+--- a/libbb/ask_completion.c
++++ b/libbb/ask_completion.c
+@@ -0,0 +1,131 @@
++/* vi: set sw=4 ts=4: */
++/*
++ * Lets programs complete their own arguments.
++ *
++ * Licensed under GPLv2 or later, see file LICENSE in this source tree.
++ */
++//kbuild:lib-$(CONFIG_FEATURE_TAB_COMPLETION) += ask_completion.o
++
++#include "libbb.h"
++
++/* If that takes longer, there are no suggestions */
++#define TIMEOUT_MS 2000
++
++/* Runs a program and returns what it writes. NULL if that takes too long, or if
++ * somebody presses Ctrl-C. All other keys are for the line editor. */
++static NOINLINE char *run(char **argv, char *read_key_buffer)
++{
++	struct fd_pair out;
++	struct pollfd pfd[2];
++	char *text = NULL;
++	unsigned len = 0;
++	unsigned long long end = monotonic_ms() + TIMEOUT_MS;
++	pid_t pid;
++
++	if (pipe(&out.rd) != 0)
++		return NULL;
++	close_on_exec_on(out.rd);
++	close_on_exec_on(out.wr);
++	pid = vfork();
++	if (pid == 0) {
++		/* Child. The terminal belongs to the line editor */
++		int null = open(bb_dev_null, O_RDWR | O_CLOEXEC);
++		dup2(null, STDIN_FILENO);
++		dup2(out.wr, STDOUT_FILENO);
++		dup2(null, STDERR_FILENO);
++		BB_EXECVP(argv[0], argv);
++		_exit(127);
++	}
++	close(out.wr);
++
++	pfd[0].fd = out.rd;
++	pfd[0].events = pfd[1].events = POLLIN;
++	while (pid > 0) {
++		int left = end - monotonic_ms();
++		unsigned keys = (unsigned char)read_key_buffer[0];
++		/* What comes after Enter may not be for the line editor */
++		pfd[1].fd = STDIN_FILENO;
++		if (keys == KEYCODE_BUFFER_SIZE - 1
++		 || (keys && (read_key_buffer[keys] == '\r' || read_key_buffer[keys] == '\n'))
++		) {
++			pfd[1].fd = -1;
++		}
++		if (left <= 0 || safe_poll(pfd, 2, left) <= 0)
++			goto fail;
++		if (pfd[0].revents) {
++			int n;
++			text = xrealloc(text, len + 1024 + 1);
++			n = safe_read(out.rd, text + len, 1024);
++			if (n <= 0)
++				break;
++			len += n;
++		}
++		if (pfd[1].revents) {
++			char c;
++			if (safe_read(STDIN_FILENO, &c, 1) != 1 || c == ('C' & 0x1f))
++				goto fail;
++			read_key_ungets(read_key_buffer, &c, 1);
++		}
++	}
++	if (text)
++		text[len] = '\0';
++	if (0) {
++ fail:
++		free(text);
++		text = NULL;
++	}
++	close(out.rd);
++	if (pid > 0) {
++		kill(pid, SIGKILL);
++		safe_waitpid(pid, NULL, 0);
++	}
++	return text;
++}
++
++static char *read_command(const char *folder, const char *program)
++{
++	char *path = concat_path_file(folder, bb_basename(program));
++	char *command = xmalloc_open_read_close(path, NULL);
++	free(path);
++	return command;
++}
++
++int FAST_FUNC ask_completion(char **words, char **env, char *read_key_buffer, char **suggestions)
++{
++	char **argv, **saved_environ;
++	char *command, *next, *word, *last;
++	unsigned n;
++
++	*suggestions = NULL;
++	command = read_command("/etc/completion", words[0]);
++	if (!command)
++		command = read_command("/opt/cauldron/etc/completion", words[0]);
++	if (!command)
++		return 0;
++
++	argv = xzalloc((strlen(command) / 2 + string_array_len(words) + 2) * sizeof(argv[0]));
++	n = 0;
++	next = command;
++	while ((word = strsep(&next, " \n")) != NULL)
++		if (*word)
++			argv[n++] = word;
++	memcpy(argv + n, words + 1, string_array_len(words + 1) * sizeof(argv[0]));
++
++	saved_environ = environ;
++	if (env)
++		environ = env;
++	*suggestions = run(argv, read_key_buffer);
++	environ = saved_environ;
++	free(argv);
++	free(command);
++	if (!*suggestions)
++		return COMPLETION_ERROR;
++
++	last = strrchr(*suggestions, ':');
++	if (!last || (last != *suggestions && last[-1] != '\n')) {
++		**suggestions = '\0'; /* it does not know this protocol */
++		return 0;
++	}
++	*last = '\0';
++	return atoi(last + 1);
++}
+--- a/libbb/lineedit.c
++++ b/libbb/lineedit.c
+@@ -989,12 +989,38 @@
+ 		for (i = 0; int_buf[i]; i++)
+ 			bb_putchar_stderr((unsigned char)int_buf[i]);
+ 		bb_putchar_stderr('\n');
++	}
++}
++/* All words of a command, if the program may know how to complete the last one */
++static char **split_words(const int16_t *int_buf)
++{
++	unsigned i, len, n;
++	char **words;
++	char *text;
++
++	for (len = 0; int_buf[len]; len++)
++		if (int_buf[len] == '<' || int_buf[len] == '>')
++			return NULL;
++	words = xzalloc((len / 2 + 3) * sizeof(words[0]) + len + 1);
++	text = (char*)(words + len / 2 + 3);
++	n = 0;
++	for (i = 0; i <= len; i++) {
++		if (int_buf[i] != ' ')
++			text[i] = int_buf[i];
++		/* At the end, there can be an empty word */
++		if (int_buf[i] != ' ' && (i == 0 || int_buf[i - 1] == ' '))
++			words[n++] = &text[i];
+ 	}
++	if (n < 2) { /* this is still the name of the program */
++		free(words);
++		words = NULL;
++	}
++	return words;
+ }
+ /* Caller ensures that match_buf points to a malloced buffer
+  * big enough to hold strlen(match_buf)*2 + 2
+  */
+-static NOINLINE int build_match_prefix(char *match_buf)
++static NOINLINE int build_match_prefix(char *match_buf, char ***words)
+ {
+ 	int i, j;
+ 	int command_mode;
+@@ -1092,6 +1118,8 @@
+ 			break;
+ 	remove_chunk(int_buf, 0, i);
+ 
++	*words = split_words(int_buf);
++
+ 	/* Determine completion mode */
+ 	command_mode = FIND_EXE_ONLY;
+ 	for (i = 0; int_buf[i]; i++) {
+@@ -1130,8 +1158,55 @@
+ 	if (dbg_bmp) printf("final match_buf:'%s'\n", match_buf);
+ 
+ 	return command_mode;
++}
++
++/* Lets the program complete its last argument. Returns COMPLETION_xxx bits.
++ * If there are matches, match_buf gets the part of the argument that they complete */
++static NOINLINE int complete_by_program(char **words, char *match_buf, char *read_key_buffer, char **suggestions)
++{
++	char *prefix, *value, *line, *next;
++	int bits;
++
++	bits = ask_completion(words, state->get_environ ? state->get_environ() : NULL,
++			read_key_buffer, suggestions);
++	if (!*suggestions || (bits & (COMPLETION_ERROR | COMPLETION_EXTENSIONS | COMPLETION_DIRS)))
++		return bits;
++	prefix = words[string_array_len(words) - 1];
++	/* --name=value: the suggestions are only for the value */
++	if (prefix[0] == '-' && (value = strchr(prefix, '=')) != NULL)
++		prefix = value + 1;
++	next = *suggestions;
++	while ((line = strsep(&next, "\n")) != NULL) {
++		*strchrnul(line, '\t') = '\0'; /* a description comes after this */
++		if (*line && is_prefixed_with(line, prefix))
++			add_match(xstrdup(line));
++	}
++	if (matches)
++		strcpy(match_buf, prefix);
++	return bits;
+ }
+ 
++/* Only keeps directories, and files with one of these extensions, one per line */
++static void filter_extensions(char *extensions)
++{
++	unsigned i, n = 0;
++	char *p;
++
++	for (p = extensions; (p = strchr(p, '\n')) != NULL; p++)
++		*p = '\0'; /* now they are what index_in_strings wants */
++	for (i = 0; i < num_matches; i++) {
++		char *match = matches[i];
++		const char *dot = strrchr(match, '.');
++		if (last_char_is(match, '/') || (dot && index_in_strings(extensions, dot + 1) >= 0))
++			matches[n++] = match;
++		else
++			free(match);
++	}
++	num_matches = n;
++	if (n == 0)
++		free_tab_completion_data();
++}
++
+ /*
+  * Display by column (original idea from ls applet,
+  * very optimized by me [Vladimir] :)
+@@ -1206,8 +1281,11 @@
+ }
+ 
+ /* Do TAB completion */
+-static NOINLINE void input_tab(smallint *lastWasTab)
++static NOINLINE void input_tab(smallint *lastWasTab, char *read_key_buffer)
+ {
++	char **words;
++	char *suggestions = NULL;
++	int bits = 0;
+ 	char *chosen_match;
+ 	char *match_buf;
+ 	size_t len_found;
+@@ -1255,15 +1333,27 @@
+ 		cursor_mb = strlen(match_buf);
+ 	}
+ # endif
+-	find_type = build_match_prefix(match_buf);
++	find_type = build_match_prefix(match_buf, &words);
+ 
+ 	/* Free up any memory already allocated */
+ 	free_tab_completion_data();
++
++	if (words) {
++		bits = complete_by_program(words, match_buf, read_key_buffer, &suggestions);
++		free(words);
++		match_pfx_len = strlen(match_buf);
++		if (bits & COMPLETION_DIRS)
++			find_type = FIND_DIR_ONLY;
++		if (!matches && (bits & (COMPLETION_ERROR | COMPLETION_NO_FILES))) {
++			beep();
++			goto ret;
++		}
++	}
+ 
+ # if ENABLE_FEATURE_USERNAME_COMPLETION
+ 	/* If the word starts with ~ and there is no slash in the word,
+ 	 * then try completing this word as a username. */
+-	if (state->flags & USERNAME_COMPLETION)
++	if (!matches && (state->flags & USERNAME_COMPLETION))
+ 		if (match_buf[0] == '~' && strchr(match_buf, '/') == NULL)
+ 			match_pfx_len = complete_username(match_buf);
+ # endif
+@@ -1271,6 +1361,8 @@
+ 	 * try to match a command in $PATH, or a directory, or a file */
+ 	if (!matches)
+ 		match_pfx_len = complete_cmd_dir_file(match_buf, find_type);
++	if (bits & COMPLETION_EXTENSIONS)
++		filter_extensions(suggestions);
+ 
+ 	/* Account for backslashes which will be inserted
+ 	 * by quote_special_chars() later */
+@@ -1285,7 +1377,8 @@
+ 	/* Remove duplicates */
+ 	if (matches) {
+ 		unsigned i, n = 0;
+-		qsort_string_vector(matches, num_matches);
++		if (!(bits & COMPLETION_KEEP_ORDER))
++			qsort_string_vector(matches, num_matches);
+ 		for (i = 0; i < num_matches - 1; ++i) {
+ 			//if (matches[i] && matches[i+1]) { /* paranoia */
+ 				if (strcmp(matches[i], matches[i+1]) == 0) {
+@@ -1331,7 +1424,7 @@
+ 
+ 		chosen_match = quote_special_chars(matches[0]);
+ 		len_found = strlen(chosen_match);
+-		if (chosen_match[len_found-1] != '/') {
++		if (chosen_match[len_found-1] != '/' && !(bits & COMPLETION_NO_SPACE)) {
+ 			chosen_match[len_found] = ' ';
+ 			chosen_match[++len_found] = '\0';
+ 		}
+@@ -1380,6 +1473,7 @@
+ 	}
+ # endif
+  ret:
++	free(suggestions);
+ 	free(chosen_match);
+ 	free(match_buf);
+ }
+@@ -2647,7 +2741,7 @@
+ 			break;
+ #if ENABLE_FEATURE_TAB_COMPLETION
+ 		case '\t':
+-			input_tab(&lastWasTab);
++			input_tab(&lastWasTab, read_key_buffer);
+ 			break;
+ #endif
+ 		case CTRL('K'):
+--- a/libbb/read_key.c
++++ b/libbb/read_key.c
+@@ -210,13 +210,11 @@
+ 				break;
+ 			}
+ 			if (seq[i] & 0x80) {
+-				/* Entire seq matched */
+-				n = 0;
+-				/* n -= i; memmove(...);
+-				 * would be more correct,
+-				 * but we never read ahead that much,
+-				 * and n == i here. */
+-				buffer[-1] = 0;
++				/* Entire seq matched. ask_completion() can have
++				 * read more than that */
++				n -= i + 1;
++				memmove(buffer, buffer + i + 1, n);
++				buffer[-1] = n;
+ 				/* Return KEYCODE_xyz (always negative) */
+ 				return (signed char)seq[i+1];
+ 			}
+@@ -227,8 +225,37 @@
+ 	 * We possibly read and stored more input in buffer[] by now.
+ 	 * n = bytes read. Try to read more until we time out.
+ 	 */
+-	while (n < KEYCODE_BUFFER_SIZE-1) { /* 1 for count byte at buffer[-1] */
+-		if (safe_poll(pfd, 1, 50) == 0) {
++	for (;;) {
++		/* Try to decipher "ESC [ NNN ; NNN R" sequence */
++		if ((ENABLE_FEATURE_EDITING_ASK_TERMINAL
++		    || ENABLE_FEATURE_VI_ASK_TERMINAL
++		    || ENABLE_FEATURE_LESS_ASK_TERMINAL
++		    )
++		 && n >= 5
++		 && buffer[0] == '['
++		 && isdigit(buffer[1])
++		 && memchr(buffer, 'R', n)
++		) {
++			char *end;
++			unsigned long row, col = 0;
++
++			row = strtoul(buffer + 1, &end, 10);
++			if (*end == ';' && isdigit(end[1]))
++				col = strtoul(end + 1, &end, 10);
++			if (*end == 'R' && row >= 1 && col >= 1 && (row | col) <= 0x7fff) {
++				n -= end + 1 - buffer;
++				memmove(buffer, end + 1, n);
++				buffer[-1] = n;
++				/* Pack into "1 <row15bits> <col16bits>" 32-bit sequence */
++				row |= ((unsigned)(-1) << 15);
++				col |= (row << 16);
++				/* Return it in high-order word */
++				return ((int64_t) col << 32) | (uint32_t)KEYCODE_CURSOR_POS;
++			}
++		}
++		if (n >= KEYCODE_BUFFER_SIZE-1 /* 1 for count byte at buffer[-1] */
++		 || safe_poll(pfd, 1, 50) == 0
++		) {
+ 			/* No more data! */
+ 			break;
+ 		}
+@@ -244,35 +271,6 @@
+ 			break;
+ 		}
+ 		n++;
+-		/* Try to decipher "ESC [ NNN ; NNN R" sequence */
+-		if ((ENABLE_FEATURE_EDITING_ASK_TERMINAL
+-		    || ENABLE_FEATURE_VI_ASK_TERMINAL
+-		    || ENABLE_FEATURE_LESS_ASK_TERMINAL
+-		    )
+-		 && n >= 5
+-		 && buffer[0] == '['
+-		 && buffer[n-1] == 'R'
+-		 && isdigit(buffer[1])
+-		) {
+-			char *end;
+-			unsigned long row, col;
+-
+-			row = strtoul(buffer + 1, &end, 10);
+-			if (*end != ';' || !isdigit(end[1]))
+-				continue;
+-			col = strtoul(end + 1, &end, 10);
+-			if (*end != 'R')
+-				continue;
+-			if (row < 1 || col < 1 || (row | col) > 0x7fff)
+-				continue;
+-
+-			buffer[-1] = 0;
+-			/* Pack into "1 <row15bits> <col16bits>" 32-bit sequence */
+-			row |= ((unsigned)(-1) << 15);
+-			col |= (row << 16);
+-			/* Return it in high-order word */
+-			return ((int64_t) col << 32) | (uint32_t)KEYCODE_CURSOR_POS;
+-		}
+ 	}
+  got_all:
+ 
+--- a/shell/ash.c
++++ b/shell/ash.c
+@@ -10129,6 +10129,12 @@
+ /* setinteractive needs this forward reference */
+ #if ENABLE_FEATURE_TAB_COMPLETION
+ static const char *ash_command_name(int i) FAST_FUNC;
++
++static char **
++exported_vars(void)
++{
++	return listvars(VEXPORT, VUNSET, /*strlist:*/ NULL, /*end:*/ NULL);
++}
+ #endif
+ 
+ /*
+@@ -10166,6 +10172,7 @@
+ 			line_input_state = new_line_input_t(FOR_SHELL | WITH_PATH_LOOKUP);
+ # if ENABLE_FEATURE_TAB_COMPLETION
+ 			line_input_state->get_exe_name = ash_command_name;
++			line_input_state->get_environ = exported_vars;
+ # endif
+ # if EDITING_HAS_sh_get_var
+ 			line_input_state->sh_get_var = lookupvar;

@@ -1,0 +1,92 @@
+[everything_is_there]
+the same
+10 2 0 3 11, 14.004372495031
+a copy
+[pages_that_were_given_back]
+0xee 0 0xee
+at the same place, 0
+[what_a_page_allows]
+read only
+SIGSEGV
+SIGSEGV
+written
+[many_threads_wake_at_once]
+36 good
+[its_program_goes_away]
+ready
+-0.013000956
+apple quince
+deleted: exit 3
+ready
+-0.013000956
+apple quince
+replaced: exit 3
+[a_file_of_the_image]
+the same, the same
+the same, the same
+zeros behind its end
+[shared_memory_goes_on]
+parent: from the child
+child: first, second, third
+parent: one, two, three
+child: last
+exit 0
+[a_semaphore_wakes_it]
+child: 5
+child: 6
+exit 0
+[locks_stay_locked]
+mutex: EBUSY
+flock(whole, LOCK_EX | LOCK_NB) = EAGAIN
+the child has it
+child: unlock 0
+exit 0
+mutex: 0
+flock(whole, LOCK_EX | LOCK_NB) = 0
+fcntl(fd, F_SETLK, &part) = 0
+[locks_of_one_that_is_killed]
+child: killed by SIGKILL
+waiter: exit 7
+flock(whole, LOCK_EX | LOCK_NB) = 0
+[timers]
+sigsuspend(&none) = EINTR
+SIGALRM, in time
+sigsuspend(&none) = EINTR
+SIGALRM, in time
+poll(&wanted, 1, -1) = 1
+in time
+clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &end, NULL) = 0
+in time
+[signals_reach_it]
+stopped by SIGSTOP
+continued
+killed by SIGTERM
+[data_reaches_it]
+child: 7, hello
+thanks
+child: 7, again
+thanks
+child: 7, 
+exit 0
+[children]
+child: 2
+exit 0, still 1
+2, exit 6
+2
+[a_debugger]
+20: what others look at
+stopped by SIGSTOP
+it has registers
+what oth
+the same registers
+stopped by SIGTRAP
+at the breakpoint
+child: WHAT others look at, 2
+child: 3
+exit 0
+[proc_files]
+20: of the child
+with a stack
+with its name
+it sleeps
+exit 0

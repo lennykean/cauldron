@@ -1,0 +1,76 @@
+[addresses_of_their_own]
+overlaps: 0 0 0 0 0 0
+from one, from two, from last
+from one, from two
+from one, still there
+from one
+overlaps: 0 0
+from one, still there
+[many_times]
+same: 0, wrong: 0
+[in_hot_code]
+sum 1465300630
+moved: 0
+[parts]
+behind the gap
+mprotect(second + 3 * PAGE, PAGE, PROT_READ) = 0
+mprotect(second, 4 * PAGE, PROT_READ) = ENOMEM
+msync(second, PAGE, MS_SYNC) = 0
+msync(second, 4 * PAGE, MS_SYNC) = ENOMEM
+madvise(second + 2 * PAGE, PAGE, MADV_DONTNEED) = 0
+behind the gap
+syscall(SYS_mprotect, second + 100, PAGE, RW) = EINVAL
+munmap(second + 100, PAGE) = EINVAL
+shorter: 1
+[in_the_list]
+r--s 1000, 4096 bytes
+found: e
+[in_calls]
+write(ends[1], two, 15) = 15
+read(ends[0], two + 100, 15) = 15
+through a pipe
+writev(ends[1], (struct iovec *)(two + 200), 2) = 15
+read(ends[0], one + 300, 15) = 15
+through a pipe
+[memory_of_others]
+another process: reads 11 11, writes 11 11
+write(file, at, 4) = EFAULT
+read(ends[0], at, 4) = EFAULT
+syscall(SYS_futex, at, FUTEX_WAIT, 77, &moment) = EFAULT
+by name: reads 11 11, writes 11 11
+write(file, at, 4) = EFAULT
+read(ends[0], at, 4) = EFAULT
+syscall(SYS_futex, at, FUTEX_WAIT, 77, &moment) = EFAULT
+the child still has its secret: 1
+only to read: reads 0 0, writes 11 11
+without access: reads 11 11, writes 11 11
+write(file, at, 4) = EFAULT
+read(ends[0], at, 4) = EFAULT
+syscall(SYS_futex, at, FUTEX_WAIT, 77, &moment) = EFAULT
+unmapped: reads 11 11, writes 11 11
+write(file, at, 4) = EFAULT
+read(ends[0], at, 4) = EFAULT
+syscall(SYS_futex, at, FUTEX_WAIT, 77, &moment) = EFAULT
+the other name of it: reads 11 11, writes 11 11
+write(file, at, 4) = EFAULT
+read(ends[0], at, 4) = EFAULT
+syscall(SYS_futex, at, FUTEX_WAIT, 77, &moment) = EFAULT
+[wait_for_each_other]
+woke up
+[in_a_child]
+from the child, twice, 0
+[blocks]
+overlaps: 0
+in a block
+shmdt(two + PAGE) = EINVAL
+shmdt(one) = 0
+still there
+shmdt(two) = 0
+[write_here_and_run_there]
+wrong: 0, not found: 0, left: 0, mapped: often
+same place: 1
+[change_hot_code]
+sum 200000
+sum 400000
+sum 600000
+3

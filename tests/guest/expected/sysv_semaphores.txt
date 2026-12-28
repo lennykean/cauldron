@@ -1,0 +1,75 @@
+[state]
+semctl(set, 0, IPC_STAT, (union semun){.buf = &state}) = 0
+3 semaphores, mode 600, user 0, made by user 0, used 0, changed just now: 1
+semctl(set, 0, SETALL, (union semun){.array = values}) = 0
+change(set, 1, -2, 0) = 0
+semctl(set, 0, GETALL, (union semun){.array = values}) = 0
+1 0 3
+last changed by this process: 1
+used just now: 1
+semctl(set, 0, IPC_SET, (union semun){.buf = &state}) = 0
+mode 640, user 1000, made by user 0
+semctl(set, 0, GETVAL) = EINVAL
+[several_at_once]
+semop(set, both, 2) = EAGAIN
+0 0
+waits: 1
+0 0
+child: 0
+exit 0
+1 0
+[order]
+waits: 1
+waits: 1
+the one that needs 1
+exit 0
+1 still waits, value 2
+the one that needs 3
+exit 0
+the one that waits for 0
+waits: 1
+1 still waits
+the one that waits for 0
+exit 0
+[as_lock]
+2000, value 1
+[signals]
+waits: 1
+change(set, 0, -1, 0) = EINTR
+1 signal, 0 wait
+waits: 1
+killed by SIGKILL, 0 wait
+value 1
+[timeouts]
+semtimedop(set, &take, 1, &time) = EAGAIN
+after 60 ms: 1
+semtimedop(set, &take, 1, &none) = EAGAIN
+semtimedop(set, &take, 1, &none) = 0
+semtimedop(set, &take, 1, &time) = EINVAL
+[removed_while_waiting]
+waits: 1
+child: EIDRM
+exit 0
+change(set, 0, 1, 0) = EINVAL
+[undo]
+7 2
+exit 0
+10 0
+7
+killed by SIGKILL, 10
+the end of its child undoes only that: 6
+10
+0
+4
+waits: 1
+exit 0, exit 0, 0
+[undo_and_exec]
+in the new program: 7
+exit 0
+0
+[keys]
+semget(key, 1, 0600) = ENOENT
+semget(key, 2, IPC_CREAT | IPC_EXCL | 0600) = EEXIST
+semget(key, 3, 0600) = EINVAL
+exit 0
+semget(key, 0, 0) = ENOENT

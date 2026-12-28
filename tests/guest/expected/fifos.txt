@@ -1,0 +1,82 @@
+[make]
+mkfifo("fifo", 0666) = 0
+mkfifo("fifo", 0666) = EEXIST
+lstat("fifo", &stat) = 0
+a fifo: 1, permissions 644, size 0
+mknod("other", S_IFIFO | 0600, 0) = 0
+mkfifo("no/fifo", 0600) = ENOENT
+2 fifos in the folder
+unlink("fifo") = 0
+unlink("other") = 0
+[both_ways]
+open for both: done
+read(50) = EAGAIN
+write(fd, "to myself", 9) = 9
+IN|OUT
+read(50) = 9 <to myself>
+lseek(fd, 0, SEEK_SET) = ESPIPE
+[open_without_waiting]
+open for writing: ENXIO
+open for writing as a shell does: ENXIO
+open for a new file: EEXIST
+open for reading: done
+open for writing: done
+write(writer, "hello", 5) = 5
+read(50) = 5 <hello>
+read(50) = EAGAIN
+[before_and_after_a_writer]
+open for reading: done
+read(50) = 0 <>
+nothing
+open for writing: done
+read(50) = EAGAIN
+nothing, OUT
+write(writer, "one", 3) = 3
+IN|HUP
+read(50) = 3 <one>
+HUP
+read(50) = 0 <>
+open for writing: done
+nothing
+read(50) = EAGAIN
+write(writer, "two", 3) = 3
+read(50) = 3 <two>
+OUT|ERR
+[reader_waits_for_a_writer]
+now a writer comes
+open for reading: done
+read(50) = 5 <hello>
+read(50) = 0 <>
+exit 0
+[writer_waits_for_a_reader]
+now a reader comes
+open for writing: done
+read(50) = 5 <hello>
+read(50) = 0 <>
+exit 0
+[both_waiters_meet]
+read(50) = 5 <FIRST>
+read(50) = 6 <SECOND>
+read(50) = 0 <>
+exit 0
+[open_is_interrupted]
+open for reading: EINTR
+open for writing: EINTR
+killed by SIGKILL, signals: 1
+open for writing: ENXIO
+[unlinked]
+unlink("fifo") = 0
+write(writer, "still here", 10) = 10
+read(50) = 10 <still here>
+open for writing: ENXIO
+[nothing_is_kept]
+4 bytes while one is open
+0 bytes after all were closed
+[opened_through_a_descriptor]
+read(handle, NULL, 0) = EBADF
+open for writing: ENXIO
+open for writing: done
+write(writer, "found", 5) = 5
+read(50) = 5 <found>
+[restarted_open_meets_short_writers]
+200 of 200 complete, exit 0, signals: 1

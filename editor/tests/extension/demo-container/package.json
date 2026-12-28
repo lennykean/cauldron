@@ -1,0 +1,21 @@
+{
+  "name": "demo-container",
+  "displayName": "Demo container",
+  "description": "An in-memory file system and a fake terminal, in place of a real container.",
+  "publisher": "cauldron",
+  "version": "0.0.1",
+  "license": "MIT",
+  "engines": { "vscode": "^1.100.0" },
+  "browser": "./extension.js",
+  "activationEvents": ["onFileSystem:memfs", "onSearch:memfs", "onStartupFinished"],
+  "enabledApiProposals": ["fileSearchProvider2", "textSearchProvider2", "ipc"],
+  "contributes": {
+    "terminal": {
+      "profiles": [{ "id": "demo-container.shell", "title": "Container shell", "icon": "terminal-linux" }]
+    },
+    "commands": [{ "command": "demo-container.openTerminal", "title": "Open Container Shell", "category": "Demo" }],
+    "resourceLabelFormatters": [
+      { "scheme": "memfs", "formatting": { "label": "${path}", "separator": "/", "workspaceSuffix": "container" } }
+    ]
+  }
+}

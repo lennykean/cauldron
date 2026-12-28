@@ -1,0 +1,21 @@
+.playwright-mcp/
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
+target/
+.work/
+work/
+.cache/
+.npm-cache/
+
+# Local results of builds
+/cpu/dist/
+/cli/terminal/dist/
+/debugger/dist/
+/cli/tools/dist/
+/machine/dist/
+/desktop/dist/
+/tests/STATUS.md
+/extension/screenshots/panel-light.png
+/extension/screenshots/panel-dark.png

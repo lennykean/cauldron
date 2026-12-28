@@ -1,0 +1,17 @@
+{
+  "name": "cauldron-node",
+  "private": true,
+  "type": "module",
+  "description": "Node.js on the browser's own JavaScript engine, as a program in a container",
+  "scripts": {
+    "build": "node ../tools/reuse.ts node --from node/build.ts node/data node/native node/package-lock.json node/patches.ts node/source.sh node/src kernel/libc kernel/wosix/wosix.h --to node/dist -- sh -c \"cd node && sh native/build.sh && node build.ts --minify\"",
+    "typecheck": "tsc -p .",
+    "test": "node --test \"tests/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "cjs-module-lexer": "^2.3.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

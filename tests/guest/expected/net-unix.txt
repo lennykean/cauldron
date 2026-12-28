@@ -1,0 +1,583 @@
+[pair_errors]
+socketpair(AF_INET, SOCK_STREAM, 0, ends) = EOPNOTSUPP
+socketpair(AF_INET6, SOCK_DGRAM, 0, ends) = EOPNOTSUPP
+socketpair(AF_UNIX, 77, 0, ends) = EINVAL
+socketpair(AF_UNIX, SOCK_RDM, 0, ends) = ESOCKTNOSUPPORT
+socketpair(AF_UNIX, SOCK_STREAM, 5, ends) = EPROTONOSUPPORT
+socketpair(200, SOCK_STREAM, 0, ends) = EAFNOSUPPORT
+socketpair(AF_UNIX, SOCK_STREAM | 0x100000, 0, ends) = EINVAL
+socketpair(AF_UNIX, SOCK_STREAM, AF_UNIX, ends) = 0
+socketpair(AF_UNIX, SOCK_RAW, 0, ends) = 0
+SO_TYPE of a raw one: 2
+socket(AF_UNIX, SOCK_RDM, 0) = ESOCKTNOSUPPORT
+socket(AF_UNIX, SOCK_STREAM, 7) = EPROTONOSUPPORT
+[pair_flags]
+non-blocking: 1, closed on exec: 1, access 2
+non-blocking: 1, closed on exec: 1, access 2
+names: unnamed, unnamed
+domain 1, protocol 0, listens 0
+[pair_exchange]
+stream: OUT
+send: 4
+send: 3
+poll: IN OUT
+receive: "on"
+receive: "e two"
+receive: EAGAIN
+send: 4
+read: "back"
+datagram: OUT
+send: 4
+send: 3
+poll: IN OUT
+receive: "on"
+receive: "two"
+receive: EAGAIN
+send: 4
+read: "back"
+seqpacket: OUT
+send: 4
+send: 3
+poll: IN OUT
+receive: "on"
+receive: "two"
+receive: EAGAIN
+send: 4
+read: "back"
+[clean_close]
+stream
+poll: IN OUT RDHUP HUP
+receive: "last"
+poll: IN OUT RDHUP HUP
+receive: end
+SO_ERROR: 0
+first send: EPIPE and SIGPIPE
+second send: EPIPE and SIGPIPE
+receive: end
+poll: IN OUT RDHUP HUP
+names: unnamed, unnamed
+seqpacket
+poll: IN OUT RDHUP HUP
+receive: "last"
+poll: IN OUT RDHUP HUP
+receive: end
+SO_ERROR: 0
+first send: EPIPE
+second send: EPIPE
+receive: end
+poll: IN OUT RDHUP HUP
+names: unnamed, unnamed
+[close_with_unread_data]
+stream
+poll: IN OUT RDHUP ERR HUP
+receive: "for the server"
+receive: ECONNRESET
+receive: end
+poll: IN OUT RDHUP HUP
+send: EPIPE and SIGPIPE
+seqpacket
+poll: IN OUT RDHUP ERR HUP
+receive: ECONNRESET
+receive: "for the server"
+receive: end
+poll: IN OUT RDHUP HUP
+send: EPIPE
+[send_after_close_with_unread_data]
+send: EPIPE and SIGPIPE
+SO_ERROR: ECONNRESET
+receive: end
+[half_closed]
+stream
+shutdown(pair.client, SHUT_WR) = 0
+client: OUT
+server: IN OUT RDHUP
+client sends: EPIPE and SIGPIPE
+server receives: "question"
+server receives: end
+server sends: 6
+client receives: "answer"
+shutdown(pair.server, SHUT_WR) = 0
+client: IN OUT RDHUP HUP
+client receives: end
+shutdown(pair.client, SHUT_RDWR) = 0
+seqpacket
+shutdown(pair.client, SHUT_WR) = 0
+client: OUT
+server: IN OUT RDHUP
+client sends: EPIPE
+server receives: "question"
+server receives: end
+server sends: 6
+client receives: "answer"
+shutdown(pair.server, SHUT_WR) = 0
+client: IN OUT RDHUP HUP
+client receives: end
+shutdown(pair.client, SHUT_RDWR) = 0
+[half_closed_for_reading]
+shutdown(pair.client, SHUT_RD) = 0
+client: IN OUT RDHUP
+server: OUT
+client receives: "before"
+client receives: end
+server sends: EPIPE and SIGPIPE
+client sends: 5
+server receives: "still"
+[shut_down_in_both_directions]
+stream
+shutdown(pair.client, SHUT_RDWR) = 0
+client: IN OUT RDHUP HUP
+server: IN OUT RDHUP HUP
+client receives: "before"
+client receives: end
+client sends: EPIPE and SIGPIPE
+server receives: end
+server sends: EPIPE and SIGPIPE
+datagram
+shutdown(pair.client, SHUT_RDWR) = 0
+client: IN OUT RDHUP HUP
+server: OUT
+client receives: "before"
+client receives: EAGAIN
+client sends: EPIPE
+server receives: EAGAIN
+server sends: EPIPE
+[shutdown_errors]
+shutdown(fd, SHUT_WR) = 0
+shutdown(fd, 3) = EINVAL
+poll: OUT HUP
+send: ENOTCONN
+receive: EINVAL
+[datagram_pair_loses_an_end]
+poll: IN OUT
+receive: "last"
+receive: EAGAIN
+poll: OUT
+send: ECONNREFUSED
+send: ENOTCONN
+peer name: ENOTCONN
+poll: OUT
+with unread data:
+poll: OUT
+SO_ERROR: 0
+receive: EAGAIN
+[new_sockets]
+stream: OUT HUP
+names: unnamed, ENOTCONN
+send: ENOTCONN
+receive: EINVAL
+accept(fd, NULL, NULL) = EINVAL
+listen(fd, 1) = EINVAL
+datagram: OUT
+names: unnamed, ENOTCONN
+send: ENOTCONN
+receive: EAGAIN
+accept(fd, NULL, NULL) = EOPNOTSUPP
+listen(fd, 1) = EOPNOTSUPP
+seqpacket: OUT HUP
+names: unnamed, ENOTCONN
+send: ENOTCONN
+receive: ENOTCONN
+accept(fd, NULL, NULL) = EINVAL
+listen(fd, 1) = EINVAL
+[connect_by_path]
+listener: server\0, poll nothing, listens 1
+listener with a client: IN
+client: unnamed to server\0
+send: 5
+accept: unnamed, size 2
+server: server\0 to unnamed
+receive: "early"
+send: 4
+receive: "back"
+[connect_with_a_name]
+connect(client, &to.any, size) = 0
+accept: client\0, size 9
+server: server\0 to client\0
+connect(client, &to.any, 10) = EISCONN
+[name_lengths]
+bind(fd, &at.any, 2 + 3) = 0
+abc\0, size 6
+access("abc", F_OK) = 0
+bind(fd, &at.any, sizeof at.un) = 0
+abcdef\0, size 9
+getsockname(fd, (struct sockaddr *)bytes, &size) = 0
+in 5 bytes: size 9, abc, then 0xee
+bind(fd, &at.any, sizeof at.un) = 0
+all 108 bytes: size 111
+unlink(path) = 0
+bind(fd, &at.any, sizeof at.un + 1) = EINVAL
+bind(fd, NULL, 10) = EFAULT
+bind(fd, &at.any, 16) = EINVAL
+[bind_errors]
+file: EADDRINUSE
+folder: EADDRINUSE
+missing/name: ENOENT
+file/name: ENOTDIR
+folder/: EADDRINUSE
+.: EADDRINUSE
+/proc/no-socket-here: ENOENT
+bind(fd, &at.any, size) = EINVAL
+bind(fd, &at.any, size) = EADDRINUSE
+again: EADDRINUSE
+after close: EADDRINUSE
+through a link: EADDRINUSE
+[connect_errors]
+missing: ENOENT
+a folder that is missing: ENOENT
+an ordinary file: ECONNREFUSED
+a folder: ECONNREFUSED
+nobody has it open any more: ECONNREFUSED
+does not listen: ECONNREFUSED
+a datagram socket: EPROTOTYPE
+a stream socket from a datagram one: EPROTOTYPE
+a seqpacket from a datagram socket: EPROTOTYPE
+a seqpacket to a stream socket: EPROTOTYPE
+an abstract name: ECONNREFUSED
+connect(fd, &to.any, 2) = EINVAL
+connect(fd, &to.any, sizeof to.un + 1) = EINVAL
+connect(fd, &to.any, 16) = EINVAL
+connect(fd, &to.any, 16) = EINVAL
+SO_ERROR: 0
+connect(pair.client, &to.any, size) = ECONNREFUSED
+connect(pair.client, &to.any, size) = EISCONN
+connect(quiet, &to.any, size) = EINVAL
+[socket_files]
+mode 140750, size 0, links 1
+fstat: mode 140777, the same number: no
+open("server", O_RDWR) = ENXIO
+open("server", O_PATH) == -1 ? -1 : 0 = 0
+after renaming: works
+by a second name: works
+through a link: works
+the listener still has its name: server\0
+connected(SOCK_STREAM, "moved") = ENOENT
+listener: IN
+[replace_a_server]
+first: IN, second: IN
+first: nothing, second: nothing
+[change_the_mode]
+chmod("server", 0) = 0
+mode 140000
+as root: works
+[rights_of_others]
+closed: EACCES
+open: works
+bind: EACCES
+bind in a folder for all: works
+owner 1000:1000, mode 140755
+exit 0
+[abstract_names]
+own name: \0net-unix abstract
+connect: works, to \0net-unix abstract
+again: EADDRINUSE
+with another type: works
+bind(longer, &at.any, size + 1) = 0
+own name: \0net-unix abstract\0
+access("net-unix abstract", F_OK) = ENOENT
+after close: ECONNREFUSED
+bind after close: works
+[automatic_names]
+bind(fd, &at.any, sizeof(sa_family_t)) = 0
+size 8, begins with 0, hexadecimal digits 5
+connect(other, &at.any, size) = 0
+send: 1
+receive: "x"
+bind(fd, &again.any, sizeof(sa_family_t)) = 0
+[names_for_credentials]
+before: unnamed
+after the option: unnamed
+connect(fd, &to.any, size) = 0
+after connect: size 8, begins with 0
+[full_backlog]
+connect(clients[i], &to.any, size) = 0
+connect(clients[i], &to.any, size) = 0
+connect(clients[i], &to.any, size) = EAGAIN
+connect(clients[i], &to.any, size) = EAGAIN
+the last client: OUT HUP
+connect(clients[3], &to.any, size) = 0
+connect(clients[2], &to.any, size) = EAGAIN
+connect(clients[2], &to.any, size) = 0
+[connect_with_a_timeout]
+connect(second, &to.any, size) = EAGAIN
+waited: yes
+[listener_closes_with_waiting_clients]
+send: 1
+poll: IN OUT RDHUP ERR HUP
+receive: ECONNRESET
+receive: end
+send: EPIPE and SIGPIPE
+the one that sent nothing: ECONNRESET
+[listener_shuts_down]
+shutdown(listener, SHUT_RD) = 0
+poll: IN RDHUP
+connected(SOCK_STREAM, "server") = ECONNREFUSED
+accept: works
+accept(listener, NULL, NULL) = EAGAIN
+[listen_errors]
+listen(fd, 1) = EINVAL
+listen(pair.client, 1) = EINVAL
+listen(fd, 1) = EOPNOTSUPP
+[accept_flags]
+accept(listener, NULL, NULL) = EAGAIN
+non-blocking: 0, closed on exec: 0
+non-blocking: 1, closed on exec: 1
+[seqpacket_server]
+client: unnamed to server\0
+receive: "on"
+recv(server, data, sizeof data, 0) = 0
+receive: "three"
+sendto(client, "x", 1, 0, &to.any, size) = 1
+receive: "x"
+[datagrams]
+sendto(named, "from a name", 11, 0, &to.any, size) = 11
+sendto(unnamed, "from nobody", 11, 0, &to.any, size) = 11
+sendto(unnamed, "", 0, 0, &to.any, size) = 0
+poll: IN OUT
+"from a name" from sender\0, size 9
+"from nobody" from nothing, size 0
+"" from nothing, size 0
+receive: EAGAIN
+send without a destination: ENOTCONN
+sendto(unnamed, "x", 1, 0, &to.any, size) = ENOENT
+sendto(unnamed, "x", 1, 0, &to.any, size) = ECONNREFUSED
+sendto(unnamed, "x", 1, 0, &to.any, size) = EPROTOTYPE
+sendto(unnamed, "x", 1, 0, &to.any, size) = ECONNREFUSED
+[connected_datagrams]
+connect(receiver, &to.any, size) = 0
+peer name: friend\0
+sendto(stranger, "x", 1, 0, &to.any, size) = EPERM
+sendto(friend, "hello", 5, 0, &to.any, size) = 5
+receive: "hello"
+connect(stranger, &to.any, size) = EPERM
+connect(receiver, &none.any, sizeof(sa_family_t)) = 0
+peer name: ENOTCONN
+sendto(stranger, "x", 1, 0, &to.any, size) = 1
+receive: "x"
+connect(stranger, &to.any, size) = 0
+sendto(stranger, "to the friend", 13, 0, &to.any, size) = 13
+receive: "to the friend"
+send to a closed one: ECONNREFUSED
+send again: ENOTCONN
+[cut_off_datagrams]
+receive: "abc"
+recv(pair.server, data, 3, MSG_TRUNC) = 6
+recvmsg(pair.server, &message, 0) = 3
+cut off: yes
+recv(pair.server, data, 0, MSG_PEEK | MSG_TRUNC) = 6
+receive: "abcdef"
+[datagram_queue]
+11 packets, then EAGAIN
+poll of the sender: OUT
+poll when connected: nothing
+send: EAGAIN
+poll after one was read: OUT
+send: 1
+in a pair: more than 100 packets: yes, then EAGAIN
+poll: nothing
+[large_datagrams]
+send(pair.client, block, 100000, 0) = 100000
+recv(pair.server, data, sizeof data, 0) = 100000
+the same: yes
+send(pair.client, block, sizeof block, 0) = EMSGSIZE
+[peek]
+peek: "ab"
+peek: "abcde"
+receive: "abcd"
+peek: "ef"
+with MSG_TRUNC: "e"
+receive: "f"
+[wait_for_all]
+receive: "abcde"
+receive until the end: "f"
+[vectors]
+writev(pair.client, from, 3) = 8
+recvmsg: 8, parts "on" "eth" "ree"
+end of record: no
+[zero_bytes]
+send(pair.client, "", 0, 0) = 0
+poll: OUT
+recv(pair.server, data, 0, MSG_DONTWAIT) = EAGAIN
+recv(pair.server, data, 0, MSG_DONTWAIT) = 0
+receive: "x"
+send(pair.client, "", 0, 0) = 0
+poll: IN OUT
+recv(pair.server, data, 0, MSG_DONTWAIT) = 0
+poll: OUT
+[full_buffers]
+then: EAGAIN
+more than 50 KB: yes, less than 500 KB: yes
+poll: nothing
+FIONREAD is what was sent: yes
+poll after a small read: nothing
+poll when empty: OUT
+a part of a large one: yes
+[sizes]
+ioctl(pair.server, FIONREAD, &count) = 0
+stream: 0
+8
+after reading two bytes: 6
+something is on its way: yes
+when all is read: 0
+ioctl(pair.server, FIONREAD, &count) = 0
+datagram: 0
+3
+after reading two bytes: 5
+something is on its way: yes
+when all is read: 0
+ioctl(listener, FIONREAD, &count) = EINVAL
+[pass_a_file]
+stream: EAGAIN
+receive: "take it", 1 files
+closed on exec: 0, a new number: yes
+read(ends[0], &byte, 1) = 1
+read(ends[0], &byte, 1) = 0
+datagram: EAGAIN
+receive: "take it", 1 files
+closed on exec: 0, a new number: yes
+read(ends[0], &byte, 1) = 1
+read(ends[0], &byte, 1) = 0
+seqpacket: EAGAIN
+receive: "take it", 1 files
+closed on exec: 0, a new number: yes
+read(ends[0], &byte, 1) = 1
+read(ends[0], &byte, 1) = 0
+[pass_files_with_flags]
+receive: "a", 1 files
+closed on exec: 1
+flags: MSG_CMSG_CLOEXEC
+[pass_several_files]
+receive: "three", 3 files
+in order: yes
+the same file: yes
+[too_little_room_for_files]
+room for 2
+receive: "three", 2 files, control data cut off
+read(ends[0], &byte, 1) = 0
+room for 1
+receive: "three", 1 files, control data cut off
+read(ends[0], &byte, 1) = 0
+room for -1
+receive: "three", 0 files, control data cut off
+read(ends[0], &byte, 1) = 0
+with an ordinary read:
+read(pair.server, &byte, 1) = 1
+read(ends[0], &byte, 1) = 0
+[files_and_boundaries]
+receive: "plain1file1", 1 files
+receive: "plain2file2", 1 files
+receive: "file3", 1 files
+receive: EAGAIN, 0 files
+receive: EAGAIN, 0 files
+in small parts:
+receive: "abc", 1 files
+receive: "def", 0 files
+with ordinary reads:
+receive: "plain1file1"
+receive: "plain2"
+receive: EAGAIN
+[peek_at_files]
+peek: "abc", 1 files
+receive: "abc", 1 files
+[files_without_data]
+stream: 0
+receive: EAGAIN, 0 files
+datagram: 0
+receive: 0, 1 files
+[bad_files]
+254 files: EINVAL
+253 files: 1
+receive: "x", 253 files
+a number that is not open: EBADF
+-1: EBADF
+receive: EAGAIN
+[bad_control_messages]
+an unknown type: EINVAL
+another level: 1
+longer than the buffer: EINVAL
+shorter than its header: EINVAL
+no files: 1
+short credentials: EINVAL
+[unread_files_are_closed]
+read(ends[0], &byte, 1) = EAGAIN
+read(ends[0], &byte, 1) = 0
+[sockets_through_sockets]
+the pipe was closed: yes
+a pair passes a pair:
+receive: "x", 1 files
+receive: "inside"
+receive: end
+[sockets_in_each_other]
+the pipe: EAGAIN
+receive: "to the second", 1 files
+receive: "to the first", 2 files
+the pipe: EAGAIN
+the pipe: 0
+[sockets_in_a_ring]
+the pipe was closed: yes
+[the_other_side_of_garbage]
+it ends: yes
+poll: IN OUT RDHUP HUP
+receive: "before"
+receive: end
+send: EPIPE and SIGPIPE
+[pass_to_another_process]
+exit 0
+position 14
+contents: from the child
+[credentials_of_the_peer]
+pair: own process, uid 0, gid 0
+datagram pair: own process, uid 0, gid 0
+not connected: no process, uid -1, gid -1
+listener: own process, uid 0, gid 0
+client: own process, uid 0, gid 0
+server: own process, uid 0, gid 0
+after the client closed: own process, uid 0, gid 0
+TCP: no process, uid -1, gid -1
+[credentials_in_messages]
+without the option: not shown
+added by the kernel: own process, uid 0, gid 0
+sent: own process, uid 0, gid 0
+another user: 1
+sent: own process, uid 1000, gid 1000
+a process that does not exist: EPERM
+[credentials_come_with_files]
+receive: "x", 1 files
+credentials: own process, uid 0, gid 0
+[writers_are_kept_apart]
+"parent too" from own process, uid 0, gid 0
+"child" from another process, uid 0, gid 0
+[client_in_another_process]
+peer: the child
+receive: "question"
+exit 7
+[large_write]
+1000000 bytes, 0 wrong, exit 0
+[wait_for_room]
+send(sender, "x", 1, MSG_DONTWAIT) = EAGAIN
+send(sender, "x", 1, 0) = 1
+waited: yes
+exit 0
+[timeouts]
+read(pair.server, &byte, 1) = EAGAIN
+waited: yes
+accept(listener, NULL, NULL) = EAGAIN
+waited: yes
+[urgent_data]
+recv(pair.server, &(char){0}, 1, MSG_OOB | MSG_DONTWAIT) = EINVAL
+send(pair.client, "X", 1, MSG_OOB) = 1
+poll: IN PRI OUT
+recv(pair.server, &urgent, 1, MSG_OOB) = 1
+urgent: X
+receive: "ab"
+send(pair.client, "X", 1, MSG_OOB) = EOPNOTSUPP
+[urgent_data_in_the_way]
+receive: "ab"
+at the mark: 1
+receive: "cd"
+poll: OUT
+recv(pair.server, &(char){0}, 1, MSG_OOB) = EINVAL
+recv(pair.server, &(char){0}, 1, MSG_OOB) = EINVAL
+receive: "ab"
+receive: "Xcd"
+poll: OUT
+send(pair.client, "", 0, MSG_OOB) = EOPNOTSUPP

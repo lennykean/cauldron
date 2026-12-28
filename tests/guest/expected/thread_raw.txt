@@ -1,0 +1,33 @@
+[clone_a_thread]
+argument 42, knows its number 1, not the first thread 1
+the number was also written here: 1
+[errors]
+syscall(SYS_clone, CLONE_THREAD, 0, 0, 0, 0) = EINVAL
+syscall(SYS_clone, CLONE_SIGHAND, 0, 0, 0, 0) = EINVAL
+syscall(SYS_clone3, &(struct clone_args){.exit_signal = SIGCHLD}, sizeof(struct clone_args)) = ENOSYS
+[clone_a_process]
+exit 12, the number was written: 1
+[set_tid_address]
+returns the own number: 1
+exit 0
+[locks_of_a_dead_thread]
+set_robust_list: 0
+get_robust_list: 0, the same: 1, size 24
+the one who waited returned 0
+lock 0: owner died 1, waiters 0, owner 0
+lock 1: owner died 1, waiters 1, owner 0
+lock 2: owner died 1, waiters 0, owner 0
+[robust_mutex]
+lock: EOWNERDEAD
+make it good again: 0
+unlock: 0
+lock: 0
+unlock: 0
+[vfork]
+the child changed it: 1, exit 9
+[vfork_and_exec]
+a new program from vfork, with an argument
+exit 5
+not there: exit 1
+[vfork_in_threads]
+60 of 60 were right

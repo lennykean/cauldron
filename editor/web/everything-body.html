@@ -1,0 +1,26 @@
+<main>
+	<h1>Backup and restore</h1>
+	<p id="state" role="status"></p>
+	<progress id="progress" aria-labelledby="state" max="1" hidden></progress>
+	<div id="choices" hidden>
+		<section>
+			<h2>Backup contents</h2>
+			<p>All containers, volumes, images, Cauldron Home and VS Code settings</p>
+			<p>Excluded · Suspend checkpoints, startup and checkpoint settings, agent preferences</p>
+			<p>Restoring saved logins, variables and protected Home files requires the key from the original site and browser profile.</p>
+			<p><strong>Anyone with the backup can read private files and any credentials they contain.</strong></p>
+			<button id="save">Download backup</button>
+		</section>
+		<section>
+			<h2>Inspect or restore</h2>
+			<button id="choose">Choose backup…</button>
+			<input id="file" type="file" accept=".gz,.tgz,application/gzip" hidden>
+		</section>
+	</div>
+	<button id="retry" hidden>Retry recovery</button>
+	<div id="question" hidden>
+		<button id="replace">Replace local data</button>
+		<button id="leave" class="other">Cancel</button>
+	</div>
+	<p><a id="back" href="./" hidden>Back to Cauldron</a></p>
+</main>

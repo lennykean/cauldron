@@ -1,0 +1,394 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== true: 0 ms (d38bd1)
+
+=== bash-version: 0 ms (bc0240)
+5.2.37(1)-release
+
+=== release: 0 ms (f64896)
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+
+=== uname: 40 ms (61ef14)
+Linux aarch64
+
+=== id: 10 ms (e47928)
+uid=0(root) gid=0(root) groups=0(root)
+
+=== bash: 290 ms (94bffd)
+4 date banana cherry apple bANana cherry date
+ann=30
+bob=25
+cy=41
+0 2 3
+HELLO WORLD hello world World Hello there Hell0 W0rld 11 Hello
+Hello-World
+match
+a b c d e 1 4 7 10 x1 x2 y1 y2
+255 1099511627776 3 1 5
+0,1,2,
+003.1|ab   |it\'s
+1970-01-01 00:00:00
+3 two
+a b c:d
+letter
+2 1
+1 0 3
+4
+error on line 44
+inside
+leaving
+5 1 1 1
+through
+/etc/group /etc/passwd
+
+=== bash-forks: 4840 ms (9fb16b)
+      8 0
+      8 15905
+      8 17974200
+      8 400020000
+     32 4498500
+      8 d29c9b2130d81144350e794f0423148c  -
+      8 eb1150dc5d091f3ce434fe541753ec48  -
+
+=== coreutils: 3170 ms (2f2395)
+08+09+10+11
+800 10K 9M 1G
+v1.2 v1.9 v1.10
+3 2 1
+dea9193b768319cbb4ff1a137ac03113  -
+1 a x
+1
+..2
+..3
+.4
+10 total
+1,2,3,4,5,6
+1.2M
+97: 97
+1234567890: 2 3 3 5 3607 3803
+c b a
+some 
+words to 
+fold here
+a   b
+cba
+2024-03-01
+1970-01-02T00:00:00+00:00
+2024-01-01 09:00
+2020-01-02 03:04:05.678000000 +0000 0 regular empty file
+4096 directory
+-rw-r--r-- root root 0 2020-01-02 03:04:05.678000000 +0000 a/file
+750 1000
+../file
+file
+d 
+d b
+f file
+f installed
+l b/link
+1048576
+same
+de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31  -
+ORSXQ5A=
+006515930d84f1dd770e
+000000 7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00  >.ELF............<
+A=1
+5
+137
+124
+3
+4
+4
+writable
+1
+0
+logname: no login name
+ls: cannot access '/nosuchfile': No such file or directory
+2
+
+=== perl: 1460 ms (e9f345)
+the=3, and=2, bird=1, cat=1, dog=1
+03.14 ff 55 9
+1970-01-01 -2 9.00719925474099e+15 3.33333333333333
+Hello World cba a|b|c
+3 line 3
+21 folder /etc/passwd
+No such file or directory
+from the child
+3 backticks
+2
+over TCP
+alarm
+
+=== libraries: 30 ms (fadd36)
+	libtinfo.so.6 => /lib/aarch64-linux-gnu/libtinfo.so.6
+	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6
+	/lib/ld-linux-aarch64.so.1
+4096
+glibc 2.41
+root:x:0:0:root:/root:/bin/bash
+127.0.0.1       localhost
+LANG=
+LANGUAGE=
+0000000 344  \n
+0000002
+
+=== image-files: 10 ms (3c0c1f)
+-rw-r--r-- root root 1997 2026-07-12 bash.bashrc
+-rw-r--r-- root root 367 2026-10-10 bindresvport.blacklist
+-rw-r--r-- root root 2967 2025-03-10 debconf.conf
+-rw-r--r-- root root 5 2026-11-08 debian_version
+-rw-r--r-- root root 0 2026-12-18 environment
+-rw-r--r-- root root 37 2026-12-18 fstab
+-rw-r--r-- root root 2584 2025-01-28 gai.conf
+-rw-r--r-- root root 434 2026-12-18 group
+-rw-r--r-- root root 434 2026-12-18 group-
+-rw-r----- root shadow 364 2026-12-18 gshadow
+-rw-r--r-- root root 27 2026-11-08 issue
+-rw-r--r-- root root 20 2026-11-08 issue.net
+-rw-r--r-- root root 4211 2026-12-18 ld.so.cache
+-rw-r--r-- root root 34 2026-10-10 ld.so.conf
+-rw-r--r-- root root 191 2026-08-29 libaudit.conf
+-rw-r--r-- root root 5939 2025-04-19 login.defs
+-rw-r--r-- root root 286 2026-11-08 motd
+-rw-r--r-- root root 494 2026-10-10 nsswitch.conf
+-rw-r--r-- root root 552 2025-06-29 pam.conf
+-rw-r--r-- root root 839 2026-12-18 passwd
+-rw------- root root 839 2026-12-18 passwd-
+-rw-r--r-- root root 828 2026-11-08 profile
+-rw-r----- root shadow 474 2026-12-18 shadow
+-rw-r--r-- root root 118 2026-12-18 shells
+-rw-r--r-- root root 0 2026-12-18 subgid
+-rw-r--r-- root root 0 2026-12-18 subuid
+-rw-r--r-- root root 681 2025-02-21 xattr.conf
+
+=== find: 80 ms (22443a)
+a/1.txt
+a/2.txt
+a/3.txt
+a/b/4.txt
+a/1.txt
+a/2.txt
+a/3.txt
+a/b/4.txt
+a/broken
+a/3.txt
+1.txt f
+2.txt f
+a d
+b d
+broken l
+102
+
+=== grep-sed-awk: 90 ms (a13540)
+x
+/root
+/bin/bash
+/etc/passwd:1
+/etc/group:1
+3:bin:x:2:2:bin:/bin:/usr/sbin/nologin
+4:sys:x:3:3:sys:/dev:/usr/sbin/nologin
+0 root
+1 daemon
+2 bin
+new
+old
+5  root daemon bin sys sync
+2.718 X
+
+=== tar: 40 ms (e8099d)
+drwxr-xr-x root/root
+-rw-r--r-- root/root 2020-01-01 from/a  
+hrw-r--r-- root/root 2020-01-01 from/hard link to
+lrwxrwxrwx root/root today from/soft -> a
+drwx------ root/root
+2 644 2020-01-01 00:00:00.000000000 +0000
+same
+2
+a
+from
+hard
+soft
+sub
+
+=== xargs-parallel: 60 ms (95108c)
+9ffc9b2067ce618fa336c9c993d6196a  -
+n 1
+n 2
+n 3
+123
+
+=== useradd: exit 1, 660 ms (5c8511)
+uid=1234(joe) gid=1234(joe) groups=1234(joe)
+uid=1234(joe) gid=1234(joe) groups=1234(joe),3000(team)
+/home/joe
+0002
+joe
+1
+drwx------
+--- stderr
+cat: /etc/shadow: Permission denied
+userdel: joe mail spool (/var/mail/joe) not found
+id: 'joe': no such user
+
+=== user: 10 ms (cf6e7f)
+uid=1000 gid=1000 groups=1000
+1000:1000
+own
+--- stderr
+touch: cannot touch '/f': Permission denied
+
+=== limits: 30 ms (cc4096)
+8192
+100
+100
+in a chroot
+32
+--- stderr
+unshare: unshare failed: Operation not permitted
+mount: /mnt: permission denied.
+       dmesg(1) may have more information after failed mount system call.
+
+=== script: 20 ms (27cc34)
+/dev/pts/N\r
+0 0\r
+done\r
+
+=== dpkg-list: 30 ms (8a33b4)
+bash 5.2.37-2+b10
+dpkg 1.22.22
+libc6:arm64 2.41-12+deb13u6
+perl-base 5.40.1-6+deb13u1
+zlib1g:arm64 1:1.3.dfsg+really1.3.1-1+deb13u1
+83
+
+=== dpkg-query: exit 1, 50 ms (23b4f9)
+perl-base: /usr/bin/perl
+/.
+/boot
+/dev
+/etc
+/etc/debian_version
+ 
+--- stderr
+dpkg-query: no path found matching pattern /bin/bash
+dpkg-query: package 'nosuchpackage' is not installed and no information is available
+Use dpkg --info (= dpkg-deb --info) to examine archive files.
+
+=== dpkg-install: 4090 ms (875b03)
+dpkg-deb: building package 'greeting' in 'greeting.deb'.
+ Package: greeting
+ Version: 1.0-1
+drwxr-xr-x root/root ./
+drwxr-xr-x root/root ./usr/
+drwxr-xr-x root/root ./usr/bin/
+-rwxr-xr-x root/root ./usr/bin/greet
+Selecting previously unselected package greeting.
+(Reading database ... 4947 files and directories currently installed.)
+Preparing to unpack greeting.deb ...
+Unpacking greeting (1.0-1) ...
+Setting up greeting (1.0-1) ...
+configured with: configure 
+hello from the package
+ii  greeting       1.0-1        all          Says hello
+(Reading database ... 4948 files and directories currently installed.)
+Removing greeting (1.0-1) ...
+0
+--- stderr
+ls: cannot access '/usr/bin/greet': No such file or directory
+
+=== apt-install: 1892 ms (2faf45)
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following NEW packages will be installed:
+  greeting
+0 upgraded, 1 newly installed, 0 to remove and 0 not upgraded.
+Need to get 0 B/812 B of archives.
+After this operation, 0 B of additional disk space will be used.
+Get:1 /tmp/greeting.deb greeting all 1.0-1 [812 B]
+Selecting previously unselected package greeting.
+
+ 
+ 4947 files and directories currently installed.)
+
+Preparing to unpack /tmp/greeting.deb ...
+
+Unpacking greeting (1.0-1) ...
+
+Setting up greeting (1.0-1) ...
+
+configured with: configure 
+
+hello from the package
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following packages will be REMOVED:
+  greeting
+0 upgraded, 0 newly installed, 1 to remove and 0 not upgraded.
+After this operation, 0 B of additional disk space will be used.
+ 
+ 4948 files and directories currently installed.)
+
+Removing greeting (1.0-1) ...
+
+bash:
+  Installed: 5.2.37-2+b10
+
+=== interactive: exit 7, 300 ms (dc84bd)
+\e[?2004h$ echo one two\r
+\e[?2004l\rone two\r
+\e[?2004h$ perl -e '$| = 1; $SIG{CONT} = sub { print "back\n" }; print "started\n"; sleep \r while 1'\r
+\e[?2004l\rstarted\r
+^Z\r
+[1]+  Stopped                 perl -e '$| = 1; $SIG{CONT} = sub { print "back\n" }; print "started\n"; sleep while 1'\r
+\e[?2004h$ jobs\r
+\e[?2004l\r[1]+  Stopped                 perl -e '$| = 1; $SIG{CONT} = sub { print "back\n" }; print "started\n"; sleep while 1'\r
+\e[?2004h$ fg\r
+\e[?2004l\rperl -e '$| = 1; $SIG{CONT} = sub { print "back\n" }; print "started\n"; sleep while 1'\r
+back\r
+^C\r
+\e[?2004h$ echo $?\r
+\e[?2004l\r130\r
+\e[?2004h$ echo $?\r$ fg\e[K\x08\x08jobs\r$ perl -e '$| = 1; $SIG{CONT} = sub { print "back\n" }; print "started\n"; sleep \r while 1'\e[A\r$ echo one two\e[K\r
+\r\e[K\e[A$ echo one two\r
+\e[?2004l\rone two\r
+\e[?2004h$ cd /home/me\r
+\e[?2004l\rbash: cd: /home/me: No such file or directory\r
+\e[?2004h$ exit 7\r
+\e[?2004l\rexit\r
+
+=== loop: 3460 ms (68f7e9)
+599994
+
+=== processes: 1020 ms (de4591)
+200
+
+=== sort: 5520 ms (0d1db1)
+76a9aeccafbd0126ea65bf31de60559f  -
+
+=== verify: 710 ms (d395dc)
+missing     /usr/share/info/coreutils.info.gz
+missing     /usr/share/info/diffutils.info.gz
+missing     /usr/share/info/find-maint.info.gz
+missing     /usr/share/info/find.info.gz
+missing     /usr/share/info/grep.info.gz
+missing     /usr/share/info/gzip.info.gz
+missing     /usr/share/info/sed.info.gz
+missing     /usr/share/lintian/overrides/apt
+missing     /usr/share/lintian/overrides/base-files
+missing     /usr/share/lintian/overrides/base-passwd
+0
+

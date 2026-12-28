@@ -1,0 +1,12 @@
+[package]
+name = "x64"
+description = "The x86-64 architecture: CPU state, interpreter and translation rules"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+guest.workspace = true
+
+[dev-dependencies]
+iced-x86 = { version = "1.22", default-features = false, features = ["std", "decoder", "instr_info", "op_code_info", "gas"] }

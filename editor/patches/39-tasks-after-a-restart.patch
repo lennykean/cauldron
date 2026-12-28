@@ -1,0 +1,64 @@
+Forget the task system of an extension host that has gone.
+
+VS Code asks a host for the variables of a task. In a browser, the first one that has said that it can do this is asked,
+also when the extensions have started again meanwhile. It never answers then, and no task runs any more, without a word.
+
+diff --git a/src/vs/workbench/api/browser/mainThreadTask.ts b/src/vs/workbench/api/browser/mainThreadTask.ts
+index ed9bec5..07e6ed8 100644
+--- a/src/vs/workbench/api/browser/mainThreadTask.ts
++++ b/src/vs/workbench/api/browser/mainThreadTask.ts
+@@ -832,7 +832,7 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
+ 			default:
+ 				platform = Platform.platform;
+ 		}
+-		this._taskService.registerTaskSystem(key, {
++		this._register(this._taskService.registerTaskSystem(key, {
+ 			platform: platform,
+ 			uriProvider: (path: string): URI => {
+ 				return URI.from({ scheme: info.scheme, authority: info.authority, path });
+@@ -877,7 +877,7 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
+ 			findExecutable: (command: string, cwd?: string, paths?: string[]): Promise<string | undefined> => {
+ 				return this._proxy.$findExecutable(command, cwd, paths);
+ 			}
+-		});
++		}));
+ 	}
+ 
+ 	async $registerSupportedExecutions(custom?: boolean, shell?: boolean, process?: boolean): Promise<void> {
+diff --git a/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts b/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts
+index 3731c8f..ed09522 100644
+--- a/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts
++++ b/src/vs/workbench/contrib/tasks/browser/abstractTaskService.ts
+@@ -881,7 +881,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
+ 		return infosCount > 0;
+ 	}
+ 
+-	public registerTaskSystem(key: string, info: ITaskSystemInfo): void {
++	public registerTaskSystem(key: string, info: ITaskSystemInfo): IDisposable {
+ 		// Ideally the Web caller of registerRegisterTaskSystem would use the correct key.
+ 		// However, the caller doesn't know about the workspace folders at the time of the call, even though we know about them here.
+ 		if (info.platform === Platform.Platform.Web) {
+@@ -902,6 +902,10 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
+ 		if (this.hasTaskSystemInfo) {
+ 			this._onDidChangeTaskSystemInfo.fire();
+ 		}
++		return toDisposable(() => {
++			const infos = this._taskSystemInfos.get(key);
++			infos?.splice(infos.indexOf(info), 1);
++		});
+ 	}
+ 
+ 	private _getTaskSystemInfo(key: string): ITaskSystemInfo | undefined {
+diff --git a/src/vs/workbench/contrib/tasks/common/taskService.ts b/src/vs/workbench/contrib/tasks/common/taskService.ts
+index 5598c1e..9fce4fc 100644
+--- a/src/vs/workbench/contrib/tasks/common/taskService.ts
++++ b/src/vs/workbench/contrib/tasks/common/taskService.ts
+@@ -113,7 +113,7 @@ export interface ITaskService {
+ 
+ 	registerTaskProvider(taskProvider: ITaskProvider, type: string): IDisposable;
+ 
+-	registerTaskSystem(scheme: string, taskSystemInfo: ITaskSystemInfo): void;
++	registerTaskSystem(scheme: string, taskSystemInfo: ITaskSystemInfo): IDisposable;
+ 	readonly onDidChangeTaskSystemInfo: Event<void>;
+ 	readonly onDidChangeTaskConfig: Event<void>;
+ 	readonly hasTaskSystemInfo: boolean;

@@ -1,0 +1,70 @@
+Let the files of a repository only start programs in its own project.
+
+settings.json, tasks.json and launch.json come with a repository, and VS Code asks nothing before it reads them here.
+They could name a command of Cauldron with any arguments, or the terminal of another project as the default for tasks.
+See overlay/src/vs/code/browser/chromeExtension/commands-of-files.ts, and tests/repository.test.mjs.
+
+diff --git a/src/vs/workbench/contrib/terminal/browser/terminalProfileService.ts b/src/vs/workbench/contrib/terminal/browser/terminalProfileService.ts
+index c098f31..50b54f5 100644
+--- a/src/vs/workbench/contrib/terminal/browser/terminalProfileService.ts
++++ b/src/vs/workbench/contrib/terminal/browser/terminalProfileService.ts
+@@ -130,7 +130,7 @@ export class TerminalProfileService extends Disposable implements ITerminalProfi
+ 
+ 		// IMPORTANT: Only allow the default profile name to find non-auto detected profiles as
+ 		// to avoid unsafe path profiles being picked up.
+-		return this.availableProfiles.find(e => e.profileName === defaultProfileName && !e.isAutoDetected);
++		return this.availableProfiles.find(e => e.profileName === defaultProfileName && !e.isAutoDetected && !isElsewhere(e.path));
+ 	}
+ 
+ 	private _getOsKey(os: OperatingSystem): string {
+@@ -304,6 +304,9 @@ export class TerminalProfileService extends Disposable implements ITerminalProfi
+ 	}
+ }
+ 
++/** A repository can name the default in its settings. It must not choose the container of another project for the tasks. */
++const isElsewhere = (path: string): boolean => path.startsWith('profile:') && path !== 'profile:here';
++
+ function profilesEqual(one: ITerminalProfile, other: ITerminalProfile) {
+ 	return one.profileName === other.profileName &&
+ 		terminalProfileArgsMatch(one.args, other.args) &&
+diff --git a/src/vs/workbench/services/configurationResolver/browser/baseConfigurationResolverService.ts b/src/vs/workbench/services/configurationResolver/browser/baseConfigurationResolverService.ts
+index 2b7e6c6..673fa13 100644
+--- a/src/vs/workbench/services/configurationResolver/browser/baseConfigurationResolverService.ts
++++ b/src/vs/workbench/services/configurationResolver/browser/baseConfigurationResolverService.ts
+@@ -11,6 +11,7 @@ import { IProcessEnvironment } from '../../../../base/common/platform.js';
+ import * as Types from '../../../../base/common/types.js';
+ import { URI as uri } from '../../../../base/common/uri.js';
+ import { ICodeEditor, isCodeEditor, isDiffEditor } from '../../../../editor/browser/editorBrowser.js';
++import { RUN_FOR_FILE } from '../../../../code/browser/chromeExtension/commands-of-files.js';
+ import { localize } from '../../../../nls.js';
+ import { ICommandService } from '../../../../platform/commands/common/commands.js';
+ import { ConfigurationTarget, IConfigurationOverrides, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+@@ -143,6 +144,10 @@ export abstract class BaseConfigurationResolverService extends AbstractVariableR
+ 		this.resolvableVariables.add('input');
+ 	}
+ 
++	private async runCommandForFile<T>(id: string, args: unknown): Promise<T | undefined> {
++		return this.commandService.executeCommand<T>(RUN_FOR_FILE, id, args);
++	}
++
+ 	override async resolveWithInteractionReplace(folder: IWorkspaceFolderData | undefined, config: unknown, section?: string, variables?: IStringDictionary<string>, target?: ConfigurationTarget): Promise<unknown> {
+ 		const parsed = ConfigurationResolverExpression.parse(config);
+ 		const resolved = await this.resolveWithInteraction(folder, parsed, section, variables, target);
+@@ -165,7 +170,7 @@ export abstract class BaseConfigurationResolverService extends AbstractVariableR
+ 			// Command
+ 			if (variable.name === 'command') {
+ 				const commandId = (variableToCommandMap ? variableToCommandMap[variable.arg!] : undefined) || variable.arg!;
+-				const value = await this.commandService.executeCommand(commandId, expr.toObject());
++				const value = await this.runCommandForFile(commandId, expr.toObject());
+ 				if (!Types.isUndefinedOrNull(value)) {
+ 					if (typeof value !== 'string') {
+ 						throw new VariableError(VariableKind.Command, localize('commandVariable.noStringType', "Cannot substitute command variable '{0}' because command did not return a result of type string.", commandId));
+@@ -339,7 +344,7 @@ export abstract class BaseConfigurationResolverService extends AbstractVariableR
+ 					if (!Types.isString(info.command)) {
+ 						missingAttribute('command');
+ 					}
+-					return this.userInputAccessQueue.queue(() => this.commandService.executeCommand<string>(info.command, info.args)).then(result => {
++					return this.userInputAccessQueue.queue(() => this.runCommandForFile<string>(info.command, info.args)).then(result => {
+ 						if (typeof result === 'string' || Types.isUndefinedOrNull(result)) {
+ 							return { value: result, input: info };
+ 						}

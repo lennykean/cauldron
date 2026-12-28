@@ -1,0 +1,150 @@
+[borders]
+datagram
+write(pair[0], "first", 5) = 5
+writev(pair[0], parts, COUNT(parts)) = 14
+send(pair[0], "", 0, 0) = 0
+write(pair[0], "last", 4) = 4
+5 "first"
+14 "second message"
+0 ""
+4 "last"
+EAGAIN
+seqpacket
+write(pair[0], "first", 5) = 5
+writev(pair[0], parts, COUNT(parts)) = 14
+send(pair[0], "", 0, 0) = 0
+write(pair[0], "last", 4) = 4
+5 "first"
+14 "second message"
+0 ""
+4 "last"
+EAGAIN
+[too_little_room]
+6 "a long" MSG_TRUNC
+EAGAIN
+read(pair[1], bytes, sizeof bytes) = 6
+14 "a long" MSG_TRUNC
+14 "" MSG_TRUNC
+14 "a long message"
+[peek]
+"one"
+"one"
+"one"
+"two"
+stream
+EAGAIN
+"abc"
+"abcdef"
+"ab"
+"cdef"
+"cdef"
+the end
+[without_waiting]
+EAGAIN
+O_NONBLOCK 0
+a part of it: 1
+send(pair[0], data, sizeof data, MSG_DONTWAIT) = EAGAIN
+[waiting_for_all]
+"first,second,th"
+"ird"
+the end
+exit 0
+[seqpacket]
+3 "one"
+3 "two" MSG_TRUNC
+6 "answer"
+poll: IN|OUT|HUP|RDHUP
+5 "three"
+0 ""
+send(accepted, "x", 1, MSG_NOSIGNAL) = EPIPE
+[datagram_server]
+poll: OUT and OUT
+send_to(client, "server", "who am I") = 8
+poll: IN|OUT and OUT
+"who am I" from no name (0)
+send_to(client, "server", "now with a name") = 15
+"now with a name" from client\0 (9)
+send_to(server, "client", "answer") = 6
+"answer" from server\0 (9)
+send_to(abstract, "server", "from nowhere") = 12
+"from nowhere" from @abstract (11)
+[datagram_errors]
+write(fd, "x", 1) = ENOTCONN
+send_to(fd, "missing", "x") = ENOENT
+send_to(fd, "stream", "x") = EPROTOTYPE
+send_to(fd, "gone", "x") = ECONNREFUSED
+listen(fd, 5) = EOPNOTSUPP
+accept(fd, NULL, NULL) = EOPNOTSUPP
+write(pair[0], data, sizeof data) = EMSGSIZE
+write(pair[0], data, 100000) = 100000
+100000, right: 1
+[connected_datagrams]
+connect_to(client, "server") = 0
+peer: server\0 (9)
+write(client, "hello", 5) = 5
+"hello" from client\0 (9)
+send_to(other, "client", "spam") = EPERM
+send_to(server, "client", "welcome") = 7
+"welcome"
+send_to(client, "other", "hi") = 2
+"hi" from client\0 (9)
+connect_to(client, "other") = 0
+write(client, "you now", 7) = 7
+"you now" from client\0 (9)
+connect(client, &nobody, sizeof nobody) = 0
+peer: ENOTCONN
+write(client, "x", 1) = ENOTCONN
+[server_starts_again]
+send(client, "one", 3, MSG_NOSIGNAL) = 3
+send(client, "two", 3, MSG_NOSIGNAL) = ECONNREFUSED
+send(client, "two", 3, MSG_NOSIGNAL) = ENOTCONN
+connect_to(client, "log") = ECONNREFUSED
+connect_to(client, "log") = 0
+send(client, "two", 3, MSG_NOSIGNAL) = 3
+"two"
+[other_end_closed]
+poll: IN|OUT
+4 "last"
+EAGAIN
+poll: OUT
+send(pair[1], "x", 1, MSG_NOSIGNAL) = ECONNREFUSED
+send(pair[1], "x", 1, MSG_NOSIGNAL) = ENOTCONN
+[full]
+EAGAIN, sent some: 1, poll: nothing
+"x"
+poll: OUT
+send(client, "x", 1, 0) = 1
+send(client, "x", 1, 0) = EAGAIN
+reading
+child: sent 4
+exit 0
+"late"
+EAGAIN
+[waiting_receiver]
+sending
+child: 7 "message"
+shutting down
+child: 0 ""
+exit 0
+send(pair[0], "x", 1, MSG_NOSIGNAL) = EPIPE
+[how_much]
+empty: 0
+two messages: 5
+one left: 10
+[several_at_once]
+send_several(pair[0], messages, 3, 0) = 3
+lengths 3 7 5
+received 3
+3 "one"
+5 "two t" MSG_TRUNC
+5 "three"
+recvmmsg(pair[1], received, 5, MSG_DONTWAIT, NULL) = EAGAIN
+recvmmsg(pair[1], received, 2, 0, NULL) = 2
+recvmmsg(pair[1], received, 2, MSG_DONTWAIT, NULL) = 1
+send_several(pair[0], messages, 3, MSG_NOSIGNAL) = ECONNREFUSED
+[many_senders]
+received 500 500 500 500, in order: 1
+exit 0
+exit 0
+exit 0
+exit 0

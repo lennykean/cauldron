@@ -1,0 +1,125 @@
+[read]
+100644, 1 links, owner 0:0, size 38
+# valid login shells
+/bin/sh
+/bin/ash
+
+lseek(fd, -9, SEEK_END) = 29
+read(fd, text, sizeof text) = 9
+/bin/ash
+
+write(fd, "x", 1) = EBADF
+opens("/etc/nothing", O_RDONLY) = ENOENT
+if-down.d/ if-post-down.d/ if-post-up.d/ if-pre-down.d/ if-pre-up.d/ if-up.d/
+[open_for_writing]
+opens("/etc/modules", O_RDWR) = 0
+the same size, time and number: 1 1 1
+the same contents: 1
+[change]
+pwrite(fd, "CHANGED", 7, 5000) = 7
+the rest is the same: 1
+the same size, owner and number: 1 1 1
+newer: 1
+pread(reader, part, 7, 5000) = 7
+CHANGED
+[append]
+write(fd, "added\n", 6) = 6
+6 more, the old part is there: 1, then added
+
+[truncate]
+truncate("/etc/protocols", 1000) = 0
+shorter: 1, the start is the same: 1
+truncate("/etc/protocols", 1010) = 0
+pread(fd, end, sizeof end, 1000) = 10
+..........
+opens("/etc/protocols", O_WRONLY | O_TRUNC) = 0
+100644, 1 links, owner 0:0, size 0
+[change_facts]
+chmod("/etc/inittab", 0600) = 0
+chown("/etc/inittab", 1000, 2000) = 0
+100600 1000:2000
+the same time of change: 1, of the facts: 0
+setxattr("/etc/inittab", "user.note", "mine", 4, 0) = 0
+getxattr("/etc/inittab", "user.note", NULL, 0) = 4
+the same contents: 1
+utimensat(AT_FDCWD, "/etc/inittab", times, 0) = 0
+changed 1100000000.000000006
+[rename]
+rename("/etc/profile", "/etc/profile.old") = 0
+opens("/etc/profile", O_RDONLY) = ENOENT
+the same contents: 1
+rename("/etc/profile.old", "/tmp/profile") = 0
+opens("/etc/profile.old", O_RDONLY) = ENOENT
+the same contents: 1
+rename("/tmp/profile", "/etc/profile") = 0
+1
+[replace]
+rename("/etc/securetty.new", "/etc/securetty") = 0
+new contents
+opens("/etc/securetty.new", O_RDONLY) = ENOENT
+read(old, text, 3) = 3
+the old one: con
+[delete]
+unlink("/etc/fstab") = 0
+stat("/etc/fstab", &st) = ENOENT
+opens("/etc/fstab", O_RDONLY) = ENOENT
+unlink("/etc/fstab") = ENOENT
+access("/etc/fstab", F_OK) = ENOENT
+read(fd, text, sizeof text) = 4
+opens("/etc/fstab", O_WRONLY | O_CREAT | O_EXCL) = 0
+100644, 1 links, owner 0:0, size 0
+unlink("/etc/fstab") = 0
+mkdir("/etc/fstab", 0755) = 0
+rmdir("/etc/fstab") = 0
+opens("/etc/fstab", O_RDONLY) = ENOENT
+[listing]
+20locale.sh README color_prompt.sh.disabled
+20locale.sh README a-new-one.sh color_prompt.sh.disabled
+30locale.sh a-new-one.sh color_prompt.sh.disabled
+30locale.sh README a-new-one.sh color_prompt.sh.disabled
+30locale.sh a-new-one.sh color_prompt.sh.disabled
+with . and ..: 5
+[remove_a_folder]
+arch keys/ protected_paths.d/ repositories world
+rmdir("/etc/apk") = ENOTEMPTY
+in the first one: 1
+empty
+rmdir("/etc/apk/keys") = 0
+rmdir("/etc/apk/keys") = ENOENT
+arch protected_paths.d/ repositories world
+mkdir("/etc/apk/keys", 0700) = 0
+empty
+40700
+own
+[new_things_in_old_folders]
+content
+seen 3
+rename("/etc/logrotate.d/folder", "/etc/crontabs/moved") = 0
+content
+[links_of_the_image]
+readlink("/etc/ssl/cert.pem", text, sizeof text) = 25
+certs/ca-certificates.crt
+points to a file: 1
+rename("/etc/ssl/cert.pem", "/etc/ssl/moved.pem") = 0
+still a link: 1, a file: 1
+unlink("/etc/ssl/moved.pem") = 0
+symlink("openssl.cnf", "/etc/ssl/cert.pem") = 0
+another file: 1
+[hard_link]
+link("/etc/nsswitch.conf", "/etc/second") = 0
+2 links, the same number: 1
+the same contents: 1
+changed
+unlink("/etc/nsswitch.conf") = 0
+changed, 1 links
+[move_a_folder]
+moves, or is said to be on another file system: 1
+15min/ daily/ hourly/ monthly/ weekly/
+at the other place: ENOENT
+[files_from_docker]
+test
+
+write(fd, "10.0.0.1 added\n", 15) = 15
+it is there: 1
+readlink("/etc/mtab", text, sizeof text) = 12
+/proc/mounts

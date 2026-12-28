@@ -1,0 +1,62 @@
+[to_one_thread]
+pthread_kill(thread, 0): 0
+pthread_kill(thread, SIGUSR1): 0
+handled: 1
+by the other thread
+pthread_kill(pthread_self(), SIGUSR1): 0
+by the first thread
+pthread_kill(thread, 1000): EINVAL
+[masks]
+the new thread: SIGUSR1 1, SIGUSR2 0
+it has not changed the mask of the first thread: SIGUSR1 1, SIGHUP 0
+[to_the_process]
+nobody blocks it: the first thread
+handled although the first thread blocks it: 1
+by the other thread
+[pending_for_the_process]
+the first thread: it is pending 1
+the other thread: it is pending 1
+the other thread, after it does not block it any more: pending 0, handled 1
+the first thread: it is pending 0
+[pending_for_a_thread]
+pthread_kill(thread, SIGUSR1): 0
+the first thread: it is pending 0
+the first thread does not get it: 0
+the other thread: it is pending 1
+the other thread has handled it: 1
+[pending_when_the_thread_ends]
+pending in the thread: 1
+pending in the first thread: 0
+handled: 0
+[thread_that_takes_all]
+  one thread takes SIGHUP
+  one thread takes SIGUSR1
+  one thread takes SIGHUP
+  one thread takes SIGTERM
+[several_threads_wait]
+each signal has woken one thread: 3
+nothing is left: 0
+[interrupting_a_call]
+the first call: EINTR
+the second one still waits: EBUSY
+the second call: 0
+[many_signals_for_many_threads]
+the counter behind the mutex is right: 1
+[semaphore_from_a_handler]
+the thread woke up 20 times
+[thread_that_has_ended]
+its number is gone: 1
+syscall(SYS_tgkill, process, thread, SIGUSR1) = ESRCH
+syscall(SYS_tgkill, process, 0, SIGUSR1) = EINVAL
+syscall(SYS_tgkill, 99999999, process, 0) = ESRCH
+syscall(SYS_tgkill, process, process, 0) = 0
+[default_action]
+killed by SIGTERM
+killed by SIGTERM
+[stopping_all_threads]
+they run: 1
+stopped by SIGSTOP
+no progress: 1
+continued
+they go on: 1
+killed by SIGKILL

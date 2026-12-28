@@ -1,0 +1,318 @@
+=== start
+|$
+(cursor 1:3)
+=== type "cd /tmp; git init -q -b main r; cd r; git config user.name A; git config user.email a@b; for i in $(seq 40); do echo $i >>f; git add f; git commit -qm \"change $i\"; done; clear\r"
+|$
+(cursor 1:3)
+=== type "git log --oneline\r"
+|c19327a (HEAD -> main) change 40
+|2a3175b change 39
+|a7f5f5c change 38
+|325c60c change 37
+|3f59007 change 36
+|f8d48e9 change 35
+|f931da3 change 34
+|3b0ff94 change 33
+|4c57181 change 32
+|512f6cb change 31
+|0f311bc change 30
+|523753f change 29
+|4042cef change 28
+|b1bda38 change 27
+|61c966f change 26
+|8c6c344 change 25
+|82595d4 change 24
+|4852d0e change 23
+|8557569 change 22
+|722c4af change 21
+|8ee8c27 change 20
+|301c961 change 19
+|467e4b9 change 18
+|standard input
+(cursor 24:15)
+ 24:1-14 inverse
+=== type " "
+|722c4af change 21
+|8ee8c27 change 20
+|301c961 change 19
+|467e4b9 change 18
+|faaad41 change 17
+|9338416 change 16
+|27502c3 change 15
+|654f9cd change 14
+|c721a4c change 13
+|d06b2e5 change 12
+|e613763 change 11
+|68846f2 change 10
+|f27d7cf change 9
+|4500434 change 8
+|ddf5ece change 7
+|7c9385e change 6
+|777ab63 change 5
+|ae1db5d change 4
+|cf80365 change 3
+|f041cbe change 2
+|35adb38 change 1
+|
+|~
+|(END)
+(cursor 24:6)
+ 24:1-5 inverse
+=== type "q"
+|722c4af change 21
+|8ee8c27 change 20
+|301c961 change 19
+|467e4b9 change 18
+|faaad41 change 17
+|9338416 change 16
+|27502c3 change 15
+|654f9cd change 14
+|c721a4c change 13
+|d06b2e5 change 12
+|e613763 change 11
+|68846f2 change 10
+|f27d7cf change 9
+|4500434 change 8
+|ddf5ece change 7
+|7c9385e change 6
+|777ab63 change 5
+|ae1db5d change 4
+|cf80365 change 3
+|f041cbe change 2
+|35adb38 change 1
+|
+|~
+|$
+(cursor 24:3)
+=== type "sed -i 's/^20$/twenty/' f; clear; git diff\r"
+|diff --git a/f b/f
+|index 1c99002..742bd57 100644
+|--- a/f
+|+++ b/f
+|@@ -17,7 +17,7 @@
+| 17
+| 18
+| 19
+|-20
+|+twenty
+| 21
+| 22
+| 23
+|
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|$
+(cursor 24:3)
+=== type "git add -p\r"
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|$ git add -p
+|diff --git a/f b/f
+|index 1c99002..742bd57 100644
+|--- a/f
+|+++ b/f
+|@@ -17,7 +17,7 @@
+| 17
+| 18
+| 19
+|-20
+|+twenty
+| 21
+| 22
+| 23
+|(1/1) Stage this hunk [y,n,q,a,d,e,p,P,?]?
+(cursor 24:44)
+ 11:1-18 bold
+ 12:1-29 bold
+ 13:1-7 bold
+ 14:1-7 bold
+ 15:1-17 color 6
+ 19:1-3 color 1
+ 20:1-7 color 2
+ 24:1-43 bold color 4
+=== type "y\r"
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|$ git add -p
+|diff --git a/f b/f
+|index 1c99002..742bd57 100644
+|--- a/f
+|+++ b/f
+|@@ -17,7 +17,7 @@
+| 17
+| 18
+| 19
+|-20
+|+twenty
+| 21
+| 22
+| 23
+|(1/1) Stage this hunk [y,n,q,a,d,e,p,P,?]? y
+|
+|$
+(cursor 24:3)
+ 9:1-18 bold
+ 10:1-29 bold
+ 11:1-7 bold
+ 12:1-7 bold
+ 13:1-17 color 6
+ 17:1-3 color 1
+ 18:1-7 color 2
+ 22:1-43 bold color 4
+=== type "git commit\r"
+|
+|# Please enter the commit message for your changes. Lines starting
+|# with '#' will be ignored, and an empty message aborts the commit.
+|#
+|# On branch main
+|# Changes to be committed:
+|#       modified:   f
+|#
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/r/.git/COMMIT_EDITMSG 1/8 12%
+(cursor 1:1, second screen)
+=== type "iedited"
+|edited
+|# Please enter the commit message for your changes. Lines starting
+|# with '#' will be ignored, and an empty message aborts the commit.
+|#
+|# On branch main
+|# Changes to be committed:
+|#       modified:   f
+|#
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|I /tmp/r/.git/COMMIT_EDITMSG 1/8 12%
+(cursor 1:7, second screen)
+=== type "\u001b"
+|edited
+|# Please enter the commit message for your changes. Lines starting
+|# with '#' will be ignored, and an empty message aborts the commit.
+|#
+|# On branch main
+|# Changes to be committed:
+|#       modified:   f
+|#
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|- /tmp/r/.git/COMMIT_EDITMSG [Modified] 1/8 12%
+(cursor 1:6, second screen)
+=== type ":wq\r"
+|~
+|~
+|~
+|~
+|$ git add -p
+|diff --git a/f b/f
+|index 1c99002..742bd57 100644
+|--- a/f
+|+++ b/f
+|@@ -17,7 +17,7 @@
+| 17
+| 18
+| 19
+|-20
+|+twenty
+| 21
+| 22
+| 23
+|(1/1) Stage this hunk [y,n,q,a,d,e,p,P,?]? y
+|
+|$ git commit
+|[main 00530bd] edited
+| 1 file changed, 1 insertion(+), 1 deletion(-)
+|$
+(cursor 24:3)
+ 6:1-18 bold
+ 7:1-29 bold
+ 8:1-7 bold
+ 9:1-7 bold
+ 10:1-17 color 6
+ 14:1-3 color 1
+ 15:1-7 color 2
+ 19:1-43 bold color 4
+=== type "clear; git log -1 --stat\r"
+|commit 00530bdeff559a026d0727ff202b01ebaf411809 (HEAD -> main)
+|Author: A <a@b>
+|Date:   Thu Jan 1 00:00:00 2026 +0000
+|
+|    edited
+|
+| f | 2 +-
+| 1 file changed, 1 insertion(+), 1 deletion(-)
+|
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|~
+|$
+(cursor 24:3)

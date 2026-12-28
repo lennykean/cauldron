@@ -1,0 +1,16 @@
+.status {
+  flex: none;
+  display: block;
+  overflow: visible;
+}
+
+.turning {
+  transform-origin: 5px 5px;
+  animation: turn 1.1s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

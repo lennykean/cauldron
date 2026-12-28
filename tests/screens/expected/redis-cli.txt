@@ -1,0 +1,218 @@
+=== start
+|127.0.0.1:6379>
+(cursor 1:17)
+=== type "SET name Cauldron\r"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379>
+(cursor 3:17)
+=== type "get name\r"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379>
+(cursor 5:17)
+=== type "INC"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INC
+(cursor 5:20)
+=== type "\t"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR
+(cursor 5:21)
+=== type " visits\r"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379>
+(cursor 7:17)
+=== type "lpush"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush
+(cursor 7:22)
+=== type " list a b\r"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush list a b
+|(integer) 2
+|127.0.0.1:6379>
+(cursor 9:17)
+=== type "lrange list 0 -1\r"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush list a b
+|(integer) 2
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379>
+(cursor 12:17)
+=== type "\u001b[A\r"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush list a b
+|(integer) 2
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379>
+(cursor 15:17)
+=== type "get list\r"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush list a b
+|(integer) 2
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> get list
+|(error) WRONGTYPE Operation against a key holding the wrong kind of value
+|127.0.0.1:6379>
+(cursor 17:17)
+=== type "\u0012SET"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush list a b
+|(integer) 2
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> get list
+|(error) WRONGTYPE Operation against a key holding the wrong kind of value
+|(reverse-i-search): SET name Cauldron
+(cursor 17:24)
+ 17:21-23 bold
+=== type "\u0003"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush list a b
+|(integer) 2
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> get list
+|(error) WRONGTYPE Operation against a key holding the wrong kind of value
+|127.0.0.1:6379>
+(cursor 17:17)
+=== type "subscribe news\r"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush list a b
+|(integer) 2
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> get list
+|(error) WRONGTYPE Operation against a key holding the wrong kind of value
+|127.0.0.1:6379> subscribe news
+|1) "subscribe"
+|2) "news"
+|3) (integer) 1
+|Reading messages... (press Ctrl-C to quit or any key to type command)
+(cursor 21:1)
+ 21:1-69 bold color 8
+=== type "\u0003"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush list a b
+|(integer) 2
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> get list
+|(error) WRONGTYPE Operation against a key holding the wrong kind of value
+|127.0.0.1:6379> subscribe news
+|1) "subscribe"
+|2) "news"
+|3) (integer) 1
+|127.0.0.1:6379>
+(cursor 21:17)
+=== type "quit\r"
+|127.0.0.1:6379> SET name Cauldron
+|OK
+|127.0.0.1:6379> get name
+|"Cauldron"
+|127.0.0.1:6379> INCR visits
+|(integer) 1
+|127.0.0.1:6379> lpush list a b
+|(integer) 2
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> lrange list 0 -1
+|1) "b"
+|2) "a"
+|127.0.0.1:6379> get list
+|(error) WRONGTYPE Operation against a key holding the wrong kind of value
+|127.0.0.1:6379> subscribe news
+|1) "subscribe"
+|2) "news"
+|3) (integer) 1
+|127.0.0.1:6379> quit
+(cursor 22:1)
+(ended with 0)

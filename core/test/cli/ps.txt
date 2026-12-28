@@ -1,0 +1,105 @@
+# docker ps and docker inspect, with filters and formats.
+
+$ docker run -d --name $n-one --label color=red --label size=1 alpine sleep 1000 > /dev/null
+$ docker run -d --name $n-two --label color=blue -p 127.0.0.1::80 -p 127.0.0.1::53/udp alpine sleep 1000 > /dev/null
+$ docker run --name $n-ended --label color=red alpine sh -c 'exit 3'
+[3]
+$ docker create --name $n-new alpine true > /dev/null
+$ docker ps --filter name=$n-
+  CONTAINER ID  IMAGE  COMMAND  CREATED  STATUS  PORTS  NAMES
+  <id>  alpine  "sleep 1000"  <time> ago  Up <time>  127.0.0.1:<port>->53/udp, 127.0.0.1:<port>->80/tcp  two
+  <id>  alpine  "sleep 1000"  <time> ago  Up <time>  one
+$ docker ps -a --filter name=$n- --format 'table {{.Names}}\t{{.Image}}\t{{.Command}}\t{{.Status}}\t{{.Ports}}'
+  NAMES  IMAGE  COMMAND  STATUS  PORTS
+  new  alpine  "true"  Created
+  ended  alpine  "sh -c 'exit 3'"  Exited (3) <time> ago
+  two  alpine  "sleep 1000"  Up <time>  127.0.0.1:<port>->53/udp, 127.0.0.1:<port>->80/tcp
+  one  alpine  "sleep 1000"  Up <time>
+$ docker ps -a --filter name=$n- --filter label=color=red --format '{{.Names}}'
+  ended
+  one
+$ docker ps -a --filter name=$n- --filter label=color --format '{{.Names}} {{.Label "color"}}'
+  ended red
+  two blue
+  one red
+$ docker ps -a --filter name=$n- --filter status=exited --format '{{.Names}} {{.State}}'
+  ended exited
+$ docker ps -a --filter name=$n- --filter status=created --format '{{.Names}} {{.Status}}'
+  new Created
+$ docker ps -a --filter name=$n- --filter exited=3 --format '{{.Names}}'
+  ended
+$ docker ps -a --filter name=$n- --filter publish=53/udp --format '{{.Names}}'
+$ docker ps --filter "name=^/$n-one$" --format '{{.Names}} {{.Labels}} {{.Mounts}} {{.Networks}}'
+  one color=red,size=1  bridge
+$ docker ps -a --filter name=$n- --filter ancestor=alpine -n 2 --format '{{.Names}}'
+  new
+  ended
+$ docker ps -a --filter name=$n- --filter before=$n-two --format '{{.Names}}'
+  one
+$ docker ps -a --filter name=$n- --filter since=$n-two --format '{{.Names}}'
+  new
+  ended
+$ docker ps -aq --filter name=$n- | wc -l | tr -d ' '
+  4
+$ docker ps --no-trunc --filter name=$n-one --format '{{.ID}} {{.Command}}'
+  <id> "sleep 1000"
+$ docker ps --filter status=nonsense
+  Error response from daemon: invalid filter 'status=nonsense': invalid value for state (nonsense): must be one of created, running, paused, restarting, removing, exited, dead
+[1]
+$ docker ps --filter nonsense=1
+  Error response from daemon: invalid filter 'nonsense'
+[1]
+$ docker ps -a --filter name=$n-one --format json | tr ',' '\n' | grep -E '"(Command|Image|Labels|LocalVolumes|Mounts|Names|Networks|Ports|State)"' | sort
+  "Image":"alpine"
+  "Labels":"color=red
+  "LocalVolumes":"0"
+  "Mounts":""
+  "Names":"one"
+  "Networks":"bridge"
+  "Ports":""
+  "State":"running"
+  {"Command":"\"sleep 1000\""
+
+# Inspecting.
+$ docker inspect --format '{{.Name}} {{.Config.Image}} {{.Path}} {{.Args}} {{.State.Status}} {{.RestartCount}} {{.Platform}}' $n-one
+  /one alpine sleep [1000] running 0 linux
+$ docker inspect --format '{{json .Config.Labels}} {{json .Config.Cmd}} {{json .Config.Env}} {{.Config.WorkingDir}}' $n-one
+  {"color":"red","size":"1"} ["sleep","1000"] ["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"] /
+$ docker inspect --format '{{json .HostConfig.RestartPolicy}} {{.HostConfig.NetworkMode}} {{.HostConfig.AutoRemove}} {{.HostConfig.Memory}}' $n-one
+  {"Name":"no","MaximumRetryCount":0} bridge false 0
+$ docker inspect --format '{{range $port, $binding := .NetworkSettings.Ports}}{{$port}} {{(index $binding 0).HostIp}} {{end}}' $n-two
+  53/udp 127.0.0.1 80/tcp 127.0.0.1
+$ docker port $n-two
+  53/udp -> 127.0.0.1:<port>
+  80/tcp -> 127.0.0.1:<port>
+$ docker port $n-two 80
+  127.0.0.1:<port>
+$ docker port $n-two 81
+  no public port '81' published for two
+[1]
+$ docker port $n-one
+$ docker inspect --type image --format '{{.Os}} {{.Config.Cmd}}' alpine
+  linux [/bin/sh]
+$ docker inspect $n-nothing
+  []
+  error: no such object: nothing
+[1]
+$ docker inspect --format '{{.Nonsense}}' $n-one 2>&1 | head -1
+
+# Changing.
+$ docker rename $n-one $n-first
+$ docker rename $n-first $n-two
+  failed to rename container: Error response from daemon: Error when allocating new name: Conflict. The container name "/two" is already in use by container "<id>". You have to remove (or rename) that container to be able to reuse that name.
+[1]
+$ docker inspect --format '{{.Name}}' $n-first
+  /first
+$ docker update --pids-limit 50 --cpuset-cpus 1-2 $n-first
+  first
+$ docker inspect --format '{{.HostConfig.PidsLimit}} {{.HostConfig.CpusetCpus}}' $n-first
+  50 1-2
+$ docker update --cpuset-cpus 1000 $n-first 2>&1 | sed 's/available: .*/available: .../'
+  Error response from daemon: Requested CPUs are not available - requested 1000, available: ...
+$ docker update --memory 64m --memory-swap 128m --restart on-failure:3 $n-first
+  first
+$ docker inspect --format '{{.HostConfig.Memory}} {{.HostConfig.MemorySwap}} {{.HostConfig.RestartPolicy.Name}} {{.HostConfig.RestartPolicy.MaximumRetryCount}}' $n-first
+  67108864 134217728 on-failure 3

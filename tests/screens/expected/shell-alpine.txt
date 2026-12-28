@@ -1,0 +1,146 @@
+=== start
+|/ #
+(cursor 1:5)
+=== type "pwd\r"
+|/ # pwd
+|/
+|/ #
+(cursor 3:5)
+=== type "cd /usr/bi"
+|/ # pwd
+|/
+|/ # cd /usr/bi
+(cursor 3:15)
+=== type "\t"
+|/ # pwd
+|/
+|/ # cd /usr/bin/
+(cursor 3:17)
+=== type "\r"
+|/ # pwd
+|/
+|/ # cd /usr/bin/
+|/usr/bin #
+(cursor 4:12)
+=== type "tty; stty size\r"
+|/ # pwd
+|/
+|/ # cd /usr/bin/
+|/usr/bin # tty; stty size
+|/dev/pts/0
+|24 80
+|/usr/bin #
+(cursor 7:12)
+=== type "ls --color=always -d /etc /bin/sh /bin/busybox\r"
+|/ # pwd
+|/
+|/ # cd /usr/bin/
+|/usr/bin # tty; stty size
+|/dev/pts/0
+|24 80
+|/usr/bin # ls --color=always -d /etc /bin/sh /bin/busybox
+|/bin/busybox  /bin/sh       /etc
+|/usr/bin #
+(cursor 9:12)
+ 8:1-12 bold color 2
+ 8:15-21 bold color 6
+ 8:29-32 bold color 4
+=== type "echo helo\u001b[Dl\r"
+|/ # pwd
+|/
+|/ # cd /usr/bin/
+|/usr/bin # tty; stty size
+|/dev/pts/0
+|24 80
+|/usr/bin # ls --color=always -d /etc /bin/sh /bin/busybox
+|/bin/busybox  /bin/sh       /etc
+|/usr/bin # echo hello
+|hello
+|/usr/bin #
+(cursor 11:12)
+ 8:1-12 bold color 2
+ 8:15-21 bold color 6
+ 8:29-32 bold color 4
+=== type "\u001b[A\r"
+|/ # pwd
+|/
+|/ # cd /usr/bin/
+|/usr/bin # tty; stty size
+|/dev/pts/0
+|24 80
+|/usr/bin # ls --color=always -d /etc /bin/sh /bin/busybox
+|/bin/busybox  /bin/sh       /etc
+|/usr/bin # echo hello
+|hello
+|/usr/bin # echo hello
+|hello
+|/usr/bin #
+(cursor 13:12)
+ 8:1-12 bold color 2
+ 8:15-21 bold color 6
+ 8:29-32 bold color 4
+=== type "\u0003"
+|/ # pwd
+|/
+|/ # cd /usr/bin/
+|/usr/bin # tty; stty size
+|/dev/pts/0
+|24 80
+|/usr/bin # ls --color=always -d /etc /bin/sh /bin/busybox
+|/bin/busybox  /bin/sh       /etc
+|/usr/bin # echo hello
+|hello
+|/usr/bin # echo hello
+|hello
+|/usr/bin # ^C
+|
+|/usr/bin #
+(cursor 15:12)
+ 8:1-12 bold color 2
+ 8:15-21 bold color 6
+ 8:29-32 bold color 4
+=== type "half a line\u0015echo done\r"
+|/ # pwd
+|/
+|/ # cd /usr/bin/
+|/usr/bin # tty; stty size
+|/dev/pts/0
+|24 80
+|/usr/bin # ls --color=always -d /etc /bin/sh /bin/busybox
+|/bin/busybox  /bin/sh       /etc
+|/usr/bin # echo hello
+|hello
+|/usr/bin # echo hello
+|hello
+|/usr/bin # ^C
+|
+|/usr/bin # echo done
+|done
+|/usr/bin #
+(cursor 17:12)
+ 8:1-12 bold color 2
+ 8:15-21 bold color 6
+ 8:29-32 bold color 4
+=== type "exit 3\r"
+|/ # pwd
+|/
+|/ # cd /usr/bin/
+|/usr/bin # tty; stty size
+|/dev/pts/0
+|24 80
+|/usr/bin # ls --color=always -d /etc /bin/sh /bin/busybox
+|/bin/busybox  /bin/sh       /etc
+|/usr/bin # echo hello
+|hello
+|/usr/bin # echo hello
+|hello
+|/usr/bin # ^C
+|
+|/usr/bin # echo done
+|done
+|/usr/bin # exit 3
+(cursor 18:1)
+ 8:1-12 bold color 2
+ 8:15-21 bold color 6
+ 8:29-32 bold color 4
+(ended with 3)

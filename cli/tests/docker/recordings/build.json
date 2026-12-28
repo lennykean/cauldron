@@ -1,0 +1,3286 @@
+{
+  "client": "Docker version 29.5.0, build 98f1464960",
+  "steps": [
+    {
+      "line": "docker pull -q alpine",
+      "code": 0,
+      "out": [
+        "docker.io/library/alpine:latest\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:48:13 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /images/create",
+            "query": {
+              "fromImage": [
+                "docker.io/library/alpine"
+              ],
+              "tag": [
+                "latest"
+              ]
+            },
+            "headers": {
+              "x-registry-auth": "e30="
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:48:24 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n38\r\n{\"status\":\"Pulling from library/alpine\",\"id\":\"latest\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "5e\r\n{\"status\":\"Digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e\"}\r\n\r\n3c\r\n{\"status\":\"Status: Image is up to date for alpine:latest\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build ok",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  6.144kB\r\r\n",
+        "Step 1/9 : FROM alpine AS first\n",
+        " ---> deacde40308b\n",
+        "Step 2/9 : ARG WHO=nobody\n",
+        " ---> Running in 9df855ac2876\n",
+        " ---> Removed intermediate container 9df855ac2876\n",
+        " ---> e09c83d5ee8b\n",
+        "Step 3/9 : WORKDIR /app\n",
+        " ---> Running in a8e78c78742c\n",
+        " ---> Removed intermediate container a8e78c78742c\n",
+        " ---> 556b9a15544c\n",
+        "Step 4/9 : COPY . .\n",
+        " ---> ad96a9576d25\n",
+        "Step 5/9 : RUN echo hello $WHO; ls -A /app\n",
+        " ---> Running in 46ee896aa614\n",
+        "hello nobody\n",
+        ".dockerignore\n",
+        "Dockerfile\n",
+        "src\n",
+        " ---> Removed intermediate container 46ee896aa614\n",
+        " ---> bc3f7c81276c\n",
+        "Step 6/9 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 7/9 : LABEL a=b\n",
+        " ---> Running in 59a2ae3c984b\n",
+        " ---> Removed intermediate container 59a2ae3c984b\n",
+        " ---> 18f368e7f850\n",
+        "Step 8/9 : COPY --from=first /app /app\n",
+        " ---> 6f0112e181d9\n",
+        "Step 9/9 : CMD [\"cat\", \"/app/src/a.txt\"]\n",
+        " ---> Running in f3efdd4ca717\n",
+        " ---> Removed intermediate container f3efdd4ca717\n",
+        " ---> 79a6ea184009\n",
+        "Successfully built 79a6ea184009\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:48:31 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:48:33 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2e\r\n{\"stream\":\"Step 1/9 : FROM alpine AS first\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n28\r\n{\"stream\":\"Step 2/9 : ARG WHO=nobody\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in 9df855ac2876\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container 9df855ac2876\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e e09c83d5ee8b\\n\"}\r\n\r\n26\r\n{\"stream\":\"Step 3/9 : WORKDIR /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in a8e78c78742c\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container a8e78c78742c\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 556b9a15544c\\n\"}\r\n\r\n22\r\n{\"stream\":\"Step 4/9 : COPY . .\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e ad96a9576d25\\n\"}\r\n\r\n39\r\n{\"stream\":\"Step 5/9 : RUN echo hello $WHO; ls -A /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in 46ee896aa614\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "3d\r\n{\"stream\":\"hello nobody\\n.dockerignore\\nDockerfile\\nsrc\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container 46ee896aa614\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bc3f7c81276c\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:bc3f7c81276cb119a20f184e2c6c5a99394e2ad700f48dbe0bb23f37e624573f\"}}\r\n\r\n25\r\n{\"stream\":\"Step 6/9 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 7/9 : LABEL a=b\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in 59a2ae3c984b\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container 59a2ae3c984b\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 18f368e7f850\\n\"}\r\n\r\n35\r\n{\"stream\":\"Step 8/9 : COPY --from=first /app /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e 6f0112e181d9\\n\"}\r\n\r\n3b\r\n{\"stream\":\"Step 9/9 : CMD [\\\"cat\\\", \\\"/app/src/a.txt\\\"]\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in f3efdd4ca717\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container f3efdd4ca717\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 79a6ea184009\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\"}}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "30\r\n{\"stream\":\"Successfully built 79a6ea184009\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build ok",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  6.144kB\r\r\n",
+        "Step 1/9 : FROM alpine AS first\n",
+        " ---> deacde40308b\n",
+        "Step 2/9 : ARG WHO=nobody\n",
+        " ---> Using cache\n",
+        " ---> e09c83d5ee8b\n",
+        "Step 3/9 : WORKDIR /app\n",
+        " ---> Using cache\n",
+        " ---> 556b9a15544c\n",
+        "Step 4/9 : COPY . .\n",
+        " ---> Using cache\n",
+        " ---> ad96a9576d25\n",
+        "Step 5/9 : RUN echo hello $WHO; ls -A /app\n",
+        " ---> Using cache\n",
+        " ---> bc3f7c81276c\n",
+        "Step 6/9 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 7/9 : LABEL a=b\n",
+        " ---> Using cache\n",
+        " ---> 18f368e7f850\n",
+        "Step 8/9 : COPY --from=first /app /app\n",
+        " ---> Using cache\n",
+        " ---> 6f0112e181d9\n",
+        "Step 9/9 : CMD [\"cat\", \"/app/src/a.txt\"]\n",
+        " ---> Using cache\n",
+        " ---> 79a6ea184009\n",
+        "Successfully built 79a6ea184009\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:52:40 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:52:41 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2e\r\n{\"stream\":\"Step 1/9 : FROM alpine AS first\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n28\r\n{\"stream\":\"Step 2/9 : ARG WHO=nobody\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e e09c83d5ee8b\\n\"}\r\n\r\n26\r\n{\"stream\":\"Step 3/9 : WORKDIR /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 556b9a15544c\\n\"}\r\n\r\n22\r\n{\"stream\":\"Step 4/9 : COPY . .\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e ad96a9576d25\\n\"}\r\n\r\n39\r\n{\"stream\":\"Step 5/9 : RUN echo hello $WHO; ls -A /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bc3f7c81276c\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:bc3f7c81276cb119a20f184e2c6c5a99394e2ad700f48dbe0bb23f37e624573f\"}}\r\n\r\n25\r\n{\"stream\":\"Step 6/9 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 7/9 : LABEL a=b\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 18f368e7f850\\n\"}\r\n\r\n35\r\n{\"stream\":\"Step 8/9 : COPY --from=first /app /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e 6f0112e181d9\\n\"}\r\n\r\n3b\r\n{\"stream\":\"Step 9/9 : CMD [\\\"cat\\\", \\\"/app/src/a.txt\\\"]\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 79a6ea184009\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built 79a6ea184009\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build -t one -t two:x ok",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  6.144kB\r\r\n",
+        "Step 1/9 : FROM alpine AS first\n",
+        " ---> deacde40308b\n",
+        "Step 2/9 : ARG WHO=nobody\n",
+        " ---> Using cache\n",
+        " ---> e09c83d5ee8b\n",
+        "Step 3/9 : WORKDIR /app\n",
+        " ---> Using cache\n",
+        " ---> 556b9a15544c\n",
+        "Step 4/9 : COPY . .\n",
+        " ---> Using cache\n",
+        " ---> ad96a9576d25\n",
+        "Step 5/9 : RUN echo hello $WHO; ls -A /app\n",
+        " ---> Using cache\n",
+        " ---> bc3f7c81276c\n",
+        "Step 6/9 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 7/9 : LABEL a=b\n",
+        " ---> Using cache\n",
+        " ---> 18f368e7f850\n",
+        "Step 8/9 : COPY --from=first /app /app\n",
+        " ---> Using cache\n",
+        " ---> 6f0112e181d9\n",
+        "Step 9/9 : CMD [\"cat\", \"/app/src/a.txt\"]\n",
+        " ---> Using cache\n",
+        " ---> 79a6ea184009\n",
+        "Successfully built 79a6ea184009\n",
+        "Successfully tagged one:latest\n",
+        "Successfully tagged two:x\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:52:46 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "t": [
+                "one",
+                "two:x"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:52:47 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2e\r\n{\"stream\":\"Step 1/9 : FROM alpine AS first\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n28\r\n{\"stream\":\"Step 2/9 : ARG WHO=nobody\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e e09c83d5ee8b\\n\"}\r\n\r\n26\r\n{\"stream\":\"Step 3/9 : WORKDIR /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 556b9a15544c\\n\"}\r\n\r\n22\r\n{\"stream\":\"Step 4/9 : COPY . .\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e ad96a9576d25\\n\"}\r\n\r\n39\r\n{\"stream\":\"Step 5/9 : RUN echo hello $WHO; ls -A /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bc3f7c81276c\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:bc3f7c81276cb119a20f184e2c6c5a99394e2ad700f48dbe0bb23f37e624573f\"}}\r\n\r\n25\r\n{\"stream\":\"Step 6/9 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 7/9 : LABEL a=b\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 18f368e7f850\\n\"}\r\n\r\n35\r\n{\"stream\":\"Step 8/9 : COPY --from=first /app /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e 6f0112e181d9\\n\"}\r\n\r\n3b\r\n{\"stream\":\"Step 9/9 : CMD [\\\"cat\\\", \\\"/app/src/a.txt\\\"]\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 79a6ea184009\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\"}}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "30\r\n{\"stream\":\"Successfully built 79a6ea184009\\n\"}\r\n\r\n2f\r\n{\"stream\":\"Successfully tagged one:latest\\n\"}\r\n\r\n2a\r\n{\"stream\":\"Successfully tagged two:x\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build -q ok",
+      "code": 0,
+      "out": [
+        "sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:52:54 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "q": [
+                "1"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:52:58 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n58\r\n{\"stream\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build -qt three ok",
+      "code": 0,
+      "out": [
+        "sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:52:59 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "q": [
+                "1"
+              ],
+              "t": [
+                "three"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:53:03 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n58\r\n{\"stream\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker images --format '{{.Repository}}:{{.Tag}}' | sort",
+      "code": 0,
+      "out": [
+        "alpine:latest\n",
+        "busybox:latest\n",
+        "one:latest\n",
+        "three:latest\n",
+        "two:x\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:53:03 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /images/json"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:53:05 GMT\r\nContent-Length: 1938\r\nConnection: close\r\n\r\n[{\"Containers\":0,\"Created\":1798084348,\"Id\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\",\"Labels\":{\"a\":\"b\"},\"ParentId\":\"sha256:6f0112e181d925649900a60e51d65404ccf17b5b2d5838b03c1749094d65f2d2\",\"Descriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\",\"size\":751},\"RepoDigests\":[\"two@sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\"],\"RepoTags\":[\"one:latest\",\"three:latest\",\"two:x\"],\"SharedSize\":-1,\"Size\":13554469},{\"Containers\":0,\"Created\":1798084261,\"Id\":\"sha256:bc3f7c81276cb119a20f184e2c6c5a99394e2ad700f48dbe0bb23f37e624573f\",\"Labels\":{},\"ParentId\":\"sha256:ad96a9576d25deb25be187e43d97f627e59458ca585450e71082ce18ebf8ff88\",\"Descriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:bc3f7c81276cb119a20f184e2c6c5a99394e2ad700f48dbe0bb23f37e624573f\",\"size\":964},\"RepoDigests\":[],\"RepoTags\":[],\"SharedSize\":-1,\"Size\":13583584},{\"Containers\":0,\"Created\":1797383622,\"Id\":\"sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e\",\"Labels\":{},\"ParentId\":\"\",\"Descriptor\":{\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"digest\":\"sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e\",\"size\":9218},\"RepoDigests\":[\"alpine@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e\"],\"RepoTags\":[\"alpine:latest\"],\"SharedSize\":-1,\"Size\":13615372},{\"Containers\":0,\"Created\":1778638909,\"Id\":\"sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5\",\"Labels\":{},\"ParentId\":\"\",\"Descriptor\":{\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"digest\":\"sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5\",\"size\":9535},\"RepoDigests\":[\"busybox@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5\"],\"RepoTags\":[\"busybox:latest\"],\"SharedSize\":-1,\"Size\":6224853}]\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker run --rm one",
+      "code": 0,
+      "out": [
+        "a"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:53:05 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:53:05 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /containers/create",
+            "headers": {
+              "content-type": "application/json"
+            },
+            "body": {
+              "Hostname": "",
+              "Domainname": "",
+              "User": "",
+              "AttachStdin": false,
+              "AttachStdout": true,
+              "AttachStderr": true,
+              "Tty": false,
+              "OpenStdin": false,
+              "StdinOnce": false,
+              "Env": null,
+              "Cmd": null,
+              "Image": "one",
+              "Volumes": {},
+              "WorkingDir": "",
+              "Entrypoint": null,
+              "Labels": {},
+              "HostConfig": {
+                "Binds": null,
+                "ContainerIDFile": "",
+                "LogConfig": {
+                  "Type": "",
+                  "Config": {}
+                },
+                "NetworkMode": "default",
+                "PortBindings": {},
+                "RestartPolicy": {
+                  "Name": "no",
+                  "MaximumRetryCount": 0
+                },
+                "AutoRemove": true,
+                "VolumeDriver": "",
+                "VolumesFrom": null,
+                "ConsoleSize": [
+                  0,
+                  0
+                ],
+                "CapAdd": null,
+                "CapDrop": null,
+                "CgroupnsMode": "",
+                "Dns": null,
+                "DnsOptions": [],
+                "DnsSearch": [],
+                "ExtraHosts": null,
+                "GroupAdd": null,
+                "IpcMode": "",
+                "Cgroup": "",
+                "Links": null,
+                "OomScoreAdj": 0,
+                "PidMode": "",
+                "Privileged": false,
+                "PublishAllPorts": false,
+                "ReadonlyRootfs": false,
+                "SecurityOpt": null,
+                "UTSMode": "",
+                "UsernsMode": "",
+                "ShmSize": 0,
+                "Isolation": "",
+                "CpuShares": 0,
+                "Memory": 0,
+                "NanoCpus": 0,
+                "CgroupParent": "",
+                "BlkioWeight": 0,
+                "BlkioWeightDevice": [],
+                "BlkioDeviceReadBps": [],
+                "BlkioDeviceWriteBps": [],
+                "BlkioDeviceReadIOps": [],
+                "BlkioDeviceWriteIOps": [],
+                "CpuPeriod": 0,
+                "CpuQuota": 0,
+                "CpuRealtimePeriod": 0,
+                "CpuRealtimeRuntime": 0,
+                "CpusetCpus": "",
+                "CpusetMems": "",
+                "Devices": [],
+                "DeviceCgroupRules": null,
+                "DeviceRequests": null,
+                "MemoryReservation": 0,
+                "MemorySwap": 0,
+                "MemorySwappiness": -1,
+                "OomKillDisable": false,
+                "PidsLimit": 0,
+                "Ulimits": [],
+                "CpuCount": 0,
+                "CpuPercent": 0,
+                "IOMaximumIOps": 0,
+                "IOMaximumBandwidth": 0,
+                "MaskedPaths": null,
+                "ReadonlyPaths": null
+              },
+              "NetworkingConfig": {
+                "EndpointsConfig": {
+                  "default": {
+                    "IPAMConfig": null,
+                    "Links": null,
+                    "Aliases": null,
+                    "DriverOpts": null,
+                    "GwPriority": 0,
+                    "NetworkID": "",
+                    "EndpointID": "",
+                    "Gateway": "",
+                    "IPAddress": "",
+                    "MacAddress": "",
+                    "IPPrefixLen": 0,
+                    "IPv6Gateway": "",
+                    "GlobalIPv6Address": "",
+                    "GlobalIPv6PrefixLen": 0,
+                    "DNSNames": null
+                  }
+                }
+              }
+            }
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:53:10 GMT\r\nContent-Length: 88\r\nConnection: close\r\n\r\n{\"Id\":\"90febd844366e267a5a01f7e833486d9efb1083d68d30180f078f4cb0a58bac1\",\"Warnings\":[]}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /containers/90febd844366e267a5a01f7e833486d9efb1083d68d30180f078f4cb0a58bac1/attach",
+            "query": {
+              "stderr": [
+                "1"
+              ],
+              "stdout": [
+                "1"
+              ],
+              "stream": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "text/plain",
+              "upgrade": "tcp"
+            }
+          },
+          "answer": [
+            {
+              "requests": 4,
+              "text": "HTTP/1.1 101 UPGRADED\r\nContent-Type: application/vnd.docker.multiplexed-stream\r\nConnection: Upgrade\r\nUpgrade: tcp\r\n\r\n"
+            },
+            {
+              "requests": 6,
+              "closed": true,
+              "paused": true,
+              "parts": [
+                "\u0001",
+                6,
+                "\u0001a"
+              ]
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /containers/90febd844366e267a5a01f7e833486d9efb1083d68d30180f078f4cb0a58bac1/wait",
+            "query": {
+              "condition": [
+                "removed"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 5,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:53:10 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n"
+            },
+            {
+              "requests": 6,
+              "paused": true,
+              "text": "11\r\n{\"StatusCode\":0}\n\r\n0\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /containers/90febd844366e267a5a01f7e833486d9efb1083d68d30180f078f4cb0a58bac1/start"
+          },
+          "answer": [
+            {
+              "requests": 6,
+              "text": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:53:46 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --build-arg WHO=me ok",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  6.144kB\r\r\n",
+        "Step 1/9 : FROM alpine AS first\n",
+        " ---> deacde40308b\n",
+        "Step 2/9 : ARG WHO=nobody\n",
+        " ---> Using cache\n",
+        " ---> e09c83d5ee8b\n",
+        "Step 3/9 : WORKDIR /app\n",
+        " ---> Using cache\n",
+        " ---> 556b9a15544c\n",
+        "Step 4/9 : COPY . .\n",
+        " ---> Using cache\n",
+        " ---> ad96a9576d25\n",
+        "Step 5/9 : RUN echo hello $WHO; ls -A /app\n",
+        " ---> Running in cbe5eef16a66\n",
+        "hello me\n",
+        ".dockerignore\n",
+        "Dockerfile\n",
+        "src\n",
+        " ---> Removed intermediate container cbe5eef16a66\n",
+        " ---> 3409f3afe506\n",
+        "Step 6/9 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 7/9 : LABEL a=b\n",
+        " ---> Using cache\n",
+        " ---> 18f368e7f850\n",
+        "Step 8/9 : COPY --from=first /app /app\n",
+        " ---> Using cache\n",
+        " ---> 6f0112e181d9\n",
+        "Step 9/9 : CMD [\"cat\", \"/app/src/a.txt\"]\n",
+        " ---> Using cache\n",
+        " ---> 79a6ea184009\n",
+        "Successfully built 79a6ea184009\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:54:34 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "buildargs": [
+                "{\"WHO\":\"me\"}"
+              ],
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:54:39 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2e\r\n{\"stream\":\"Step 1/9 : FROM alpine AS first\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n28\r\n{\"stream\":\"Step 2/9 : ARG WHO=nobody\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e e09c83d5ee8b\\n\"}\r\n\r\n26\r\n{\"stream\":\"Step 3/9 : WORKDIR /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 556b9a15544c\\n\"}\r\n\r\n22\r\n{\"stream\":\"Step 4/9 : COPY . .\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e ad96a9576d25\\n\"}\r\n\r\n39\r\n{\"stream\":\"Step 5/9 : RUN echo hello $WHO; ls -A /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in cbe5eef16a66\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "19\r\n{\"stream\":\"hello me\\n\"}\r\n\r\n2f\r\n{\"stream\":\".dockerignore\\nDockerfile\\nsrc\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container cbe5eef16a66\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 3409f3afe506\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:3409f3afe50681c8e46be62ef0776bd5b4164f7582d4c378064b6c790eb4b639\"}}\r\n\r\n25\r\n{\"stream\":\"Step 6/9 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 7/9 : LABEL a=b\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 18f368e7f850\\n\"}\r\n\r\n35\r\n{\"stream\":\"Step 8/9 : COPY --from=first /app /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e 6f0112e181d9\\n\"}\r\n\r\n3b\r\n{\"stream\":\"Step 9/9 : CMD [\\\"cat\\\", \\\"/app/src/a.txt\\\"]\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 79a6ea184009\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\"}}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "30\r\n{\"stream\":\"Successfully built 79a6ea184009\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --build-arg NOPE=me ok",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  6.144kB\r\r\n",
+        "Step 1/9 : FROM alpine AS first\n",
+        " ---> deacde40308b\n",
+        "Step 2/9 : ARG WHO=nobody\n",
+        " ---> Using cache\n",
+        " ---> e09c83d5ee8b\n",
+        "Step 3/9 : WORKDIR /app\n",
+        " ---> Using cache\n",
+        " ---> 556b9a15544c\n",
+        "Step 4/9 : COPY . .\n",
+        " ---> Using cache\n",
+        " ---> ad96a9576d25\n",
+        "Step 5/9 : RUN echo hello $WHO; ls -A /app\n",
+        " ---> Using cache\n",
+        " ---> bc3f7c81276c\n",
+        "Step 6/9 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 7/9 : LABEL a=b\n",
+        " ---> Using cache\n",
+        " ---> 18f368e7f850\n",
+        "Step 8/9 : COPY --from=first /app /app\n",
+        " ---> Using cache\n",
+        " ---> 6f0112e181d9\n",
+        "Step 9/9 : CMD [\"cat\", \"/app/src/a.txt\"]\n",
+        " ---> Using cache\n",
+        " ---> 79a6ea184009\n",
+        "[Warning] One or more build-args [NOPE] were not consumed\n",
+        "Successfully built 79a6ea184009\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:58:02 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "buildargs": [
+                "{\"NOPE\":\"me\"}"
+              ],
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:58:04 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2e\r\n{\"stream\":\"Step 1/9 : FROM alpine AS first\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n28\r\n{\"stream\":\"Step 2/9 : ARG WHO=nobody\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e e09c83d5ee8b\\n\"}\r\n\r\n26\r\n{\"stream\":\"Step 3/9 : WORKDIR /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 556b9a15544c\\n\"}\r\n\r\n22\r\n{\"stream\":\"Step 4/9 : COPY . .\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e ad96a9576d25\\n\"}\r\n\r\n39\r\n{\"stream\":\"Step 5/9 : RUN echo hello $WHO; ls -A /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bc3f7c81276c\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:bc3f7c81276cb119a20f184e2c6c5a99394e2ad700f48dbe0bb23f37e624573f\"}}\r\n\r\n25\r\n{\"stream\":\"Step 6/9 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 7/9 : LABEL a=b\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 18f368e7f850\\n\"}\r\n\r\n35\r\n{\"stream\":\"Step 8/9 : COPY --from=first /app /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e 6f0112e181d9\\n\"}\r\n\r\n3b\r\n{\"stream\":\"Step 9/9 : CMD [\\\"cat\\\", \\\"/app/src/a.txt\\\"]\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 79a6ea184009\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\"}}\r\n\r\n4a\r\n{\"stream\":\"[Warning] One or more build-args [NOPE] were not consumed\\n\"}\r\n\r\n30\r\n{\"stream\":\"Successfully built 79a6ea184009\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "WHO=variable docker build --build-arg WHO --build-arg NOPE ok",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  6.144kB\r\r\n",
+        "Step 1/9 : FROM alpine AS first\n",
+        " ---> deacde40308b\n",
+        "Step 2/9 : ARG WHO=nobody\n",
+        " ---> Using cache\n",
+        " ---> e09c83d5ee8b\n",
+        "Step 3/9 : WORKDIR /app\n",
+        " ---> Using cache\n",
+        " ---> 556b9a15544c\n",
+        "Step 4/9 : COPY . .\n",
+        " ---> Using cache\n",
+        " ---> ad96a9576d25\n",
+        "Step 5/9 : RUN echo hello $WHO; ls -A /app\n",
+        " ---> Running in db1c496b0d50\n",
+        "hello variable\n",
+        ".dockerignore\n",
+        "Dockerfile\n",
+        "src\n",
+        " ---> Removed intermediate container db1c496b0d50\n",
+        " ---> 3a56a6a1aef5\n",
+        "Step 6/9 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 7/9 : LABEL a=b\n",
+        " ---> Using cache\n",
+        " ---> 18f368e7f850\n",
+        "Step 8/9 : COPY --from=first /app /app\n",
+        " ---> Using cache\n",
+        " ---> 6f0112e181d9\n",
+        "Step 9/9 : CMD [\"cat\", \"/app/src/a.txt\"]\n",
+        " ---> Using cache\n",
+        " ---> 79a6ea184009\n",
+        "[Warning] One or more build-args [NOPE] were not consumed\n",
+        "Successfully built 79a6ea184009\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:58:22 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "buildargs": [
+                "{\"NOPE\":null,\"WHO\":\"variable\"}"
+              ],
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:58:23 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2e\r\n{\"stream\":\"Step 1/9 : FROM alpine AS first\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n28\r\n{\"stream\":\"Step 2/9 : ARG WHO=nobody\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e e09c83d5ee8b\\n\"}\r\n\r\n26\r\n{\"stream\":\"Step 3/9 : WORKDIR /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 556b9a15544c\\n\"}\r\n\r\n22\r\n{\"stream\":\"Step 4/9 : COPY . .\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e ad96a9576d25\\n\"}\r\n\r\n39\r\n{\"stream\":\"Step 5/9 : RUN echo hello $WHO; ls -A /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in db1c496b0d50\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "3f\r\n{\"stream\":\"hello variable\\n.dockerignore\\nDockerfile\\nsrc\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container db1c496b0d50\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 3a56a6a1aef5\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:3a56a6a1aef529e74d55ab1a6d66ff219dc524908b09267332e69988966a8967\"}}\r\n\r\n25\r\n{\"stream\":\"Step 6/9 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 7/9 : LABEL a=b\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 18f368e7f850\\n\"}\r\n\r\n35\r\n{\"stream\":\"Step 8/9 : COPY --from=first /app /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e 6f0112e181d9\\n\"}\r\n\r\n3b\r\n{\"stream\":\"Step 9/9 : CMD [\\\"cat\\\", \\\"/app/src/a.txt\\\"]\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 79a6ea184009\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\"}}\r\n\r\n4a\r\n{\"stream\":\"[Warning] One or more build-args [NOPE] were not consumed\\n\"}\r\n\r\n30\r\n{\"stream\":\"Successfully built 79a6ea184009\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --target first ok",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  6.144kB\r\r\n",
+        "Step 1/5 : FROM alpine AS first\n",
+        " ---> deacde40308b\n",
+        "Step 2/5 : ARG WHO=nobody\n",
+        " ---> Using cache\n",
+        " ---> e09c83d5ee8b\n",
+        "Step 3/5 : WORKDIR /app\n",
+        " ---> Using cache\n",
+        " ---> 556b9a15544c\n",
+        "Step 4/5 : COPY . .\n",
+        " ---> Using cache\n",
+        " ---> ad96a9576d25\n",
+        "Step 5/5 : RUN echo hello $WHO; ls -A /app\n",
+        " ---> Using cache\n",
+        " ---> bc3f7c81276c\n",
+        "Successfully built bc3f7c81276c\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:59:46 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "target": [
+                "first"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:59:47 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2e\r\n{\"stream\":\"Step 1/5 : FROM alpine AS first\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n28\r\n{\"stream\":\"Step 2/5 : ARG WHO=nobody\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e e09c83d5ee8b\\n\"}\r\n\r\n26\r\n{\"stream\":\"Step 3/5 : WORKDIR /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 556b9a15544c\\n\"}\r\n\r\n22\r\n{\"stream\":\"Step 4/5 : COPY . .\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e ad96a9576d25\\n\"}\r\n\r\n39\r\n{\"stream\":\"Step 5/5 : RUN echo hello $WHO; ls -A /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bc3f7c81276c\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:bc3f7c81276cb119a20f184e2c6c5a99394e2ad700f48dbe0bb23f37e624573f\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built bc3f7c81276c\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --target nope ok",
+      "code": 1,
+      "out": [
+        "Sending build context to Docker daemon  6.144kB\r\r\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "Error response from daemon: target stage \"nope\" could not be found\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:59:49 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "target": [
+                "nope"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 400 Bad Request\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:59:50 GMT\r\nContent-Length: 55\r\nConnection: close\r\n\r\n{\"message\":\"target stage \\\"nope\\\" could not be found\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --label x=y --label z -t labels ok",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  6.144kB\r\r\n",
+        "Step 1/11 : FROM alpine AS first\n",
+        " ---> deacde40308b\n",
+        "Step 2/11 : ARG WHO=nobody\n",
+        " ---> Using cache\n",
+        " ---> e09c83d5ee8b\n",
+        "Step 3/11 : WORKDIR /app\n",
+        " ---> Using cache\n",
+        " ---> 556b9a15544c\n",
+        "Step 4/11 : COPY . .\n",
+        " ---> Using cache\n",
+        " ---> ad96a9576d25\n",
+        "Step 5/11 : RUN echo hello $WHO; ls -A /app\n",
+        " ---> Using cache\n",
+        " ---> bc3f7c81276c\n",
+        "Step 6/11 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 7/11 : LABEL a=b\n",
+        " ---> Using cache\n",
+        " ---> 18f368e7f850\n",
+        "Step 8/11 : COPY --from=first /app /app\n",
+        " ---> Using cache\n",
+        " ---> 6f0112e181d9\n",
+        "Step 9/11 : CMD [\"cat\", \"/app/src/a.txt\"]\n",
+        " ---> Using cache\n",
+        " ---> 79a6ea184009\n",
+        "Step 10/11 : LABEL x=y\n",
+        " ---> Running in 0e4a2840b5c1\n",
+        " ---> Removed intermediate container 0e4a2840b5c1\n",
+        " ---> a1882ad5b1d4\n",
+        "Step 11/11 : LABEL z=\n",
+        " ---> Running in 497b80822da5\n",
+        " ---> Removed intermediate container 497b80822da5\n",
+        " ---> d56f8a52c54a\n",
+        "Successfully built d56f8a52c54a\n",
+        "Successfully tagged labels:latest\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 03:59:51 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "labels": [
+                "{\"x\":\"y\",\"z\":\"\"}"
+              ],
+              "t": [
+                "labels"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 19 .dockerignore",
+                "0 644 170 Dockerfile",
+                "5 755 0 src/",
+                "0 644 1 src/a.txt",
+                "5 755 0 src/deep/",
+                "0 644 1 src/deep/b.txt"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 03:59:52 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n2f\r\n{\"stream\":\"Step 1/11 : FROM alpine AS first\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n29\r\n{\"stream\":\"Step 2/11 : ARG WHO=nobody\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e e09c83d5ee8b\\n\"}\r\n\r\n27\r\n{\"stream\":\"Step 3/11 : WORKDIR /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 556b9a15544c\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 4/11 : COPY . .\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e ad96a9576d25\\n\"}\r\n\r\n3a\r\n{\"stream\":\"Step 5/11 : RUN echo hello $WHO; ls -A /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bc3f7c81276c\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:bc3f7c81276cb119a20f184e2c6c5a99394e2ad700f48dbe0bb23f37e624573f\"}}\r\n\r\n26\r\n{\"stream\":\"Step 6/11 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n24\r\n{\"stream\":\"Step 7/11 : LABEL a=b\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 18f368e7f850\\n\"}\r\n\r\n36\r\n{\"stream\":\"Step 8/11 : COPY --from=first /app /app\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e 6f0112e181d9\\n\"}\r\n\r\n3c\r\n{\"stream\":\"Step 9/11 : CMD [\\\"cat\\\", \\\"/app/src/a.txt\\\"]\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 79a6ea184009\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 10/11 : LABEL x=y\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in 0e4a2840b5c1\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container 0e4a2840b5c1\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e a1882ad5b1d4\\n\"}\r\n\r\n24\r\n{\"stream\":\"Step 11/11 : LABEL z=\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in 497b80822da5\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container 497b80822da5\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e d56f8a52c54a\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:d56f8a52c54a664db8fc761741cd5d6c42f4eece37340ccd7a2693f01697bd7b\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built d56f8a52c54a\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "32\r\n{\"stream\":\"Successfully tagged labels:latest\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker inspect labels --format '{{json .Config.Labels}}'",
+      "code": 0,
+      "out": [
+        "{\"a\":\"b\",\"x\":\"y\",\"z\":\"\"}\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:00:47 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /containers/labels/json"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:00:50 GMT\r\nContent-Length: 40\r\nConnection: close\r\n\r\n{\"message\":\"No such container: labels\"}\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /images/labels/json"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:00:53 GMT\r\nContent-Length: 966\r\nConnection: close\r\n\r\n{\"Architecture\":\"arm64\",\"Config\":{\"Cmd\":[\"cat\",\"/app/src/a.txt\"],\"Env\":[\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Labels\":{\"a\":\"b\",\"x\":\"y\",\"z\":\"\"},\"WorkingDir\":\"/\"},\"Created\":\"2026-12-24T04:00:26.184012092Z\",\"Descriptor\":{\"digest\":\"sha256:d56f8a52c54a664db8fc761741cd5d6c42f4eece37340ccd7a2693f01697bd7b\",\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"size\":751},\"Id\":\"sha256:d56f8a52c54a664db8fc761741cd5d6c42f4eece37340ccd7a2693f01697bd7b\",\"Metadata\":{\"LastTagTime\":\"2026-12-24T04:00:46.294317638Z\"},\"Os\":\"linux\",\"Parent\":\"sha256:a1882ad5b1d48856ecd324adcb867143c4e703c12b757a62b297913152def54c\",\"RepoDigests\":[\"labels@sha256:d56f8a52c54a664db8fc761741cd5d6c42f4eece37340ccd7a2693f01697bd7b\"],\"RepoTags\":[\"labels:latest\"],\"RootFS\":{\"Layers\":[\"sha256:9a47fce9f53680ba207d0536d94f1ed4c16d65db13dc6cea7af8daed9fd072b0\",\"sha256:41863e05cd9f4dc8217ce0093afdad1f054c5e535fe719d66e9fb483cb60d5b7\"],\"Type\":\"layers\"},\"Size\":13554699}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --no-cache little",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  4.096kB\r\r\n",
+        "Step 1/3 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/3 : COPY . /all\n",
+        " ---> bea33d9149a9\n",
+        "Step 3/3 : RUN ls -A /all /all/sub\n",
+        " ---> Running in 8a148888bc79\n",
+        "/all:\n",
+        "sub\n",
+        "\n",
+        "/all/sub:\n",
+        "two\n",
+        " ---> Removed intermediate container 8a148888bc79\n",
+        " ---> f5efa53ac4e5\n",
+        "Successfully built f5efa53ac4e5\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:00:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "nocache": [
+                "1"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 11 .dockerignore",
+                "0 644 48 Dockerfile",
+                "0 644 1 sub/two"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:00:58 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/3 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 2/3 : COPY . /all\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e bea33d9149a9\\n\"}\r\n\r\n31\r\n{\"stream\":\"Step 3/3 : RUN ls -A /all /all/sub\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in 8a148888bc79\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "2d\r\n{\"stream\":\"/all:\\nsub\\n\\n/all/sub:\\ntwo\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container 8a148888bc79\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e f5efa53ac4e5\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:f5efa53ac4e5fe6a125419ab3bfb74557051681f34fd44f5e7847867cd5cb578\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built f5efa53ac4e5\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --network none --add-host a:1.2.3.4 --shm-size 100m little",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  4.096kB\r\r\n",
+        "Step 1/3 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/3 : COPY . /all\n",
+        " ---> Using cache\n",
+        " ---> bea33d9149a9\n",
+        "Step 3/3 : RUN ls -A /all /all/sub\n",
+        " ---> Using cache\n",
+        " ---> f5efa53ac4e5\n",
+        "Successfully built f5efa53ac4e5\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:02:19 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "extrahosts": [
+                "a:1.2.3.4"
+              ],
+              "networkmode": [
+                "none"
+              ],
+              "shmsize": [
+                "104857600"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 11 .dockerignore",
+                "0 644 48 Dockerfile",
+                "0 644 1 sub/two"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:02:20 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/3 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 2/3 : COPY . /all\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bea33d9149a9\\n\"}\r\n\r\n31\r\n{\"stream\":\"Step 3/3 : RUN ls -A /all /all/sub\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e f5efa53ac4e5\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:f5efa53ac4e5fe6a125419ab3bfb74557051681f34fd44f5e7847867cd5cb578\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built f5efa53ac4e5\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --platform linux/arm64 little",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  4.096kB\r\r\n",
+        "Step 1/3 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/3 : COPY . /all\n",
+        " ---> Using cache\n",
+        " ---> bea33d9149a9\n",
+        "Step 3/3 : RUN ls -A /all /all/sub\n",
+        " ---> Using cache\n",
+        " ---> f5efa53ac4e5\n",
+        "Successfully built f5efa53ac4e5\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:02:22 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "platform": [
+                "linux/arm64"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 11 .dockerignore",
+                "0 644 48 Dockerfile",
+                "0 644 1 sub/two"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:02:23 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/3 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 2/3 : COPY . /all\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bea33d9149a9\\n\"}\r\n\r\n31\r\n{\"stream\":\"Step 3/3 : RUN ls -A /all /all/sub\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e f5efa53ac4e5\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:f5efa53ac4e5fe6a125419ab3bfb74557051681f34fd44f5e7847867cd5cb578\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built f5efa53ac4e5\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --platform nope/x little",
+      "code": 1,
+      "out": [
+        "Sending build context to Docker daemon  4.096kB\r\r\n",
+        "Step 1/3 : FROM alpine\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "no matching manifest for nope/x in the manifest list entries: no match for platform in manifest: not found\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:02:23 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "platform": [
+                "nope/x"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 11 .dockerignore",
+                "0 644 48 Dockerfile",
+                "0 644 1 sub/two"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:02:23 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/3 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "ff\r\n{\"error\":\"no matching manifest for nope/x in the manifest list entries: no match for platform in manifest: not found\",\"errorDetail\":{\"message\":\"no matching manifest for nope/x in the manifest list entries: no match for platform in manifest: not found\"}}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --pull=false --rm --force-rm little",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  4.096kB\r\r\n",
+        "Step 1/3 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/3 : COPY . /all\n",
+        " ---> Using cache\n",
+        " ---> bea33d9149a9\n",
+        "Step 3/3 : RUN ls -A /all /all/sub\n",
+        " ---> Using cache\n",
+        " ---> f5efa53ac4e5\n",
+        "Successfully built f5efa53ac4e5\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:02:30 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "forcerm": [
+                "1"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 11 .dockerignore",
+                "0 644 48 Dockerfile",
+                "0 644 1 sub/two"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:02:31 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/3 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 2/3 : COPY . /all\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bea33d9149a9\\n\"}\r\n\r\n31\r\n{\"stream\":\"Step 3/3 : RUN ls -A /all /all/sub\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e f5efa53ac4e5\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:f5efa53ac4e5fe6a125419ab3bfb74557051681f34fd44f5e7847867cd5cb578\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built f5efa53ac4e5\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --iidfile id.txt little > /dev/null; sed 's/:.*//' id.txt",
+      "code": 0,
+      "out": [
+        "sha256"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:02:33 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 11 .dockerignore",
+                "0 644 48 Dockerfile",
+                "0 644 1 sub/two"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:02:33 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/3 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 2/3 : COPY . /all\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bea33d9149a9\\n\"}\r\n\r\n31\r\n{\"stream\":\"Step 3/3 : RUN ls -A /all /all/sub\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e f5efa53ac4e5\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:f5efa53ac4e5fe6a125419ab3bfb74557051681f34fd44f5e7847867cd5cb578\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built f5efa53ac4e5\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker image build little",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  4.096kB\r\r\n",
+        "Step 1/3 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/3 : COPY . /all\n",
+        " ---> Using cache\n",
+        " ---> bea33d9149a9\n",
+        "Step 3/3 : RUN ls -A /all /all/sub\n",
+        " ---> Using cache\n",
+        " ---> f5efa53ac4e5\n",
+        "Successfully built f5efa53ac4e5\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:02:35 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 11 .dockerignore",
+                "0 644 48 Dockerfile",
+                "0 644 1 sub/two"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:02:36 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/3 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 2/3 : COPY . /all\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bea33d9149a9\\n\"}\r\n\r\n31\r\n{\"stream\":\"Step 3/3 : RUN ls -A /all /all/sub\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e f5efa53ac4e5\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:f5efa53ac4e5fe6a125419ab3bfb74557051681f34fd44f5e7847867cd5cb578\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built f5efa53ac4e5\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker builder build little",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  4.096kB\r\r\n",
+        "Step 1/3 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/3 : COPY . /all\n",
+        " ---> Using cache\n",
+        " ---> bea33d9149a9\n",
+        "Step 3/3 : RUN ls -A /all /all/sub\n",
+        " ---> Using cache\n",
+        " ---> f5efa53ac4e5\n",
+        "Successfully built f5efa53ac4e5\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:02:37 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 11 .dockerignore",
+                "0 644 48 Dockerfile",
+                "0 644 1 sub/two"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:02:38 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/3 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 2/3 : COPY . /all\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e bea33d9149a9\\n\"}\r\n\r\n31\r\n{\"stream\":\"Step 3/3 : RUN ls -A /all /all/sub\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e f5efa53ac4e5\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:f5efa53ac4e5fe6a125419ab3bfb74557051681f34fd44f5e7847867cd5cb578\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built f5efa53ac4e5\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build -f other/docker/Dockerfile.dev other",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  3.584kB\r\r\n",
+        "Step 1/2 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/2 : COPY f /f\n",
+        " ---> b597cdd7b2ff\n",
+        "Successfully built b597cdd7b2ff\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:02:39 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "docker/Dockerfile.dev"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "5 755 0 docker/",
+                "0 644 22 docker/Dockerfile.dev",
+                "0 644 1 f"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:02:40 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/2 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 2/2 : COPY f /f\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e b597cdd7b2ff\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:b597cdd7b2ff3bb9270db4fbbdb81ecdb38f82c9a5d32c379cde60b2ec513335\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built b597cdd7b2ff\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "cd other; docker build -f docker/Dockerfile.dev .",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  3.584kB\r\r\n",
+        "Step 1/2 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/2 : COPY f /f\n",
+        " ---> Using cache\n",
+        " ---> b597cdd7b2ff\n",
+        "Successfully built b597cdd7b2ff\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:03:04 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "docker/Dockerfile.dev"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "5 755 0 docker/",
+                "0 644 22 docker/Dockerfile.dev",
+                "0 644 1 f"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:03:05 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/2 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 2/2 : COPY f /f\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e b597cdd7b2ff\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:b597cdd7b2ff3bb9270db4fbbdb81ecdb38f82c9a5d32c379cde60b2ec513335\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built b597cdd7b2ff\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "cd other/docker; docker build -f Dockerfile.dev ..",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  3.584kB\r\r\n",
+        "Step 1/2 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/2 : COPY f /f\n",
+        " ---> Using cache\n",
+        " ---> b597cdd7b2ff\n",
+        "Successfully built b597cdd7b2ff\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:03:06 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "docker/Dockerfile.dev"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "5 755 0 docker/",
+                "0 644 22 docker/Dockerfile.dev",
+                "0 644 1 f"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:03:07 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/2 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n23\r\n{\"stream\":\"Step 2/2 : COPY f /f\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n27\r\n{\"stream\":\" ---\\u003e Using cache\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e b597cdd7b2ff\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:b597cdd7b2ff3bb9270db4fbbdb81ecdb38f82c9a5d32c379cde60b2ec513335\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built b597cdd7b2ff\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build -f little/Dockerfile other",
+      "code": 1,
+      "out": [
+        "Sending build context to Docker daemon  4.143kB\r\r\n",
+        "Step 1/3 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/3 : COPY . /all\n",
+        " ---> 21d338c660a1\n",
+        "Step 3/3 : RUN ls -A /all /all/sub\n",
+        " ---> Running in 94130a1d8d13\n",
+        "/all:\n",
+        "docker\n",
+        "f\n",
+        "\u001b[91mls: /all/sub: No such file or directory\n",
+        "\u001b[0m"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "The command '/bin/sh -c ls -A /all /all/sub' returned a non-zero code: 1\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:03:09 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                ".dockerfile.73ca2de8c7846df1015a"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "5 755 0 docker/",
+                "0 644 22 docker/Dockerfile.dev",
+                "0 644 1 f",
+                "0 600 48 .dockerfile.73ca2de8c7846df1015a",
+                "0 600 47 .dockerignore"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:03:09 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/3 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 2/3 : COPY . /all\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e 21d338c660a1\\n\"}\r\n\r\n31\r\n{\"stream\":\"Step 3/3 : RUN ls -A /all /all/sub\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in 94130a1d8d13\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "21\r\n{\"stream\":\"/all:\\ndocker\\nf\\n\"}\r\n\r\n4b\r\n{\"stream\":\"\\u001b[91mls: /all/sub: No such file or directory\\n\\u001b[0m\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "c4\r\n{\"error\":\"The command '/bin/sh -c ls -A /all /all/sub' returned a non-zero code: 1\",\"errorDetail\":{\"code\":1,\"message\":\"The command '/bin/sh -c ls -A /all /all/sub' returned a non-zero code: 1\"}}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "printf 'FROM alpine\\nRUN echo from stdin\\n' | docker build -",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  2.048kB\r\r\n",
+        "Step 1/2 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/2 : RUN echo from stdin\n",
+        " ---> Running in 6d9ad9d13954\n",
+        "from stdin\n",
+        " ---> Removed intermediate container 6d9ad9d13954\n",
+        " ---> 6028995deeb3\n",
+        "Successfully built 6028995deeb3\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:03:43 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 32 Dockerfile"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:03:43 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/2 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n2d\r\n{\"stream\":\"Step 2/2 : RUN echo from stdin\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in 6d9ad9d13954\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "1b\r\n{\"stream\":\"from stdin\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "47\r\n{\"stream\":\" ---\\u003e Removed intermediate container 6d9ad9d13954\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e 6028995deeb3\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:6028995deeb3aff9b92b27f81ca96e5a803b2f0380985a9701648f9846dda17e\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built 6028995deeb3\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "printf 'FROM alpine\\nCOPY f /f2\\n' | docker build -f - other",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  4.143kB\r\r\n",
+        "Step 1/2 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/2 : COPY f /f2\n",
+        " ---> 07b5494ecda1\n",
+        "Successfully built 07b5494ecda1\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:12 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                ".dockerfile.8377e1c1dfd9a677a66c"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "5 755 0 docker/",
+                "0 644 22 docker/Dockerfile.dev",
+                "0 644 1 f",
+                "0 600 23 .dockerfile.8377e1c1dfd9a677a66c",
+                "0 600 47 .dockerignore"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:12 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/2 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n24\r\n{\"stream\":\"Step 2/2 : COPY f /f2\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e 07b5494ecda1\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:07b5494ecda12e439ecc4ff1069c6feecea495af3872840909bb97ac0eda0c80\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built 07b5494ecda1\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "printf 'FROM alpine\\nCOPY sub /s\\n' | docker build -f - little",
+      "code": 0,
+      "out": [
+        "Sending build context to Docker daemon  2.584kB\r\r\n",
+        "Step 1/2 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/2 : COPY sub /s\n",
+        " ---> d25c9685bc51\n",
+        "Successfully built d25c9685bc51\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:26 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                ".dockerfile.9ae9b119ccd0adf96257"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 45 .dockerignore",
+                "0 644 1 sub/two",
+                "0 600 24 .dockerfile.9ae9b119ccd0adf96257"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:27 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/2 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n25\r\n{\"stream\":\"Step 2/2 : COPY sub /s\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "28\r\n{\"stream\":\" ---\\u003e d25c9685bc51\\n\"}\r\n\r\n5a\r\n{\"aux\":{\"ID\":\"sha256:d25c9685bc51960401cf688a4ab71af92f2e62987af3b614128a4a76ec1154bc\"}}\r\n\r\n30\r\n{\"stream\":\"Successfully built d25c9685bc51\\n\"}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "tar -c -C other . | docker build -f docker/Dockerfile.dev -",
+      "code": 1,
+      "out": [
+        "Sending build context to Docker daemon  20.48kB\r\r\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "Error response from daemon: lsetxattr /docker: xattr \"com.apple.provenance\": operation not supported\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:34 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "docker/Dockerfile.dev"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 755 163 ._.",
+                "5 755 0 ./",
+                "0 755 163 ./._docker",
+                "5 755 0 ./docker/",
+                "0 644 163 ./._f",
+                "0 644 1 ./f",
+                "0 644 163 ./docker/._Dockerfile.dev",
+                "0 644 22 ./docker/Dockerfile.dev"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 500 Internal Server Error\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:35 GMT\r\nContent-Length: 89\r\nConnection: close\r\n\r\n{\"message\":\"lsetxattr /docker: xattr \\\"com.apple.provenance\\\": operation not supported\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "tar -cz -C little . | docker build -t from-archive -",
+      "code": 1,
+      "out": [
+        "Sending build context to Docker daemon  10.24kB\r\r\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "Error response from daemon: lsetxattr /Dockerfile: xattr \"com.apple.provenance\": operation not supported\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:35 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "t": [
+                "from-archive"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "bytes": 10240
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 500 Internal Server Error\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:35 GMT\r\nContent-Length: 93\r\nConnection: close\r\n\r\n{\"message\":\"lsetxattr /Dockerfile: xattr \\\"com.apple.provenance\\\": operation not supported\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build fail",
+      "code": 17,
+      "out": [
+        "Sending build context to Docker daemon  2.048kB\r\r\n",
+        "Step 1/2 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/2 : RUN echo before; echo problem >&2; exit 17\n",
+        " ---> Running in 58fc9d67dc4d\n",
+        "\u001b[91mproblem\n",
+        "\u001b[0mbefore\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "The command '/bin/sh -c echo before; echo problem >&2; exit 17' returned a non-zero code: 17\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:35 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 55 Dockerfile"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:36 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/2 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n4e\r\n{\"stream\":\"Step 2/2 : RUN echo before; echo problem \\u003e\\u00262; exit 17\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "33\r\n{\"stream\":\" ---\\u003e Running in 58fc9d67dc4d\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "2b\r\n{\"stream\":\"\\u001b[91mproblem\\n\\u001b[0m\"}\r\n\r\n17\r\n{\"stream\":\"before\\n\"}\r\n\r\n"
+            },
+            {
+              "requests": 2,
+              "paused": true,
+              "text": "101\r\n{\"error\":\"The command '/bin/sh -c echo before; echo problem \\u003e\\u00262; exit 17' returned a non-zero code: 17\",\"errorDetail\":{\"code\":17,\"message\":\"The command '/bin/sh -c echo before; echo problem \\u003e\\u00262; exit 17' returned a non-zero code: 17\"}}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build -q fail",
+      "code": 17,
+      "out": [],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "Sending build context to Docker daemon  2.048kB\r\r\n",
+        "Step 1/2 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/2 : RUN echo before; echo problem >&2; exit 17\n",
+        " ---> Running in 62ff8b93fd99\n",
+        "before\n",
+        "\u001b[91mproblem\n",
+        "\u001b[0mThe command '/bin/sh -c echo before; echo problem >&2; exit 17' returned a non-zero code: 17\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:54 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "q": [
+                "1"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 55 Dockerfile"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:55 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n132\r\n{\"stream\":\"Step 1/2 : FROM alpine\"}\r\n{\"stream\":\"\\n\"}\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n{\"stream\":\"Step 2/2 : RUN echo before; echo problem \\u003e\\u00262; exit 17\"}\r\n{\"stream\":\"\\n\"}\r\n{\"stream\":\" ---\\u003e Running in 62ff8b93fd99\\n\"}\r\n{\"stream\":\"before\\n\"}\r\n{\"stream\":\"\\u001b[91mproblem\\n\\u001b[0m\"}\r\n\r\n101\r\n{\"error\":\"The command '/bin/sh -c echo before; echo problem \\u003e\\u00262; exit 17' returned a non-zero code: 17\",\"errorDetail\":{\"code\":17,\"message\":\"The command '/bin/sh -c echo before; echo problem \\u003e\\u00262; exit 17' returned a non-zero code: 17\"}}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build --rm=false fail",
+      "code": 17,
+      "out": [
+        "Sending build context to Docker daemon  2.048kB\r\r\n",
+        "Step 1/2 : FROM alpine\n",
+        " ---> deacde40308b\n",
+        "Step 2/2 : RUN echo before; echo problem >&2; exit 17\n",
+        " ---> Running in 6d393bc949c9\n",
+        "before\n",
+        "\u001b[91mproblem\n",
+        "\u001b[0m"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "The command '/bin/sh -c echo before; echo problem >&2; exit 17' returned a non-zero code: 17\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:55 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "rm": [
+                "0"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 55 Dockerfile"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:55 GMT\r\nConnection: close\r\nTransfer-Encoding: chunked\r\n\r\n25\r\n{\"stream\":\"Step 1/2 : FROM alpine\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n28\r\n{\"stream\":\" ---\\u003e deacde40308b\\n\"}\r\n\r\n4e\r\n{\"stream\":\"Step 2/2 : RUN echo before; echo problem \\u003e\\u00262; exit 17\"}\r\n\r\n11\r\n{\"stream\":\"\\n\"}\r\n\r\n33\r\n{\"stream\":\" ---\\u003e Running in 6d393bc949c9\\n\"}\r\n\r\n17\r\n{\"stream\":\"before\\n\"}\r\n\r\n2b\r\n{\"stream\":\"\\u001b[91mproblem\\n\\u001b[0m\"}\r\n\r\n101\r\n{\"error\":\"The command '/bin/sh -c echo before; echo problem \\u003e\\u00262; exit 17' returned a non-zero code: 17\",\"errorDetail\":{\"code\":17,\"message\":\"The command '/bin/sh -c echo before; echo problem \\u003e\\u00262; exit 17' returned a non-zero code: 17\"}}\r\n\r\n0\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build wrong",
+      "code": 1,
+      "out": [
+        "Sending build context to Docker daemon  2.048kB\r\r\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "Error response from daemon: dockerfile parse error on line 2: unknown instruction: RUNN (did you mean RUN?)\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 24 Dockerfile"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 400 Bad Request\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nContent-Length: 94\r\nConnection: close\r\n\r\n{\"message\":\"dockerfile parse error on line 2: unknown instruction: RUNN (did you mean RUN?)\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build nothing",
+      "code": 1,
+      "out": [],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "unable to prepare context: unable to evaluate symlinks in Dockerfile path: lstat /place/work/nothing/Dockerfile: no such file or directory\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build nope",
+      "code": 1,
+      "out": [],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "unable to prepare context: path \"nope\" not found\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build ok/Dockerfile",
+      "code": 1,
+      "out": [],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "unable to prepare context: context must be a directory: /place/work/ok/Dockerfile\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build -f nope other",
+      "code": 1,
+      "out": [],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "unable to prepare context: unable to evaluate symlinks in Dockerfile path: lstat /place/work/nope: no such file or directory\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker build -f - -",
+      "code": 1,
+      "out": [],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "invalid argument: can't use stdin for both build context and dockerfile\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "printf '' | docker build -",
+      "code": 1,
+      "out": [
+        "Sending build context to Docker daemon  1.536kB\r\r\n"
+      ],
+      "err": [
+        "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
+        "            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0\n",
+        "            environment-variable.\n",
+        "\n",
+        "Error response from daemon: the Dockerfile (Dockerfile) cannot be empty\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "POST /build",
+            "query": {
+              "dockerfile": [
+                "Dockerfile"
+              ],
+              "version": [
+                "1"
+              ]
+            },
+            "headers": {
+              "content-type": "application/x-tar",
+              "x-registry-config": "e30="
+            },
+            "body": {
+              "tar": [
+                "0 644 0 Dockerfile"
+              ]
+            }
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 400 Bad Request\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nContent-Length: 58\r\nConnection: close\r\n\r\n{\"message\":\"the Dockerfile (Dockerfile) cannot be empty\"}\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker history --format '{{.CreatedBy}}' one",
+      "code": 0,
+      "out": [
+        "/bin/sh -c #(nop)  CMD [\"cat\" \"/app/src/a.tx…\n",
+        "/bin/sh -c #(nop) COPY dir:137f5cb24cab224d0…\n",
+        "/bin/sh -c #(nop)  LABEL a=b\n",
+        "CMD [\"/bin/sh\"]\n",
+        "ADD alpine-minirootfs-3.25.1-aarch64.tar.gz …\n"
+      ],
+      "err": [],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "GET /images/one/history"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nContent-Length: 1047\r\nConnection: close\r\n\r\n[{\"Comment\":\"\",\"Created\":1798084348,\"CreatedBy\":\"/bin/sh -c #(nop)  CMD [\\\"cat\\\" \\\"/app/src/a.txt\\\"]\",\"Id\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\",\"Size\":0,\"Tags\":[\"one:latest\",\"three:latest\",\"two:x\"]},{\"Comment\":\"\",\"Created\":1798084321,\"CreatedBy\":\"/bin/sh -c #(nop) COPY dir:137f5cb24cab224d0d147b890353900e4a27bf19d3e2e055256a35462977c620 in /app \",\"Id\":\"sha256:6f0112e181d925649900a60e51d65404ccf17b5b2d5838b03c1749094d65f2d2\",\"Size\":32768,\"Tags\":null},{\"Comment\":\"\",\"Created\":1798084297,\"CreatedBy\":\"/bin/sh -c #(nop)  LABEL a=b\",\"Id\":\"sha256:18f368e7f850b376e57666eda0aa2cfd19b7a60b78267cdc53e3d1200769c703\",\"Size\":0,\"Tags\":null},{\"Comment\":\"buildkit.dockerfile.v0\",\"Created\":1797383622,\"CreatedBy\":\"CMD [\\\"/bin/sh\\\"]\",\"Id\":\"sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e\",\"Size\":0,\"Tags\":[\"alpine:latest\"]},{\"Comment\":\"buildkit.dockerfile.v0\",\"Created\":1797383622,\"CreatedBy\":\"ADD alpine-minirootfs-3.25.1-aarch64.tar.gz / # buildkit\",\"Id\":\"<missing>\",\"Size\":9310208,\"Tags\":null}]\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "line": "docker rmi one two:x three labels from-archive | grep -v sha256 | sort",
+      "code": 0,
+      "out": [
+        "Untagged: labels:latest\n",
+        "Untagged: one:latest\n",
+        "Untagged: three:latest\n",
+        "Untagged: two:x\n"
+      ],
+      "err": [
+        "Error response from daemon: No such image: from-archive:latest\n"
+      ],
+      "exchanges": [
+        {
+          "request": {
+            "target": "HEAD /_ping"
+          },
+          "answer": [
+            {
+              "requests": 1,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.2 (linux)\r\nSwarm: inactive\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nConnection: close\r\n\r\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /images/one"
+          },
+          "answer": [
+            {
+              "requests": 2,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nContent-Length: 28\r\nConnection: close\r\n\r\n[{\"Untagged\":\"one:latest\"}]\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /images/two:x"
+          },
+          "answer": [
+            {
+              "requests": 3,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nContent-Length: 23\r\nConnection: close\r\n\r\n[{\"Untagged\":\"two:x\"}]\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /images/three"
+          },
+          "answer": [
+            {
+              "requests": 4,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nContent-Length: 288\r\nConnection: close\r\n\r\n[{\"Untagged\":\"three:latest\"},{\"Deleted\":\"sha256:79a6ea184009f8b14aad288d95479b0f95c5c11d0132fb74fd87452a6c5c2e6a\"},{\"Deleted\":\"sha256:6f0112e181d925649900a60e51d65404ccf17b5b2d5838b03c1749094d65f2d2\"},{\"Deleted\":\"sha256:18f368e7f850b376e57666eda0aa2cfd19b7a60b78267cdc53e3d1200769c703\"}]\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /images/labels"
+          },
+          "answer": [
+            {
+              "requests": 5,
+              "text": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nContent-Length: 117\r\nConnection: close\r\n\r\n[{\"Untagged\":\"labels:latest\"},{\"Deleted\":\"sha256:d56f8a52c54a664db8fc761741cd5d6c42f4eece37340ccd7a2693f01697bd7b\"}]\n"
+            }
+          ]
+        },
+        {
+          "request": {
+            "target": "DELETE /images/from-archive"
+          },
+          "answer": [
+            {
+              "requests": 6,
+              "text": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.2 (linux)\r\nDate: Thu, 24 Dec 2026 04:04:56 GMT\r\nContent-Length: 49\r\nConnection: close\r\n\r\n{\"message\":\"No such image: from-archive:latest\"}\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

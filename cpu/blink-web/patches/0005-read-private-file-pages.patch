@@ -1,0 +1,76 @@
+--- a/blink/memorymalloc.c	2026-12-22 16:57:09.376148500 -0800
++++ b/blink/memorymalloc.c	2026-12-22 17:32:15.841981600 -0800
+@@ -40,6 +40,7 @@
+ #include "timespec.h"
+ #include "types.h"
+ #include "util.h"
++#include "vfs.h"
+ #include "x86.h"
+ 
+ struct Allocator {
+@@ -845,6 +846,26 @@
+ 
+ static bool IsAnyAccessible(struct System *, i64, i64);
+ 
++#ifdef __wasm__
++// WebAssembly can't map files. Emscripten imitates it with a copy, but one that
++// takes up at least 64 KB, even for the single pages we ask for. So read private
++// file pages into our own pages instead.
++static u64 AllocateFilePage(struct System *s, int fd, i64 offset) {
++  u8 *page;
++  ssize_t rc;
++  size_t got = 0;
++  u64 entry = AllocateAnonymousPage(s);
++  if (entry == (u64)-1)
++    return -1;
++  page = FindHostPage(entry);
++  while (got < 4096 &&
++         (rc = VfsPread(fd, page + got, 4096 - got, offset + got)) > 0) {
++    got += rc;
++  }
++  return entry & (PAGE_TA | PAGE_HOST);
++}
++#endif
++
+ i64 ReserveVirtual(struct System *s, i64 virt, i64 size, u64 flags, int fd,
+                    i64 offset, bool shared, bool fixedmap) {
+   u8 *mi;
+@@ -856,6 +877,9 @@
+   long i, pagesize;
+   int prot, sysprot;
+   long vss_delta, rss_delta;
++#ifdef __wasm__
++  bool readfile = false;
++#endif
+   i64 ti, pt, end, pages, level, entry;
+   bool executable_code_was_made_non_executable;
+   struct ContiguousMemoryRanges ranges;
+@@ -993,6 +1017,12 @@
+     flags |= PAGE_HOST | PAGE_MAP;
+     vss_delta += pages;
+     rss_delta += pages;
++#ifdef __wasm__
++  } else if (fd != -1 && !shared) {
++    readfile = true;
++    vss_delta += pages;
++    s->memstat.committed += pages;
++#endif
+   } else if (fd != -1 || shared) {
+     vss_delta += pages;
+     s->memstat.reserved += pages;
+@@ -1064,6 +1094,15 @@
+           }
+           unassert(!(real & ~PAGE_TA));
+           entry = real | flags | PAGE_V;
++#ifdef __wasm__
++        } else if (readfile) {
++          if ((entry = AllocateFilePage(s, fd, offset)) == -1) {
++            WriteErrorString("mmap() crisis: ran out of memory\n");
++            exit(EXIT_FAILURE_MMAP_PANIC);
++          }
++          entry |= flags | PAGE_V;
++          offset += 4096;
++#endif
+         } else {
+           entry = flags | PAGE_V;
+         }

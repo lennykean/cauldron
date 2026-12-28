@@ -1,0 +1,9 @@
+[package]
+name = "wasm"
+description = "Writes wasm modules"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+

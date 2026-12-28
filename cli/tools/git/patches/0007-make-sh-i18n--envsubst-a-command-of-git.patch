@@ -1,0 +1,60 @@
+Make sh-i18n--envsubst a command of git
+
+It fills in variables for `git submodule` and other shell scripts. As a program of its own,
+it would be 1 MB with git's library for these few lines.
+
+--- a/Makefile
++++ b/Makefile
+@@ -797,7 +797,6 @@ PROGRAMS += $(EXTRA_PROGRAMS)
+ PROGRAM_OBJS += daemon.o
+ PROGRAM_OBJS += http-backend.o
+ PROGRAM_OBJS += imap-send.o
+-PROGRAM_OBJS += sh-i18n--envsubst.o
+ PROGRAM_OBJS += shell.o
+ .PHONY: program-objs
+ program-objs: $(PROGRAM_OBJS)
+@@ -1497,6 +1496,7 @@ BUILTIN_OBJS += builtin/rev-parse.o
+ BUILTIN_OBJS += builtin/revert.o
+ BUILTIN_OBJS += builtin/rm.o
+ BUILTIN_OBJS += builtin/send-pack.o
++BUILTIN_OBJS += builtin/sh-i18n--envsubst.o
+ BUILTIN_OBJS += builtin/shortlog.o
+ BUILTIN_OBJS += builtin/show-branch.o
+ BUILTIN_OBJS += builtin/show-index.o
+--- a/builtin.h
++++ b/builtin.h
+@@ -255,6 +255,7 @@ int cmd_rev_parse(int argc, const char **argv, const char *prefix, struct reposi
+ int cmd_revert(int argc, const char **argv, const char *prefix, struct repository *repo);
+ int cmd_rm(int argc, const char **argv, const char *prefix, struct repository *repo);
+ int cmd_send_pack(int argc, const char **argv, const char *prefix, struct repository *repo);
++int cmd_sh_i18n__envsubst(int argc, const char **argv, const char *prefix, struct repository *repo);
+ int cmd_shortlog(int argc, const char **argv, const char *prefix, struct repository *repo);
+ int cmd_show(int argc, const char **argv, const char *prefix, struct repository *repo);
+ int cmd_show_branch(int argc, const char **argv, const char *prefix, struct repository *repo);
+new file mode 100644
+--- /dev/null
++++ b/builtin/sh-i18n--envsubst.c
+@@ -0,0 +1,13 @@
++/* It has functions with the same names as git's library, so it comes without builtin.h. */
++#define cmd_main envsubst_main
++#include "../sh-i18n--envsubst.c"
++
++struct repository;
++int cmd_sh_i18n__envsubst(int argc, const char **argv, const char *prefix, struct repository *repo);
++
++int cmd_sh_i18n__envsubst(int argc, const char **argv,
++			  const char *prefix UNUSED, struct repository *repo UNUSED)
++{
++	show_usage_if_asked(argc, argv, "git sh-i18n--envsubst [--variables] <text>");
++	return envsubst_main(argc, argv);
++}
+--- a/git.c
++++ b/git.c
+@@ -653,6 +653,7 @@ static struct cmd_struct commands[] = {
+ 	{ "revert", cmd_revert, RUN_SETUP | NEED_WORK_TREE },
+ 	{ "rm", cmd_rm, RUN_SETUP },
+ 	{ "send-pack", cmd_send_pack, RUN_SETUP },
++	{ "sh-i18n--envsubst", cmd_sh_i18n__envsubst, NO_PARSEOPT },
+ 	{ "shortlog", cmd_shortlog, RUN_SETUP_GENTLY | USE_PAGER },
+ 	{ "show", cmd_show, RUN_SETUP },
+ 	{ "show-branch", cmd_show_branch, RUN_SETUP },

@@ -1,0 +1,16 @@
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 18px;
+  margin-right: 9px;
+  padding: 0 7px 0 5px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  color: var(--text);
+  font-size: var(--tiny);
+  font-weight: 400;
+  line-height: 16px;
+  white-space: nowrap;
+  vertical-align: middle;
+}

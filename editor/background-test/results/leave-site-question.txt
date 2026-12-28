@@ -1,0 +1,21 @@
+{
+  "click": "pressed Click me",
+  "menu": "found 'Exit'\r\npressed Exit",
+  "stillRunningAfter10s": true,
+  "ticksWhileAsking": 10,
+  "answer": "pressed Leave",
+  "endedAfterAnswer": "333 ms",
+  "events": [
+    "service worker: service worker started -8817 ms",
+    "service worker: runtime.onInstalled (install) -8813 ms",
+    "service worker: offscreen page created -8699 ms",
+    "tab: page loaded -8639 ms",
+    "tab: service worker answered -8634 ms",
+    "tab: clicked, Chrome counts it as a click: true -3911 ms",
+    "tab: beforeunload -27 ms",
+    "tab: pagehide 10558 ms",
+    "service worker: tabs.onRemoved 10573 ms",
+    "service worker: tabs.onRemoved 10574 ms",
+    "tab: visibilitychange 10558 ms"
+  ]
+}

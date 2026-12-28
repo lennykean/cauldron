@@ -1,0 +1,29 @@
+[package]
+name = "cauldron"
+description = "The command of Cauldron, compatible with docker"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+wci-api = { path = "../core/crates/api" }
+wci-dockerfile = { path = "../core/crates/dockerfile" }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[workspace]
+
+# Our own target, see kernel/rust-std.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_vendor, values("wosix"))'] }

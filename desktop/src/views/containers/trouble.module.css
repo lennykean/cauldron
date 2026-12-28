@@ -1,0 +1,43 @@
+.says {
+  padding: 12px 13px 0;
+}
+
+.says p {
+  max-width: 84ch;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  user-select: text;
+  white-space: pre-line;
+}
+
+.says pre {
+  margin-top: 8px;
+  overflow: hidden;
+  color: var(--soft);
+  font: 12px / 17px var(--mono);
+  text-overflow: ellipsis;
+  user-select: text;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+.says .note {
+  margin-top: 12px;
+  color: var(--soft);
+}
+
+.login {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.login > label {
+  width: 240px;
+}

@@ -1,0 +1,183 @@
+The target is in the family "unix" only.
+
+The crates of others leave out most of what they do when they see the family
+"wasm", because browsers and WASI have no processes and signals. Here they are. But
+the libraries below std ask for that family where they mean the instructions of
+wasm. Unwinding does not exist: a panic ends the program.
+
+--- backtrace/src/backtrace/mod.rs
++++ backtrace/src/backtrace/mod.rs
+@@ -174,6 +174,7 @@ cfg_if::cfg_if! {
+         any(
+             all(
+                 unix,
++                not(target_vendor = "wosix"),
+                 not(target_os = "emscripten"),
+                 not(all(target_os = "ios", target_arch = "arm")),
+             ),
+--- compiler-builtins/compiler-builtins/build.rs
++++ compiler-builtins/compiler-builtins/build.rs
+@@ -31,7 +31,9 @@ fn main() {
+ 
+     // Forcibly enable memory intrinsics on wasm & SGX as we don't have a libc to
+     // provide them.
+-    if (cfg.target_triple.contains("wasm") && !cfg.target_triple.contains("wasi"))
++    if (cfg.target_triple.contains("wasm")
++        && !cfg.target_triple.contains("wasi")
++        && !cfg.target_triple.contains("wosix"))
+         || (cfg.target_triple.contains("sgx") && cfg.target_triple.contains("fortanix"))
+         || cfg.target_triple.contains("-none")
+         || cfg.target_triple.contains("nvptx")
+--- compiler-builtins/compiler-builtins/src/int/specialized_div_rem/mod.rs
++++ compiler-builtins/compiler-builtins/src/int/specialized_div_rem/mod.rs
+@@ -149,6 +149,7 @@ fn u64_by_u64_div_rem(duo: u64, div: u64) -> (u64, u64) {
+ #[cfg(all(
+     any(
+         target_family = "wasm",
++        target_vendor = "wosix",
+         not(any(target_pointer_width = "16", target_pointer_width = "32")),
+     ),
+     not(all(feature = "arch", target_arch = "x86_64")),
+@@ -170,6 +171,7 @@ impl_trifecta!(
+ #[cfg(all(
+     not(any(
+         target_family = "wasm",
++        target_vendor = "wosix",
+         not(any(target_pointer_width = "16", target_pointer_width = "32")),
+     )),
+     not(all(feature = "arch", target_arch = "x86_64")),
+--- compiler-builtins/compiler-builtins/src/lib.rs
++++ compiler-builtins/compiler-builtins/src/lib.rs
+@@ -14,7 +14,7 @@
+ #![feature(rustc_attrs)]
+ #![cfg_attr(f16_enabled, feature(f16))]
+ #![cfg_attr(f128_enabled, feature(f128))]
+-#![cfg_attr(all(target_family = "wasm"), feature(wasm_numeric_instr))]
++#![cfg_attr(target_arch = "wasm32", feature(wasm_numeric_instr))]
+ //
+ #![allow(unstable_name_collisions)] // FIXME(float_bits_const): remove when stable
+ #![allow(unused_features)]
+--- compiler-builtins/libm/src/lib.rs
++++ compiler-builtins/libm/src/lib.rs
+@@ -4,7 +4,7 @@
+ #![cfg_attr(intrinsics_enabled, allow(internal_features))]
+ #![cfg_attr(intrinsics_enabled, feature(core_intrinsics))]
+ #![cfg_attr(
+-    all(intrinsics_enabled, target_family = "wasm"),
++    all(intrinsics_enabled, target_arch = "wasm32"),
+     feature(wasm_numeric_instr)
+ )]
+ #![cfg_attr(f128_enabled, feature(f128))]
+--- core/src/ffi/primitives.rs
++++ core/src/ffi/primitives.rs
+@@ -140,7 +140,7 @@ mod c_long_definition {
+         any(
+             all(target_pointer_width = "64", not(windows)),
+             // wasm32 Linux ABI uses 64-bit long
+-            all(target_arch = "wasm32", target_os = "linux")
++            all(target_arch = "wasm32", target_os = "linux", not(target_vendor = "wosix"))
+         ) => {
+             pub(super) type c_long = i64;
+             pub(super) type c_ulong = u64;
+--- panic_unwind/src/lib.rs
++++ panic_unwind/src/lib.rs
+@@ -37,7 +37,7 @@ cfg_select! {
+         target_os = "psp",
+         target_os = "xous",
+         target_os = "solid_asp3",
+-        all(target_family = "unix", not(any(target_os = "espidf", target_os = "nuttx"))),
++        all(target_family = "unix", not(any(target_os = "espidf", target_os = "nuttx", target_vendor = "wosix"))),
+         all(target_vendor = "fortanix", target_env = "sgx"),
+         target_family = "wasm",
+     ) => {
+--- std/src/os/fd/owned.rs
++++ std/src/os/fd/owned.rs
+@@ -13,7 +13,7 @@ use crate::fs;
+ use crate::marker::PhantomData;
+ use crate::mem::ManuallyDrop;
+ #[cfg(not(any(
+-    all(target_arch = "wasm32", not(target_os = "emscripten")),
++    all(target_arch = "wasm32", not(any(target_os = "emscripten", target_vendor = "wosix"))),
+     target_env = "sgx",
+     target_os = "hermit",
+     target_os = "trusty",
+@@ -105,7 +105,7 @@ impl BorrowedFd<'_> {
+     /// Creates a new `OwnedFd` instance that shares the same underlying file
+     /// description as the existing `BorrowedFd` instance.
+     #[cfg(not(any(
+-        all(target_arch = "wasm32", not(target_os = "emscripten")),
++        all(target_arch = "wasm32", not(any(target_os = "emscripten", target_vendor = "wosix"))),
+         target_os = "hermit",
+         target_os = "trusty",
+         target_os = "motor"
+@@ -133,7 +133,7 @@ impl BorrowedFd<'_> {
+     /// Creates a new `OwnedFd` instance that shares the same underlying file
+     /// description as the existing `BorrowedFd` instance.
+     #[cfg(any(
+-        all(target_arch = "wasm32", not(target_os = "emscripten")),
++        all(target_arch = "wasm32", not(any(target_os = "emscripten", target_vendor = "wosix"))),
+         target_os = "hermit",
+         target_os = "trusty"
+     ))]
+--- std/src/os/unix/io/mod.rs
++++ std/src/os/unix/io/mod.rs
+@@ -216,7 +216,7 @@ fn replace_stdio_fd(this: BorrowedFd<'_>, other: OwnedFd) -> io::Result<()> {
+                 .map(|_| ())
+         }
+         not(any(
+-            all(target_arch = "wasm32", not(target_os = "emscripten")),
++            all(target_arch = "wasm32", not(any(target_os = "emscripten", target_vendor = "wosix"))),
+             target_os = "hermit",
+             target_os = "trusty",
+             target_os = "motor"
+--- std/src/sys/personality/mod.rs
++++ std/src/sys/personality/mod.rs
+@@ -14,7 +14,7 @@ mod dwarf;
+ 
+ #[cfg(not(any(test, doctest)))]
+ cfg_select! {
+-    any(target_env = "msvc", target_family = "wasm") => {
++    any(target_env = "msvc", target_family = "wasm", target_vendor = "wosix") => {
+         // This is required by the compiler to exist (e.g., it's a lang item),
+         // but it's never actually called by the compiler because
+         // __CxxFrameHandler3 (msvc) / __gxx_wasm_personality_v0 (wasm) is the
+--- stdarch/crates/core_arch/src/mod.rs
++++ stdarch/crates/core_arch/src/mod.rs
+@@ -224,7 +224,7 @@ pub mod arch {
+     /// Platform-specific intrinsics for the `wasm` target family.
+     ///
+     /// See the [module documentation](../index.html) for more details.
+-    #[cfg(any(target_family = "wasm", doc))]
++    #[cfg(any(target_family = "wasm", target_vendor = "wosix", doc))]
+     #[doc(cfg(target_family = "wasm"))]
+     #[unstable(feature = "simd_wasm64", issue = "90599")]
+     pub mod wasm {
+@@ -360,7 +360,7 @@ mod riscv32;
+ #[doc(cfg(any(target_arch = "riscv64")))]
+ mod riscv64;
+ 
+-#[cfg(any(target_family = "wasm", doc))]
++#[cfg(any(target_family = "wasm", target_vendor = "wosix", doc))]
+ #[doc(cfg(target_family = "wasm"))]
+ mod wasm32;
+ 
+--- unwind/src/lib.rs
++++ unwind/src/lib.rs
+@@ -18,7 +18,7 @@ cfg_select! {
+     target_env = "msvc" => {
+         // Windows MSVC no extra unwinder support needed
+     }
+-    any(target_os = "none", target_os = "espidf", target_os = "nuttx") => {
++    any(target_os = "none", target_os = "espidf", target_os = "nuttx", target_vendor = "wosix") => {
+         // These "unix" family members do not have unwinder.
+     }
+     any(
+@@ -59,7 +59,7 @@ cfg_select! {
+ #[link(name = "unwind")]
+ unsafe extern "C" {}
+ 
+-#[cfg(all(target_env = "musl", not(target_abi = "pauthtest")))]
++#[cfg(all(target_env = "musl", not(target_abi = "pauthtest"), not(target_vendor = "wosix")))]
+ cfg_select! {
+     all(feature = "llvm-libunwind", feature = "system-llvm-libunwind") => {
+         compile_error!(

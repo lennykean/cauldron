@@ -1,0 +1,15 @@
+# Only what is not as in prctl.txt.
+[personalities]
+personality(0xffffffff) = 0
+personality(0) = 0
+personality(0xffffffff) = 0
+exit 0
+personality(0x20000) = 0
+personality(0xffffffff) = 131072
+exit 0
+personality(0x1) = EPERM
+personality(0xffffffff) = 0
+exit 0
+personality(0x420000) = EPERM
+personality(0xffffffff) = 0
+exit 0

@@ -1,0 +1,108 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== exec: 420 ms (2f8126)
+DAP server listening at: 127.0.0.1:N
+it is ready for breakpoints
+breakpoint: true, line 37
+           | Type 'dlv help' for list of commands.
+it runs
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+order = main.Order {Number: 3, Items: []string len: 2, cap: 2, ["pot","lid"]}
+len(order.Items) = 2
+stopped (step) in main.total, line 27, 8 frames, goroutine N
+stopped (step) in main.total, line 28, 8 frames, goroutine N
+stopped (step) in main.total, line 29, 8 frames, goroutine N
+stopped (step) in main.total, line 30, 8 frames, goroutine N
+stopped (step) in main.total, line 29, 8 frames, goroutine N
+stopped (step) in main.total, line 30, 8 frames, goroutine N
+stopped (step) in main.serve, line 37, 7 frames, goroutine N
+several goroutines: true, the first one: [Go 1] net.(*netFD).accept
+answer: order 3 costs 18, beats true
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+answer: order 3 costs 18, beats true
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+answer: order 3 costs 18, beats true
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+answer: order 3 costs 18, beats true
+stopped (pause)
+           | Detaching and terminating target process
+disconnected
+dlv has ended
+
+=== debug: 620 ms (54119f)
+DAP server listening at: 127.0.0.1:N
+           | Building /server
+it is ready for breakpoints
+breakpoint: true, line 37
+           | Type 'dlv help' for list of commands.
+it runs
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+order = main.Order {Number: 3, Items: []string len: 2, cap: 2, ["pot","lid"]}
+len(order.Items) = 2
+stopped (step) in main.total, line 27, 8 frames, goroutine N
+stopped (step) in main.total, line 28, 8 frames, goroutine N
+stopped (step) in main.total, line 29, 8 frames, goroutine N
+stopped (step) in main.total, line 30, 8 frames, goroutine N
+stopped (step) in main.total, line 29, 8 frames, goroutine N
+stopped (step) in main.total, line 30, 8 frames, goroutine N
+stopped (step) in main.serve, line 37, 7 frames, goroutine N
+several goroutines: true, the first one: [Go 1] net.(*netFD).accept
+answer: order 3 costs 18, beats true
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+answer: order 3 costs 18, beats true
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+answer: order 3 costs 18, beats true
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+answer: order 3 costs 18, beats true
+stopped (pause)
+           | Detaching and terminating target process
+disconnected
+dlv has ended
+
+=== test: 410 ms (e84bfb)
+DAP server listening at: 127.0.0.1:N
+           | Building tests of /server
+it is ready for breakpoints
+breakpoint: true, line 6
+           | Type 'dlv help' for list of commands.
+it runs
+stopped (breakpoint) in server.TestTotal, line 6, 4 frames, goroutine N
+stopped (step) in server.TestTotal, line 7, 4 frames, goroutine N
+PASS
+the test is over
+           | Process N has exited with status 0
+           | Detaching
+dlv has ended
+
+=== attach: 552 ms (06e0f8)
+DAP server listening at: 127.0.0.1:N
+it is ready for breakpoints
+breakpoint: true, line 37
+           | Type 'dlv help' for list of commands.
+it runs
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+order = main.Order {Number: 3, Items: []string len: 2, cap: 2, ["pot","lid"]}
+len(order.Items) = 2
+stopped (step) in main.total, line 27, 8 frames, goroutine N
+stopped (step) in main.total, line 28, 8 frames, goroutine N
+stopped (step) in main.total, line 29, 8 frames, goroutine N
+stopped (step) in main.total, line 30, 8 frames, goroutine N
+stopped (step) in main.total, line 29, 8 frames, goroutine N
+stopped (step) in main.total, line 30, 8 frames, goroutine N
+stopped (step) in main.serve, line 37, 7 frames, goroutine N
+several goroutines: true, the first one: [Go 1] net.(*netFD).accept
+answer: order 3 costs 18, beats true
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+answer: order 3 costs 18, beats true
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+answer: order 3 costs 18, beats true
+stopped (breakpoint) in main.serve, line 37, 7 frames, goroutine N
+answer: order 3 costs 18, beats true
+stopped (pause)
+           | Detaching without terminating target process
+disconnected
+dlv has ended
+it goes on: order 3 costs 18, beats true
+

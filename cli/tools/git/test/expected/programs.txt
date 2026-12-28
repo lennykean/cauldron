@@ -1,0 +1,249 @@
+$ git config --global alias.st status -sb
+$ git config --global alias.place !echo "in $PWD with $1 and $GIT_PREFIX"; exit 3
+$ git st
+## main
+$ git place argument
+in /work/project with argument and sub/
+=> 3
+$ git -c alias.fail=!exec /no/such/program fail
+exec /no/such/program: exec: line 0: /no/such/program: not found
+=> 127
+$ git hello world
+hello from git-hello: world
+=> 5
+$ git helo
+git: 'helo' is not a git command. See 'git --help'.
+
+The most similar command is
+	hello
+=> 1
+$ git plain argument
+/usr/local/bin/git-plain: line 1: no: not found
+still runs, argument
+$ git broken
+fatal: 'broken' appears to be a git command, but we were not
+able to execute it. Maybe git-broken is broken?
+=> 128
+$ git closed
+git: 'closed' is not a git command. See 'git --help'.
+
+The most similar command is
+	clone
+=> 1
+$ git commit -am With hooks
+pre-commit: 
+index: /work/project/.git/index.lock, editor: :
+prepare-commit-msg: FILE message
+index: /work/project/.git/index.lock, editor: :
+commit-msg: FILE
+index: /work/project/.git/index.lock, editor: :
+post-commit: 
+index: .git/index, editor: :
+[main a806438] With hooks
+ Author: A U Thor <author@example.com>
+ 1 file changed, 1 insertion(+)
+$ git switch -c topic
+Switched to a new branch 'topic'
+post-checkout: a8064387a56d4a983d7735fc901334ea4e5b38df a8064387a56d4a983d7735fc901334ea4e5b38df 1
+index: , editor: 
+$ git commit --allow-empty --amend -m Amended
+pre-commit: 
+index: .git/index, editor: :
+prepare-commit-msg: FILE message
+index: .git/index, editor: :
+commit-msg: FILE
+index: .git/index, editor: :
+post-commit: 
+index: .git/index, editor: :
+post-rewrite: amend
+index: , editor: 
+[topic 744f53c] Amended
+ Author: A U Thor <author@example.com>
+ Date: Thu Apr 7 15:15:13 2005 -0700
+ 1 file changed, 1 insertion(+)
+$ git rebase main
+pre-rebase: main
+index: , editor: 
+warning: skipped previously applied commit 744f53c
+hint: use --reapply-cherry-picks to include skipped commits
+hint: Disable this message with "git config set advice.skippedCherryPicks false"
+post-checkout: 744f53c5d52048b2db768ea950107cbb2ab8ec16 a8064387a56d4a983d7735fc901334ea4e5b38df 1
+index: , editor: 
+Successfully rebased and updated refs/heads/topic.
+$ git commit -am Refused
+no
+=> 1
+$ git commit -am Without hooks --no-verify
+prepare-commit-msg: FILE message
+index: /work/project/.git/index.lock, editor: :
+post-commit: 
+index: .git/index, editor: :
+[topic b6e64b8] Without hooks
+ Author: A U Thor <author@example.com>
+ 1 file changed, 1 insertion(+)
+$ git commit --allow-empty -m Broken hook
+fatal: cannot exec '.git/hooks/pre-commit': No such file or directory
+=> 1
+$ git commit --allow-empty -m A hook without the right to run
+hint: The '.git/hooks/pre-commit' hook was ignored because it's not set as executable.
+hint: You can disable this warning with `git config set advice.ignoredHook false`.
+[topic cc025dc] A hook without the right to run
+ Author: A U Thor <author@example.com>
+$ git config filter.upper.clean tr a-z A-Z
+$ git config filter.upper.smudge tr A-Z a-z
+$ git add .
+$ git cat-file -s :big.up
+1148894
+1 SOME TEXT THAT IS LONG ENOUGH FOR A PIPE TO BE FULL
+2 SOME TEXT THAT IS LONG ENOUGH FOR A PIPE TO BE FULL
+$ git checkout big.up
+Updated 1 path from the index
+$ wc -c big.up
+1148894 big.up
+$ git config filter.upper.smudge head -1
+$ git checkout big.up
+Updated 1 path from the index
+$ cat big.up
+1 SOME TEXT THAT IS LONG ENOUGH FOR A PIPE TO BE FULL
+$ git config filter.upper.clean exit 1
+$ git add other.up
+error: external filter 'exit 1' failed 1
+error: external filter 'exit 1' failed
+error: external filter 'exit 1' failed 1
+error: external filter 'exit 1' failed
+$ git config filter.upper.required true
+$ git add other.up
+$ git config filter.gone.clean /no/such/program
+$ git add a.gone
+fatal: cannot exec '/no/such/program': No such file or directory
+error: cannot fork to run external filter '/no/such/program'
+error: external filter '/no/such/program' failed
+$ git commit -qam rest
+fatal: cannot exec '/no/such/program': No such file or directory
+error: cannot fork to run external filter '/no/such/program'
+error: external filter '/no/such/program' failed
+$ git commit --allow-empty
+fatal: cannot exec '/no/such/program': No such file or directory
+error: cannot fork to run external filter '/no/such/program'
+error: external filter '/no/such/program' failed
+[topic a0040c1] from the editor
+ Author: A U Thor <author@example.com>
+$ git log -1 --format=%B
+from the editor
+
+$ git commit --allow-empty
+fatal: cannot exec '/no/such/program': No such file or directory
+error: cannot fork to run external filter '/no/such/program'
+error: external filter '/no/such/program' failed
+fatal: cannot exec '/no/such/editor': No such file or directory
+error: unable to start editor '/no/such/editor'
+Please supply the message using either -m or -F option.
+=> 1
+$ git commit --allow-empty
+fatal: cannot exec '/no/such/program': No such file or directory
+error: cannot fork to run external filter '/no/such/program'
+error: external filter '/no/such/program' failed
+error: there was a problem with the editor 'false'
+Please supply the message using either -m or -F option.
+=> 1
+$ git config --edit
+[core]
+	repositoryformatversion = 0
+	filemode = true
+	bare = false
+	logallrefupdates = true
+[filter "upper"]
+	clean = exit 1
+	smudge = head -1
+	required = true
+[filter "gone"]
+	clean = /no/such/program
+x
+$ git config core.pager sed s/^/PAGER:/
+$ git -p log --oneline -2
+a0040c1 from the editor
+974e6c2 rest
+$ git -p log --oneline
+a0040c1 from the editor
+974e6c2 rest
+cc025dc A hook without the right to run
+b6e64b8 Without hooks
+a806438 With hooks
+aea8f40 base
+$ git -c core.pager=/no/such/pager -p log --oneline -1
+a0040c1 from the editor
+$ git config diff.doc.textconv sed s/%/percent/
+$ git diff doc
+diff --git a/doc b/doc
+index b36668e..3c0f43a 100644
+--- a/doc
++++ b/doc
+@@ -1 +1,2 @@
+ percent x
++percent y
+$ git diff doc
+external doc /tmp/git-blob-RANDOM/doc b36668e3c9299fb3bbc0d6f54b4a552ac63f881e 100644 doc 0000000000000000000000000000000000000000 100644
+$ git config difftool.d.cmd differ "$LOCAL" "$REMOTE"
+$ git difftool --no-prompt --tool=d doc
+differ 1 2
+$ git config credential.helper credential
+$ git credential fill
+git: 'credential-credential' is not a git command. See 'git --help'.
+fatal: could not read Username for 'https://example.com': No such device or address
+=> 128
+$ git config --unset credential.helper
+$ git config credential.helper store
+$ git credential approve
+$ cat /home/dev/.git-credentials
+https://a:b@example.com
+$ git credential fill
+protocol=https
+host=example.com
+username=a
+password=b
+$ git config --unset credential.helper
+$ git credential fill
+protocol=https
+host=example.com
+username=a
+password=b
+$ git credential fill
+helper: get
+helper got: protocol=https
+helper got: host=example.com
+protocol=https
+host=example.com
+username=editor
+password=from-the-editor
+$ git credential approve
+helper: store
+helper got: protocol=https
+helper got: host=example.com
+helper got: username=editor
+helper got: password=x
+$ git credential reject
+helper: erase
+helper got: protocol=https
+helper got: host=example.com
+helper got: username=editor
+helper got: password=x
+$ git config credential.helper 
+$ git credential fill
+asked: Username for 'https://example.com': 
+asked: Password for 'https://answer@example.com': 
+protocol=https
+host=example.com
+username=answer
+password=answer
+$ git credential fill
+fatal: could not read Username for 'https://example.com': terminal prompts disabled
+=> 128
+$ git config maintenance.auto false
+$ git maintenance run --task=gc
+$ git rebase --exec exit 4 HEAD~1
+error: cannot rebase: You have unstaged changes.
+error: Please commit or stash them.
+=> 1
+$ git rebase --abort
+fatal: no rebase in progress
+=> 128

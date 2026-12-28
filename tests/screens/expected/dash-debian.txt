@@ -1,0 +1,39 @@
+=== start
+|#
+(cursor 1:3)
+=== type "echo a b\r"
+|# echo a b
+|a b
+|#
+(cursor 3:3)
+=== type "cat\r"
+|# echo a b
+|a b
+|# cat
+(cursor 4:1)
+=== type "xy\u0017z\r"
+|# echo a b
+|a b
+|# cat
+|z
+|z
+(cursor 6:1)
+=== type "\u0003"
+|# echo a b
+|a b
+|# cat
+|z
+|z
+|^C
+|#
+(cursor 7:3)
+=== type "exit\r"
+|# echo a b
+|a b
+|# cat
+|z
+|z
+|^C
+|# exit
+(cursor 8:1)
+(ended with 130)

@@ -1,0 +1,72 @@
+A window without the extensions that somebody has installed, and without a message about it.
+
+Cauldron's own window shows files with passwords. The page says with `disableExtensions` that nothing of a stranger runs
+there. VS Code would offer to load the page with the extensions, which it cannot, and would also take away the theme.
+The other profiles of a person have extensions, too, and those are added without that question.
+
+The same for whoever has not answered yet whether they may start programs: see consent.ts.
+
+diff --git a/src/vs/workbench/services/extensionManagement/browser/extensionEnablementService.ts b/src/vs/workbench/services/extensionManagement/browser/extensionEnablementService.ts
+index 94592fa..9d51542 100644
+--- a/src/vs/workbench/services/extensionManagement/browser/extensionEnablementService.ts
++++ b/src/vs/workbench/services/extensionManagement/browser/extensionEnablementService.ts
+@@ -3,6 +3,8 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { onDidAnswer, waitsForAnswer } from '../../../../code/browser/installedExtensions/consent.js';
++import { isInstalled } from '../../../../code/browser/installedExtensions/wall.js';
+ import { localize } from '../../../../nls.js';
+ import { Event, Emitter } from '../../../../base/common/event.js';
+ import { Disposable, toDisposable } from '../../../../base/common/lifecycle.js';
+@@ -45,6 +47,10 @@ type WorkspaceType = { readonly virtual: boolean; readonly trusted: boolean };
+ const EXTENSION_UNIFICATION_SETTING = 'chat.extensionUnification.enabled';
+ const MALICIOUS_EXTENSIONS_STORAGE_KEY = 'extensionsEnablement/malicious';
+ 
++/** Only changes how things look: no code, also none in the page of a preview. */
++const LOOKS = new Set(['themes', 'iconThemes', 'productIconThemes', 'colors', 'languages', 'grammars', 'snippets', 'semanticTokenScopes', 'semanticTokenTypes', 'semanticTokenModifiers']);
++const isHarmless = ({ main, browser, contributes = {} }: IExtension['manifest']): boolean => !main && !browser && Object.keys(contributes).every(name => LOOKS.has(name));
++
+ export class ExtensionEnablementService extends Disposable implements IWorkbenchExtensionEnablementService {
+ 
+ 	declare readonly _serviceBrand: undefined;
+@@ -141,8 +147,11 @@ export class ExtensionEnablementService extends Disposable implements IWorkbench
+ 			}
+ 		}));
+ 
++		this._register(onDidAnswer(() => this._onEnablementChanged.fire(this.extensionsManager.extensions.filter(({ location }) => isInstalled({ extensionLocation: location })))));
++
+ 		// delay notification for extensions disabled until workbench restored
+-		if (this.allUserExtensionsDisabled) {
++		// In a browser, only the page decides this, and no button can change it.
++		if (this.allUserExtensionsDisabled && !isWeb) {
+ 			this.lifecycleService.when(LifecyclePhase.Eventually).then(() => {
+ 				this.notificationService.prompt(Severity.Info, localize('extensionsDisabled', "All installed extensions are temporarily disabled."), [{
+ 					telemetryId: NotificationActionTelemetryId.Reload,
+@@ -521,8 +530,9 @@ export class ExtensionEnablementService extends Disposable implements IWorkbench
+ 	}
+ 
+ 	private _isDisabledInEnv(extension: IExtension): boolean {
+-		if (this.allUserExtensionsDisabled) {
+-			return !extension.isBuiltin && !isResolverExtension(extension.manifest, this.environmentService.remoteAuthority);
++		if (this.allUserExtensionsDisabled || waitsForAnswer()) {
++			// Not `isBuiltin`: VS Code also notes that at an installed one with the ID of a built-in one.
++			return isInstalled({ extensionLocation: extension.location }) && !isHarmless(extension.manifest) && !isResolverExtension(extension.manifest, this.environmentService.remoteAuthority);
+ 		}
+ 
+ 		const disabledExtensions = this.environmentService.disableExtensions;
+diff --git a/src/vs/workbench/services/extensions/common/abstractExtensionService.ts b/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
+index ddffa50..d92b0bc 100644
+--- a/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
++++ b/src/vs/workbench/services/extensions/common/abstractExtensionService.ts
+@@ -305,6 +305,10 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
+ 		const toAdd: IExtensionDescription[] = [];
+ 		for (let i = 0, len = _toAdd.length; i < len; i++) {
+ 			const extension = _toAdd[i];
++			// Not everybody who adds some has asked: a change of the profile brings all of them.
++			if (!this._safeInvokeIsEnabled(extension)) {
++				continue;
++			}
+ 
+ 			const extensionDescription = toExtensionDescription(extension, false);
+ 			if (!extensionDescription) {

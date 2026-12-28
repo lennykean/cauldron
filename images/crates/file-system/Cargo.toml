@@ -1,0 +1,6 @@
+[package]
+name = "wci-file-system"
+description = "The interface between the kernel and a file system"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true

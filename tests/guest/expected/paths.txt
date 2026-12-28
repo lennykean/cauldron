@@ -1,0 +1,135 @@
+[symbolic_links]
+symlink("folder/file", "link") = 0
+symlink("folder/file", "link") = EEXIST
+readlink("link", text, sizeof text) = 11
+folder/file--
+readlink("link", text, 3) = 3
+readlink("folder/file", text, sizeof text) = EINVAL
+readlink("folder", text, sizeof text) = EINVAL
+readlink("none", text, sizeof text) = ENOENT
+symlink("", "empty") = ENOENT
+symlink("anything", "none/link") = ENOENT
+content
+content
+content
+[loops]
+opens("a", O_RDONLY) = ELOOP
+opens("a", O_WRONLY | O_CREAT) = ELOOP
+stat("a", &st) = ELOOP
+lstat("a", &st) = 0
+stat("self", &st) = ELOOP
+chdir("a/folder") = ELOOP
+unlink("a") = 0
+stat("b", &st) = ENOENT
+found
+ELOOP
+[dots]
+content
+the folder of the target: 1
+stat("file/..", &st) = ENOTDIR
+stat("file/.", &st) = ENOTDIR
+stat("none/..", &st) = ENOENT
+/.. is /: 1
+[slashes]
+content
+stat("folder/", &st) = 0
+stat("folder/file/", &st) = ENOTDIR
+lstat("link/", &st) = 0
+is a folder: 1
+lstat("file/", &st) = ENOTDIR
+unlink("link/") = ENOTDIR
+unlink("folder/file/") = ENOTDIR
+unlink("none/") = ENOENT
+mkdir("new/", 0755) = 0
+mkdir("link/", 0755) = EEXIST
+symlink("x", "other/") = ENOENT
+readlink("link/", (char[8]){0}, 8) = EINVAL
+file@ folder/ link@ new/
+[long_paths]
+length 4095
+stat(path, &st) = 0
+length 4096
+stat(path, &st) = ENAMETOOLONG
+opens(path, O_RDONLY) = ENAMETOOLONG
+symlink(path, "link") = ENAMETOOLONG
+[open_folders]
+close(openat(folder, "file", O_WRONLY | O_CREAT, 0644)) = 0
+mkdirat(folder, "inside", 0755) = 0
+symlinkat("file", folder, "link") = 0
+readlinkat(folder, "link", text, sizeof text) = 4
+file inside/ link@
+openat(file, "x", O_RDONLY) = ENOTDIR
+openat(999, "x", O_RDONLY) = EBADF
+openat(folder, "", O_RDONLY) = ENOENT
+close(openat(999, "/tmp", O_RDONLY)) = 0
+close(openat(AT_FDCWD, "file", O_RDONLY)) = 0
+faccessat(folder, "inside", F_OK, 0) = 0
+unlinkat(folder, "file", 0) = 0
+unlinkat(folder, "link", 0) = 0
+unlinkat(folder, "inside", AT_REMOVEDIR) = 0
+openat(folder, "file", O_WRONLY | O_CREAT, 0644) = ENOENT
+mkdirat(folder, "inside", 0755) = ENOENT
+faccessat(folder, ".", F_OK, 0) = 0
+faccessat(folder, "..", F_OK, 0) = 0
+[working_folder]
+chdir("link") = 0
+/folder/inside
+chdir("..") = 0
+/folder
+chdir("../file") = ENOTDIR
+chdir("none") = ENOENT
+/folder
+too small: ERANGE
+chdir("inside") = 0
+rename("../inside", "../renamed") = 0
+/folder/renamed
+fchdir(file) = ENOTDIR
+fchdir(above) = 0
+back
+chdir("/") = 0
+/
+[removed_working_folder]
+ENOENT
+syscall(SYS_getcwd, path, sizeof path) = ENOENT
+stat(".", &st) = 0
+0 links
+opens("file", O_WRONLY | O_CREAT) = ENOENT
+opens(".", O_RDONLY) = 0
+empty
+mkdir("inside", 0755) = ENOENT
+ENOENT
+chdir("..") = 0
+back
+[new_root]
+chroot("jail") = 0
+outside
+chdir("/") = 0
+file folder/
+/
+inside
+inside
+inside
+inside
+opens("/tmp", O_RDONLY) = ENOENT
+chroot("none") = ENOENT
+chroot("file") = ENOTDIR
+chroot("folder") = EPERM
+exit 0
+outside
+[openat2]
+open_within(folder, "file", RESOLVE_BENEATH) = 0
+open_within(folder, "inside/../file", RESOLVE_BENEATH) = 0
+open_within(folder, "good", RESOLVE_BENEATH) = 0
+open_within(folder, "../file", RESOLVE_BENEATH) = EXDEV
+open_within(folder, "bad", RESOLVE_BENEATH) = EXDEV
+open_within(folder, "absolute", RESOLVE_BENEATH) = EXDEV
+open_within(folder, "/file", RESOLVE_BENEATH) = EXDEV
+open_within(folder, "absolute", RESOLVE_IN_ROOT) = 0
+open_within(folder, "../../file", RESOLVE_IN_ROOT) = 0
+open_within(folder, "good", RESOLVE_NO_SYMLINKS) = ELOOP
+open_within(folder, "file", RESOLVE_NO_SYMLINKS) = 0
+open_within(folder, "/proc/self/exe", RESOLVE_NO_MAGICLINKS) = ELOOP
+open_within(folder, "/proc/self/comm", RESOLVE_NO_XDEV) = EXDEV
+open_within(folder, "file", 0x1000) = EINVAL
+close(syscall(SYS_openat2, folder, "file", &large, sizeof large)) = 0
+syscall(SYS_openat2, folder, "file", &large, sizeof large) = E2BIG

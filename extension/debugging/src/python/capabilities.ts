@@ -1,0 +1,28 @@
+/** What pydevd can do. debugpy says the same about itself, and VS Code asks before the program runs. */
+export const capabilities = {
+  exceptionBreakpointFilters: [
+    { filter: 'raised', label: 'Raised Exceptions', default: false, description: 'Stop whenever any exception is raised.' },
+    { filter: 'uncaught', label: 'Uncaught Exceptions', default: true, description: 'Stop when the program is about to end because of an exception.' },
+    { filter: 'userUnhandled', label: 'User Uncaught Exceptions', default: false, description: 'Stop when an exception leaves the code of the project, also if a library catches it.' },
+  ],
+  supportTerminateDebuggee: true,
+  supportsClipboardContext: true,
+  supportsCompletionsRequest: true,
+  supportsConditionalBreakpoints: true,
+  supportsConfigurationDoneRequest: true,
+  supportsDebuggerProperties: true,
+  supportsDelayedStackTraceLoading: true,
+  supportsEvaluateForHovers: true,
+  supportsExceptionInfoRequest: true,
+  supportsExceptionOptions: true,
+  supportsFunctionBreakpoints: true,
+  supportsGotoTargetsRequest: true,
+  supportsHitConditionalBreakpoints: true,
+  supportsLogPoints: true,
+  supportsModulesRequest: true,
+  supportsSetExpression: true,
+  supportsSetVariable: true,
+  supportsStepInTargetsRequest: true,
+  supportsTerminateRequest: true,
+  supportsValueFormattingOptions: true,
+};

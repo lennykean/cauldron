@@ -1,0 +1,47 @@
+# Restart policies, health checks, signals and stopping.
+
+$ docker run -d --name $n-failing --restart on-failure:2 alpine sh -c 'echo try; exit 1' > /dev/null
+$ while [ "$(docker inspect --format '{{.State.Status}} {{.RestartCount}}' $n-failing)" != 'exited 2' ]; do sleep 0.2; done; docker logs $n-failing
+  try
+  try
+  try
+$ docker run -d --name $n-healthy --health-cmd 'test -e /ready' --health-interval 200ms --health-retries 2 alpine sleep 1000 > /dev/null
+$ while [ "$(docker inspect --format '{{.State.Health.Status}}' $n-healthy)" != unhealthy ]; do sleep 0.1; done; docker ps --filter name=$n-healthy --format '{{.Status}}'
+  Up <time> (unhealthy)
+$ docker exec $n-healthy touch /ready
+$ while [ "$(docker inspect --format '{{.State.Health.Status}}' $n-healthy)" != healthy ]; do sleep 0.1; done; docker inspect --format '{{.State.Health.FailingStreak}} {{(index .State.Health.Log 0).ExitCode}}' $n-healthy
+  0 1
+$ docker ps --filter name=$n- --filter health=healthy --format '{{.Names}}'
+  healthy
+
+# A program that reacts to the signal, and one that does not.
+$ docker run -d --name $n-polite alpine sh -c 'trap "echo bye; exit 0" TERM; echo ready; while true; do sleep 0.1; done' > /dev/null
+$ while [ "$(docker logs $n-polite)" != ready ]; do sleep 0.1; done; docker stop $n-polite
+  polite
+$ docker logs $n-polite
+  ready
+  bye
+$ docker inspect --format '{{.State.ExitCode}}' $n-polite
+  0
+$ docker run -d --name $n-stubborn --stop-signal USR1 --stop-timeout 1 alpine sh -c 'trap "echo no" USR1; echo ready; while true; do sleep 0.1; done' > /dev/null
+$ while [ "$(docker logs $n-stubborn)" != ready ]; do sleep 0.1; done; docker stop $n-stubborn
+  stubborn
+$ docker logs $n-stubborn
+  ready
+  no
+$ docker inspect --format '{{.State.ExitCode}} {{.State.OOMKilled}}' $n-stubborn
+  137 false
+$ docker restart -t 0 $n-stubborn
+  stubborn
+$ docker kill -s USR1 $n-stubborn
+  stubborn
+$ docker kill -s NONSENSE $n-stubborn
+  Error response from daemon: cannot kill container: stubborn: invalid signal: NONSENSE
+[1]
+$ docker inspect --format '{{.State.Status}}' $n-stubborn
+  running
+$ docker rm -f $n-stubborn $n-healthy
+  stubborn
+  healthy
+$ docker wait $n-polite
+  0

@@ -1,0 +1,2 @@
+# The shell reads this when a terminal opens.
+umask 022

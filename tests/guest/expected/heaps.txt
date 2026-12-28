@@ -1,0 +1,9 @@
+[more_heaps_than_addresses]
+first: 40 threads, 0 wrong, 0 without memory
+again: 40 threads, 0 wrong, 0 without memory
+50 MB: 1 0 1
+with room again: 40 threads, 0 wrong, 0 without memory
+[neighbours_of_heaps]
+before: 40 threads, 0 wrong, 0 without memory
+between: 40 threads, 0 wrong, 0 without memory
+60 mappings, 0 changed

@@ -1,0 +1,63 @@
+.menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 4px;
+  min-width: 200px;
+  max-width: 340px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  background: var(--popup);
+  color: var(--vscode-menu-foreground, var(--text));
+  border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border, var(--edge)));
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+}
+
+.menu:not(:popover-open) {
+  display: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 3px;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.item:focus {
+  background: var(--vscode-menu-selectionBackground, var(--hover));
+  color: var(--vscode-menu-selectionForeground, inherit);
+  outline: 1px solid var(--vscode-menu-selectionBorder, transparent);
+  outline-offset: -1px;
+}
+
+.item[aria-disabled='true'] {
+  color: var(--vscode-disabledForeground);
+  cursor: default;
+}
+
+.detail {
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.heading {
+  padding: 6px 8px 2px;
+  color: var(--faint);
+  font-size: var(--small);
+}
+
+.line {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--vscode-menu-separatorBackground, var(--line));
+}

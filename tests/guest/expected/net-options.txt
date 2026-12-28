@@ -1,0 +1,214 @@
+[creation]
+TCP by its number: works
+UDP by its number: works
+seqpacket: ESOCKTNOSUPPORT
+raw without a protocol: EPROTONOSUPPORT
+type 0: ESOCKTNOSUPPORT
+type 11: EINVAL
+unknown flags: EINVAL
+protocol -1: EINVAL
+protocol 300: EINVAL
+family 0: EAFNOSUPPORT
+family -1: EAFNOSUPPORT
+family 46: EAFNOSUPPORT
+netlink for routes: works
+netlink stream: ESOCKTNOSUPPORT
+netlink 99: EPROTONOSUPPORT
+[flags_at_creation]
+non-blocking 0, closed on exec 0
+non-blocking 1, closed on exec 0
+non-blocking 0, closed on exec 1
+non-blocking 1, closed on exec 1
+[general_defaults]
+SO_TYPE: tcp4 1, tcp6 1, udp4 2, udp6 2, unix 1, unixgram 2
+SO_DOMAIN: tcp4 2, tcp6 10, udp4 2, udp6 10, unix 1, unixgram 1
+SO_PROTOCOL: tcp4 6, tcp6 6, udp4 17, udp6 17, unix 0, unixgram 0
+SO_ACCEPTCONN: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_ERROR: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_REUSEADDR: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_REUSEPORT: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_KEEPALIVE: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_BROADCAST: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_OOBINLINE: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_DONTROUTE: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_SNDBUF: tcp4 16384, tcp6 16384, udp4 212992, udp6 212992, unix 212992, unixgram 212992
+SO_RCVBUF: tcp4 131072, tcp6 131072, udp4 212992, udp6 212992, unix 212992, unixgram 212992
+SO_SNDLOWAT: tcp4 1, tcp6 1, udp4 1, udp6 1, unix 1, unixgram 1
+SO_RCVLOWAT: tcp4 1, tcp6 1, udp4 1, udp6 1, unix 1, unixgram 1
+SO_PRIORITY: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_PASSCRED: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_TIMESTAMP: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_BINDTOIFINDEX: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_PEEK_OFF: tcp4 EOPNOTSUPP, tcp6 EOPNOTSUPP, udp4 -1, udp6 -1, unix -1, unixgram -1
+[internet_defaults]
+IP_TTL: tcp4 64, tcp6 64, udp4 64, udp6 64, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IP_TOS: tcp4 0, tcp6 0, udp4 0, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IP_RECVERR: tcp4 0, tcp6 0, udp4 0, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IP_PKTINFO: tcp4 0, tcp6 0, udp4 0, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IP_MTU_DISCOVER: tcp4 1, tcp6 1, udp4 1, udp6 1, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IP_MTU: tcp4 ENOTCONN, tcp6 ENOTCONN, udp4 ENOTCONN, udp6 ENOTCONN, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IP_FREEBIND: tcp4 0, tcp6 0, udp4 0, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IP_MULTICAST_TTL: tcp4 1, tcp6 1, udp4 1, udp6 1, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IP_MULTICAST_LOOP: tcp4 1, tcp6 1, udp4 1, udp6 1, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IPV6_V6ONLY: tcp4 EOPNOTSUPP, tcp6 0, udp4 EOPNOTSUPP, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IPV6_UNICAST_HOPS: tcp4 EOPNOTSUPP, tcp6 64, udp4 EOPNOTSUPP, udp6 64, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IPV6_MULTICAST_HOPS: tcp4 EOPNOTSUPP, tcp6 1, udp4 EOPNOTSUPP, udp6 1, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IPV6_MULTICAST_LOOP: tcp4 EOPNOTSUPP, tcp6 1, udp4 EOPNOTSUPP, udp6 1, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IPV6_TCLASS: tcp4 EOPNOTSUPP, tcp6 0, udp4 EOPNOTSUPP, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IPV6_RECVPKTINFO: tcp4 EOPNOTSUPP, tcp6 0, udp4 EOPNOTSUPP, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IPV6_RECVERR: tcp4 EOPNOTSUPP, tcp6 0, udp4 EOPNOTSUPP, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+TCP_NODELAY: tcp4 0, tcp6 0, udp4 EOPNOTSUPP, udp6 ENOPROTOOPT, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+TCP_MAXSEG: tcp4 536, tcp6 536, udp4 EOPNOTSUPP, udp6 ENOPROTOOPT, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+TCP_KEEPIDLE: tcp4 7200, tcp6 7200, udp4 EOPNOTSUPP, udp6 ENOPROTOOPT, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+[any_number_is_true]
+SO_KEEPALIVE: 5 gives 1, -1 gives 1, 0 gives 0
+SO_REUSEADDR: 5 gives 1, -1 gives 1, 0 gives 0
+TCP_NODELAY: 5 gives 1, -1 gives 1, 0 gives 0
+IPV6_V6ONLY: 5 gives 1, -1 gives 1, 0 gives 0
+[sizes_when_reading]
+SO_TYPE with size 0: size 0, bytes ee ee ee ee ee
+SO_TYPE with size 1: size 1, bytes 1 ee ee ee ee
+SO_TYPE with size 2: size 2, bytes 1 0 ee ee ee
+SO_TYPE with size 4: size 4, bytes 1 0 0 0 ee
+SO_TYPE with size 8: size 4, bytes 1 0 0 0 ee
+SO_TYPE with size -1: EINVAL
+TCP_KEEPCNT with size 0: size 0, bytes ee ee ee ee ee
+TCP_KEEPCNT with size 1: size 1, bytes 9 ee ee ee ee
+TCP_KEEPCNT with size 2: size 2, bytes 9 0 ee ee ee
+TCP_KEEPCNT with size 4: size 4, bytes 9 0 0 0 ee
+TCP_KEEPCNT with size 8: size 4, bytes 9 0 0 0 ee
+TCP_KEEPCNT with size -1: EINVAL
+IP_TTL with size 0: size 0, bytes ee ee ee ee ee
+IP_TTL with size 1: size 1, bytes 40 ee ee ee ee
+IP_TTL with size 2: size 1, bytes 40 ee ee ee ee
+IP_TTL with size 4: size 4, bytes 40 0 0 0 ee
+IP_TTL with size 8: size 4, bytes 40 0 0 0 ee
+IP_TTL with size -1: EINVAL
+IPV6_UNICAST_HOPS with size 0: size 0, bytes ee ee ee ee ee
+IPV6_UNICAST_HOPS with size 1: size 1, bytes 40 ee ee ee ee
+IPV6_UNICAST_HOPS with size 2: size 2, bytes 40 0 ee ee ee
+IPV6_UNICAST_HOPS with size 4: size 4, bytes 40 0 0 0 ee
+IPV6_UNICAST_HOPS with size 8: size 4, bytes 40 0 0 0 ee
+getsockopt(fd, SOL_SOCKET, SO_TYPE, &value, NULL) = EFAULT
+getsockopt(fd, SOL_SOCKET, SO_TYPE, NULL, &(socklen_t){4}) = EFAULT
+[sizes_when_writing]
+SO_KEEPALIVE: 0 bytes EINVAL, 1 bytes EINVAL, 2 bytes EINVAL, 4 bytes 0, 8 bytes 0
+TCP_NODELAY: 0 bytes EINVAL, 1 bytes EINVAL, 2 bytes EINVAL, 4 bytes 0, 8 bytes 0
+IP_TTL: 0 bytes EINVAL, 1 bytes 0, 2 bytes 0, 4 bytes 0, 8 bytes 0
+IP_TOS: 0 bytes 0, 1 bytes 0, 2 bytes 0, 4 bytes 0, 8 bytes 0
+[buffer_sizes]
+tcp4 0: send 4608, receive 2304
+tcp4 1: send 4608, receive 2304
+tcp4 1000: send 4608, receive 2304
+tcp4 5000: send 10000, receive 10000
+tcp4 212992: send 425984, receive 425984
+tcp4 1073741824: send 425984, receive 425984
+tcp4 -1: send 425984, receive 425984
+udp4 0: send 4608, receive 2304
+udp4 1: send 4608, receive 2304
+udp4 1000: send 4608, receive 2304
+udp4 5000: send 10000, receive 10000
+udp4 212992: send 425984, receive 425984
+udp4 1073741824: send 425984, receive 425984
+udp4 -1: send 425984, receive 425984
+unix 0: send 4608, receive 2304
+unix 1: send 4608, receive 2304
+unix 1000: send 4608, receive 2304
+unix 5000: send 10000, receive 10000
+unix 212992: send 425984, receive 425984
+unix 1073741824: send 425984, receive 425984
+unix -1: send 425984, receive 425984
+[ranges]
+TCP_KEEPIDLE: -1 EINVAL, 0 EINVAL, 1 gives 1, 32767 gives 32767, 32768 EINVAL
+TCP_KEEPINTVL: 0 EINVAL, 1 gives 1, 32767 gives 32767, 32768 EINVAL
+TCP_KEEPCNT: 0 EINVAL, 1 gives 1, 127 gives 127, 128 EINVAL
+TCP_SYNCNT: 0 EINVAL, 1 gives 1, 127 gives 127, 128 EINVAL
+TCP_USER_TIMEOUT: -1 EINVAL, 0 gives 0, 1 gives 1, 100000 gives 100000
+TCP_LINGER2: -5 gives -1, 0 gives 60, 10 gives 10, 100000 gives 120
+TCP_DEFER_ACCEPT: 0 gives 0, 1 gives 1
+TCP_MAXSEG: 0 gives 536, 87 EINVAL, 88 gives 88, 1460 gives 1460, 32767 gives 32767, 32768 EINVAL
+SO_RCVLOWAT: 0 gives 1, 1 gives 1, 100 gives 100
+SO_PRIORITY: -1 gives -1, 0 gives 0, 6 gives 6, 7 gives 7
+IP_TTL: -1 gives 64, 0 EINVAL, 1 gives 1, 255 gives 255, 256 EINVAL
+IP_TOS: 0 gives 0, 3 gives 0, 16 gives 16, 184 gives 184, 256 gives 0, 300 gives 44
+IP_TOS: 3 gives 3, 256 gives 0, 300 gives 44
+IP_MULTICAST_TTL: -1 gives 1, 0 gives 0, 1 gives 1, 255 gives 255, 256 EINVAL
+IP_MTU_DISCOVER: -1 EINVAL, 0 gives 0, 1 gives 1, 2 gives 2, 3 gives 3, 4 gives 4, 5 gives 5, 6 EINVAL
+IPV6_UNICAST_HOPS: -2 EINVAL, -1 gives 64, 0 gives 0, 1 gives 1, 255 gives 255, 256 EINVAL
+IPV6_TCLASS: -2 EINVAL, -1 gives 0, 0 gives 0, 16 gives 16, 255 gives 252, 256 EINVAL
+[timeouts]
+0 s 0 us: 0, then 0 s 0 us
+1 s 500000 us: 0, then 1 s 500000 us
+0 s 999999 us: 0, then 1 s 0 us
+0 s 1000000 us: EDOM, then 1 s 0 us
+0 s -1 us: EDOM, then 1 s 0 us
+-1 s 0 us: 0, then 0 s 0 us
+1000000000 s 0 us: 0, then 1000000000 s 0 us
+1 us: at least that and at most 10 ms: yes
+recv(fd, &byte, 1, 0) = EAGAIN
+[wrong_level]
+TCP_NODELAY: tcp4 0, tcp6 0, udp4 ENOPROTOOPT, udp6 ENOPROTOOPT, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IP_TTL: tcp4 0, tcp6 0, udp4 0, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+IPV6_V6ONLY: tcp4 ENOPROTOOPT, tcp6 0, udp4 ENOPROTOOPT, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+level 12345: tcp4 ENOPROTOOPT, tcp6 ENOPROTOOPT, udp4 ENOPROTOOPT, udp6 ENOPROTOOPT, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+SOL_SOCKET 9999: tcp4 ENOPROTOOPT, tcp6 ENOPROTOOPT, udp4 ENOPROTOOPT, udp6 ENOPROTOOPT, unix ENOPROTOOPT, unixgram ENOPROTOOPT
+SO_KEEPALIVE: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_REUSEPORT: tcp4 0, tcp6 0, udp4 0, udp6 0, unix EOPNOTSUPP, unixgram EOPNOTSUPP
+SO_BROADCAST: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+SO_PASSCRED: tcp4 0, tcp6 0, udp4 0, udp6 0, unix 0, unixgram 0
+[only_for_reading]
+SO_TYPE: ENOPROTOOPT
+SO_DOMAIN: ENOPROTOOPT
+SO_PROTOCOL: ENOPROTOOPT
+SO_ERROR: ENOPROTOOPT
+SO_ACCEPTCONN: ENOPROTOOPT
+SO_SNDLOWAT: ENOPROTOOPT
+SO_PEERCRED: ENOPROTOOPT
+SO_COOKIE: ENOPROTOOPT
+TCP_INFO: ENOPROTOOPT
+IP_MTU: ENOPROTOOPT
+[what_a_container_may_not]
+SO_RCVBUFFORCE: EPERM
+SO_SNDBUFFORCE: EPERM
+SO_MARK: 0
+SO_DEBUG: EACCES
+SO_BUSY_POLL: 0
+IP_TRANSPARENT: 0
+TCP_REPAIR: EPERM
+IP_FREEBIND: 0
+[bind_to_an_interface]
+getsockopt(fd, SOL_SOCKET, SO_BINDTODEVICE, name, &size) = 0
+at first: size 0
+setsockopt(fd, SOL_SOCKET, SO_BINDTODEVICE, "nonsense", 9) = ENODEV
+setsockopt(fd, SOL_SOCKET, SO_BINDTODEVICE, "lo", 3) = 0
+getsockopt(fd, SOL_SOCKET, SO_BINDTODEVICE, name, &size) = 0
+then: lo, size 3, index 1
+getsockopt(fd, SOL_SOCKET, SO_BINDTODEVICE, name, &size) = EINVAL
+setsockopt(fd, SOL_SOCKET, SO_BINDTODEVICE, "", 0) = 0
+index 0
+[only_ipv6_after_bind]
+set_option(fd, IPPROTO_IPV6, IPV6_V6ONLY, 1) = 0
+set_option(fd, IPPROTO_IPV6, IPV6_V6ONLY, 0) = 0
+set_option(fd, IPPROTO_IPV6, IPV6_V6ONLY, 1) = EINVAL
+[congestion_control]
+cubic, size 16
+setsockopt(fd, IPPROTO_TCP, TCP_CONGESTION, "reno", 4) = 0
+reno, size 16
+getsockopt(fd, IPPROTO_TCP, TCP_CONGESTION, name, &size) = 0
+ren, size 3
+setsockopt(fd, IPPROTO_TCP, TCP_CONGESTION, "", 0) = EINVAL
+[path_size]
+IP_MTU of a connection: 65535
+IP_MTU of UDP: 65535
+[peek_goes_on]
+set_option(pair.server, SOL_SOCKET, SO_PEEK_OFF, 1) = 0
+peek: "bc"
+peek: "de"
+now at 5
+receive: "ab"
+now at 3
+set_option(pair.server, SOL_SOCKET, SO_PEEK_OFF, -1) = 0
+peek: "cd"
+[cookies]
+not zero: yes, different: yes, always the same: yes
+getsockopt(fds[0], SOL_SOCKET, SO_COOKIE, numbers, &size) = EINVAL

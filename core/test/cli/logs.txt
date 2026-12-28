@@ -1,0 +1,47 @@
+# docker logs and docker attach.
+
+$ docker run --name $n-talk alpine sh -c 'for i in 1 2 3 4; do echo line $i; done; echo problem >&2' > /dev/null 2>&1
+$ docker logs $n-talk 2> /dev/null
+  line 1
+  line 2
+  line 3
+  line 4
+$ docker logs $n-talk 2>&1 > /dev/null
+  problem
+$ docker logs --tail 2 $n-talk 2> /dev/null
+  line 3
+  line 4
+$ docker logs --tail 0 $n-talk
+$ docker logs -t --tail 1 $n-talk 2>&1 | cut -c 12-
+  <time of day> line 4
+$ docker logs --since 1h $n-talk 2> /dev/null | head -1
+  line 1
+$ docker logs --until 1h $n-talk
+$ docker logs $n-nothing
+  Error response from daemon: No such container: nothing
+[1]
+
+# Following a container until it ends.
+$ docker run -d --name $n-slow alpine sh -c 'echo first; sleep 0.5; echo second; exit 2' > /dev/null
+$ docker logs -f $n-slow
+  first
+  second
+
+# Starting one that waits for input, and attaching to one while it runs.
+$ docker create -i --name $n-input alpine sh -c 'echo started; while read line; do echo "got $line"; done; echo over' > /dev/null
+$ printf 'one\ntwo\n' | docker start -ai $n-input
+  started
+  got one
+  got two
+  over
+$ docker logs $n-input
+  started
+  got one
+  got two
+  over
+$ docker run -d -i --name $n-open alpine sh -c 'read line; echo "got $line"; read line; echo "got $line"; exit 3' > /dev/null
+$ (echo one; echo two) | docker attach $n-open
+[3]
+$ docker attach $n-open
+  cannot attach to a stopped container, start it first
+[1]

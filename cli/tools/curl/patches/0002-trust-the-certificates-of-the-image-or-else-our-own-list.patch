@@ -1,0 +1,88 @@
+Trust the certificates of the image, or else our own list
+
+curl learns the place of the list when it is built, but every distribution has another one,
+and small images have none.
+
+--- a/lib/getinfo.c
++++ b/lib/getinfo.c
+@@ -27,6 +27,7 @@
+ #include "getinfo.h"
+ #include "cfilters.h"
+ #include "vtls/vtls.h"
++#include "vtls/vtls_config.h"
+ #include "connect.h" /* Curl_getconnectinfo() */
+ #include "bufref.h"
+ #include "url.h" /* Curl_uc_to_curlcode() */
+@@ -209,7 +210,7 @@ static CURLcode getinfo_char(struct Curl_easy *data, CURLINFO info,
+     break;
+   case CURLINFO_CAINFO:
+ #ifdef CURL_CA_BUNDLE
+-    *param_charp = CURL_CA_BUNDLE;
++    *param_charp = Curl_ca_bundle();
+ #else
+     *param_charp = NULL;
+ #endif
+--- a/lib/vtls/vtls_config.c
++++ b/lib/vtls/vtls_config.c
+@@ -271,6 +271,30 @@ static char *ssl_easy_steal(struct Curl_easy *data, enum dupstring id)
+   return CURL_UNCONST(CURL_EASY_STR(data, id));
+ }
+ 
++/*
++ * The certificates that the image trusts, or our own copy of Mozilla's list. Distributions
++ * have theirs in different places.
++ */
++const char *Curl_ca_bundle(void)
++{
++  static const char * const places[] = {
++    "/etc/ssl/certs/ca-certificates.crt",   /* Debian, Ubuntu, Alpine, Arch */
++    "/etc/pki/tls/certs/ca-bundle.crt",     /* Fedora, RHEL, Amazon Linux */
++    "/etc/ssl/ca-bundle.pem",               /* openSUSE */
++    "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem",
++    "/etc/ssl/cert.pem",
++  };
++  const char *file = getenv("SSL_CERT_FILE");
++  size_t i;
++
++  if(file && *file)
++    return file;
++  for(i = 0; i < CURL_ARRAYSIZE(places); i++)
++    if(!access(places[i], R_OK))
++      return places[i];
++  return CURL_CA_BUNDLE;
++}
++
+ /* @unittest 3303 */
+ CURLcode Curl_ssl_filter_config_tmp_init(
+   struct Curl_easy *data, struct Curl_peer *origin,
+@@ -299,7 +323,7 @@ CURLcode Curl_ssl_filter_config_tmp_init(
+ #endif
+ #ifdef CURL_CA_BUNDLE
+     if(!sslc->custom_cafile && !CURL_EASY_STR(data, STRING_SSL_CAFILE)) {
+-      result = Curl_setstropt(data, STRING_SSL_CAFILE, CURL_CA_BUNDLE);
++      result = Curl_setstropt(data, STRING_SSL_CAFILE, Curl_ca_bundle());
+       if(result)
+         return result;
+     }
+@@ -380,7 +404,8 @@ CURLcode Curl_ssl_filter_config_tmp_init(
+ #ifdef CURL_CA_BUNDLE
+     if(!sslc->custom_cafile &&
+        !CURL_EASY_STR(data, STRING_SSL_CAFILE_PROXY)) {
+-      result = Curl_setstropt(data, STRING_SSL_CAFILE_PROXY, CURL_CA_BUNDLE);
++      result = Curl_setstropt(data, STRING_SSL_CAFILE_PROXY,
++                              Curl_ca_bundle());
+       if(result)
+         return result;
+     }
+--- a/lib/vtls/vtls_config.h
++++ b/lib/vtls/vtls_config.h
+@@ -95,6 +95,9 @@ struct ssl_easy_config {
+ void Curl_ssl_config_init(struct ssl_easy_config *sslc);
+ void Curl_ssl_config_cleanup(struct ssl_filter_config *sslc);
+ 
++/* The file with the certificates that count if nobody says anything else. */
++const char *Curl_ca_bundle(void);
++
+ /* Init the SSL filter configs *shallow* for connection matching
+  * with origin and data's configuration settings. */
+ CURLcode Curl_ssl_filter_config_tmp_init(

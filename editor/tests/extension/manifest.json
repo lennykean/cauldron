@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "Editor test",
+  "version": "0.1",
+  "description": "The editor with a fake container, for its own tests.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAv7MRTopgJPE7Re5my45BZlXuEyr1e8WlD9Yi9bsyVXHSZUCBCEnhjyeKV9dW5K7V2C9LL+QgQvd5nirY6lE5QnbleL/nIVpwaHftsiJYL0aMKX3WkOFpr3m+iE5U83hbksyEVEsnzuarqBLa7jh4YPADoNTwqUCsYPclZmEPcyLlJI9rz3RFGYp/v266zaiHxr0Cf9OJLAkqtuPp2sRFVaTQ4Q7S+apto4cL02dvL2y9OVejxG+SJ7ZO9fPRx4qhsVs6cWk69HNYAWMYod3GaRlD5AZWO5Szzy9A6PG8yAfzdltLplcsJzrJY7Yr5HvO8MQ1C0urnfXq+rtzHzpr7wIDAQAB"
+}

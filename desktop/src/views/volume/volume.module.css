@@ -1,0 +1,49 @@
+.mount {
+  overflow-wrap: anywhere;
+}
+
+.password {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.value {
+  font-family: var(--mono);
+}
+
+.contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0 0 4px -6px;
+  padding: 0;
+  list-style: none;
+}
+
+.contents button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.contents button:hover {
+  background: var(--hover);
+}
+
+.nothing {
+  padding: 6px 0;
+  color: var(--faint);
+}
+
+.problem {
+  padding: 6px 0;
+  color: var(--bad-text);
+}

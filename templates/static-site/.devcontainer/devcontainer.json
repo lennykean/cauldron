@@ -1,0 +1,22 @@
+// The environment to work in: Node.js. See https://containers.dev
+{
+  "name": "Static site",
+  "image": "node:26-slim",
+  "init": true,
+  "remoteUser": "node",
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": { "version": "os-provided" }
+  },
+
+  "postCreateCommand": "npm ci",
+  "postAttachCommand": { "npm run dev": "npm run dev" },
+
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "Site", "onAutoForward": "openPreview" }
+  },
+
+  "customizations": {
+    "codespaces": { "openFiles": ["index.html"] }
+  }
+}

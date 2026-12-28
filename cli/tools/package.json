@@ -1,0 +1,18 @@
+{
+  "name": "cauldron-tools",
+  "private": true,
+  "type": "module",
+  "description": "Builds the folder /opt/cauldron of dev environments. The packages are only for its tests",
+  "engines": {
+    "node": ">=25"
+  },
+  "scripts": {
+    "build": "node build.ts",
+    "check": "tsc -p .",
+    "test": "npm run check && node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "typescript": "^7.1.2"
+  }
+}

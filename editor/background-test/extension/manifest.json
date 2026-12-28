@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Background test",
+  "version": "1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAz917J/sE2Kw1g/+xtrYeaBxUOHxvQHx1m9bpWZQvaqhYQGom+jF87F7ibGSq+ouipOWaQHyOhp7qLVSdRHOn4iRVGciKbaUtXnh9FpLI3t6Q9y9FPyIlLPCklzXoRcOTrDZaXlGcw4/C14IdIKtZSW1a1d4FvVae22RFuY9kO0zlY8niPv98Ted13D8q6YJLypoKOznQ+9bpYLz2A2RK37Xzl34Q8UEM+4RUVQ8FaTKeroAhnH70DaEWW65rYEn96h5DTW98N0A7dTzE3T4y4LoSVcIu0sobeqZXo68plxdJL9mvMtyi14fuC51xcYIiFTIonNDmNd3RO5u2m8WVzwIDAQAB",
+  "description": "Checks whether a worker keeps running after the last Chrome window closes.",
+  "minimum_chrome_version": "116",
+  "background": {
+    "service_worker": "sw.js",
+    "type": "module"
+  },
+  "permissions": [
+    "background",
+    "offscreen",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "cross_origin_embedder_policy": {
+    "value": "require-corp"
+  },
+  "cross_origin_opener_policy": {
+    "value": "same-origin"
+  }
+}

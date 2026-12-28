@@ -1,0 +1,79 @@
+[what_is_blocked]
+begin SIGUSR1
+inside: SIGHUP 0, SIGUSR1 1, SIGUSR2 0
+end SIGUSR1
+begin SIGUSR1
+inside: SIGHUP 0, SIGUSR1 1, SIGUSR2 1
+end SIGUSR1
+begin SIGUSR1
+inside: SIGHUP 1, SIGUSR1 0, SIGUSR2 0
+end SIGUSR1
+after: SIGHUP 0, SIGUSR1 0, SIGUSR2 0
+[one_in_another]
+begin SIGUSR1
+begin SIGUSR2
+inside: SIGHUP 0, SIGUSR1 1, SIGUSR2 1
+end SIGUSR2
+end SIGUSR1
+now it is blocked
+begin SIGUSR1
+end SIGUSR1
+begin SIGUSR2
+inside: SIGHUP 0, SIGUSR1 0, SIGUSR2 1
+end SIGUSR2
+[the_same_in_itself]
+begin 1
+end 1
+begin 2
+end 2
+begin 3
+end 3
+with SA_NODEFER
+begin 1
+begin 2
+begin 3
+end 3
+end 2
+end 1
+[several_at_once]
+pending: SIGHUP 1, SIGUSR1 1, SIGUSR2 1, SIGTERM 0
+begin SIGUSR2
+end SIGUSR2
+begin SIGUSR1
+end SIGUSR1
+begin SIGHUP
+end SIGHUP
+[queued]
+SIGUSR1, value 101, code -1, from this process: 1
+SIGRTMIN+0, value 1, code -1, from this process: 1
+SIGRTMIN+0, value 2, code -1, from this process: 1
+SIGRTMIN+0, value 3, code -1, from this process: 1
+SIGRTMIN+1, value 11, code -1, from this process: 1
+SIGRTMIN+1, value 12, code -1, from this process: 1
+SIGRTMIN+1, value 13, code -1, from this process: 1
+[only_once]
+begin SIGUSR1
+end SIGUSR1
+back to the default: 1
+[jump_out]
+came back with SIGUSR1
+with the mask: SIGHUP 0, SIGUSR1 0, SIGUSR2 0
+came back with SIGUSR1
+without it: SIGHUP 0, SIGUSR1 1, SIGUSR2 1
+[in_the_middle_of_computing]
+3783823169 524012234 2957907219 3576895338 101007.715235
+[suspend]
+begin SIGUSR1
+end SIGUSR1
+sigsuspend(&none) = EINTR
+after: SIGHUP 0, SIGUSR1 1, SIGUSR2 0
+[errors]
+sigaction(SIGKILL, &action, NULL) = EINVAL
+sigaction(SIGSTOP, &action, NULL) = EINVAL
+sigaction(65, &action, NULL) = EINVAL
+sigaction(0, &action, NULL) = EINVAL
+kill(getpid(), 65) = EINVAL
+kill(getpid(), 0) = 0
+raise(-1) = EINVAL
+sigprocmask(SIG_SETMASK, &all, NULL) = 0
+SIGKILL 0, SIGSTOP 0, SIGTERM 1

@@ -1,0 +1,52 @@
+[arithmetic]
+int8_t 8176fd4d4d8ce410
+uint8_t 7168ab2303558398
+int16_t bc03f5be37e3ac24
+uint16_t 7032558efcca8a19
+int32_t a842f6713df02347
+uint32_t 703ad92b2b9644f3
+int64_t e9c58f52d153db61
+uint64_t 155a55dbb0e2e596
+[wide_numbers]
+889918ff552a708c
+0121fa00ad77d742 fffeb49923cc0953
+[bits]
+aab9c644d73be172
+[recursion]
+fibonacci(27) = 196418
+ackermann(2, 500) = 1003
+[interpreter]
+9ac6d3642dff0663 after 5100002 steps
+[sorting]
+0 wrong, 860277d843a83e66
+found 1
+[sha256]
+empty e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+abc ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+1 MB 1f8647d4cd2f7594c35c413e582e01089c00929dd4239eddd5ded3d40f325d53
+[calling]
+uecord 46 9
+many arguments: 1664
+function pointers: 1133
+[memory_functions]
+0 wrong
+[string_functions]
+0 wrong
+needles
+6 5 =value
+<one>
+<two>
+<three>
+0 0
+[numbers_as_text]
+-2147483648 2147483647 4294967295 beef BEEF 777 c %
+-9223372036854775808 18446744073709551615 9223372036854775807 44 4464 18446744073709551615 -5 -6
+[      42] [42      ] [00000042] [+42] [ 42] [0x2a] [052] [005] [    42] [42    ]
+[text] [      text] [text      ] [tex] [       tex]
+-31 493 1295 18446744073709551615
+9223372036854775807 ERANGE
+2: 12 31
+[long_jump]
+came back 5 times
+[arrays_on_the_stack]
+675342

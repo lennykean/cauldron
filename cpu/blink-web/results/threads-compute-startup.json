@@ -1,0 +1,360 @@
+{
+ "date": "2026-12-23T01:27:58.656Z",
+ "build": "threads",
+ "compileMs": 8.300000011920929,
+ "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+ "rows": [
+  {
+   "id": "alu",
+   "title": "Integer arithmetic",
+   "browserRuns": [
+    {
+     "id": "alu",
+     "ns": 787810048,
+     "exit": 0,
+     "ms": {
+      "worker": 22.4599609375,
+      "instantiate": 38.53499999642372,
+      "files": 0.5049999952316284,
+      "run": 796.1149999797344
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "alu",
+     "ns": 740594944,
+     "exit": 0,
+     "ms": {
+      "worker": 8.219970703125,
+      "instantiate": 26.12999999523163,
+      "files": 0.3850000202655792,
+      "run": 743.1599999964237
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "alu",
+     "ns": 840650240,
+     "exit": 0,
+     "ms": {
+      "worker": 7.909912109375,
+      "instantiate": 26.759999990463257,
+      "files": 0.42500001192092896,
+      "run": 843.6800000071526
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 787810048,
+   "memoryMB": 64
+  },
+  {
+   "id": "sieve",
+   "title": "Memory: prime sieve",
+   "browserRuns": [
+    {
+     "id": "sieve",
+     "ns": 415619840,
+     "exit": 0,
+     "ms": {
+      "worker": 18.050048828125,
+      "instantiate": 50.96000000834465,
+      "files": 0.44999998807907104,
+      "run": 419.5149999856949
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sieve",
+     "ns": 427769856,
+     "exit": 0,
+     "ms": {
+      "worker": 10.4599609375,
+      "instantiate": 34.83000001311302,
+      "files": 0.4350000023841858,
+      "run": 431.0900000035763
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sieve",
+     "ns": 462315008,
+     "exit": 0,
+     "ms": {
+      "worker": 12.655029296875,
+      "instantiate": 38.70500001311302,
+      "files": 0.46000000834465027,
+      "run": 466.49499997496605
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 427769856,
+   "memoryMB": 64
+  },
+  {
+   "id": "fib",
+   "title": "Function calls: Fibonacci",
+   "browserRuns": [
+    {
+     "id": "fib",
+     "ns": 743729920,
+     "exit": 0,
+     "ms": {
+      "worker": 9.2900390625,
+      "instantiate": 44.03000000119209,
+      "files": 0.6949999928474426,
+      "run": 747.8149999976158
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "fib",
+     "ns": 699105024,
+     "exit": 0,
+     "ms": {
+      "worker": 9.920166015625,
+      "instantiate": 29.734999984502792,
+      "files": 0.38499999046325684,
+      "run": 701.9000000059605
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "fib",
+     "ns": 690155008,
+     "exit": 0,
+     "ms": {
+      "worker": 9.3251953125,
+      "instantiate": 30.609999984502792,
+      "files": 0.4050000011920929,
+      "run": 693.4350000023842
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 699105024,
+   "memoryMB": 64
+  },
+  {
+   "id": "mandel",
+   "title": "Floating point: Mandelbrot",
+   "browserRuns": [
+    {
+     "id": "mandel",
+     "ns": 252134912,
+     "exit": 0,
+     "ms": {
+      "worker": 9.56982421875,
+      "instantiate": 35.38499999046326,
+      "files": 0.46000000834465027,
+      "run": 255.05000001192093
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "mandel",
+     "ns": 250299904,
+     "exit": 0,
+     "ms": {
+      "worker": 10.14013671875,
+      "instantiate": 28.41499999165535,
+      "files": 0.4399999976158142,
+      "run": 252.88999998569489
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "mandel",
+     "ns": 251174912,
+     "exit": 0,
+     "ms": {
+      "worker": 7.855224609375,
+      "instantiate": 29.849999994039536,
+      "files": 0.4000000059604645,
+      "run": 253.81999999284744
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 251174912,
+   "memoryMB": 64
+  },
+  {
+   "id": "sort",
+   "title": "Sorting and searching",
+   "browserRuns": [
+    {
+     "id": "sort",
+     "ns": 1522735104,
+     "exit": 0,
+     "ms": {
+      "worker": 10.53515625,
+      "instantiate": 31.094999998807907,
+      "files": 0.38999998569488525,
+      "run": 1525.7350000143051
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sort",
+     "ns": 1547239936,
+     "exit": 0,
+     "ms": {
+      "worker": 12.7900390625,
+      "instantiate": 39.939999997615814,
+      "files": 0.7199999988079071,
+      "run": 1549.9950000047684
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sort",
+     "ns": 1598125056,
+     "exit": 0,
+     "ms": {
+      "worker": 10.875,
+      "instantiate": 35.34499999880791,
+      "files": 0.6200000047683716,
+      "run": 1601.7849999964237
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 1547239936,
+   "memoryMB": 64
+  },
+  {
+   "id": "busybox",
+   "title": "BusyBox start-up (`busybox true`)",
+   "browserRuns": [
+    {
+     "id": "busybox",
+     "ns": 32685000.002384186,
+     "exit": 0,
+     "ms": {
+      "worker": 10.639892578125,
+      "instantiate": 49.985000014305115,
+      "files": 25.87999999523163,
+      "run": 32.685000002384186
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "busybox",
+     "ns": 36100000.02384186,
+     "exit": 0,
+     "ms": {
+      "worker": 13.64013671875,
+      "instantiate": 42.0450000166893,
+      "files": 18.054999977350235,
+      "run": 36.10000002384186
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "busybox",
+     "ns": 31010000.02026558,
+     "exit": 0,
+     "ms": {
+      "worker": 14.330078125,
+      "instantiate": 38.389999985694885,
+      "files": 14.854999989271164,
+      "run": 31.01000002026558
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 32685000.002384186,
+   "memoryMB": 64
+  },
+  {
+   "id": "sh",
+   "title": "Shell start-up (`sh -c :`)",
+   "browserRuns": [
+    {
+     "id": "sh",
+     "ns": 30750000,
+     "exit": 0,
+     "ms": {
+      "worker": 15.3701171875,
+      "instantiate": 50.00999999046326,
+      "files": 18.259999990463257,
+      "run": 30.75
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sh",
+     "ns": 29750000,
+     "exit": 0,
+     "ms": {
+      "worker": 13.545166015625,
+      "instantiate": 46.75,
+      "files": 15.430000007152557,
+      "run": 29.75
+     },
+     "memoryMB": 64
+    },
+    {
+     "id": "sh",
+     "ns": 35405000.00119209,
+     "exit": 0,
+     "ms": {
+      "worker": 14,
+      "instantiate": 52.35999998450279,
+      "files": 16.76000002026558,
+      "run": 35.40500000119209
+     },
+     "memoryMB": 64
+    }
+   ],
+   "browserNs": 30750000,
+   "memoryMB": 64
+  },
+  {
+   "id": "python",
+   "title": "Python start-up (`python3 -c pass`)",
+   "browserRuns": [
+    {
+     "id": "python",
+     "ns": 3642514999.985695,
+     "exit": 0,
+     "ms": {
+      "worker": 13.695068359375,
+      "instantiate": 50.66500002145767,
+      "files": 107.68500000238419,
+      "run": 3642.514999985695
+     },
+     "memoryMB": 229.4375
+    },
+    {
+     "id": "python",
+     "ns": 3329324999.988079,
+     "exit": 0,
+     "ms": {
+      "worker": 12.065185546875,
+      "instantiate": 40.86499997973442,
+      "files": 100.92500001192093,
+      "run": 3329.324999988079
+     },
+     "memoryMB": 229.4375
+    },
+    {
+     "id": "python",
+     "ns": 3301215000.0035763,
+     "exit": 0,
+     "ms": {
+      "worker": 9.43994140625,
+      "instantiate": 24.875,
+      "files": 83.19499999284744,
+      "run": 3301.2150000035763
+     },
+     "memoryMB": 229.4375
+    }
+   ],
+   "browserNs": 3329324999.988079,
+   "memoryMB": 229.4375
+  }
+ ]
+}

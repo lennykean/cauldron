@@ -1,0 +1,46 @@
+.line {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: 2px;
+  overflow: hidden;
+  animation: appear 0s 500ms backwards;
+}
+
+.line i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4%;
+  background: var(--vscode-progressBar-background, var(--focus));
+  animation: pass 3.2s linear infinite;
+}
+
+.spinner {
+  flex: none;
+  color: var(--soft);
+  animation: turn 1.5s steps(30) infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+@keyframes pass {
+  from {
+    left: -4%;
+  }
+  50% {
+    width: 8%;
+  }
+  to {
+    left: 100%;
+  }
+}

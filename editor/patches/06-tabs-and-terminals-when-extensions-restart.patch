@@ -1,0 +1,316 @@
+Let tabs and terminals of extensions survive a new start of the extensions, or end with them.
+
+VS Code forgets the tabs with webviews when it starts the extensions again without the page. They stay
+open, show what they showed last, and their buttons do nothing. With this, they come back in the same way
+as after a reload of the page. Terminals that belong to an extension close, as after the end of any program.
+
+The same goes for the editors that extensions bring, for example for diagrams and PDF files. VS Code asks
+before each start of the extensions while one is open. Now it only asks if a document has changes that
+nobody but the extension has.
+
+diff --git a/src/vs/workbench/api/browser/mainThreadCustomEditors.ts b/src/vs/workbench/api/browser/mainThreadCustomEditors.ts
+--- a/src/vs/workbench/api/browser/mainThreadCustomEditors.ts
++++ b/src/vs/workbench/api/browser/mainThreadCustomEditors.ts
+@@ -99,6 +99,9 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 
+ 	private readonly _webviewOriginStore: ExtensionKeyedWebviewOriginStore;
+ 
++	/** The open tabs with their documents. `letGo` ends what they have here, and the tab stays. */
++	private readonly _open = new Map<CustomEditorWebviewInput, { model: () => ICustomEditorModel; letGo: () => void }>();
++
+ 	constructor(
+ 		context: IExtHostContext,
+ 		private readonly mainThreadWebview: MainThreadWebviews,
+@@ -150,6 +153,26 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 		this._register(workingCopyFileService.onWillRunWorkingCopyFileOperation(async e => this.onWillRunWorkingCopyFileOperation(e)));
+ 	}
+ 
++	public override dispose(): void {
++		// The text of a text editor is in the workbench, also if nobody has saved it. Any other document with changes was
++		// only in the extension, so there is nothing to show again.
++		const open = [...this._open].filter(([, { model }]) => model() instanceof CustomTextEditorModel || !model().isDirty());
++		super.dispose();
++		// Two tabs can have the same document, so all let go of it before the first one asks for it again.
++		for (const [, { letGo }] of open) {
++			letGo();
++		}
++		// They wait until an extension says that it has this editor.
++		for (const [input] of open) {
++			this._webviewWorkbenchService.resolveWebview(input, CancellationToken.None).catch(error => {
++				onUnexpectedError(error);
++				if (!input.isDisposed()) {
++					input.webview.setHtml(this.mainThreadWebview.getWebviewResolvedFailedContent(input.viewType));
++				}
++			});
++		}
++	}
++
+ 	public $registerTextEditorProvider(extensionData: extHostProtocol.WebviewExtensionDescription, viewType: string, options: extHostProtocol.IWebviewPanelOptions, capabilities: extHostProtocol.CustomEditorProviderCapabilities, serializeBuffersForPostMessage: boolean): void {
+ 		this.registerEditorProvider(
+ 			CustomEditorModelType.Text,
+@@ -260,6 +283,7 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 				}
+ 
+ 				const disposeModelRefs = () => {
++					this._open.delete(webviewInput);
+ 					additionalModelRefs.dispose();
+ 
+ 					// If the model is still dirty, make sure we have time to save it
+@@ -290,6 +314,16 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 					disposeModelRefs();
+ 				});
+ 
++				this._open.set(webviewInput, {
++					model: () => resolvedModelRef.object,
++					letGo: () => {
++						disposeSub.dispose();
++						inputDisposeSub.dispose();
++						additionalModelRefs.dispose();
++						resolvedModelRef.dispose();
++					},
++				});
++
+ 				if (webviewInput instanceof CustomEditorInput && capabilities.supportsMove) {
+ 					webviewInput.onMove(async (newResource: URI) => {
+ 						const oldModel = resolvedModelRef;
+@@ -335,6 +369,7 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 				} catch (error) {
+ 					onUnexpectedError(error);
+ 					webviewInput.webview.setHtml(this.mainThreadWebview.getWebviewResolvedFailedContent(viewType));
++					this._open.delete(webviewInput);
+ 					additionalModelRefs.dispose();
+ 					resolvedModelRef.dispose();
+ 					return;
+@@ -524,9 +559,24 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 		options: { backupId?: string },
+ 		cancellation: CancellationToken,
+ 	): Promise<IReference<ICustomEditorModel>> {
++		const getEditors = () => Array.from(this.mainThreadWebviewPanels.webviewInputs)
++			.filter(editor =>
++				(editor instanceof CustomEditorInput && isEqual(editor.resource, resource))
++				|| (editor instanceof CustomEditorDiffInput && (isEqual(editor.originalResource, resource) || isEqual(editor.modifiedResource, resource)))
++				|| (editor instanceof CustomEditorSideBySideDiffInput && isEqual(editor.resource, resource))) as CustomEditorWebviewInput[];
++
+ 		const existingModel = this._customEditorService.models.tryRetain(resource, viewType);
+ 		if (existingModel) {
+-			return existingModel;
++			const modelRef = await existingModel;
++			try {
++				if (modelRef.object instanceof MainThreadCustomEditorModel) {
++					await modelRef.object.openWith(this._proxyCustomEditors, getEditors);
++				}
++			} catch (error) {
++				modelRef.dispose();
++				throw error;
++			}
++			return modelRef;
+ 		}
+ 
+ 		switch (modelType) {
+@@ -537,13 +587,7 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
+ 				}
+ 			case CustomEditorModelType.Custom:
+ 				{
+-					const model = MainThreadCustomEditorModel.create(this._instantiationService, this._proxyCustomEditors, viewType, resource, options, this._untitledTextEditorService, () => {
+-						return Array.from(this.mainThreadWebviewPanels.webviewInputs)
+-							.filter(editor =>
+-								(editor instanceof CustomEditorInput && isEqual(editor.resource, resource))
+-								|| (editor instanceof CustomEditorDiffInput && (isEqual(editor.originalResource, resource) || isEqual(editor.modifiedResource, resource)))
+-								|| (editor instanceof CustomEditorSideBySideDiffInput && isEqual(editor.resource, resource))) as CustomEditorWebviewInput[];
+-					}, cancellation);
++					const model = MainThreadCustomEditorModel.create(this._instantiationService, this._proxyCustomEditors, viewType, resource, options, this._untitledTextEditorService, getEditors, cancellation);
+ 					return this._customEditorService.models.add(resource, viewType, model);
+ 				}
+ 		}
+@@ -629,6 +673,9 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 
+ 	private _ongoingSave?: CancelablePromise<void>;
+ 
++	/** Settles once the extension has the document. Not set if it could not open it. */
++	private _opened: Promise<void> | undefined = Promise.resolve();
++
+ 	// TODO@mjbvz consider to enable a `typeId` that is specific for custom
+ 	// editors. Using a distinct `typeId` allows the working copy to have
+ 	// any resource (including file based resources) even if other working
+@@ -670,13 +717,13 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 	}
+ 
+ 	constructor(
+-		private readonly _proxy: extHostProtocol.ExtHostCustomEditorsShape,
++		private _proxy: extHostProtocol.ExtHostCustomEditorsShape,
+ 		private readonly _viewType: string,
+ 		private readonly _editorResource: URI,
+ 		fromBackup: boolean,
+ 		private readonly _editable: boolean,
+ 		startDirty: boolean,
+-		private readonly _getEditors: () => CustomEditorWebviewInput[],
++		private _getEditors: () => CustomEditorWebviewInput[],
+ 		@IFileDialogService private readonly _fileDialogService: IFileDialogService,
+ 		@IFileService fileService: IFileService,
+ 		@ILabelService private readonly _labelService: ILabelService,
+@@ -698,7 +745,8 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 			this._register(workingCopyService.registerWorkingCopy(this));
+ 
+ 			this._register(extensionService.onWillStop(e => {
+-				e.veto(true, localize('vetoExtHostRestart', "An extension provided editor for '{0}' is still open that would close otherwise.", this.name));
++				// Without changes, it comes back.
++				e.veto(this.isDirty(), localize('vetoExtHostRestart', "An extension provided editor for '{0}' is still open that would close otherwise.", this.name));
+ 			}));
+ 		}
+ 	}
+@@ -707,6 +755,36 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
+ 		return this._editorResource;
+ 	}
+ 
++	/**
++	 * Opens the document again if the extensions have started again since. The tabs hold on to this object, so it stays
++	 * and takes the document as it is in the file now.
++	 */
++	public async openWith(proxy: extHostProtocol.ExtHostCustomEditorsShape, getEditors: () => CustomEditorWebviewInput[]): Promise<void> {
++		if (this._proxy !== proxy || !this._opened) {
++			this._proxy = proxy;
++			this._getEditors = getEditors;
++			this._backupId = undefined;
++			this._hotExitState = HotExitState.Allowed;
++			// The edits were objects of the extension that has ended.
++			this._undoService.removeElements(this._editorResource);
++			this.change(() => {
++				this._edits.length = 0;
++				this._currentEditIndex = this._savePoint = -1;
++				this._isDirtyFromContentChange = this._fromBackup = false;
++			});
++			this._opened = proxy.$createCustomDocument(this._editorResource, this._viewType, undefined, undefined, CancellationToken.None).then(() => { });
++		}
++		const opened = this._opened;
++		try {
++			await opened;
++		} catch (error) {
++			if (this._opened === opened) {
++				this._opened = undefined;
++			}
++			throw error;
++		}
++	}
++
+ 	override dispose() {
+ 		if (this._editable) {
+ 			this._undoService.removeElements(this._editorResource);
+diff --git a/src/vs/workbench/api/browser/mainThreadTerminalService.ts b/src/vs/workbench/api/browser/mainThreadTerminalService.ts
+--- a/src/vs/workbench/api/browser/mainThreadTerminalService.ts
++++ b/src/vs/workbench/api/browser/mainThreadTerminalService.ts
+@@ -126,6 +126,14 @@ export class MainThreadTerminalService extends Disposable implements MainThreadT
+ 		this._register(this._terminalProfileService.onDidChangeAvailableProfiles(() => this._updateDefaultProfile()));
+ 	}
+ 
++	public override dispose(): void {
++		// The programs in these terminals have ended with the extensions that ran them.
++		for (const { proxy } of [...this._terminalProcessProxies.values()]) {
++			proxy.emitExit(undefined);
++		}
++		super.dispose();
++	}
++
+ 	private async _updateDefaultProfile() {
+ 		const remoteAuthority = this._environmentService.remoteAuthority;
+ 		const defaultProfile = this._terminalProfileResolverService.getDefaultProfile({ remoteAuthority, os: this._os });
+diff --git a/src/vs/workbench/api/browser/mainThreadWebviewPanels.ts b/src/vs/workbench/api/browser/mainThreadWebviewPanels.ts
+--- a/src/vs/workbench/api/browser/mainThreadWebviewPanels.ts
++++ b/src/vs/workbench/api/browser/mainThreadWebviewPanels.ts
+@@ -3,6 +3,7 @@
+  *  Licensed under the MIT License. See License.txt in the project root for license information.
+  *--------------------------------------------------------------------------------------------*/
+ 
++import { CancellationToken } from '../../../base/common/cancellation.js';
+ import { onUnexpectedError } from '../../../base/common/errors.js';
+ import Severity from '../../../base/common/severity.js';
+ import { localize } from '../../../nls.js';
+@@ -153,6 +154,15 @@ export class MainThreadWebviewPanels extends Disposable implements extHostProtoc
+ 		});
+ 	}
+ 
++	public override dispose(): void {
++		const inputs = [...this._webviewInputs].filter(({ viewType }) => this._revivers.has(this.webviewPanelViewType.toExternal(viewType) ?? ''));
++		super.dispose();
++		// They wait until an extension says that it can restore them.
++		for (const input of inputs) {
++			this._webviewWorkbenchService.resolveWebview(input, CancellationToken.None).catch(onUnexpectedError);
++		}
++	}
++
+ 	private getUnavailableExtension(webview: WebviewInput): ExtensionIdentifier | undefined {
+ 		// Only claim restored webviews: `canResolve` also decides whether open webviews are persisted
+ 		if (!(webview instanceof LazilyResolvedWebviewEditorInput)) {
+@@ -172,13 +182,14 @@ export class MainThreadWebviewPanels extends Disposable implements extHostProtoc
+ 		this._webviewInputs.add(handle, input);
+ 		this._mainThreadWebviews.addWebview(handle, input.webview, options);
+ 
+-		const disposeSub = input.webview.onDidDispose(() => {
+-			disposeSub.dispose();
++		// Nobody hears this any more after the extensions have ended, although the tab can stay.
++		const disposeSub = this._register(input.webview.onDidDispose(() => {
++			this._store.delete(disposeSub);
+ 
+ 			this._proxy.$onDidDisposeWebviewPanel(handle).finally(() => {
+ 				this._webviewInputs.delete(handle);
+ 			});
+-		});
++		}));
+ 	}
+ 
+ 	public $createWebviewPanel(
+diff --git a/src/vs/workbench/api/browser/mainThreadWebviews.ts b/src/vs/workbench/api/browser/mainThreadWebviews.ts
+--- a/src/vs/workbench/api/browser/mainThreadWebviews.ts
++++ b/src/vs/workbench/api/browser/mainThreadWebviews.ts
+@@ -73,7 +73,7 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
+ 	}
+ 
+ 	private hookupWebviewEventDelegate(handle: extHostProtocol.WebviewHandle, webview: IWebview, options: { serializeBuffersForPostMessage: boolean }) {
+-		const disposables = new DisposableStore();
++		const disposables = this._register(new DisposableStore());
+ 
+ 		disposables.add(webview.onDidClickLink((uri) => this.onDidClickLink(handle, uri)));
+ 
+@@ -85,7 +85,7 @@ export class MainThreadWebviews extends Disposable implements extHostProtocol.Ma
+ 		disposables.add(webview.onMissingCsp((extension: ExtensionIdentifier) => this._proxy.$onMissingCsp(handle, extension.value)));
+ 
+ 		disposables.add(webview.onDidDispose(() => {
+-			disposables.dispose();
++			this._store.delete(disposables);
+ 			this._webviews.delete(handle);
+ 		}));
+ 	}
+diff --git a/src/vs/workbench/contrib/customEditor/common/customTextEditorModel.ts b/src/vs/workbench/contrib/customEditor/common/customTextEditorModel.ts
+--- a/src/vs/workbench/contrib/customEditor/common/customTextEditorModel.ts
++++ b/src/vs/workbench/contrib/customEditor/common/customTextEditorModel.ts
+@@ -10,12 +10,10 @@ import { basename } from '../../../../base/common/path.js';
+ import { isEqual } from '../../../../base/common/resources.js';
+ import { URI } from '../../../../base/common/uri.js';
+ import { IResolvedTextEditorModel, ITextModelService } from '../../../../editor/common/services/resolverService.js';
+-import { localize } from '../../../../nls.js';
+ import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+ import { ILabelService } from '../../../../platform/label/common/label.js';
+ import { IRevertOptions, ISaveOptions } from '../../../common/editor.js';
+ import { ICustomEditorModel } from './customEditor.js';
+-import { IExtensionService } from '../../../../workbench/services/extensions/common/extensions.js';
+ import { ITextFileEditorModel, ITextFileService, TextFileEditorModelState } from '../../../services/textfile/common/textfiles.js';
+ 
+ export class CustomTextEditorModel extends Disposable implements ICustomEditorModel {
+@@ -46,7 +44,6 @@ export class CustomTextEditorModel extends Disposable implements ICustomEditorMo
+ 		private readonly _model: IReference<IResolvedTextEditorModel>,
+ 		@ITextFileService private readonly textFileService: ITextFileService,
+ 		@ILabelService private readonly _labelService: ILabelService,
+-		@IExtensionService extensionService: IExtensionService,
+ 	) {
+ 		super();
+ 
+@@ -64,10 +61,6 @@ export class CustomTextEditorModel extends Disposable implements ICustomEditorMo
+ 				this._onDidChangeContent.fire();
+ 			}
+ 		}));
+-
+-		this._register(extensionService.onWillStop(e => {
+-			e.veto(true, localize('vetoExtHostRestart', "An extension provided text editor for '{0}' is still open that would close otherwise.", this.name));
+-		}));
+ 	}
+ 
+ 	public get resource() {

@@ -1,0 +1,267 @@
+docker foo
+@differs
+docker foo --help
+docker foo bar baz
+docker help foo
+docker help container foo
+docker help ps
+docker help container ls
+docker container foo
+docker container foo --help
+docker container --foo ls
+docker container --foo
+docker container
+docker image foo
+docker system foo
+docker volume foo
+docker network foo
+docker -x ps
+docker -H
+docker -H a -H b ps
+docker -H foo://x ps
+@differs
+docker -c foo ps
+docker -l foo ps
+docker --log-level
+docker --foo
+docker --debug=maybe ps
+docker ps extra
+docker ps -a=maybe
+docker ps --all=x
+docker ps -n
+docker ps -n x
+docker ps --last=1.5
+docker ps -nx
+docker ps -xyz
+docker ps -ax
+docker ps --nope
+docker ps --nope=5
+docker ps ---x
+docker ps --=x
+docker ps -a -- -q
+docker ps -h
+docker rename a
+docker rename
+docker rename a b c
+docker volume create a b
+docker inspect
+docker inspect --type foo x
+docker inspect --type '' x
+docker commit
+docker commit a b c
+docker tag a
+docker tag a b c
+docker cp
+docker cp a b
+docker cp a:b c:d
+docker cp '' x:/
+docker cp x:/ ''
+docker run
+docker run -h
+docker run --foo alpine
+docker run -d
+docker run -p
+docker run -p foo alpine
+docker run -p 80:foo alpine
+docker run -p 99999:80 alpine
+docker run -p 1.2.3:80:80 alpine
+docker run -p 80:80:80:80 alpine
+docker run -p 80-90:80 alpine
+docker run -p 80:80/foo alpine
+docker run --memory foo alpine
+docker run -m 5x alpine
+docker run --memory-swappiness 200 alpine
+docker run --cpus foo alpine
+docker run --cpus 1/0 alpine
+docker run --ulimit foo alpine
+docker run --ulimit nofile=x alpine
+docker run --ulimit nofile=20:10 alpine
+docker run --restart foo alpine
+docker run --restart on-failure:x alpine
+docker run --restart always:3 alpine
+docker run --rm --restart always alpine
+docker run -d --rm -a stdout alpine
+docker run -d -a stdin alpine
+docker run -a foo alpine
+docker run --network foo=bar,x=y alpine
+docker run --network name=a,name=b,foo=1 alpine
+docker run --net host --net-alias x alpine
+docker run --network-alias x alpine
+docker run --mount foo alpine
+docker run --mount type=foo,target=/x alpine
+docker run --mount type=bind,target=/x alpine
+docker run --mount type=volume,source=x alpine
+docker run --mount type=volume,target=/x,foo=bar alpine
+docker run --mount type=tmpfs,target=/x,source=y alpine
+docker run --mount type=volume,target=/x,readonly=maybe alpine
+docker run --mount type=bind,source=/a,target=/x,bind-propagation=foo,volume-nocopy=true alpine
+docker run -v a:b:c:d alpine
+docker run -v a:b alpine
+docker run -v /a:/b:foo alpine
+docker run -v / alpine
+docker run --tmpfs /a:b=c alpine
+docker run --device a:b:c:d alpine
+docker run --device '' alpine
+docker run --device-read-bps foo alpine
+docker run --device-read-bps /dev/x:foo alpine
+docker run --device-write-iops /dev/x:-1 alpine
+docker run --device-cgroup-rule foo alpine
+docker run --blkio-weight foo alpine
+docker run --blkio-weight 5 alpine
+docker run --blkio-weight-device /dev/x:foo alpine
+docker run --add-host foo alpine
+docker run --add-host foo:bar alpine
+docker run --dns foo alpine
+docker run --dns-search 'a b' alpine
+docker run --ip foo alpine
+docker run --ip6 foo alpine
+docker run --link-local-ip foo alpine
+docker run --mac-address foo alpine
+docker run --link '' alpine
+docker run --link a:b:c alpine
+docker run --expose foo alpine
+docker run --expose 80/foo alpine
+docker run --env-file nope alpine
+docker run --label-file nope alpine
+docker run -e = alpine
+docker run -e '' alpine
+docker run -e =a alpine
+docker run -e 'a b=c' alpine
+docker run --log-opt foo alpine
+docker run --log-driver none --log-opt a=b alpine
+docker run --storage-opt foo alpine
+docker run --security-opt foo alpine
+docker run --security-opt seccomp=nope.json alpine
+docker run --sysctl foo alpine
+docker run --annotation foo alpine
+docker run --userns foo alpine
+docker run --uts foo alpine
+docker run --pid foo alpine
+docker run --ipc container:nope alpine
+docker run --cgroupns foo alpine
+docker run --shm-size x alpine
+docker run --shm-size -1 alpine
+docker run --stop-timeout x alpine
+docker run --pids-limit x alpine
+docker run --oom-score-adj x alpine
+docker run --health-cmd x --no-healthcheck alpine
+docker run --health-interval x alpine
+docker run --health-interval 5 alpine
+docker run --health-interval -5s alpine
+docker run --health-timeout -5s alpine
+docker run --health-retries -1 alpine
+docker run --health-start-period -1s alpine
+docker run --gpus foo=bar alpine
+docker run --gpus x alpine
+docker run --gpus count=x alpine
+docker run --cpu-count 1 alpine
+docker run --isolation foo alpine
+docker run --detach-keys foo alpine
+docker run --detach-keys ctrl-1 alpine
+docker run --pull foo alpine
+docker run --platform foo/bar/baz/x alpine
+docker run --platform '' alpine
+docker run ALPINE
+docker run ''
+docker run ' '
+docker run alpine:
+docker run alpine:a:b
+docker run alpine@sha256:foo
+docker run http://alpine
+docker run --name '' alpine
+docker run --name 'a b' alpine
+docker create
+docker create --nope alpine
+docker exec
+docker exec x
+docker exec --foo x y
+docker exec -e x
+docker exec --detach-keys foo x y
+docker logs
+docker logs a b
+docker logs --since foo x
+docker logs --until foo x
+docker logs --tail foo x
+docker stop
+docker stop -t x a
+docker stop --time 5
+docker kill
+docker kill -s foo x
+docker rm
+docker rm -x
+docker start
+docker start -a a b
+docker start --detach-keys foo x
+docker restart
+docker pause
+docker unpause
+docker wait
+docker top
+docker port
+docker port x foo
+docker port x 80/foo
+docker diff
+docker diff a b
+docker export
+docker export a b
+docker update
+docker update --memory x a
+docker attach
+docker attach a b
+docker stats --foo
+docker pull
+docker pull a b
+docker pull ALPINE
+docker pull alpine:a:b
+docker pull -a alpine:3
+docker push
+docker push -a x:3
+docker push ALPINE
+docker images a b
+docker images --tree --format json
+docker images --tree -q
+docker rmi
+docker save
+docker save a:b:c
+docker load x
+docker load -i nope
+docker import
+docker import nope.tar
+docker import - ALPINE
+docker history
+docker history a b
+docker search
+docker search a b
+docker search --limit x a
+docker login a b
+docker login --password x
+docker login --password-stdin
+docker login -u x --password y --password-stdin
+docker logout a b
+docker events x
+docker events --since foo
+docker events --filter foo
+docker info x
+docker version x
+docker system
+docker system df x
+docker system df -v --format json
+docker system prune x
+docker info --format '{{.Foo}}'
+docker version --format '{{.Foo'
+docker images --format '{{.Foo}}'
+docker ps --format '{{.Foo}}'
+docker ps --format '{{.Names}'
+docker ps --format '{{foo .Names}}'
+docker ps --format '{{if .Names}}x'
+docker ps --format '{{end}}'
+docker ps --format 'table'
+docker ps --format 'table {{.Names'
+docker ps --filter foo=bar
+docker ps --filter foo
+docker ps --filter =
+docker ps --filter status=foo
+docker ps --filter exited=x
+docker ps --filter health=foo
+docker images --filter foo=bar
+docker images --filter dangling=x

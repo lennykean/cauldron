@@ -1,0 +1,384 @@
+=== start
+|psql
+|Type "help" for help.
+|
+|postgres=#
+(cursor 4:12)
+=== type "SELECT 1 + 1 AS sum;\r"
+|psql
+|Type "help" for help.
+|
+|postgres=# SELECT 1 + 1 AS sum;
+| sum
+|-----
+|   2
+|(1 row)
+|
+|postgres=#
+(cursor 10:12)
+=== type "CREATE TABLE lines AS SELECT n, 'line ' || n AS text FROM generate_series(1, 100) n;\r"
+|psql
+|Type "help" for help.
+|
+|postgres=# SELECT 1 + 1 AS sum;
+| sum
+|-----
+|   2
+|(1 row)
+|
+|postgres=# CREATE TABLE lines AS SELECT n, 'line ' || n AS text FROM generate_se
+|ries(1, 100) n;
+|SELECT 100
+|postgres=#
+(cursor 13:12)
+=== type "\\d\r"
+|psql
+|Type "help" for help.
+|
+|postgres=# SELECT 1 + 1 AS sum;
+| sum
+|-----
+|   2
+|(1 row)
+|
+|postgres=# CREATE TABLE lines AS SELECT n, 'line ' || n AS text FROM generate_se
+|ries(1, 100) n;
+|SELECT 100
+|postgres=# \d
+|         List of relations
+| Schema | Name  | Type  |  Owner
+|--------+-------+-------+----------
+| public | lines | table | postgres
+|(1 row)
+|
+|postgres=#
+(cursor 20:12)
+=== type "SELECT * FROM li"
+|psql
+|Type "help" for help.
+|
+|postgres=# SELECT 1 + 1 AS sum;
+| sum
+|-----
+|   2
+|(1 row)
+|
+|postgres=# CREATE TABLE lines AS SELECT n, 'line ' || n AS text FROM generate_se
+|ries(1, 100) n;
+|SELECT 100
+|postgres=# \d
+|         List of relations
+| Schema | Name  | Type  |  Owner
+|--------+-------+-------+----------
+| public | lines | table | postgres
+|(1 row)
+|
+|postgres=# SELECT * FROM li
+(cursor 20:28)
+=== type "\t"
+|psql
+|Type "help" for help.
+|
+|postgres=# SELECT 1 + 1 AS sum;
+| sum
+|-----
+|   2
+|(1 row)
+|
+|postgres=# CREATE TABLE lines AS SELECT n, 'line ' || n AS text FROM generate_se
+|ries(1, 100) n;
+|SELECT 100
+|postgres=# \d
+|         List of relations
+| Schema | Name  | Type  |  Owner
+|--------+-------+-------+----------
+| public | lines | table | postgres
+|(1 row)
+|
+|postgres=# SELECT * FROM lines
+(cursor 20:32, bells 1)
+=== type ";\r"
+|  n  |   text
+|-----+----------
+|   1 | line 1
+|   2 | line 2
+|   3 | line 3
+|   4 | line 4
+|   5 | line 5
+|   6 | line 6
+|   7 | line 7
+|   8 | line 8
+|   9 | line 9
+|  10 | line 10
+|  11 | line 11
+|  12 | line 12
+|  13 | line 13
+|  14 | line 14
+|  15 | line 15
+|  16 | line 16
+|  17 | line 17
+|  18 | line 18
+|  19 | line 19
+|  20 | line 20
+|  21 | line 21
+|--More--
+(cursor 24:10, bells 1)
+=== type " "
+|  22 | line 22
+|  23 | line 23
+|  24 | line 24
+|  25 | line 25
+|  26 | line 26
+|  27 | line 27
+|  28 | line 28
+|  29 | line 29
+|  30 | line 30
+|  31 | line 31
+|  32 | line 32
+|  33 | line 33
+|  34 | line 34
+|  35 | line 35
+|  36 | line 36
+|  37 | line 37
+|  38 | line 38
+|  39 | line 39
+|  40 | line 40
+|  41 | line 41
+|  42 | line 42
+|  43 | line 43
+|  44 | line 44
+|--More--
+(cursor 24:10, bells 1)
+=== type "q"
+|  22 | line 22
+|  23 | line 23
+|  24 | line 24
+|  25 | line 25
+|  26 | line 26
+|  27 | line 27
+|  28 | line 28
+|  29 | line 29
+|  30 | line 30
+|  31 | line 31
+|  32 | line 32
+|  33 | line 33
+|  34 | line 34
+|  35 | line 35
+|  36 | line 36
+|  37 | line 37
+|  38 | line 38
+|  39 | line 39
+|  40 | line 40
+|  41 | line 41
+|  42 | line 42
+|  43 | line 43
+|  44 | line 44
+|postgres=#
+(cursor 24:12, bells 1)
+=== type "SELECT count(*)\r"
+|  23 | line 23
+|  24 | line 24
+|  25 | line 25
+|  26 | line 26
+|  27 | line 27
+|  28 | line 28
+|  29 | line 29
+|  30 | line 30
+|  31 | line 31
+|  32 | line 32
+|  33 | line 33
+|  34 | line 34
+|  35 | line 35
+|  36 | line 36
+|  37 | line 37
+|  38 | line 38
+|  39 | line 39
+|  40 | line 40
+|  41 | line 41
+|  42 | line 42
+|  43 | line 43
+|  44 | line 44
+|postgres=# SELECT count(*)
+|postgres-#
+(cursor 24:12, bells 1)
+=== type "FROM lines;\r"
+|  29 | line 29
+|  30 | line 30
+|  31 | line 31
+|  32 | line 32
+|  33 | line 33
+|  34 | line 34
+|  35 | line 35
+|  36 | line 36
+|  37 | line 37
+|  38 | line 38
+|  39 | line 39
+|  40 | line 40
+|  41 | line 41
+|  42 | line 42
+|  43 | line 43
+|  44 | line 44
+|postgres=# SELECT count(*)
+|postgres-# FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=#
+(cursor 24:12, bells 1)
+=== type "\u001b[A\r"
+|  36 | line 36
+|  37 | line 37
+|  38 | line 38
+|  39 | line 39
+|  40 | line 40
+|  41 | line 41
+|  42 | line 42
+|  43 | line 43
+|  44 | line 44
+|postgres=# SELECT count(*)
+|postgres-# FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT count(*)
+|FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=#
+(cursor 24:12, bells 1)
+=== type "SELECT nothing;\r"
+|  40 | line 40
+|  41 | line 41
+|  42 | line 42
+|  43 | line 43
+|  44 | line 44
+|postgres=# SELECT count(*)
+|postgres-# FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT count(*)
+|FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT nothing;
+|ERROR:  column "nothing" does not exist
+|LINE 1: SELECT nothing;
+|               ^
+|postgres=#
+(cursor 24:12, bells 1)
+=== type "SELECT pg_sleep(1000);\r"
+|  41 | line 41
+|  42 | line 42
+|  43 | line 43
+|  44 | line 44
+|postgres=# SELECT count(*)
+|postgres-# FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT count(*)
+|FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT nothing;
+|ERROR:  column "nothing" does not exist
+|LINE 1: SELECT nothing;
+|               ^
+|postgres=# SELECT pg_sleep(1000);
+(cursor 24:1, bells 1)
+=== type "\u0003"
+|  43 | line 43
+|  44 | line 44
+|postgres=# SELECT count(*)
+|postgres-# FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT count(*)
+|FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT nothing;
+|ERROR:  column "nothing" does not exist
+|LINE 1: SELECT nothing;
+|               ^
+|postgres=# SELECT pg_sleep(1000);
+|^CCancel request sent
+|ERROR:  canceling statement due to user request
+|postgres=#
+(cursor 24:12, bells 1)
+=== type "BEGIN;\r"
+|postgres=# SELECT count(*)
+|postgres-# FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT count(*)
+|FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT nothing;
+|ERROR:  column "nothing" does not exist
+|LINE 1: SELECT nothing;
+|               ^
+|postgres=# SELECT pg_sleep(1000);
+|^CCancel request sent
+|ERROR:  canceling statement due to user request
+|postgres=# BEGIN;
+|BEGIN
+|postgres=*#
+(cursor 24:13, bells 1)
+=== type "\\q\r"
+|postgres-# FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT count(*)
+|FROM lines;
+| count
+|-------
+|   100
+|(1 row)
+|
+|postgres=# SELECT nothing;
+|ERROR:  column "nothing" does not exist
+|LINE 1: SELECT nothing;
+|               ^
+|postgres=# SELECT pg_sleep(1000);
+|^CCancel request sent
+|ERROR:  canceling statement due to user request
+|postgres=# BEGIN;
+|BEGIN
+|postgres=*# \q
+(cursor 24:1, bells 1)
+(ended with 0)

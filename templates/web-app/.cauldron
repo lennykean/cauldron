@@ -1,0 +1,25 @@
+# The environment to work in: Node.js, and the database of compose.yaml.
+# Cauldron reads it together with that file.
+
+dev:
+  image: node:26-slim
+  setup:
+    - npm ci
+    - node --run migrate
+  run: npm run dev
+  environment:
+    DATABASE_URL: postgres://app:app@db/app
+  ports:
+    - "5173:5173"
+  depends_on:
+    db:
+      condition: service_healthy
+
+# The app as its users get it. A click starts it, or `docker compose up --build web`.
+services:
+  web:
+    start: on-demand
+  api:
+    start: on-demand
+  migrate:
+    start: on-demand

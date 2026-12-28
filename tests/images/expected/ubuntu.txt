@@ -1,0 +1,45 @@
+What the commands in tests/images print on real Docker, and how long they take there.
+Made by "node tests/run.ts images/IMAGE/ --record". Characters that cannot be seen are like \r, \e and \x07.
+What is in brackets stands for the command: when the command changes, it has to be recorded again.
+
+=== true: 0 ms (d38bd1)
+
+=== bash-version: 10 ms (bc0240)
+5.3.9(1)-release
+
+=== bash: 30 ms (94bffd)
+4 date banana cherry apple bANana cherry date
+ann=30
+bob=25
+cy=41
+0 2 3
+HELLO WORLD hello world World Hello there Hell0 W0rld 11 Hello
+Hello-World
+match
+a b c d e 1 4 7 10 x1 x2 y1 y2
+255 1099511627776 3 1 5
+0,1,2,
+003.1|ab   |it\'s
+1970-01-01 00:00:00
+3 two
+a b c:d
+letter
+2 1
+1 0 3
+4
+error on line 44
+inside
+leaving
+5 1 1 1
+through
+/etc/group /etc/passwd
+
+=== bash-forks: 8551 ms (9fb16b)
+      8 0
+      8 15905
+      8 17974200
+      8 400020000
+     32 4498500
+      8 d29c9b2130d81144350e794f0423148c  -
+      8 eb1150dc5d091f3ce434fe541753ec48  -
+

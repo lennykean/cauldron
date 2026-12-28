@@ -1,0 +1,24 @@
+[package]
+name = "wci-compose"
+description = "Compose projects: reads their files, and runs them on a Docker"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# No dependency here may need a browser, an operating system or a C compiler.
+[dependencies]
+futures.workspace = true
+regex-lite = "0.1"
+saphyr-parser = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+sha2.workspace = true
+wci-api.workspace = true
+wci-core.workspace = true
+wci-dockerfile.workspace = true
+
+# `getrandom` and `tokio` are for the example that runs projects on the Docker of this computer.
+[dev-dependencies]
+getrandom = "0.4"
+tokio = { version = "1", features = ["io-util", "net", "process", "rt", "signal", "time"] }
+wci-stand-ins.workspace = true

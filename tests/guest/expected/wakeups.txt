@@ -1,0 +1,27 @@
+[pipes]
+wrong answers: 0, exit 0
+[pipes_with_poll]
+wrong answers: 0, exit 0
+[sockets]
+wrong answers: 0, exit 0
+[sockets_with_poll]
+wrong answers: 0, exit 0
+[a_ring_of_processes]
+wrong answers: 0, more to read: 0
+[a_full_pipe]
+wrong parts: 0, all of it arrived: 1, exit 0
+[both_directions_at_once]
+wrong parts: 0, exit 0
+[many_writers]
+writers with a wrong number of bytes: 0
+[edges_between_threads]
+wrong answers: 0
+[closing]
+read: wrong answers: 0
+poll: wrong answers: 0
+[adding_while_somebody_waits]
+wrong answers: 0
+[signals_and_ppoll]
+wrong numbers of signals: 0, exit 0
+[timers]
+200 bytes, wrong ones: 0, exit 0

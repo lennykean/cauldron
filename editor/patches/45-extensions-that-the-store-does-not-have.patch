@@ -1,0 +1,48 @@
+Say which extensions the store does not have.
+
+Open VSX does not have all of Microsoft's extensions, and VS Code's list only showed what is there: whoever typed a
+complete ID got others or "No extensions found", and a project that recommends three showed two. One line says which
+ones are missing, with a link to look there: see notInStore.ts.
+
+diff --git a/src/vs/workbench/contrib/extensions/browser/extensionsViews.ts b/src/vs/workbench/contrib/extensions/browser/extensionsViews.ts
+index 949aacb..cb068fe 100644
+--- a/src/vs/workbench/contrib/extensions/browser/extensionsViews.ts
++++ b/src/vs/workbench/contrib/extensions/browser/extensionsViews.ts
+@@ -39,6 +39,7 @@ import { SeverityIcon } from '../../../../base/browser/ui/severityIcon/severityI
+ import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
+ import { IViewDescriptorService } from '../../../common/views.js';
+ import { IOpenerService } from '../../../../platform/opener/common/opener.js';
++import { notInStore } from './notInStore.js';
+ import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
+ import { IExtensionManifestPropertiesService } from '../../../services/extensions/common/extensionManifestPropertiesService.js';
+ import { isVirtualWorkspace } from '../../../../platform/workspace/common/virtualWorkspace.js';
+@@ -59,6 +60,8 @@ export const NONE_CATEGORY = 'none';
+ type Message = {
+ 	readonly text: string;
+ 	readonly severity: Severity;
++	/** Adds what is no plain text. */
++	readonly render?: (box: HTMLElement) => void;
+ };
+ 
+ class ExtensionsViewState extends Disposable implements IExtensionsViewState {
+@@ -256,6 +259,12 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
+ 				this.queryResult = await this.query(parsedQuery, options, token);
+ 				const model = this.queryResult.model;
+ 				this.setModel(model, this.queryResult.message);
++				const result = this.queryResult;
++				this.instantiationService.invokeFunction(notInStore, parsedQuery.value, model, result.disposables, token).then(message => {
++					if (message && this.queryResult === result && !result.message) {
++						this.updateBody(message);
++					}
++				}, error => isCancellationError(error) || this.logService.warn('Which extensions the store does not have:', getErrorMessage(error)));
+ 				if (this.queryResult.onDidChangeModel) {
+ 					this.queryResult.disposables.add(this.queryResult.onDidChangeModel(model => {
+ 						if (this.queryResult) {
+@@ -1119,6 +1128,7 @@ export class ExtensionsListView extends AbstractExtensionsListView<IExtension> {
+ 				if (message) {
+ 					this.bodyTemplate.messageSeverityIcon.className = SeverityIcon.className(message.severity);
+ 					this.bodyTemplate.messageBox.textContent = message.text;
++					message.render?.(this.bodyTemplate.messageBox);
+ 				} else if (this.count() === 0) {
+ 					this.bodyTemplate.messageSeverityIcon.className = '';
+ 					this.bodyTemplate.messageBox.textContent = localize('no extensions found', "No extensions found.");
