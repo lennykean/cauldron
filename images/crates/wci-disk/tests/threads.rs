@@ -350,11 +350,13 @@ fn a_flush_waits_for_room() {
 fn writes_that_fail_are_not_lost() {
     let (cache, memory, store) = cached(TINY, CACHED);
     let _disk = DiskThread::start(&cache, || {});
+    // The disk's thread can begin before the flush, and try more than once.
+    memory.0.failures.store(u32::MAX, SeqCst);
     store.write(0, &[1; 10_000]).unwrap();
-    memory.0.failures.store(1, SeqCst);
     assert_eq!(store.flush(), Err(Error::IO));
     assert_eq!(memory.0.data.lock().unwrap()[..10_000], [0; 10_000]);
     // The next attempt works.
+    memory.0.failures.store(0, SeqCst);
     store.write(10_000, &[2; 100]).unwrap();
     store.flush().unwrap();
     assert_eq!(memory.0.data.lock().unwrap()[..10_000], [1; 10_000]);

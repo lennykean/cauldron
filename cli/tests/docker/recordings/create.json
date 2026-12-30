@@ -14909,11 +14909,11 @@
       ]
     },
     {
-      "line": "docker create --cidfile id.txt alpine; wc -c < id.txt; docker create --cidfile id.txt alpine",
+      "line": "docker create --cidfile id.txt alpine; wc -c < id.txt | tr -d ' '; docker create --cidfile id.txt alpine",
       "code": 1,
       "out": [
         "ff9fe00dbba5d94700313426f52900f8463fc02b3c95b5a56b551b027660259a\n",
-        "      64\n"
+        "64\n"
       ],
       "err": [
         "container ID file found, make sure the other container isn't running or delete id.txt\n"

@@ -1,0 +1,161 @@
+name: Release
+
+# Builds main after each merge, and publishes it as a release and as the website. A release gets the next
+# number: v0.1.0, v0.1.1 and so on.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # The installers of Cauldron Bridge change rarely, so they are kept until one of their files changes.
+  bridge-cache:
+    runs-on: ubuntu-latest
+    outputs:
+      hit: ${{ steps.cache.outputs.cache-hit }}
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: key
+        run: echo "key=bridge-installers-${{ hashFiles('bridge/**', 'tools/package-bridge.mjs', 'tools/setup.ts') }}" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .work/bridge-installers
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+
+  bridge:
+    needs: bridge-cache
+    if: needs.bridge-cache.outputs.hit != 'true'
+    strategy:
+      matrix:
+        include:
+          - { system: linux, runner: ubuntu-latest }
+          - { system: windows, runner: ubuntu-latest }
+          - { system: macos, runner: macos-latest }
+    name: bridge (${{ matrix.system }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/toolchain
+        if: matrix.system != 'macos'
+      - uses: actions/setup-node@v5
+        if: matrix.system == 'macos'
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: |
+          [ "$RUNNER_OS" = Linux ] || node tools/setup.ts
+          . tools/env.sh
+          rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
+          bash bridge/install/${{ matrix.system }}.sh "$RUNNER_TEMP/installers"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bridge-${{ matrix.system }}
+          path: ${{ runner.temp }}/installers
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: [bridge-cache, bridge]
+    if: ${{ !cancelled() && needs.bridge-cache.result == 'success' && (needs.bridge.result == 'success' || needs.bridge.result == 'skipped') }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/toolchain
+      - uses: actions/cache/restore@v4
+        if: needs.bridge.result == 'skipped'
+        with:
+          path: .work/bridge-installers
+          key: ${{ needs.bridge-cache.outputs.key }}
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v5
+        if: needs.bridge.result == 'success'
+        with:
+          pattern: bridge-*
+          path: ${{ runner.temp }}/installers
+          merge-multiple: true
+      - name: Check and sign off the installers
+        run: |
+          mkdir -p .work
+          if [ -d .work/bridge-installers ]; then node tools/package-bridge.mjs --verify .work/bridge-installers
+          else node tools/package-bridge.mjs "$RUNNER_TEMP/installers" .work/bridge-installers
+          fi
+      - uses: actions/cache/save@v4
+        if: needs.bridge.result == 'success'
+        with:
+          path: .work/bridge-installers
+          key: ${{ needs.bridge-cache.outputs.key }}
+      - run: tools/build.sh
+        env:
+          CAULDRON_BRIDGE_INSTALLERS: ${{ github.workspace }}/.work/bridge-installers
+      - name: Pack
+        run: |
+          mkdir "$RUNNER_TEMP/release"
+          node tools/pages/package.mjs "$RUNNER_TEMP/site" --require-bridge --zip editor/dist/web/cauldron-extension.zip
+          python3 -I tools/pages/archive.py "$RUNNER_TEMP/site" "$RUNNER_TEMP/release/cauldron-pages.tar.gz"
+          cp editor/dist/web/cauldron-extension.zip .work/bridge-installers/* "$RUNNER_TEMP/release/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 1
+
+  # Has the right to publish, and so runs nothing from the repository.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: release
+          path: release
+      - id: release
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v0.1." --paginate --jq '.[].ref | sub("refs/tags/v0.1."; "") | select(test("^[0-9]+$"))' | sort -n | tail -1)
+          tag=v0.1.$((${last:--1} + 1))
+          gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "Cauldron $tag" --generate-notes
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.build.outputs.sha }}
+
+  # If only this fails, "Re-run failed jobs" publishes the site of the same release again.
+  site:
+    needs: publish
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      tag: ${{ needs.publish.outputs.tag }}

@@ -2,7 +2,7 @@
 # a small one of our own, so that the recording stays small, too.
 @env COPYFILE_DISABLE=1
 @file a.txt hello\n
-mkdir -p root/etc root/tmp root/bin root/var/data; echo Cauldron > root/etc/name; echo one > root/var/data/1; ln -s ../etc/name root/var/name; ln -s data root/var/link; ln -s nowhere root/var/broken; ln -s /etc/name root/var/absolute; ln root/etc/name root/etc/same; chmod 1777 root/tmp; tar --no-xattrs -C root -cf root.tar etc tmp bin var; docker import root.tar files:1 > /dev/null
+mkdir -p root/etc root/tmp root/bin root/var/data; echo Cauldron > root/etc/name; echo one > root/var/data/1; ln -s ../etc/name root/var/name; ln -s data root/var/link; ln -s nowhere root/var/broken; ln -s /etc/name root/var/absolute; ln root/etc/name root/etc/same; chmod 1777 root/tmp; tar --no-xattrs --no-recursion -C root -cf root.tar etc etc/name etc/same tmp bin var var/broken var/link var/absolute var/name var/data var/data/1; docker import root.tar files:1 > /dev/null
 docker create --name box files:1 /bin/x
 mkdir -p d/sub d/empty; echo one > d/one; echo two > d/sub/two; ln -s one d/link; chmod 600 d/one; find d | sort
 
@@ -47,6 +47,7 @@ touch 'a:b'; docker cp a:b box:/tmp; docker cp ./a:b box:/tmp
 ln -s nowhere broken; docker cp broken box:/tmp; docker cp -L broken box:/tmp
 
 # And back.
+@sort
 docker cp box:/tmp out; find out | sort
 docker cp box:/tmp out; find out | sort | head -3
 docker cp box:/tmp/. out2; find out2 | sort | head -3
@@ -84,7 +85,8 @@ docker cp box:/etc/name - | tar -xOf -
 docker cp box:/etc/. - | tar -tf -
 docker cp -L box:/var/name - | tar -tf -
 docker cp box:/nope -
-tar --no-xattrs -cf - a.txt d | docker cp - box:/var; docker cp box:/var - | tar -tf - | sort
+@sort
+tar --no-xattrs --no-recursion -cf - a.txt d d/empty d/sub d/one d/link d/sub/two | docker cp - box:/var; docker cp box:/var - | tar -tf - | sort
 tar --no-xattrs -cf - a.txt 2> /dev/null | docker cp - box:/nope
 tar --no-xattrs -cf - a.txt 2> /dev/null | docker cp - box:/etc/name
 tar --no-xattrs -czf - a.txt | docker cp - box:/etc; docker cp box:/etc - | tar -tf - | sort
@@ -105,6 +107,7 @@ docker cp box:/etc/name l10
 docker cp -q box:/etc/name l11
 
 # Everything at once.
+@sort
 docker export box | tar -tf - | grep -v "/tmp/\|^tmp/" | sort
 docker export -o c.tar box; tar -tf c.tar | grep -c .
 docker export --output nope/c.tar box

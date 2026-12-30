@@ -1,6 +1,7 @@
 # Builds whose files the engine gets as an archive. Docker's client does it like this without BuildKit.
 # buildx.txt has command lines for BuildKit, and tests/build what it prints during a build.
 @env DOCKER_BUILDKIT=0
+@env COPYFILE_DISABLE=1
 @file ok/Dockerfile FROM alpine AS first
 @| ARG WHO=nobody
 @| WORKDIR /app
@@ -68,8 +69,8 @@ printf 'FROM alpine\nRUN echo from stdin\n' | docker build -
 printf 'FROM alpine\nCOPY f /f2\n' | docker build -f - other
 @differs
 printf 'FROM alpine\nCOPY sub /s\n' | docker build -f - little
-tar -c -C other . | docker build -f docker/Dockerfile.dev -
-tar -cz -C little . | docker build -t from-archive -
+tar --no-xattrs --no-recursion -c -C other . ./docker ./f ./docker/Dockerfile.dev | docker build -f docker/Dockerfile.dev -
+tar --no-xattrs -cz -C little . | docker build -t from-archive -
 
 # What goes wrong.
 docker build fail

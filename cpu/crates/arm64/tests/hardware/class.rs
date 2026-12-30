@@ -217,7 +217,6 @@ impl Class {
     }
 
     /// Which bits of FPSR have to be the same. By default all.
-    #[allow(dead_code)]
     pub fn fpsr(mut self, mask: u32) -> Self {
         self.fpsr = mask;
         self
@@ -538,6 +537,7 @@ impl Class {
         }
         if wrong.is_empty() {
             theirs.control.pc = if outcome == Outcome::Done { case_end } else { pc };
+            theirs.fpsr = theirs.fpsr & self.fpsr | ours.fpsr & !self.fpsr;
             self.record(bench, case, &theirs, exit);
             return Ok(exit == Exit::Undefined);
         }

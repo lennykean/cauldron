@@ -9,7 +9,7 @@
 //!     @socket                    the engine has a Unix socket, for all the lines that follow
 //!     @file NAME CONTENT         a file in the working folder, for all the lines that follow
 //!     @| CONTENT                 one more line of that file
-//!     @sort                      the order of the lines does not matter
+//!     @sort                      the order of the lines does not matter, or differs between systems
 //!     @differs                   the messages are other ones than Docker's, on purpose
 //!     @early                     all the lines that follow fail before our program asks the engine
 //!                                anything. What Docker's client asks is not recorded

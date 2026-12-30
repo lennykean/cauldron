@@ -38,9 +38,16 @@ async function inTab<T>(address: string, use: (page: Page) => Promise<T>): Promi
   }
 }
 
-/** The page that finally shows up, after the one that installs the service worker. Without `polling`, this sees nothing in a tab in the background. */
-const waitForText = (page: Page, text: string) =>
-  page.waitForFunction((text) => document.body?.textContent?.includes(text), { timeout: 15_000, polling: 100 }, text);
+/** The page that finally shows up, after the one that installs the service worker. This also works in a tab in the background. */
+async function waitForText(page: Page, text: string): Promise<void> {
+  let shown = 'nothing';
+  for (const end = performance.now() + 15_000; performance.now() < end; await sleep(100)) {
+    // While another page loads, there is none to ask.
+    shown = await page.evaluate(() => document.body?.textContent ?? '').catch(() => shown);
+    if (shown.includes(text)) return;
+  }
+  throw new Error(`"${text}" is not there after 15 s, but: ${shown.replace(/\s+/g, ' ').trim().slice(0, 300)}`);
+}
 
 const get = (page: Page, target: string, options: RequestInit = {}): Promise<any> =>
   page.evaluate(async (target, options) => (await fetch(target, options)).json(), target, options);

@@ -1,0 +1,148 @@
+name: Checks
+
+# Builds and tests each pull request. A pull request can only be merged into main after `passed`.
+# The machines are arm64, like the VM of tools/vm.sh.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      cpu: ${{ steps.changes.outputs.cpu }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      # Only these files can change what the comparison with a real CPU finds, see `hardware`.
+      - name: Look for changes to the emulated CPU
+        id: changes
+        run: |
+          files=$(git diff --name-only "origin/$BASE...HEAD")
+          if [ "$EVENT" != pull_request ] ||
+            grep -E '^(cpu/|\.github/|tools/(check\.sh|env\.sh|limit\.ts|setup\.ts)$)' <<< "$files"; then
+            echo cpu=yes >> "$GITHUB_OUTPUT"
+          else
+            echo cpu=no >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          BASE: ${{ github.base_ref || github.event.repository.default_branch }}
+          EVENT: ${{ github.event_name }}
+
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/toolchain
+      - run: tools/build.sh
+      - name: Pack the site
+        run: node tools/pages/package.mjs "$RUNNER_TEMP/site" --zip editor/dist/web/cauldron-extension.zip
+
+  test:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: kernel, parts: 'kernel:calls kernel:test kernel:shared kernel:heap kernel:stack kernel:stress' }
+          - { name: rust-std, parts: 'rust-std' }
+          - { name: cpu, parts: 'cpu:test cpu:wasm cpu:translate cpu:programs' }
+          - { name: cli, parts: 'cli' }
+          - { name: machine, parts: 'images machine' }
+          - { name: core, parts: 'core' }
+          - { name: terminal, parts: 'terminal link git' }
+          - { name: editor, parts: 'tests tools templates server scry desktop node extension editor preview' }
+    name: test (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/toolchain
+        with:
+          mirror: 'true'
+      # Cauldron follows the rules of Git before `d**/foo` in a .gitignore changed. GitHub's machines have a newer Git.
+      - name: Get the Git that Ubuntu came with
+        if: matrix.name == 'editor'
+        run: |
+          cd "$RUNNER_TEMP"
+          apt-get download 'git=1:2.43.*'
+          dpkg -x git_*.deb older-git
+          echo "OLDER_GIT=$RUNNER_TEMP/older-git/usr/bin" >> "$GITHUB_ENV"
+          older-git/usr/bin/git --version
+      - name: Get the target for the programs that it compares with
+        if: matrix.name == 'rust-std'
+        shell: bash
+        run: . tools/env.sh && rustup target add aarch64-unknown-linux-musl
+      - run: tools/check.sh ${{ matrix.parts }}
+        env:
+          CHECK_LINES: 200
+          CHECK_TIME: 3
+          # With more on four CPUs, tests that measure times fail now and then.
+          CHECK_FILES: 2
+      - name: Keep the logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.name }}
+          path: .work/check
+          include-hidden-files: true
+          retention-days: 7
+
+  bridge:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/toolchain
+      - run: node bridge/build.mjs check
+
+  # Runs random instructions on the machine's own CPU and in the interpreter. The CPUs of GitHub's machines
+  # differ from run to run.
+  hardware:
+    needs: changes
+    if: needs.changes.outputs.cpu != 'no'
+    name: test (cpu against a real one)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/toolchain
+      - run: lscpu | grep 'Model name'
+      - run: tools/check.sh cpu:hardware cpu:replay
+        env:
+          CHECK_LINES: 200
+          CHECK_TIME: 3
+
+  # The one check that main asks for. It does not need `hardware` if that had nothing to compare.
+  passed:
+    if: ${{ always() }}
+    needs: [changes, build, test, bridge, hardware]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          echo "$RESULTS, $HARDWARE, $CPU"
+          test "$RESULTS" = 'success success success success'
+          test "$HARDWARE" = success || test "$HARDWARE $CPU" = 'skipped no'
+        env:
+          RESULTS: ${{ needs.changes.result }} ${{ needs.build.result }} ${{ needs.test.result }} ${{ needs.bridge.result }}
+          HARDWARE: ${{ needs.hardware.result }}
+          CPU: ${{ needs.changes.outputs.cpu }}

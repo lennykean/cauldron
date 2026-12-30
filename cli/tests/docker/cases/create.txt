@@ -96,7 +96,7 @@ docker create --gpus '"device=0,1","capabilities=utility,compute",driver=nvidia'
 docker create --gpus device=0 alpine
 docker create --platform linux/amd64 alpine
 docker create --platform linux/arm64/v8 --pull never alpine
-docker create --cidfile id.txt alpine; wc -c < id.txt; docker create --cidfile id.txt alpine
+docker create --cidfile id.txt alpine; wc -c < id.txt | tr -d ' '; docker create --cidfile id.txt alpine
 docker create --name c1 alpine
 docker create --pull never nope:1
 docker create --pull always --quiet 172.17.0.2:5000/library/busybox

@@ -14,6 +14,7 @@
 
 import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -27,7 +28,7 @@ function docker(...args) {
 /** Runs a command in the build container. */
 function inContainer(command) {
   docker(
-    'run', '--rm', '--name', 'cauldron-bridge-build', '--cpus', '4', '--memory', '4g',
+    'run', '--rm', '--name', 'cauldron-bridge-build', '--cpus', String(Math.min(4, availableParallelism())), '--memory', '4g',
     '--volume', `${here}:/src`,
     // Volumes keep downloads and compiled files between runs. They are much faster than a folder
     // on Windows.
