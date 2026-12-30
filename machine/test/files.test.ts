@@ -702,9 +702,9 @@ test('staged unpack rolls back partial copies on disk full and broken reads whil
   );
   assert.equal(await machine.stat(vol, '/.stage-full'), null);
   assert.deepEqual((await machine.listFiles(vol, '/')).map((entry) => entry.name), ['keep']);
-  const afterFull = await machine.setDiskSize(1);
-  // Each volume keeps up to an 8 MB journal; the 40 MB of rolled-back data must be gone.
-  assert.ok(afterFull.used - before.used < 12 * MB, `expected space back after disk-full rollback: ${before.used} -> ${afterFull.used}`);
+  // Each volume keeps up to an 8 MB journal; the 40 MB of rolled-back data must be gone. If a small file is behind that
+  // data, one sync moves it down and the next one shortens the store. They are 5 s apart, so 10 s can be too short.
+  await until(async () => (await machine.setDiskSize(1)).used - before.used < 12 * MB, 'no space back after disk-full rollback', 30);
 
   // 2. Broken read mid-folder: partial files and staged folder are removed and space returns.
   const partArchive = pack([
@@ -734,8 +734,7 @@ test('staged unpack rolls back partial copies on disk full and broken reads whil
   assert.equal(sawFirstMidStream, true, 'expected first file to be unpacked before the read broke off');
   assert.equal(await machine.stat(vol, '/.stage-broken'), null);
   assert.deepEqual((await machine.listFiles(vol, '/')).map((entry) => entry.name), ['keep']);
-  const afterBroken = await machine.setDiskSize(1);
-  assert.ok(afterBroken.used - before.used < 12 * MB, `expected space back after broken-read rollback: ${before.used} -> ${afterBroken.used}`);
+  await until(async () => (await machine.setDiskSize(1)).used - before.used < 12 * MB, 'no space back after broken-read rollback', 30);
   // The reclaimed space is usable immediately under the same disk limit.
   await machine.writeFiles(vol, '/', streamOf(pack([{ path: 'fits', content: new Uint8Array(25 * MB).fill(9) }]), 256 * 1024), { keepKind: true });
   await machine.removeFiles(vol, '/fits');

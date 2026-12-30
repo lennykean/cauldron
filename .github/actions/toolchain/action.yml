@@ -1,0 +1,54 @@
+name: Toolchain
+description: Node.js, the compilers of tools/setup.ts and the Docker context that tools/env.sh selects.
+inputs:
+  mirror:
+    description: Also start the mirror of Docker Hub that some tests expect, see tools/vm.sh.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v5
+      with:
+        node-version: 26
+        package-manager-cache: false
+    - uses: actions/cache@v4
+      with:
+        path: |
+          .cache/rustup
+          .cache/cargo/bin
+          .cache/cargo/registry
+          .cache/tools
+          ~/.npm
+        key: toolchain-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/setup.ts', '**/Cargo.lock') }}
+        restore-keys: toolchain-${{ runner.os }}-${{ runner.arch }}-
+    - shell: bash
+      run: |
+        # Ubuntu's own version does not know several memories in a module.
+        if [ ! -d .cache/tools/wabt ]; then
+          case $(uname -m) in
+            aarch64) archive=wabt-1.0.42-linux-arm64.tar.gz sum=a7632c1cc66f70886441842ecf5a2ffa91a98c79e026059458451234ad013ea8 ;;
+            *) archive=wabt-1.0.42-linux-x64.tar.gz sum=84895407a6bbb80e918f33b16b2fb2206021c150b6bc9ff6f761263a745ab131 ;;
+          esac
+          curl -qfsSL "https://github.com/WebAssembly/wabt/releases/download/1.0.42/$archive" -o "$RUNNER_TEMP/$archive"
+          echo "$sum  $RUNNER_TEMP/$archive" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/wabt" .cache/tools
+          tar -xf "$RUNNER_TEMP/$archive" --strip-components=1 -C "$RUNNER_TEMP/wabt"
+          mv "$RUNNER_TEMP/wabt" .cache/tools/wabt
+        fi
+        # Tests read archives of bsdtar, the tar of macOS.
+        command -v bsdtar || { sudo apt-get update -q && sudo apt-get install -q -y libarchive-tools; }
+        # The scripts use the first one on Linux, and the tests that compare with real Docker the second one.
+        for name in cauldron colima-cauldron; do
+          docker context inspect $name > /dev/null 2>&1 || docker context create $name --docker host=unix:///var/run/docker.sock
+        done
+        # Ubuntu does not let Chrome have its sandbox otherwise.
+        sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0
+        # A test ends a page with a crash. Without this, the system first keeps all of its memory in a file.
+        cat /proc/sys/kernel/core_pattern
+        sudo sysctl -q -w kernel.core_pattern=core
+        node tools/setup.ts
+        . tools/env.sh
+        rustup component add rustfmt clippy
+    - if: inputs.mirror == 'true'
+      shell: bash
+      run: docker run -d --name cauldron-mirror -p 127.0.0.1:5001:5000 -e REGISTRY_PROXY_REMOTEURL=https://registry-1.docker.io registry:3

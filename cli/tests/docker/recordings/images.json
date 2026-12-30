@@ -279,7 +279,7 @@
       ]
     },
     {
-      "line": "tar -cf small.tar hello; docker import small.tar small:1",
+      "line": "tar --no-xattrs -cf small.tar hello; docker import small.tar small:1",
       "code": 0,
       "out": [
         "sha256:df27652da93d3b1eb021605990837d677dac17ec20967276732ad2eeda5d2bc2\n"
@@ -310,7 +310,6 @@
             },
             "body": {
               "tar": [
-                "0 644 163 ._hello",
                 "0 644 12 hello"
               ]
             }
@@ -364,7 +363,6 @@
             },
             "body": {
               "tar": [
-                "0 644 163 ._hello",
                 "0 644 12 hello"
               ]
             }
@@ -407,7 +405,6 @@
             },
             "body": {
               "tar": [
-                "0 644 163 ._hello",
                 "0 644 12 hello"
               ]
             }
@@ -456,7 +453,6 @@
             },
             "body": {
               "tar": [
-                "0 644 163 ._hello",
                 "0 644 12 hello"
               ]
             }
@@ -535,7 +531,6 @@
             },
             "body": {
               "tar": [
-                "0 644 163 ._hello",
                 "0 644 12 hello"
               ]
             }
@@ -2816,10 +2811,10 @@
       ]
     },
     {
-      "line": "docker save --platform linux/arm64/v8 small:1 | wc -c",
+      "line": "docker save --platform linux/arm64/v8 small:1 | wc -c | tr -d ' '",
       "code": 0,
       "out": [
-        "    8192\n"
+        "8192\n"
       ],
       "err": [],
       "exchanges": [
@@ -5109,13 +5104,14 @@
       "exchanges": []
     },
     {
-      "line": "docker login localhost:5000 -u me -p wrong; ls -a $HOME/.docker",
-      "code": 1,
-      "out": [],
+      "line": "docker login localhost:5000 -u me -p wrong; [ -e $HOME/.docker ] || echo no folder",
+      "code": 0,
+      "out": [
+        "no folder\n"
+      ],
       "err": [
         "WARNING! Using --password via the CLI is insecure. Use --password-stdin.\n",
-        "Error response from daemon: login attempt to http://localhost:5000/v2/ failed with status: 401 Unauthorized\n",
-        "ls: /place/home/.docker: No such file or directory\n"
+        "Error response from daemon: login attempt to http://localhost:5000/v2/ failed with status: 401 Unauthorized\n"
       ],
       "exchanges": [
         {

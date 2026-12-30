@@ -206,9 +206,9 @@ static void run_links(Thread *me) {
 
 // --- Packets ------------------------------------------------------------------------------------
 
-/// A Unix socket for each group. It forgets its packets when it has connected to `other` and
+/// A Unix socket for each group. It forgets its packets when it has connected to another one and
 /// leaves that again. Then there is room for those who wait.
-static i64 receivers[MOST_THREADS], other;
+static i64 receivers[MOST_THREADS];
 
 static i64 new_receiver(u32 which) {
     i64 fd = MUST_DO(sys(NR_socket, AF_UNIX, SOCK_DGRAM, 0));
@@ -218,7 +218,8 @@ static i64 new_receiver(u32 which) {
 }
 static void prepare_packets(void) {
     for (u32 i = 0; i < group_count(); i++) receivers[i] = new_receiver(i);
-    other = new_receiver(MOST_THREADS);
+    // The other one, which stays open and never receives anything.
+    new_receiver(MOST_THREADS);
 }
 
 static void send_packets(Thread *me, u32 which) {

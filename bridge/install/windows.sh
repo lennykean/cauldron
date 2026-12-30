@@ -26,8 +26,11 @@ if [[ $(uname -s) == Darwin ]]; then
   mkdir "$DOCKER_CONFIG"
 fi
 
+# Docker refuses more CPUs than there are.
+cpus=$(docker info --format '{{.NCPU}}')
+((cpus < 3)) || cpus=3
 # Keep the cross-compiler and NSIS in a disposable build container.
-docker run --rm --name "cauldron-bridge-windows-$$" --cpus=3 --memory=2200m \
+docker run --rm --name "cauldron-bridge-windows-$$" --cpus="$cpus" --memory=2200m \
   --volume "$PWD/bridge:/src:ro" --volume "$work:/out" --workdir /src --env "OUTPUT=/out/$name" \
   "${CAULDRON_MIRROR:-docker.io}/library/rust:1-slim-bookworm" bash -ec '
     apt-get -qq update

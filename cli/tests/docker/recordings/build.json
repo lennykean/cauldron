@@ -2612,10 +2612,10 @@
       ]
     },
     {
-      "line": "tar -c -C other . | docker build -f docker/Dockerfile.dev -",
+      "line": "tar --no-xattrs --no-recursion -c -C other . ./docker ./f ./docker/Dockerfile.dev | docker build -f docker/Dockerfile.dev -",
       "code": 1,
       "out": [
-        "Sending build context to Docker daemon  20.48kB\r\r\n"
+        "Sending build context to Docker daemon  10.24kB\r\r\n"
       ],
       "err": [
         "DEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n",
@@ -2653,13 +2653,9 @@
             },
             "body": {
               "tar": [
-                "0 755 163 ._.",
                 "5 755 0 ./",
-                "0 755 163 ./._docker",
                 "5 755 0 ./docker/",
-                "0 644 163 ./._f",
                 "0 644 1 ./f",
-                "0 644 163 ./docker/._Dockerfile.dev",
                 "0 644 22 ./docker/Dockerfile.dev"
               ]
             }
@@ -2674,7 +2670,7 @@
       ]
     },
     {
-      "line": "tar -cz -C little . | docker build -t from-archive -",
+      "line": "tar --no-xattrs -cz -C little . | docker build -t from-archive -",
       "code": 1,
       "out": [
         "Sending build context to Docker daemon  10.24kB\r\r\n"

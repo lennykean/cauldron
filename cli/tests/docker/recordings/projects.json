@@ -3331,10 +3331,10 @@
       ]
     },
     {
-      "line": "docker compose ps -q | wc -l",
+      "line": "docker compose ps -q | wc -l | tr -d ' '",
       "code": 0,
       "out": [
-        "       2\n"
+        "2\n"
       ],
       "err": [],
       "exchanges": [
@@ -3647,10 +3647,10 @@
       ]
     },
     {
-      "line": "docker compose ps --filter status=running -q | wc -l",
+      "line": "docker compose ps --filter status=running -q | wc -l | tr -d ' '",
       "code": 0,
       "out": [
-        "       2\n"
+        "2\n"
       ],
       "err": [],
       "exchanges": [
@@ -3795,10 +3795,10 @@
       ]
     },
     {
-      "line": "docker compose images -q | wc -l",
+      "line": "docker compose images -q | wc -l | tr -d ' '",
       "code": 0,
       "out": [
-        "       2\n"
+        "2\n"
       ],
       "err": [],
       "exchanges": [
@@ -5165,10 +5165,10 @@
       ]
     },
     {
-      "line": "docker compose cp web:/etc/alpine-release release; wc -l < release",
+      "line": "docker compose cp web:/etc/alpine-release release; wc -l < release | tr -d ' '",
       "code": 0,
       "out": [
-        "       1\n"
+        "1\n"
       ],
       "err": [
         " shop-web-1 Copying shop-web-1:/etc/alpine-release to release\n",
@@ -6056,10 +6056,10 @@
       ]
     },
     {
-      "line": "docker compose ps -q db | wc -l",
+      "line": "docker compose ps -q db | wc -l | tr -d ' '",
       "code": 0,
       "out": [
-        "       2\n"
+        "2\n"
       ],
       "err": [],
       "exchanges": [

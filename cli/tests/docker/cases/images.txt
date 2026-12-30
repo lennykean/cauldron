@@ -1,3 +1,4 @@
+@env COPYFILE_DISABLE=1
 @file hello hello world\n
 @file Dockerfile FROM scratch\n
 docker images
@@ -7,7 +8,7 @@ docker images 'al*'
 docker images alpine:nope
 docker images nope
 docker images alpine:latest --format '{{.Repository}}|{{.Tag}}|{{.ID}}|{{.Size}}|{{.Digest}}|{{.Containers}}|{{.SharedSize}}|{{.UniqueSize}}|{{.VirtualSize}}|{{.CreatedAt}}'
-tar -cf small.tar hello; docker import small.tar small:1
+tar --no-xattrs -cf small.tar hello; docker import small.tar small:1
 docker import --change 'CMD ["/hello"]' --change 'ENV A=1' -c 'LABEL x=y' -m 'a message' small.tar small:2
 cat small.tar | docker import -
 cat small.tar | docker import --platform linux/arm64/v8 - small:arm
@@ -64,7 +65,7 @@ docker save small:1 > s.tar; tar -tf s.tar | sort | head -3
 docker save -o t.tar small:1 small:2; ls t.tar
 docker save -o /nope/t.tar small:1
 docker save nope
-docker save --platform linux/arm64/v8 small:1 | wc -c
+docker save --platform linux/arm64/v8 small:1 | wc -c | tr -d ' '
 docker save --platform linux/s390x alpine
 @terminal 24 80
 docker save small:1
@@ -106,7 +107,7 @@ docker tag busybox localhost:5000/box:1; docker tag alpine localhost:5000/box:2
 docker push localhost:5000/box:1
 docker pull localhost:5000/box:1
 docker login localhost:5000
-docker login localhost:5000 -u me -p wrong; ls -a $HOME/.docker
+docker login localhost:5000 -u me -p wrong; [ -e $HOME/.docker ] || echo no folder
 docker login localhost:5000 -u me -p secret; cat $HOME/.docker/config.json
 docker login localhost:5000
 docker logout localhost:5000; cat $HOME/.docker/config.json

@@ -1,6 +1,12 @@
 name: Publish Pages
 
+# Each release starts this. To publish an earlier release again, run it by hand with its tag.
 on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       tag:
@@ -95,7 +101,7 @@ jobs:
                       raise SystemExit(f'Mismatched Bridge file in extension ZIP: {name}')
           PY
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
           include-hidden-files: true
@@ -112,4 +118,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

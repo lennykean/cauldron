@@ -6,6 +6,8 @@ Use a dedicated HTTPS origin. Paths on one origin share browser storage, locks a
 
 ## Release
 
+The [Release workflow](../../.github/workflows/release.yml) builds, packs and publishes the site after each merge into `main`, once Pages is on. The steps below are for a release by hand.
+
 Install the [Publish Pages workflow](../../.github/workflows/pages.yml) on the destination repository's default branch. Select **GitHub Actions** under **Settings** > **Pages**. The [release script](../deploy-pages.sh) needs Python 3, an existing release tag and a GitHub CLI login with permission to upload assets and run workflows.
 
 1. Prepare [the Bridge installers](../../bridge/README.md) in a directory outside both builds. Use all four files for macOS, Windows x64, Linux x64 and Linux arm64. A staged directory with a verified `installers.json` also works. Paths are absolute or relative to the repository root.

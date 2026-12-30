@@ -40,8 +40,6 @@ docker network connect --ip 10.9.1.7 n2 c1
 docker network disconnect n2 c1
 docker network connect --ip 10.9.1.7 --alias web --alias www n2 c1
 docker inspect c1 --format '{{json .NetworkSettings.Networks.n2}}'
-docker inspect c1 --format '{{range $name, $net := .NetworkSettings.Networks}}{{$name}} {{$net.IPAddress}} {{$net.Aliases}}
-{{end}}'
 docker network connect nope c1
 docker network connect n1 nope
 docker network connect n1

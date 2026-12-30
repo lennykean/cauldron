@@ -2,7 +2,7 @@
   "client": "Docker version 29.5.0, build 98f1464960",
   "steps": [
     {
-      "line": "mkdir -p root/etc root/tmp root/bin root/var/data; echo Cauldron > root/etc/name; echo one > root/var/data/1; ln -s ../etc/name root/var/name; ln -s data root/var/link; ln -s nowhere root/var/broken; ln -s /etc/name root/var/absolute; ln root/etc/name root/etc/same; chmod 1777 root/tmp; tar --no-xattrs -C root -cf root.tar etc tmp bin var; docker import root.tar files:1 > /dev/null",
+      "line": "mkdir -p root/etc root/tmp root/bin root/var/data; echo Cauldron > root/etc/name; echo one > root/var/data/1; ln -s ../etc/name root/var/name; ln -s data root/var/link; ln -s nowhere root/var/broken; ln -s /etc/name root/var/absolute; ln root/etc/name root/etc/same; chmod 1777 root/tmp; tar --no-xattrs --no-recursion -C root -cf root.tar etc etc/name etc/same tmp bin var var/broken var/link var/absolute var/name var/data var/data/1; docker import root.tar files:1 > /dev/null",
       "code": 0,
       "out": [],
       "err": [],
@@ -13005,7 +13005,7 @@
       ]
     },
     {
-      "line": "tar --no-xattrs -cf - a.txt d | docker cp - box:/var; docker cp box:/var - | tar -tf - | sort",
+      "line": "tar --no-xattrs --no-recursion -cf - a.txt d d/empty d/sub d/one d/link d/sub/two | docker cp - box:/var; docker cp box:/var - | tar -tf - | sort",
       "code": 0,
       "out": [
         "var/\n",

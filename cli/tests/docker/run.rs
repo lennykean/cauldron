@@ -65,6 +65,11 @@ impl Folder {
         for name in ["cauldron", "docker"] {
             symlink(program, path.join("bin").join(name)).unwrap();
         }
+        // The recordings have archives of bsdtar, which is the only one on macOS.
+        let tar = Path::new("/usr/bin/bsdtar");
+        if cfg!(target_os = "linux") && tar.exists() {
+            symlink(tar, path.join("bin/tar")).unwrap();
+        }
         // Docker's client finds its plugins in its configuration. `tools/env.sh` knows the folder.
         if program == Path::new(crate::JUDGE)
             && let Some(tools) = std::env::var_os("CAULDRON_MAIN")

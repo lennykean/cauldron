@@ -366,6 +366,8 @@ impl StandInProgram {
             let result: JsValue = js_sys::Object::new().into();
             Reflect::set(&result, &"stream".into(), &to_js(&piece.stream))?;
             Reflect::set(&result, &"data".into(), &Uint8Array::from(&piece.data[..]))?;
+            // Without it, the engine takes each piece for a repetition of the first one.
+            Reflect::set(&result, &"at".into(), &JsValue::from_f64(piece.at as f64))?;
             Ok(result)
         })
     }

@@ -211,18 +211,26 @@ test('says which files change, also when more than 100 folders change', { timeou
   assert.ok(sawRmRoot, 'removing 30,000 files must report deleted /big-moved');
 
   // Exceeding 16,384 entries in one batch emits entries: null WITH deleted paths kept, and subsequent changes still arrive.
-  await machine.writeFile(data, '/gone-in-overflow.prettierrc', new Blob(['bye']).stream(), { uid: 0, gid: 0 });
-  await inVolume.sees('added /gone-in-overflow.prettierrc');
-  const overflow: Entry[] = Array.from({ length: 17_000 }, (_, index): Entry => ({ path: `ov/d-${Math.floor(index / 200)}/f-${index}`, content: '' }));
-  const overflowTar = archive(overflow);
-  // Queue unpack + delete back-to-back so both land in the exact same kernel batch before the poll timer fires.
-  await Promise.all([
-    machine.writeFiles(data, '/', overflowTar, { keepKind: false }),
-    machine.removeFiles(data, '/gone-in-overflow.prettierrc'),
-  ]);
-  const overflowLine = await inVolume.nextLine();
+  // The files and the removal have to be in the same batch. When the machine looks in between, it is tried again.
+  let overflowLine: Awaited<ReturnType<typeof inVolume.nextLine>> = { entries: [] };
+  let gone = '';
+  for (let attempt = 0; attempt < 10 && !overflowLine.deleted?.includes(gone); attempt++) {
+    gone = `/gone-in-overflow-${attempt}.prettierrc`;
+    await machine.writeFile(data, gone, new Blob(['bye']).stream(), { uid: 0, gid: 0 });
+    await inVolume.sees(`added ${gone}`);
+    const overflow: Entry[] = Array.from({ length: 17_000 }, (_, index): Entry => ({ path: `ov-${attempt}/d-${Math.floor(index / 200)}/f-${index}`, content: '' }));
+    await Promise.all([
+      machine.writeFiles(data, '/', archive(overflow), { keepKind: false }),
+      machine.removeFiles(data, gone),
+    ]);
+    const last = `/ov-${attempt}.txt`;
+    await machine.writeFile(data, last, new Blob(['ok']).stream(), { uid: 0, gid: 0 });
+    do {
+      overflowLine = await inVolume.nextLine();
+    } while (overflowLine.entries && !overflowLine.entries.some((entry) => entry.path === last));
+  }
   assert.equal(overflowLine.entries, null, 'writing >16,384 entries in one batch must emit entries: null');
-  assert.ok(overflowLine.deleted?.includes('/gone-in-overflow.prettierrc'), `expected deleted file in ${JSON.stringify(overflowLine)}`);
+  assert.ok(overflowLine.deleted?.includes(gone), `expected deleted file in ${JSON.stringify(overflowLine)}`);
   await machine.writeFile(data, '/after-overflow.txt', new Blob(['ok']).stream(), { uid: 0, gid: 0 });
   await inVolume.sees('added /after-overflow.txt');
 

@@ -106,7 +106,8 @@ impl Request {
         // A Dockerfile from somewhere else gets a name that nobody has.
         let files = request.body.pointer_mut("/tar").and_then(Value::as_array_mut);
         for file in files.into_iter().flatten() {
-            *file = without_random_name(file.as_str().unwrap_or_default()).into();
+            let file_or_link = without_link_mode(file.as_str().unwrap_or_default());
+            *file = without_random_name(&file_or_link).into();
         }
         for name in request.query.get_mut("dockerfile").into_iter().flatten() {
             *name = without_random_name(name);
@@ -236,6 +237,15 @@ impl Piece {
             busy: 0,
             data,
         }
+    }
+}
+
+/// `2 755 0 link target`: the mode of a symbolic link says nothing. It is always 777 on Linux, and 755
+/// on macOS.
+fn without_link_mode(entry: &str) -> String {
+    match entry.strip_prefix("2 ").and_then(|rest| rest.split_once(' ')) {
+        Some((_, rest)) => format!("2 {rest}"),
+        None => entry.into(),
     }
 }
 

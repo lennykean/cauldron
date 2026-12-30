@@ -124,18 +124,18 @@ docker compose ls --format json
 docker compose ls --filter name=nope
 docker compose ps
 docker compose ps web
-docker compose ps -q | wc -l
+docker compose ps -q | wc -l | tr -d ' '
 docker compose ps --services
 docker compose ps --format '{{.Service}} {{.State}} {{.Ports}}'
 docker compose ps --format 'table {{.Name}}\t{{.Image}}\t{{.Publishers}}'
 docker compose ps --format '{{json .Publishers}}'
 docker compose ps --status exited
 docker compose ps --status running --services
-docker compose ps --filter status=running -q | wc -l
+docker compose ps --filter status=running -q | wc -l | tr -d ' '
 docker compose ps --filter nope=running
 docker compose images
 docker compose images web --format json
-docker compose images -q | wc -l
+docker compose images -q | wc -l | tr -d ' '
 docker compose volumes
 docker compose volumes -q
 docker compose volumes web
@@ -162,7 +162,7 @@ docker compose exec nope ls
 @terminal 24 80
 docker compose exec web tty
 docker compose exec --index 2 web ls
-docker compose cp web:/etc/alpine-release release; wc -l < release
+docker compose cp web:/etc/alpine-release release; wc -l < release | tr -d ' '
 docker compose cp release web:/tmp/; docker compose exec web ls /tmp
 docker compose cp web:/nope .
 docker compose stats --no-stream --format '{{.Name}}'
@@ -182,7 +182,7 @@ docker compose start web
 docker compose start web
 @sort
 docker compose scale db=2
-docker compose ps -q db | wc -l
+docker compose ps -q db | wc -l | tr -d ' '
 @sort
 docker compose up -d --scale db=1
 @sort

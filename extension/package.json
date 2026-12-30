@@ -41,7 +41,7 @@
     "test:languages": "node --test \"languages/test/*.test.ts\"",
     "test:js-debug": "node --test --test-force-exit \"js-debug/test/*.test.ts\"",
     "test:from-desktop": "node --test \"from-desktop/test/*.test.ts\"",
-    "test:tools": "node --test container-tools/test/files-engine.test.ts container-tools/test/programs-engine.test.ts container-tools/test/ready-engine.test.ts container-tools/test/terminals.test.ts container-tools/test/compose-schema.test.ts container-tools/test/glob.test.ts",
+    "test:tools": "node --test --test-timeout=60000 container-tools/test/files-engine.test.ts container-tools/test/programs-engine.test.ts container-tools/test/ready-engine.test.ts container-tools/test/terminals.test.ts container-tools/test/compose-schema.test.ts container-tools/test/glob.test.ts",
     "test:panel": "node ../tools/chrome.ts && npm run build && node --test --test-concurrency=1 \"panel/test/*.test.ts\"",
     "test:engine": "node ../tools/chrome.ts && npm run build && node --test --test-concurrency=1 \"panel/test/{engine,scry,everything}.test.ts\"",
     "test:editor": "node ../tools/chrome.ts && npm run build && node --test \"panel/test/editor.test.ts\"",

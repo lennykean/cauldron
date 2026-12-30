@@ -83,7 +83,7 @@ cargo test                       # everything
 cargo test --test docker images  # one file of command lines
 ```
 
-`tests/docker` compares this program with Docker's own client. The command lines are in [tests/docker/cases/](tests/docker/cases), more than a thousand of them, also with mistakes, with `--help` and with the Tab key. They have been run once with Docker's client and a real engine, and a relay between the two has written down both sides. The test plays the engine's side to our program. Output, exit code and all requests have to be the same as in the recording. This needs neither Docker nor a network.
+`tests/docker` compares this program with Docker's own client. The command lines are in [tests/docker/cases/](tests/docker/cases), more than a thousand of them, also with mistakes, with `--help` and with the Tab key. They have been run once with Docker's client and a real engine, and a relay between the two has written down both sides. The test plays the engine's side to our program. Output, exit code and all requests have to be the same as in the recording. This needs neither Docker nor a network. On Linux, install `bsdtar` first, for example from the package `libarchive-tools`. macOS has it as `tar`.
 
 [cases/projects.txt](tests/docker/cases/projects.txt) covers `compose`. Docker Compose handles projects in the client. Cauldron delegates that work to wci. Each recording uses the same engine twice, first with Docker's client for the expected output, then with Cauldron's for the requests and responses. The [tests/wci](tests/wci) server handles projects through wci and forwards other requests to Docker.
 

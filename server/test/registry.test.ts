@@ -189,7 +189,8 @@ test('a blob with other contents than its digest is not kept and not complete', 
 test('a new layer takes the place of old ones when there is no more room', async (t) => {
   const { blob, options } = await setUp(t);
   const server = await start(t, { ...options, cacheLimit: blob.length * 2 });
-  const folder = path.join(options.cache, 'blobs', 'aa');
+  // Not the folder that the new one gets, which has the beginning of its hash.
+  const folder = path.join(options.cache, 'blobs', sha256(blob).startsWith('sha256:aa') ? 'bb' : 'aa');
   await mkdir(folder, { recursive: true });
   const age = async (name: string, days: number) => {
     const file = path.join(folder, name);

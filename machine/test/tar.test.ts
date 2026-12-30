@@ -9,6 +9,9 @@ import { cleanPath, readTar } from '../src/tar.ts';
 const folder = mkdtempSync(join(tmpdir(), 'cauldron-tar-'));
 after(() => rmSync(folder, { recursive: true }));
 
+/** `tar` of macOS. On Linux, it comes with libarchive-tools. */
+const bsdtar = process.platform === 'linux' ? 'bsdtar' : 'tar';
+
 const LONG = `${'long-folder-name/'.repeat(12)}${'x'.repeat(140)}`;
 
 mkdirSync(join(folder, 'files', LONG, '..'), { recursive: true });
@@ -23,7 +26,7 @@ for (const format of ['ustar', 'pax', 'gnutar']) {
   test(`reads a tar file in the format ${format}`, () => {
     // This order, so that `hello` is the file and `zz-hard-link` the link to it.
     const names = ['hello', 'größe', 'symlink', 'zz-hard-link', ...(format === 'ustar' ? [] : ['long-folder-name'])];
-    const archive = execFileSync('tar', [
+    const archive = execFileSync(bsdtar, [
       '--format', format, '--uid', '1000', '--gid', '100', '-cf', '-', '-C', join(folder, 'files'), ...names,
     ], { maxBuffer: 1 << 24, env: { ...process.env, COPYFILE_DISABLE: '1', LC_ALL: 'en_US.UTF-8' } });
     const entries = new Map([...readTar(new Uint8Array(archive))].map((entry) => [entry.path.normalize('NFC'), entry]));

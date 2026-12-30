@@ -121,11 +121,11 @@ export const passedFilesCases: Record<string, Case> = {
       await waitGone(sandbox, p.giver);
       await sandbox.machine.restore(moment.id);
       p.abandon();
-      const afterRestore = await ownFiles(sandbox, p.giver);
-      expect(
-        afterRestore.length === 0 || JSON.stringify(afterRestore) === JSON.stringify(['container-X.data', 'container-X.index', 'container-X.removed']),
-        `unexpected files after restore: ${afterRestore.join(', ')}`,
-      );
+      // The disk deletes them one after the other, so for a moment only some of them are left.
+      await until(async () => {
+        const afterRestore = await ownFiles(sandbox, p.giver);
+        return afterRestore.length === 0 || JSON.stringify(afterRestore) === JSON.stringify(['container-X.data', 'container-X.index', 'container-X.removed']);
+      }, 'only all files or none after restore', 10);
       await sandbox.machine.forget(moment.id);
       await p.taker.remove();
       await waitGone(sandbox, p.giver);
