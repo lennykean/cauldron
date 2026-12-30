@@ -4,7 +4,7 @@
 // opens the published ports again. It also asks the bridge's name server.
 // bridge-link.ts does the rest. bridge/README.md describes the messages.
 
-import { platform } from '#platform';
+import { bridgeModule } from './bridge-module.ts';
 import { parseAddress } from './addresses.ts';
 import { BridgeLink, blocked } from './bridge-link.ts';
 import { ByteQueue } from './byte-queue.ts';
@@ -151,7 +151,7 @@ export class BridgeWayOut implements WayOut {
     let module: WebAssembly.Module;
     let socket: WebSocket;
     try {
-      module = await (this.#module ??= platform.compile(platform.wasmFile('bridge-client', this.#options.base)));
+      module = await (this.#module ??= bridgeModule(this.#options.base));
       if (this.#isClosed) return;
       const url = this.#options.url ?? BRIDGE_URL;
       socket = this.#options.open?.(url) ?? new WebSocket(url);

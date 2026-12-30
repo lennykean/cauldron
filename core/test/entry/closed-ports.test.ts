@@ -111,6 +111,39 @@ test('repeated failures replace only their binding and keep arrival order within
   assert.deepEqual((await api.inspect()).refused, expected.slice(1));
 });
 
+test('changing a live bridge immediately clears only bridge-dependent image access', async t => {
+  const folder = await mkdtemp(join(tmpdir(), 'cauldron-bridge-switch-'));
+  t.after(() => rm(folder, { recursive: true }));
+  const network = new Network();
+  const started = Promise.withResolvers<void>();
+  const switched = Promise.withResolvers<void>();
+  let viaServer = false;
+  const first = { url: 'ws://127.0.0.1:1234/', token: 'first' };
+  const next = { url: 'ws://127.0.0.1:5678/', token: 'next' };
+  await network.start(await openStorage(folder), {
+    async useBridge(address) {
+      if (address?.url === next.url) {
+        started.resolve();
+        await switched.promise;
+      }
+      network.tell({ status: 'on', problem: null, message: 'Connected' });
+    },
+  }, first, () => viaServer || network.bridgeUp);
+  const api = client(network);
+  assert.equal((await api.inspect()).canPull, true);
+  const changing = network.useBridge(next);
+  await started.promise;
+  const pending = await api.inspect();
+  assert.equal(pending.bridge?.status, 'connecting');
+  assert.equal(pending.canPull, false);
+  viaServer = true;
+  assert.equal((await api.inspect()).canPull, true);
+  viaServer = false;
+  switched.resolve();
+  await changing;
+  assert.equal((await api.inspect()).canPull, true);
+});
+
 test('connecting clears ordinary refusals and changing the bridge clears port failures', async (t) => {
   const folder = await mkdtemp(join(tmpdir(), 'cauldron-port-refusals-'));
   t.after(() => rm(folder, { recursive: true }));

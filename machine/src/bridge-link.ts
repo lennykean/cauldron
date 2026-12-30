@@ -8,6 +8,7 @@
 // A program that does not read holds up only its own connection: its data stays
 // in the wasm's buffer for that connection, which TCP then no longer fills.
 
+import { bridgeInstance } from './bridge-module.ts';
 import { AddressPolicy, isV6, parseAddress } from './addresses.ts';
 import { NetworkError, type Connection, type DatagramFlow, type Endpoint } from './gossamer.ts';
 import { BlockedError, HOST_ADDRESS } from './way-out.ts';
@@ -23,8 +24,8 @@ interface Client {
   close_port(port: number): void;
   state(id: number): number;
   port(id: number): number;
-  read(id: number, most: number): void;
-  write(id: number): number;
+  tcp_read(id: number, most: number): void;
+  tcp_write(id: number): number;
   ignore(id: number): void;
   finish(id: number): void;
   release(id: number): void;
@@ -110,7 +111,7 @@ export class BridgeLink {
   constructor(module: WebAssembly.Module, socket: WebSocket, options: LinkOptions) {
     this.#socket = socket;
     this.#options = options;
-    this.#client = new WebAssembly.Instance(module, { page: this.#imports() }).exports as unknown as Client;
+    this.#client = bridgeInstance(module, { page: this.#imports() }) as unknown as Client;
     const seed = Math.random() * 2 ** 32;
     this.#input = this.#client.start(toNumber(options.address), options.mtu, seed, performance.now());
     this.#defer = new Deferred(() => this.#flush());
@@ -187,7 +188,7 @@ export class BridgeLink {
 
   /** Takes some of the data that has arrived. */
   read(id: number): Uint8Array {
-    this.#client.read(id, LARGEST_CHUNK);
+    this.#client.tcp_read(id, LARGEST_CHUNK);
     this.#flushSoon();
     const data = this.#cargo;
     this.#cargo = NOTHING;
@@ -197,7 +198,7 @@ export class BridgeLink {
   /** Returns how much there was room for. */
   write(id: number, data: Uint8Array): number {
     this.#cargo = data;
-    const count = this.#client.write(id);
+    const count = this.#client.tcp_write(id);
     this.#cargo = NOTHING;
     this.#flushSoon();
     return count;

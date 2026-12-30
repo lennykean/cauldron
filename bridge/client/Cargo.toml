@@ -7,3 +7,8 @@ publish = false
 
 [dependencies]
 smoltcp = { version = "0.14", default-features = false, features = ["std", "medium-ip", "proto-ipv4", "socket-tcp"] }
+
+[target.'cfg(target_os = "wasi")'.dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# Refresh Mozilla's trusted roots with cargo update -p webpki-roots.
+webpki-roots = "1"

@@ -264,7 +264,7 @@ test('Pages reports unavailable registries without a request or retry', async (t
     store.search({ registry: 'docker.io', term: 'alpine', limit: 5 }),
   ]);
   const failures = results.map(result => result.status === 'rejected' && [result.reason.kind, result.reason.message]);
-  const unavailable = ['failed', 'External registries require the Cauldron extension or local server.'];
+  const unavailable = ['failed', 'This site can’t download images by itself. Turn on the bridge or use the Cauldron extension.'];
   assert.deepEqual({ failures, requests: requests.mock.callCount() }, { failures: [unavailable, unavailable], requests: 0 });
 });
 

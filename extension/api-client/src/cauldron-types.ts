@@ -199,6 +199,8 @@ export type MachineEvent = { time: number; container: string; pid: number } & (
 
 /** How containers reach what is outside. One line of `GET /cauldron/v1/network`. */
 export interface NetworkState {
+  /** Whether the engine has a route to external image registries. */
+  canPull?: boolean;
   /** Where the page with the engine is from. cauldron-bridge has to allow it. Null outside of a browser. */
   origin: string | null;
   /** The server of the page has started a cauldron-bridge. It is on from the start, and needs no token. */

@@ -202,7 +202,7 @@ async function open({
       };
     }
     Object.assign(machine, { closedPorts: async () => network.closedPorts() });
-    await network.start(storage, opened.runtime, own);
+    await network.start(storage, opened.runtime, own, opened.canPull);
     // This also passes on what was already asked, so it reaches the machine before any container starts.
     runtime.resolve(opened.runtime);
     const openedResult = await WebEngine.openWithMode(
@@ -245,7 +245,7 @@ async function open({
   }
 }
 
-async function openParts(parts: Parts, folder: string, base?: string, farewell?: Farewell): Promise<{ runtime: Runtime; images: ImageStoreHost }> {
+async function openParts(parts: Parts, folder: string, base?: string, farewell?: Farewell): Promise<{ runtime: Runtime; images: ImageStoreHost; canPull?: () => boolean }> {
   if (parts === 'machine') {
     return (await import('./machine.ts')).openMachine(folder, {
       base,
@@ -258,6 +258,7 @@ async function openParts(parts: Parts, folder: string, base?: string, farewell?:
         network.refuse(refusal);
         tell({ type: 'refused', refusal });
       },
+      isBridgeUp: () => network.bridgeUp,
       onBridge: (state) => {
         network.tell(state);
         tell({ type: 'bridge', state });

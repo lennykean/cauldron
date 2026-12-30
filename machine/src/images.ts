@@ -11,9 +11,9 @@ import { accepts, type Manifest, parsePlatform, type Platform, platformName, rea
 import { type Folder, NO_SPACE, storeNames } from './images/host.ts';
 import { Layers } from './images/layers.ts';
 import { manifestOf, MANIFEST_TYPE, Uploads } from './images/push.ts';
-import { localFetch } from './images/local-registry.ts';
+import { bridgeFetch, localFetch } from './images/local-registry.ts';
 import { fullName, parseReference, type Reference, repositoryName, shortName } from './images/reference.ts';
-import { type Access, checkLogin, digestOf, endpoints, type Found, readLogin, Repository, searchRegistry, type Tokens } from './images/registry.ts';
+import { type Access, checkLogin, digestOf, endpoints, type Found, needsBridge, readLogin, Repository, searchRegistry, type Tokens } from './images/registry.ts';
 import { Turns } from './images/turns.ts';
 import { Workers } from './images/workers.ts';
 import type { SharedRoom } from './shared-room.ts';
@@ -62,6 +62,10 @@ export interface ImageStoreOptions {
   registries?: RegistryAccess;
   /** Connects to a port that a container publishes: `localhost:5000/app` is in the registry there. Null if none does. */
   published?(port: number): Promise<PortConnection | null>;
+  bridge?: {
+    isUp(): boolean;
+    connect(host: string, port: number, signal?: AbortSignal): Promise<PortConnection>;
+  };
   /** Where the files of the machine are, if a bundler has moved this code. */
   base?: string;
   /**
@@ -93,15 +97,23 @@ export class ImageStore implements ImageStoreHost {
   readonly #looked = new Map<string, Looked & { time: number }>();
 
   /** Use `openImageStore`. */
-  constructor(catalog: Catalog, { folder, room, registries = host.defaultAccess(), published, base, own = {} }: ImageStoreOptions) {
+  constructor(catalog: Catalog, { folder, room, registries = host.defaultAccess(), published, bridge, base, own = {} }: ImageStoreOptions) {
     this.#catalog = catalog;
     this.#own = own;
     this.#access = { ...registries, ...(published && { local: localFetch(published, registries.hasThisPc ? fetch : undefined) }) };
+    if (bridge && needsBridge(registries.proxy)) {
+      const ask = bridgeFetch(bridge.connect);
+      this.#access.bridge = () => bridge.isUp() ? ask : undefined;
+    }
     this.#workers = new Workers(folder, base, room);
     // A browser opens six connections to a server without HTTP/2, and other requests need some too.
     const limit = this.#access.proxy ? 4 : 6;
     this.#layers = new Layers(catalog, this.#workers, limit, room);
     this.#uploads = new Uploads(catalog, this.#workers, limit);
+  }
+
+  get canPull(): boolean {
+    return !needsBridge(this.#access.proxy) || !!this.#access.bridge?.();
   }
 
   /** Ends the workers. */

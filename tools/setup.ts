@@ -134,9 +134,9 @@ async function getRust(work: string): Promise<void> {
     execFileSync(installer, ['-y', '--no-modify-path', '--profile', 'minimal', '--default-toolchain', 'none'], { env, stdio: 'inherit' });
   }
   const installed = spawnSync(program, ['+' + RUST, 'target', 'list', '--installed'], { env, encoding: 'utf8' }).stdout ?? '';
-  if (installed.includes('wasm32-unknown-unknown')) return;
+  if (installed.includes('wasm32-unknown-unknown') && installed.includes('wasm32-wasip1')) return;
   // Shared memory needs a standard library of its own, which is built from its source.
-  execFileSync(program, ['toolchain', 'install', RUST, '--profile', 'minimal', '--component', 'rust-src', '--target', 'wasm32-unknown-unknown'], { env, stdio: 'inherit' });
+  execFileSync(program, ['toolchain', 'install', RUST, '--profile', 'minimal', '--component', 'rust-src', '--target', 'wasm32-unknown-unknown,wasm32-wasip1'], { env, stdio: 'inherit' });
   // Of the Rust in .cache. Without that, its `cargo` asks which version to run.
   execFileSync(program, ['default', RUST], { env, stdio: 'inherit' });
 }

@@ -51,19 +51,30 @@ function addressOf(registry: string): string {
 }
 
 /** Where to ask for an image. The first one that has it counts. */
-export function endpoints({ registry }: Reference, { proxy, mirrors = {}, local }: Access): Endpoint[] {
+export function endpoints({ registry }: Reference, { proxy, mirrors = {}, local, bridge }: Access): Endpoint[] {
   if (local && isLocal(registry)) return [{ address: addressOf(registry), isMirror: false, fetch: local }];
-  if (proxy?.startsWith('cauldron-static:')) throw new ImageError('failed', 'External registries require the Cauldron extension or local server.');
+  if (needsBridge(proxy)) {
+    const fetch = bridge?.();
+    if (!fetch) throw new ImageError('failed', 'This site can’t download images by itself. Turn on the bridge or use the Cauldron extension.');
+    // Upload Locations are resolved by URL, which folds host case and omits default ports.
+    const origin = URL.parse(addressOf(registry))?.origin;
+    if (!origin) throw new ImageError('failed', 'Invalid registry address: ' + registry);
+    return [{ address: origin, isMirror: false, fetch }];
+  }
   if (proxy) return [{ address: new URL(`${proxy}${registry}`, location.href).href, isMirror: false }];
   const itself = { address: addressOf(registry), isMirror: false };
   const mirror = mirrors[registry];
   return mirror ? [{ address: mirror.replace(/\/$/, ''), isMirror: true }, itself] : [itself];
 }
 
+export const needsBridge = (proxy?: string): boolean => !!proxy?.startsWith('cauldron-static:');
+
 /** What the store works with. */
 export interface Access extends RegistryAccess {
   /** Reaches registries on this computer. */
   local?: Fetch;
+  /** Re-evaluated for each operation, as the bridge can come and go. */
+  bridge?: () => Fetch | undefined;
 }
 
 /** Docker Hub always wants a token from the same place, so there is no need to be sent away first. */
@@ -220,6 +231,7 @@ export class Repository {
       });
       if (response?.ok) return void (await response.body?.cancel());
       if (response && (!isBusy(response) || attempt === UPLOAD_ATTEMPTS)) throw await this.#refusal(response);
+      await response?.body?.cancel();
       await pause(attempt, this.#signal);
     }
   }
@@ -271,9 +283,11 @@ export class Repository {
     for (let attempt = 1; ; attempt++) {
       const response = await this.#send(url, { ...request, headers });
       if (response.status !== 401 || attempt === 3 || isElsewhere) return response;
+      // A token request can need this same host. Release the connection first,
+      // keeping the registry's explanation in case we cannot answer the challenge.
+      const body = await collect('the registry challenge', response);
       const fresh = await this.refused(headers, response.headers.get('www-authenticate') ?? '');
-      if (!fresh) return response;
-      await response.body?.cancel();
+      if (!fresh) return new Response(body, response);
       headers = fresh;
     }
   }
@@ -424,7 +438,7 @@ const DOCKER_HUB_SEARCH = 'https://index.docker.io';
 export async function searchRegistry(registry: string, term: string, limit: number, access: Access, signal?: AbortSignal): Promise<ImageInRegistry[]> {
   if (!REGISTRY.test(registry)) throw new ImageError('failed', `${JSON.stringify(registry)} is not the name of a registry`);
   const { address, fetch: ownFetch } = endpoints({ registry, repository: '', tag: '', digest: null }, access).at(-1)!;
-  const isDirect = registry === 'docker.io' && !access.proxy;
+  const isDirect = registry === 'docker.io' && (!access.proxy || !!ownFetch);
   const url = `${isDirect ? DOCKER_HUB_SEARCH : address}/v1/search?${new URLSearchParams({ q: term, n: String(limit) })}`;
   const timeout = AbortSignal.timeout(TIMEOUT);
   let response: Response;
@@ -434,6 +448,7 @@ export async function searchRegistry(registry: string, term: string, limit: numb
     signal?.throwIfAborted();
     throw new ImageError('failed', error === timeout.reason ? `${registry} does not answer` : `Cannot reach ${registry}: ${(error as Error).message}`);
   }
+  if (!response.ok) await response.body?.cancel();
   if (response.status === 404) throw new ImageError('failed', `${registry} has no search`);
   if (response.status === 429) throw new ImageError('failed', `${registry} wants fewer questions. It answers again in a minute`);
   if (!response.ok) throw new ImageError('failed', `${registry} answers the search with ${response.status}`);
@@ -514,7 +529,7 @@ export async function pause(attempt: number, signal: AbortSignal, atLeast = 0): 
   signal.throwIfAborted();
 }
 
-async function collect(what: string, response: Response): Promise<Uint8Array> {
+async function collect(what: string, response: Response): Promise<Uint8Array<ArrayBuffer>> {
   const pieces: Uint8Array[] = [];
   let size = 0;
   for await (const piece of response.body ?? []) {

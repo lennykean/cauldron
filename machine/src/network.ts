@@ -138,6 +138,9 @@ export class Network implements Part {
     this.#gateway.bridge = wayOut;
     before?.close();
     if (!address && before) tell(platform.parent, 'bridge', null);
+    // On startup the engine immediately tries to recover omitted backup layers.
+    // Give a saved bridge its usual bounded chance to connect first.
+    if (address) await wayOut?.settled?.();
   }
 
   async #openBridge(address: BridgeAddress): Promise<WayOut> {
@@ -351,6 +354,19 @@ export class Network implements Part {
     connect: async (container: string, port: number, options?: { loopback?: boolean }) => {
       const { readable, writable } = await this.gossamer.connect(container, port, options);
       return { readable, writable };
+    },
+    connectToRegistry: async (host: string, port: number, cancel?: MessagePort) => {
+      const stop = new AbortController();
+      if (cancel) cancel.onmessage = () => stop.abort();
+      try {
+        const bridge = this.#wayOut;
+        if (!bridge?.isUp) throw new Error('The bridge is disconnected.');
+        const { secureRegistry } = await import('./tls.ts');
+        const { readable, writable } = await secureRegistry(bridge, host, port, stop.signal, this.#base);
+        return { readable, writable };
+      } finally {
+        cancel?.close();
+      }
     },
     connectToPort: async (hostPort: number) => {
       const connection = await this.#gateway.openPorts.connect(hostPort);

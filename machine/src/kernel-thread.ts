@@ -116,7 +116,7 @@ const TURNS = 16;
  * Methods that can wait for programs or for a lot of data. While they do, the machine can be
  * saved and go back. All others are short, and may change several things that belong together.
  */
-const PATIENT = new Set(['output', 'input', 'exit', 'pause', 'connect', 'connectToPort', 'sync', 'info', 'list', 'statistics', 'stop', 'copyFiles', 'rescueVolume', 'rescueContainer', 'stored', 'setDiskSize']);
+const PATIENT = new Set(['output', 'input', 'exit', 'pause', 'connect', 'connectToPort', 'connectToRegistry', 'sync', 'info', 'list', 'statistics', 'stop', 'copyFiles', 'rescueVolume', 'rescueContainer', 'stored', 'setDiskSize']);
 
 class KernelThread {
   readonly #kernel: Kernel;

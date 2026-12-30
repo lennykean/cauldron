@@ -343,6 +343,22 @@ export class Machine implements RuntimeHost {
     return this.#caller.call('connectToPort', hostPort);
   }
 
+  /** HTTPS for the image store, with DNS and TCP through the bridge. */
+  async connectToRegistry(host: string, port: number, signal?: AbortSignal): Promise<PortConnection> {
+    if (!signal) return this.#caller.call('connectToRegistry', host, port);
+    signal.throwIfAborted();
+    // AbortSignals cannot be transferred to the kernel worker.
+    const { port1, port2 } = new MessageChannel();
+    const abort = () => port1.postMessage(null);
+    signal.addEventListener('abort', abort);
+    try {
+      return await this.#caller.callAndGive<PortConnection>([port2], 'connectToRegistry', host, port, port2);
+    } finally {
+      signal.removeEventListener('abort', abort);
+      port1.close();
+    }
+  }
+
   /** The ports that programs in this container wait on. */
   listening(container: string): Promise<ListeningPort[]> {
     return this.#caller.call('listening', container);
