@@ -720,7 +720,7 @@ fn check(source: &Source) -> answer::Result<()> {
             "`from.left` can have at most {count} entries and {bytes} bytes"
         )));
     }
-    if let Some(id) = source.template.as_ref().filter(|id| templates::languages(id).is_none()) {
+    if let Some(id) = source.template.as_ref().filter(|id| templates::choice(id).is_none()) {
         return Err(Failure::invalid(words::no_template(id)));
     }
     if let Some(image) = source.image.as_ref().filter(|image| ImageName::parse(image).is_err()) {

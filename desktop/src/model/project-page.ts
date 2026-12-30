@@ -100,7 +100,7 @@ export function wholeOriginOf({ source, git }: Pick<Environment, 'source' | 'git
   return originOf({ source, git });
 }
 
-const LANGUAGES: Record<string, string> = { node: 'Node.js', php: 'PHP', dotnet: '.NET' };
+const LANGUAGES: Record<string, string> = { terminal: 'Linux (built in)', linux: 'Debian', node: 'Node.js', php: 'PHP', dotnet: '.NET' };
 
 /** The one with this short name, as people write it. */
 const languageOf = (id: string): string => LANGUAGES[id] ?? id.charAt(0).toUpperCase() + id.slice(1);

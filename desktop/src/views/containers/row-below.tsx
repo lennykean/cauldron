@@ -18,6 +18,7 @@ import { useLogs } from '../../model/use-logs.ts';
 import { Button } from '../../ui/button.tsx';
 import { classes } from '../../ui/classes.ts';
 import { REPAIRED } from '../../ui/repaired.tsx';
+import { DownloadActions } from '../download-actions.tsx';
 import styles from './rows.module.css';
 import { StopOther } from './stop-other.tsx';
 import type { Help } from './use-help.ts';
@@ -266,9 +267,11 @@ export function Failure({ container, plan, output, isSecond = false, onAgain, wa
   const damaged = problem && damagedVolume(problem.text);
   const isDamaged = !!damaged || (!!problem && !!container && hasDamagedFiles(problem.text));
   const again = (
-    <Button key="again" look={isInFile || owner || isDamaged || isSecond ? 'outlined' : 'solid'} small disabled={!!waits} tip={waits} onClick={onAgain}>
-      {isNew ? 'Try Again' : 'Start Again'}
-    </Button>
+    <DownloadActions key="again" text={problem?.text ?? details?.State.Error}>
+      <Button look={isInFile || owner || isDamaged || isSecond ? 'outlined' : 'solid'} small disabled={!!waits} tip={waits} onClick={onAgain}>
+        {isNew ? 'Try Again' : 'Start Again'}
+      </Button>
+    </DownloadActions>
   );
   const open = range && onFile && (
     <Button key="open" look={isInFile ? 'solid' : 'outlined'} small onClick={() => onFile({ path: range.file, line: range.line, column: range.column })}>

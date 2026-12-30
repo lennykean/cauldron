@@ -24,6 +24,7 @@ import type { HomeDefaults } from '../settings/home-defaults.ts';
 import { CommandField, type CommandDraft } from './command-field.tsx';
 import { RunForm } from './run-form.tsx';
 import { RunSearch } from './run-search.tsx';
+import { DownloadActions } from '../download-actions.tsx';
 import styles from './run.module.css';
 
 interface RunViewProps {
@@ -255,6 +256,7 @@ function RunEditor({ image, start: startsNow, container, state, onRun, isStartin
         <p className={pull.status === 'failed' ? styles.failed : styles.soft} role="status">
           {pull.status === 'running' ? `Pulling, ${Math.floor(pull.picture.progress * 100)}%` : pull.status === 'cancelled' ? 'Cancelled' : pull.error}
         </p>
+        {pull.status === 'failed' && <DownloadActions text={pull.error} />}
         <PullStrata layers={pull.picture.layers} />
       </div>
     );
@@ -298,6 +300,7 @@ function RunEditor({ image, start: startsNow, container, state, onRun, isStartin
       {(error ?? runProblem) && (
         <p className={styles.failed} role="alert">
           {error ?? runProblem}
+          <DownloadActions text={error ?? runProblem} />
           {mustChoose && <Button type="button" onClick={() => host.do({ action: 'open', view: 'containers', params: {} })}>Open Containers</Button>}
         </p>
       )}

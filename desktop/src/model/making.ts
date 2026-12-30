@@ -16,6 +16,11 @@ export interface Part {
   kind?: 'now' | 'cached' | 'bad';
 }
 
+// A service or image name can precede the engine's explanation.
+export function needsRegistryRoute(text?: string): boolean {
+  return !!text && (text.includes('This site can’t download images by itself.') || text.includes('External registries require the Cauldron extension or local server.'));
+}
+
 const WHOLE: Part[] = [{ size: 1, done: 1 }];
 
 export function partsOf({ state, dockerfile, parts = [], current = 0, total }: Pick<EnvironmentContainer, 'state' | 'dockerfile' | 'parts' | 'current' | 'total'>): Part[] {

@@ -100,8 +100,7 @@ impl Site {
         Ok(match (&self.source.image, &self.source.template) {
             (Some(image), _) => Choice::Image(image.clone()),
             (None, Some(id)) => {
-                let languages = templates::languages(id);
-                Choice::Languages(languages.ok_or_else(|| failure(words::no_template(id)))?)
+                templates::choice(id).ok_or_else(|| failure(words::no_template(id)))?
             }
             (None, None) => Choice::Nothing,
         })

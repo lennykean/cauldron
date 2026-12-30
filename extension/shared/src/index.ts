@@ -13,4 +13,4 @@ export { DockerStore, type Kind, type Snapshot } from './store.ts';
 export { fallbackListRow, listKeys, nextListTarget, type ListKeyOptions } from './list-keys.ts';
 export { attachList, keepStill } from './keep-still.ts';
 export { DEBUGGER_PORTS } from './ports.ts';
-export { fromTemplate, nameFrom, oneLine, readWish, searchFor, searchTermOf, wholeRepository, type Known, type Reading, type Suggestion, type Wish } from './wishes.ts';
+export { NEEDS_DOWNLOAD, TERMINAL, isBuiltInTerminal, templateOffers, fromTemplate, nameFrom, oneLine, readWish, searchFor, searchTermOf, wholeRepository, type Known, type Reading, type Suggestion, type Wish } from './wishes.ts';

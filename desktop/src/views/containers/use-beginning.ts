@@ -1,11 +1,11 @@
 // What Enter does in the field where everything new begins.
 
 import type { CreateEnvironmentOptions, EnvironmentHome, EnvironmentTemplate } from '@cauldron/api-client';
-import { messageOf, type Known, type Wish } from '@cauldron/shared';
+import { messageOf, templateOffers, type Known, type Wish } from '@cauldron/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useHost } from '../../host/host.ts';
 import { attemptAfter, beginAttempt, canOpen, type Attempt } from '../../model/attempt.ts';
-import { useEngine, useLists, useProjects, useRuns } from '../../model/engine.ts';
+import { useEngine, useLists, useOutside, useProjects, useRuns } from '../../model/engine.ts';
 import { archiveOf, sizeOf, unreadableIn } from '../../model/folder/archive.ts';
 import type { Item } from '../../model/folder/folder.ts';
 import { withUnreadable } from '../../model/folder/left.ts';
@@ -194,13 +194,14 @@ export function useBeginning({ templates, sources }: Ways, onThere: () => void):
 function useKnown(templates: EnvironmentTemplate[]): Known {
   const { images } = useLists();
   const projects = useProjects()?.projects;
+  const canPull = useOutside()?.canPull;
   return useMemo(
     () => ({
       projects: projects?.flatMap(({ name, environment }) => (environment ? name : [])) ?? [],
-      templates,
-      images: [...images.flatMap(({ RepoTags }) => RepoTags ?? []).filter((name) => name !== '<none>:<none>'), ...knownNames],
+      templates: templateOffers(templates, canPull),
+      images: [...images.flatMap(({ RepoTags }) => RepoTags ?? []).filter((name) => name !== '<none>:<none>' && !name.startsWith('cauldron/tools:')), ...knownNames],
     }),
-    [projects, templates, images],
+    [projects, templates, images, canPull],
   );
 }
 

@@ -10,6 +10,7 @@ import { plural } from '../../model/format.ts';
 import { serverOf } from '../../model/project-page.ts';
 import { Button } from '../../ui/button.tsx';
 import { Field } from '../../ui/field.tsx';
+import { DownloadActions } from '../download-actions.tsx';
 import styles from './trouble.module.css';
 
 interface TroubleProps {
@@ -24,9 +25,11 @@ interface TroubleProps {
 export function Trouble({ text, reason, lines, source, onAgain }: TroubleProps) {
   if (reason === 'login' && source && 'git' in source) return <NeedsLogin text={text} server={serverOf(source.git)} onLogin={(login) => onAgain({ login })} />;
   const again = (
-    <Button look="solid" small onClick={() => onAgain()}>
-      Try Again
-    </Button>
+    <DownloadActions text={text}>
+      <Button look="solid" small onClick={() => onAgain()}>
+        Try Again
+      </Button>
+    </DownloadActions>
   );
   if (reason === 'network') {
     const isOffline = !navigator.onLine;

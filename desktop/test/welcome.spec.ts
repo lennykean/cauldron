@@ -36,9 +36,12 @@ test('begins with a field, development and container actions', async ({ workbenc
   const development = view.getByRole('region', { name: 'Development' });
   const containers = view.getByRole('region', { name: 'Containers' });
   await expect(development.getByRole('button').first()).toHaveAccessibleName('Create Environment');
+  await expect(development.getByRole('button').nth(1)).toHaveAccessibleName('Linux (built in)');
   await expect(development.getByRole('button', { name: 'Python and Node.js' })).toBeVisible();
   await expect(containers.getByRole('button').first()).toHaveAccessibleName('Run Container from Image');
   await development.getByRole('button', { name: 'Create Environment' }).click();
+  await expect(view.getByRole('menuitem').first()).toContainText('Linux (built in)');
+  await expect(view.getByRole('menuitem').first()).toContainText('Shell, Git and Vim. No download.');
   await expect(view.getByRole('menuitem', { name: 'Rust' })).toBeVisible();
   await workbench.page.keyboard.press('Escape');
   await expect(development.getByRole('button', { name: 'Create Environment' })).toBeFocused();

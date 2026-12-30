@@ -7,6 +7,7 @@ import { missingImage } from '../../model/making.ts';
 import { useSearch } from '../../model/use-search.ts';
 import { Button } from '../../ui/button.tsx';
 import { classes } from '../../ui/classes.ts';
+import { DownloadActions } from '../download-actions.tsx';
 import styles from './instead.module.css';
 
 const MOST = 3;
@@ -46,6 +47,7 @@ export function NotStarted({ text, onRun, className }: { text: string; onRun(ima
   return (
     <div className={className}>
       <p role="alert">{missing?.reason ?? text}</p>
+      <DownloadActions text={text} />
       {missing && <Instead image={missing.image} onRun={onRun} />}
     </div>
   );

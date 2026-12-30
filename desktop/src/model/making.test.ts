@@ -2,11 +2,18 @@ import type { ContainerSummary, Environment, EnvironmentContainer } from '@cauld
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { arrange, statusOfItem, statusOfProject, type Project } from './items.ts';
-import { damagedVolume, doingOf, failureOf, hasDamagedFiles, missingImage, partsOf, stateOfProject, takenPort, whyTaken } from './making.ts';
+import { damagedVolume, doingOf, failureOf, hasDamagedFiles, missingImage, needsRegistryRoute, partsOf, stateOfProject, takenPort, whyTaken } from './making.ts';
 
 const row = (more: Partial<EnvironmentContainer>): EnvironmentContainer => ({ name: 'web', service: 'web', isEnvironment: false, image: null, dockerfile: null, unusedDockerfile: null, container: null, state: 'working', text: '', since: 0, ...more });
 const built = (more: Partial<EnvironmentContainer>) => row({ dockerfile: 'web/Dockerfile', ...more });
 const problem = (text: string, output: string[] = []) => ({ text, output, range: null, missing: null });
+
+test('recognizes missing registry routes across engine versions, including a service prefix', () => {
+  assert.ok(needsRegistryRoute('web: External registries require the Cauldron extension or local server.'));
+  assert.ok(needsRegistryRoute('This site can’t download images by itself. Turn on the bridge or use the Cauldron extension.'));
+  assert.ok(!needsRegistryRoute('Registry unavailable'));
+  assert.ok(!needsRegistryRoute());
+});
 
 test('layers are as wide as they are large, and the steps of a build are all equal', () => {
   const layers = row({ parts: [{ state: 'done', current: 30, total: 30 }, { state: 'working', current: 5, total: 10 }, { state: 'waiting', total: 20 }] });

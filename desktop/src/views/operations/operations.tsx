@@ -9,6 +9,7 @@ import { useNow } from '../../model/use-now.ts';
 import { Button, IconButton } from '../../ui/button.tsx';
 import { Spinner } from '../../ui/progress.tsx';
 import { StatusMark } from '../../ui/status.tsx';
+import { DownloadActions } from '../download-actions.tsx';
 import styles from './operations.module.css';
 
 /** Without those that a row of the same view tells about already. */
@@ -47,11 +48,13 @@ function Failure({ operation }: { operation: Operation }) {
       <StatusMark status="failed" />
       <strong>{titleOf(operation)}</strong>
       <span className={styles.reason}>{reasonOf(operation)}</span>
-      {again && (
-        <Button look="outlined" icon="restart" onClick={again}>
-          Try Again
-        </Button>
-      )}
+      <DownloadActions text={reasonOf(operation)}>
+        {again && (
+          <Button look="outlined" icon="restart" onClick={again}>
+            Try Again
+          </Button>
+        )}
+      </DownloadActions>
       <IconButton icon="close" label="Close" onClick={() => operations.forget(operation)} />
     </section>
   );

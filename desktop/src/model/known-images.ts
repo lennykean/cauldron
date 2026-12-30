@@ -1,6 +1,7 @@
 // Well-known images, for whoever types a name, and for engines that cannot search Docker Hub. And which ones of those
 // that a search has found come first.
 
+import { TERMINAL } from '@cauldron/shared';
 import type { FoundImage } from '@cauldron/api-client';
 import list from './known-images.json' with { type: 'json' };
 
@@ -47,6 +48,30 @@ export function searchKnown(term: string): FoundImage[] {
 /** Docker Hub puts many before the good ones that nobody has ever used. */
 export const bestFirst = (found: readonly FoundImage[], term: string): FoundImage[] =>
   found.toSorted((a, b) => Number(b.name === term) - Number(a.name === term) || Number(b.is_official) - Number(a.is_official) || b.star_count - a.star_count);
+
+export function runImages(here: ReadonlyMap<string, string[]>, found: FoundImage[], wanted: string, builtIn: boolean): FoundImage[] {
+  const short = (name: string) => name.replace(/^docker\.io\//, '');
+  const builtInName = (name: string) => builtIn && (name === TERMINAL || name === `${TERMINAL}:latest`);
+  const support = (name: string) => name === 'cauldron/tools' || name.startsWith('cauldron/tools:');
+  const matchesTerminal = (ref: string) => `docker.io/${ref}`.includes(wanted);
+  const local = (name: string, description = ''): FoundImage => ({ name, description, star_count: 0, is_official: false });
+  const own = new Map<string, FoundImage>();
+  if (builtIn && matchesTerminal(`${TERMINAL}:latest`)) own.set(TERMINAL, local(TERMINAL, 'Built in'));
+  // Preserve user tags even if the bundled latest tag uses the other spelling.
+  for (const [name, tags] of here) {
+    const repository = short(name);
+    if (repository === '<none>' || support(repository)) continue;
+    if (builtInName(repository)) {
+      for (const tag of tags) {
+        const ref = `${repository}:${tag}`;
+        if (tag !== 'latest' && matchesTerminal(ref)) own.set(ref, local(ref));
+      }
+    } else if (name.includes(wanted) && !found.some((image) => image.name === name)) {
+      own.set(name, local(name));
+    }
+  }
+  return [...own.values(), ...found.filter(({ name }) => !support(short(name)) && !builtInName(short(name)) && !own.has(short(name)))];
+}
 
 /** With fewer stars, an image in place of another one could be from anybody. */
 const TRUSTED_FROM = 10;

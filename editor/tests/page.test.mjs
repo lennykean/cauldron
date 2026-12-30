@@ -61,10 +61,10 @@ const activeGroup = () => editor.page.$$eval('.editor-group-container', all => a
 
 test('opens on the containers', async () => {
 	await until('the empty Containers view', editor.emptyContainers);
-	for (const text of ['alpine:3.20.5', 'Volumes', 'Networks']) {
+	for (const text of ['alpine:3.20.5', 'cauldron/terminal', 'Built in', 'Volumes', 'Networks']) {
 		await until(text, async () => (await editor.trees()).includes(text));
 	}
-	assert.ok(!(await editor.trees()).includes('cauldron/terminal'), 'Cauldron own images stay out of the tree');
+	assert.ok(!(await editor.trees()).includes('cauldron/tools'), 'Support images stay out of the tree');
 	const view = await editor.webview('containers');
 	const images = JSON.parse((await ask(view, '/images/json')).text);
 	assert.ok(images.some(image => image.RepoTags?.includes('cauldron/terminal:latest')), 'docker images still lists Cauldron own images');

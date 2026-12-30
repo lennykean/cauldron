@@ -36,6 +36,7 @@ interface Action {
   onlyOnItems?: boolean;
   /** When it is offered. The default is while there is a connection. */
   when?: string;
+  enablement?: string;
 }
 
 const connected = 'cauldron.connected';
@@ -106,8 +107,9 @@ const actions: Record<string, Action> = {
   'cauldron.removeProject': { title: 'Remove Project…', icon: 'trash', onComposeFile: true, when: hasProjects },
 
   'cauldron.pull': { title: 'Pull Image…', icon: 'cloud-download', titleOf: 'cauldron.images' },
-  'cauldron.runThis': { title: 'Run', icon: 'play', item: is('image'), button: 1, group: '1_state', onlyOnItems: true },
-  'cauldron.removeImage': { title: 'Remove Image…', icon: 'trash', item: is('image'), group: '3_remove' },
+  'cauldron.createFromImage': { title: 'Create Environment…', icon: 'add', item: `${is('builtIn')} && ${hasProjects}`, enablement: hasProjects, button: 1, group: '1_state', onlyOnItems: true },
+  'cauldron.runThis': { title: 'Run', icon: 'play', item: is('image'), button: 2, group: '1_state', onlyOnItems: true },
+  'cauldron.removeImage': { title: 'Remove Image…', icon: 'trash', item: is('removable'), group: '3_remove' },
   'cauldron.removeVolume': { title: 'Remove Volume…', icon: 'trash', item: is('volume'), group: '3_remove' },
   'cauldron.removeNetwork': { title: 'Remove Network…', icon: 'trash', item: is('network'), group: '3_remove' },
 
@@ -167,10 +169,11 @@ export const manifest = {
       { view: 'explorer', when: 'cauldron.isOff', contents: 'Stopped.\n[Start](command:cauldron.startPlace)' },
       { view: 'explorer', when: `workspaceFolderCount == 0 && ${connected} && !cauldron.isOff`, contents: '[Open Volume or Container](command:cauldron.openPlace)' },
     ],
-    commands: entries.map(([command, { title, icon, category = 'Containers' }]) => ({
+    commands: entries.map(([command, { title, icon, enablement, category = 'Containers' }]) => ({
       command,
       title,
       ...(category !== null && { category }),
+      ...(enablement && { enablement }),
       icon: icon && `$(${icon})`,
     })),
     menus: {

@@ -1,4 +1,5 @@
 import type { EnvironmentTemplate } from '@cauldron/api-client';
+import { NEEDS_DOWNLOAD } from '@cauldron/shared';
 import type { ReactNode } from 'react';
 import { roomOf } from '../../../../extension/container-tools/src/room-words.ts';
 import { useHost } from '../../host/host.ts';
@@ -33,7 +34,7 @@ const IMAGES = ['postgres', 'nginx', 'redis', 'python'];
 const TEMPLATES = 4;
 
 export const templateEntries = (templates: readonly EnvironmentTemplate[], onTemplate: (template: EnvironmentTemplate) => void): MenuEntry[] =>
-  templates.map((template) => ({ label: template.title, icon: 'create', run: () => onTemplate(template) }));
+  templates.map((template) => ({ label: template.title, detail: template.text, icon: 'create', run: () => onTemplate(template) }));
 
 export function FirstOffers({ onImage, onRun, onClone, onCompose, templates, onFolder, onTemplate, onExamples }: FirstOffersProps) {
   const host = useHost();
@@ -51,7 +52,7 @@ export function FirstOffers({ onImage, onRun, onClone, onCompose, templates, onF
                 <div className={styles.links}>
                   {templates.slice(0, TEMPLATES).map((template) => (
                     <Button key={template.id} link tip={template.text || undefined} onClick={() => onTemplate(template)}>
-                      {template.title}
+                      {template.title}{template.text === NEEDS_DOWNLOAD && <span> · {NEEDS_DOWNLOAD}</span>}
                     </Button>
                   ))}
                 </div>

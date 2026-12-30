@@ -3,7 +3,7 @@
 import { isUnsupported, type FoundImage } from '@cauldron/api-client';
 import { messageOf } from '@cauldron/shared';
 import { useEffect, useRef, useState } from 'react';
-import { useEngine } from './engine.ts';
+import { useEngine, useOutside } from './engine.ts';
 import { bestFirst, popular, searchKnown } from './known-images.ts';
 
 const PAUSE = 220;
@@ -20,6 +20,7 @@ interface Answer {
 
 export function useSearch(text = ''): Answer & { searching: boolean } {
   const { docker } = useEngine();
+  const canPull = useOutside()?.canPull;
   // A tag does not change what one searches for.
   const term = text.trim().replace(/[:@][^/]*$/, '');
   const [answer, setAnswer] = useState<Answer & { term: string }>({ term: '', found: popular });
@@ -27,7 +28,7 @@ export function useSearch(text = ''): Answer & { searching: boolean } {
   useEffect(() => {
     const suggest = () => setAnswer({ term, found: searchKnown(term), isLocal: true });
     if (!term) return setAnswer({ term, found: popular });
-    if (cannotSearch.current) return suggest();
+    if (canPull === false || cannotSearch.current) return suggest();
     const stopped = new AbortController();
     const timer = setTimeout(() => {
       docker.images.search(term, { limit: ASKED_FOR, signal: stopped.signal }).then(
@@ -44,7 +45,7 @@ export function useSearch(text = ''): Answer & { searching: boolean } {
       clearTimeout(timer);
       stopped.abort();
     };
-  }, [docker, term]);
+  }, [docker, term, canPull]);
   // The old results stay until the new ones are there, so that nothing flickers.
   return { ...answer, searching: answer.term !== term };
 }

@@ -12,6 +12,7 @@ import { Field } from '../../ui/field.tsx';
 import { Waiting } from '../../ui/progress.tsx';
 import { ImageName, Stars } from './image-name.tsx';
 import { PullStrata } from './pull-strata.tsx';
+import { DownloadActions } from '../download-actions.tsx';
 import styles from './pull.module.css';
 
 /** With `image`, it pulls at once, and with `search`, it only looks for something. */
@@ -122,9 +123,11 @@ function Pulling({ pull, onCancel, onAgain, onBack }: { pull: PullState; onCance
             </>
           )}
           {(status === 'failed' || status === 'cancelled') && (
-            <Button look="solid" icon="pull" onClick={onAgain}>
-              Try Again
-            </Button>
+            <DownloadActions text={error}>
+              <Button look="solid" icon="pull" onClick={onAgain}>
+                Try Again
+              </Button>
+            </DownloadActions>
           )}
         </div>
       </header>
