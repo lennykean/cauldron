@@ -231,7 +231,28 @@ fn token(file: Option<&std::path::Path>) -> Result<(String, bool), String> {
     }
 }
 
+/// When launched from Explorer, the console would close with the error message.
+#[cfg(windows)]
+fn own_console() -> bool {
+    use std::io::IsTerminal;
+    use windows_sys::Win32::System::Console::GetConsoleProcessList;
+
+    let mut process = 0;
+    // SAFETY: the buffer has room for one process ID. The return value counts all of them.
+    let count = unsafe { GetConsoleProcessList(&mut process, 1) };
+    count == 1 && std::io::stdin().is_terminal() && std::io::stderr().is_terminal()
+}
+
 fn main() -> ExitCode {
+    #[cfg(windows)]
+    if std::env::args_os().len() == 1 && own_console() {
+        print_now(
+            "Cauldron Bridge starts with a command from Cauldron. In Cauldron, open Bridge, \
+             select Turn On and copy the command into PowerShell. Press Enter to close.",
+        );
+        let _ = std::io::stdin().read_line(&mut String::new());
+        return ExitCode::SUCCESS;
+    }
     let options = match parse_options() {
         Ok(Some(options)) => options,
         Ok(None) => return ExitCode::SUCCESS,

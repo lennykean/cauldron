@@ -32,9 +32,17 @@ cpus=$(docker info --format '{{.NCPU}}')
 # Keep the cross-compiler and NSIS in a disposable build container.
 docker run --rm --name "cauldron-bridge-windows-$$" --cpus="$cpus" --memory=2200m \
   --volume "$PWD/bridge:/src:ro" --volume "$work:/out" --workdir /src --env "OUTPUT=/out/$name" \
-  "${CAULDRON_MIRROR:-docker.io}/library/rust:1-slim-bookworm" bash -ec '
+  "${CAULDRON_MIRROR:-docker.io}/library/rust:1-slim-trixie" bash -ec '
     apt-get -qq update
     apt-get -q install -y --no-install-recommends gcc-mingw-w64-x86-64-win32 nsis
+    # Older linkers emit invalid relocations for Rust thread-local storage.
+    linker=$(x86_64-w64-mingw32-ld --version)
+    echo "$linker"
+    version=$(head -n1 <<< "$linker")
+    dpkg --compare-versions "${version##* }" ge 2.44 || {
+      echo "Windows builds require GNU ld 2.44 or newer." >&2
+      exit 1
+    }
     target=x86_64-pc-windows-gnu
     rustup target add "$target"
     cargo build --locked --release --target "$target" --target-dir /target -j3 --package cauldron-bridge

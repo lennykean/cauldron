@@ -72,9 +72,26 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  bridge-start:
+    needs: bridge
+    name: bridge (start on Windows)
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: bridge/install/windows
+      - uses: actions/download-artifact@v5
+        with:
+          name: bridge-windows
+          path: installer
+      - run: node bridge/install/windows/start.mjs installer/cauldron-bridge-windows-x64.exe
+
   build:
-    needs: [bridge-cache, bridge]
-    if: ${{ !cancelled() && needs.bridge-cache.result == 'success' && (needs.bridge.result == 'success' || needs.bridge.result == 'skipped') }}
+    needs: [bridge-cache, bridge, bridge-start]
+    if: ${{ !cancelled() && needs.bridge-cache.result == 'success' && (needs.bridge-start.result == 'success' || needs.bridge.result == 'skipped') }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 120
     outputs:
