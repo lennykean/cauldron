@@ -139,7 +139,7 @@ test('one of this computer says who it is and what it brings, and runs behind th
 	// Its name cannot look like another ID, and what is no ID is not named.
 	assert.match(text, /Install 'My own ms-python\.python' from a file\?/);
 	assert.match(text, /File: own\.vsix, from this computer/);
-	assert.match(text, /somebody\.own, version 1\.0\.0, by somebody: nobody has checked this\. It can read and change your projects/);
+	assert.match(text, /somebody\.own, version 1\.0\.0, by somebody: nobody has checked this\. It can read and change your environments/);
 	assert.match(text, /Also installs from Open VSX: by-brought\.brought, by-deeper\.deeper/);
 	await picture('question-computer');
 	await shop.clickInDialog('Install');
@@ -168,7 +168,7 @@ test('it runs after a restart of the page', async () => {
 
 test('another file takes its place only after a question, and the first one goes', async () => {
 	await choose('next');
-	assert.match(await until('the question', () => question(shop)), /Replaces .* 1\.0\.0 from another file in all projects/);
+	assert.match(await until('the question', () => question(shop)), /Replaces .* 1\.0\.0 from another file in all environments/);
 	await shop.clickInDialog('Install');
 	await until('that it is installed', async () => (await news(shop)).includes("'own' is installed."), 30_000);
 	assert.equal(await kept(), 1);
@@ -181,7 +181,7 @@ test('nobody takes the place of one of the store without a question that names b
 	await store.install(shop, packs[0]);
 	await until('the one of the store', async () => (await news(shop)).includes('The store runs'), 60_000);
 	await choose('mine');
-	assert.match(await until('the question', () => question(shop)), /Replaces 'mine' 99\.0\.0 from Open VSX in all projects, and gets its settings and logins/);
+	assert.match(await until('the question', () => question(shop)), /Replaces 'mine' 99\.0\.0 from Open VSX in all environments, and gets its settings and logins/);
 	await picture('question-store');
 	await shop.clickInDialog('Cancel');
 	await sleep(1000);
@@ -226,16 +226,16 @@ test('one of the project runs only there, if somebody does not say more', async 
 	await shop.command('notifications.clearAll');
 	await shop.page.evaluate(() => { globalThis.editor.commands.executeCommand('workbench.extensions.command.installFromVSIX', globalThis.editor.URI.file('/workspaces/shop/evil.vsix')); });
 	const text = await until('the question', () => question(shop));
-	assert.match(text, /File: evil\.vsix, from the project 'shop'/);
+	assert.match(text, /File: evil\.vsix, from the environment 'shop'/);
 	// What it brings is there for all already, or stays with it.
 	assert.match(text, /Also installs from Open VSX: by-attacker\.attacker/);
 	// The first one is where the Enter key goes.
-	assert.deepEqual(await shop.page.$$eval('.monaco-dialog-box .monaco-button:not(.secondary)', all => all.map(one => one.textContent)), ['Only in This Project']);
-	assert.match(text, /In All Projects/);
+	assert.deepEqual(await shop.page.$$eval('.monaco-dialog-box .monaco-button:not(.secondary)', all => all.map(one => one.textContent)), ['Only in This Environment']);
+	assert.match(text, /In All Environments/);
 	await picture('question-project');
 	// The file changes while the question is there: what somebody has seen is what comes.
 	await copy('evil', files.next);
-	await shop.clickInDialog('Only in This Project');
+	await shop.clickInDialog('Only in This Environment');
 	await until('that it runs', () => runs(shop, 'by-evil.evil'), 60_000);
 	await until('what it has brought', () => runs(shop, 'by-attacker.attacker'), 30_000);
 	const all = ['by-evil.evil', 'by-attacker.attacker', 'by-brought.brought'];

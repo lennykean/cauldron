@@ -476,7 +476,7 @@ fn a_person_can_give_the_data_of_an_earlier_project_to_a_new_one() {
     assert_eq!(run(&world, "rm", json!({ "name": "blog-2", "volumes": true })).end().0, 0);
 
     // Without a word of the person, nobody gets it. With one, it is there again.
-    let text = "is already in use by another project";
+    let text = "is already in use by another environment";
     let (code, error) = make("blog", &[]).end();
     assert!(code == 1 && error.contains(text), "{error}");
     let story = run(&world, "open", json!({ "name": "blog", "take": ["blog_data"] }));

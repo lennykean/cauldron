@@ -14,6 +14,8 @@ test('a row says what its container does, and since when', () => {
   assert.equal(stateWords('created', state({}), NOW), 'created');
   // The details come a moment later than the list.
   assert.equal(stateWords('running', undefined, NOW), 'running');
+  assert.equal(stateWords('running', state({ StartedAt: '0001-01-01T00:00:00Z' }), NOW), 'running');
+  assert.equal(stateWords('healthy', state({ StartedAt: '' }), NOW), 'healthy');
 });
 
 test('only a program that has ended by itself can have failed', () => {

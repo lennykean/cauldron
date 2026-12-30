@@ -121,7 +121,7 @@ test('Ctrl-C while code --wait waits ends with 130, and editor errors print one 
 	// An error from the editor (e.g. a path through a regular file or a folder outside the project) comes back as one readable `code: ...` line with exit 1.
 	for (const [cmd, expected] of [
 		['code a.txt/child', /^code: cannot open a\.txt\/child: not a folder$/],
-		['code /etc', /^code: \/etc is a folder outside this project$/],
+		['code /etc', /^code: \/etc is a folder outside this environment$/],
 	]) {
 		const errRes = await runInTerminal(cmd);
 		assert.ok(errRes.startsWith('1\n'), `expected exit 1 for ${cmd}, got: ${errRes}`);

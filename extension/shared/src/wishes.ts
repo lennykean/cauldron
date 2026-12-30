@@ -86,7 +86,7 @@ function whyNot(text: string): string {
   if (account) return `Add a repository name: ${account}/shop`;
   const [, server] = /^(?:https?:\/\/)?((?:www\.)?[^/]+)\/?$/.exec(text) ?? [];
   if (server && CODE.test(server)) return `Add a repository name: ${server}/acme/shop`;
-  return 'Not an image, Git URL, template or project';
+  return 'Not an image, Git URL, template or environment';
 }
 
 // Commands

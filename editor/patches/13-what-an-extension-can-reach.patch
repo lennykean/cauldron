@@ -11,7 +11,7 @@ index cb03e51..ea5f63b 100644
  		}
  
 +		customMessage.appendText('\n');
-+		customMessage.appendMarkdown(localize('reachOfExtensions', "An extension can use the files, programs and access of every project that you open while it is installed."));
++		customMessage.appendMarkdown(localize('reachOfExtensions', "An extension can use the files, programs and access of every environment that you open while it is installed."));
  		customMessage.appendText('\n');
  		if (allPublishers.length > 1) {
  			customMessage.appendMarkdown(localize('message4', "{0} has no control over the behavior of third-party extensions, including how they manage your personal data. Proceed only if you trust the publishers.", this.productService.nameLong));

@@ -140,8 +140,8 @@ test('a view of an extension shows its own project, and reads no other', async (
 	const { view, own, other, hidden } = await show(`http://localhost:${BLOG}/`);
 	for (const text of [view, own, other, hidden]) assert.doesNotMatch(text, BLOG_SAYS);
 	assert.match(own, /own server[^]*GOT TypeError/);
-	assert.match(other, /localhost:8099 belongs to another project[^]*shop asked for port 8099 of this PC, which belongs to blog\. To allow it, click shop at the top left, then Access\./);
-	assert.match(hidden, /belongs to another project[^]*does not say whose it is/);
+	assert.match(other, /localhost:8099 belongs to another environment[^]*shop asked for port 8099 of this PC, which belongs to blog\. To allow it, click shop at the top left, then Access\./);
+	assert.match(hidden, /belongs to another environment[^]*does not say whose it is/);
 	const project = await show(`http://localhost:${API}/`);
 	assert.match(project.own, /GOT <p>answer of the API/);
 	assert.match(project.other, /answer of the API/);

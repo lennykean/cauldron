@@ -174,7 +174,7 @@ test('a page cannot put another project into a frame, also with a click or witho
     assert.doesNotMatch(await inFrame(page), /secret of blog/);
     await page.evaluate(frame(rig.at(BLOG, '/framed')));
     const refusal = await page.waitForFrame((frame) => frame.url() === rig.at(BLOG, '/framed'));
-    await shows(refusal, 'belongs to another project');
+    await shows(refusal, 'belongs to another environment');
     assert.match(await text(refusal), REFUSED);
     // Nobody could see what they click at.
     assert.equal(await refusal.$('a'), null);
@@ -212,7 +212,7 @@ test('a page cannot go to another project by itself, or send it a form', { timeo
   for (const path of ['/', '/quiet']) {
     await inTab(rig.at(SHOP, path), async (page) => {
       await alone(page, `location.href = '${rig.at(BLOG, '/alone')}'`);
-      await shows(page, 'belongs to another project');
+      await shows(page, 'belongs to another environment');
       assert.deepEqual(blog.requests, []);
       // The user wants it. The part behind the # is not lost either.
       await page.click('a');
@@ -223,7 +223,7 @@ test('a page cannot go to another project by itself, or send it a form', { timeo
     await inTab(rig.at(SHOP, path), async (page) => {
       await page.mouse.click(300, 300);
       await page.evaluate(form);
-      await shows(page, 'belongs to another project');
+      await shows(page, 'belongs to another environment');
       assert.equal(await page.$('a'), null);
       assert.deepEqual(blog.requests, []);
     });
@@ -236,7 +236,7 @@ test('a page cannot wait at a port until another project publishes it', { timeou
     await alone(page, `location.href = '${rig.at(LATE, '/early#part')}'`);
     await shows(page, 'Cauldron is not open');
     await home.evaluate((published, projects) => window.page.publish(published, projects), { ...PUBLISHED(), [LATE]: blog.port }, { ...PROJECTS, [LATE]: 'blog' });
-    await shows(page, 'belongs to another project');
+    await shows(page, 'belongs to another environment');
     assert.deepEqual(blog.requests, []);
     await page.click('a');
     await shows(page, 'secret of blog');
@@ -292,7 +292,7 @@ test('a link works in the view of Cauldron, and only there', { timeout: 60_000 }
   await shows(again, 'secret of shop');
   blog.requests.length = 0;
   await alone(again, `location.href = '${rig.at(BLOG, '/alone')}'`);
-  await shows(await waitForFrame(home, `http://localhost:${BLOG}/alone`), 'belongs to another project');
+  await shows(await waitForFrame(home, `http://localhost:${BLOG}/alone`), 'belongs to another environment');
   assert.deepEqual(blog.requests, []);
   // Cauldron itself shows everything.
   await shows(await show(home, `http://localhost:${BLOG}/shown`), 'secret of blog');
@@ -310,7 +310,7 @@ test('a login leads back to the project that has sent the user', { timeout: 60_0
   await inTab(rig.at(SHOP), async (page) => {
     await add(page, link(`${rig.at(BLOG, '/form-back')}?to=${encodeURIComponent(rig.at(SHOP, '/back'))}`));
     await page.click('#link');
-    await shows(page, 'belongs to another project');
+    await shows(page, 'belongs to another environment');
     assert.match(await text(page), /blog asked for port 5000, which belongs to shop\. Only <Access> can allow it\./);
   });
   // Another website belongs to no project.

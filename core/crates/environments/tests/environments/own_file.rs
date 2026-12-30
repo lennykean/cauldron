@@ -648,7 +648,7 @@ fn features_are_added_to_the_image() {
     let story = create(&world, json!({ "volume": "team" }));
     let events = format!("{:?}", story.events());
     assert_eq!(story.end(), (0, String::new()), "{events}");
-    let adding = "Adding own from the project, hello:1 from features.test/tools";
+    let adding = "Adding own from the environment, hello:1 from features.test/tools";
     assert!(events.contains(adding), "{events}");
     assert!(events.contains("step 4 of 4: adding hello:1"), "{events}");
     let environment = only(&world);

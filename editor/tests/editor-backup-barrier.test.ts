@@ -90,7 +90,7 @@ test('a current backup failure still cancels Suspend and releases the editor', a
 
 for (const [stage, detail, expected] of [
   ['hold', 'Editor connection busy.', 'Editor connection busy.'],
-  ['hold', 'Close the project editor before suspending.', 'Close the project editor before suspending.'],
+  ['hold', 'Close the environment editor before suspending.', 'Close the environment editor before suspending.'],
   ['hold', 'Editor connection busy. /private/project', 'Editor connection unavailable.'],
   ['flush', 'Editor connection busy.', 'Could not save unsaved editor changes.'],
   ['flush', 'ENOSPC /private/project', 'Not enough space for a checkpoint.'],

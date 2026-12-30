@@ -74,8 +74,8 @@ fn words(spared: &[Json]) -> Option<String> {
         .collect();
     let (what, name) = match names[..] {
         [] => return None,
-        [name] => ("a project. To remove it with everything", name),
-        _ => ("projects. To remove one with everything", "NAME"),
+        [name] => ("an environment. To remove it with everything", name),
+        _ => ("environments. To remove one with everything", "NAME"),
     };
     Some(format!("kept: {}, {what}: cauldron project-rm --volumes {name}", all.join(", ")))
 }
@@ -93,11 +93,11 @@ mod tests {
         assert_eq!(words(&[]), None);
         assert_eq!(
             words(&[thing("files", "blog")]).unwrap(),
-            "kept: blog (files), a project. To remove it with everything: cauldron project-rm --volumes blog"
+            "kept: blog (files), an environment. To remove it with everything: cauldron project-rm --volumes blog"
         );
         assert_eq!(
             words(&[&shop[..], &[thing("data", "blog")]].concat()).unwrap(),
-            "kept: blog (data), shop (2 containers, files), projects. To remove one with everything: cauldron project-rm --volumes NAME"
+            "kept: blog (data), shop (2 containers, files), environments. To remove one with everything: cauldron project-rm --volumes NAME"
         );
     }
 }

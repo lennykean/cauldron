@@ -781,14 +781,14 @@ $ cauldron open shpo
 <+ {"time": 1, "type": "step", "step": "image", "status": "error", "reason": "login", "text": "shpo cannot be had without a login. It is private, or it does not exist."}
 <+ {"time": 1, "type": "end", "code": 1, "error": "shpo cannot be had without a login. It is private, or it does not exist."}
 !  Image shpo cannot be had without a login. It is private, or it does not exist. 
-! There is no project shpo, and no image shpo.
-! For a new, empty project: cauldron open --name shpo python+node
+! There is no environment shpo, and no image shpo.
+! For a new, empty environment: cauldron open --name shpo python+node
 = 1
 
 # As with the editor of a desktop. Here, a project brings its folder along.
 $ cauldron open .
-! . is a folder, and this opens a project, a repository or an image.
-! For a new, empty project: cauldron open --name shop python+node
+! . is a folder, and this opens an environment, a repository or an image.
+! For a new, empty environment: cauldron open --name shop python+node
 ! For what is there: cauldron project-ls
 = 1
 
@@ -803,13 +803,13 @@ $ cauldron open --name shop python+cobol
 $ cauldron open --service db shop
 > GET /cauldron/v1/environments
 < 200 [{"name": "shop", "folder": "/workspaces/shop", "service": "web", "created": 1}]
-! shop is there already, and --service is for new projects.
+! shop is there already, and --service is for new environments.
 = 1
 
 $ cauldron open --name shop node:24
 > GET /cauldron/v1/environments
 < 200 [{"name": "shop", "folder": "/workspaces/shop", "source": {"git": "https://github.com/acme/shop"}, "created": 1}]
-! There is already a project shop, and it comes from github.com/acme/shop.
+! There is already an environment shop, and it comes from github.com/acme/shop.
 = 1
 
 $ cauldron open --branch main node:24

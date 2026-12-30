@@ -78,6 +78,6 @@ export function wordsForNext(waiting: ReadonlyMap<string, number>): string {
   const names = [...waiting].slice(0, MOST_NAMES);
   const others = waiting.size - names.length;
   const from = names.map(([name, count]) => (waiting.size > 1 ? `${count} from ${short(name)}` : short(name)));
-  if (others) from.push(others === 1 ? 'and 1 other project' : `and ${others} other projects`);
+  if (others) from.push(others === 1 ? 'and 1 other environment' : `and ${others} other environments`);
   return `${all === 1 ? '1 more question waits' : `${all} more questions wait`}${waiting.size > 1 ? ': ' : ', from '}${from.join(', ')}.`;
 }

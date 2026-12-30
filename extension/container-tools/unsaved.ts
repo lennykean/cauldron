@@ -22,7 +22,7 @@ const CHANNEL = 'cauldron-unsaved';
 const PATIENCE = { look: 2000, save: 10_000 };
 
 const BY_ID = 'window in container ID ';
-const byName = ({ name, isEnvironment }: WorkPlace): string => `window in ${isEnvironment ? 'project' : 'container'} ${name}`;
+const byName = ({ name, isEnvironment }: WorkPlace): string => `window in ${isEnvironment ? 'environment' : 'container'} ${name}`;
 
 /** Returns a function to update the name used by older callers after a rename. */
 export function answerForUnsaved(place: WorkPlace, look: (save: boolean) => Promise<string[]>): () => void {

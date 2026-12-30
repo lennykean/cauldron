@@ -10,21 +10,22 @@ not as docker
 usage [OPTIONS] PROJECT|REPOSITORY|IMAGE|LANGUAGES [COMMAND] [ARG...]
 args 1..
 flags before arguments
-Open a shell in a project
+Open a shell in an environment
 
-It takes the name of a project, a Git repository (an address, or owner/name for
-GitHub), or an image. If there is a project from it, that one is opened, and
-started if it does not run. If not, this makes a new one, with everything that
-its files say it needs.
+Give an environment name, a Git repository (a URL or owner/name for GitHub), or
+an image. If a matching environment exists, Cauldron opens it and starts it if
+needed. Otherwise, Cauldron creates an environment using the settings in its
+files.
 
-For an empty project with a name: --name shop python+node, or any other languages
-with a plus between them, or an image such as python:3.13.
+To create an empty environment named shop, use --name shop python+node.
+You can combine other languages with a plus sign or use an image such as
+python:3.13.
 
 With a command, that runs instead of the shell, as the same user.
 
   --branch string  Take this branch of the repository
-  --configuration string  Take what a new project needs from this file
-  --name string  What a new project is called (default: like the repository or the image)
+  --configuration string  Read settings for a new environment from this file
+  --name string  Name the new environment (default: repository or image name)
   --service string  Which service of a Compose file to work in
 
 == bridge-off
@@ -68,10 +69,10 @@ Ctrl+C, and move with the arrow keys. Anywhere else, it is a list of programs.
 == login-ls, login-list
 usage [OPTIONS]
 args 0
-List logins, keys, variables and files, and which projects may use them
+List logins, keys, variables and files and show which environments may use them
 
-These belong to you and not to a project. It never shows a password or a key.
-Only Cauldron's own terminal can see this list, and not the terminal of a project.
+These belong to you. The list never shows passwords or keys.
+You can only run this command in Cauldron's own terminal.
 
   --format string  $format-table
   -q --quiet  Only display IDs
@@ -160,7 +161,7 @@ Show or change how moments are saved
 == project-ls, project-list
 usage [OPTIONS]
 args 0
-List projects
+List environments
 
 Each one has a container to work in, a volume with its files, and maybe other
 containers, such as a database.
@@ -171,7 +172,7 @@ containers, such as a database.
 == project-rebuild
 usage [OPTIONS] PROJECT [PROJECT...]
 args 1..
-Make the containers of one or more projects again
+Rebuild the containers of one or more environments
 
 The files stay. What somebody has installed in the container goes.
 
@@ -182,7 +183,7 @@ The files stay. What somebody has installed in the container goes.
 == project-rm, project-remove
 usage [OPTIONS] PROJECT [PROJECT...]
 args 1..
-Remove one or more projects
+Remove one or more environments
 
 The files stay, and open makes a new container for them. With --volumes, the
 files go as well, and so does the data of the other containers.
@@ -193,9 +194,9 @@ files go as well, and so does the data of the other containers.
 == project-start
 usage PROJECT [PROJECT...]
 args 1..
-Start one or more projects
+Start one or more environments
 
 == project-stop
 usage PROJECT [PROJECT...]
 args 1..
-Stop one or more projects
+Stop one or more environments

@@ -295,7 +295,7 @@ test('Cauldron Settings keeps the working field, custom ID and choices across a 
 		await checkRows(frame, [...names, 'Add Agent']);
 		await page.keyboard.press('Tab');
 		await until('Environment focused', () => focused(frame, current));
-		assert.equal(await frame.$eval(current, b => b.innerText.trim()), 'Environment');
+		assert.equal(await frame.$eval(current, b => b.innerText.trim()), 'Storage and startup');
 		await editor.press('Shift', 'Tab');
 		assert.ok(await focused(frame, search));
 

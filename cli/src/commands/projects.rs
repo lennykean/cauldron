@@ -165,8 +165,8 @@ fn is_path(what: &str) -> bool {
 fn no_folder(what: &str) -> String {
     let program = program();
     format!(
-        "{what} is a folder, and this opens a project, a repository or an image.\n\
-         For a new, empty project: {program} open --name shop python+node\n\
+        "{what} is a folder, and this opens an environment, a repository or an image.\n\
+         For a new, empty environment: {program} open --name shop python+node\n\
          For what is there: {program} project-ls"
     )
 }
@@ -274,7 +274,7 @@ fn check_known(project: &Environment, flags: &Flags, wanted: &Source) -> Result 
     {
         let origin = project.source.as_ref().map(origin).unwrap_or_default();
         return Err(
-            format!("There is already a project {name}, and it comes from {origin}.").into()
+            format!("There is already an environment {name}, and it comes from {origin}.").into()
         );
     }
     let kept = [
@@ -286,7 +286,7 @@ fn check_known(project: &Environment, flags: &Flags, wanted: &Source) -> Result 
         let given = flags.text(flag);
         if !given.is_empty() && value.map(String::as_str) != Some(given) {
             return Err(
-                format!("{name} is there already, and --{flag} is for new projects.").into()
+                format!("{name} is there already, and --{flag} is for new environments.").into()
             );
         }
     }
@@ -315,8 +315,8 @@ fn make(engine: &Engine, flags: &Flags, from: Source) -> Result<Outcome> {
     if outcome.reason.is_some_and(|reason| reason != Reason::Network) && is_name(what) {
         let program = program();
         return Err(format!(
-            "There is no project {what}, and no image {what}.\n\
-             For a new, empty project: {program} open --name {what} python+node"
+            "There is no environment {what}, and no image {what}.\n\
+             For a new, empty environment: {program} open --name {what} python+node"
         )
         .into());
     }

@@ -71,7 +71,7 @@ function Project({ project }: { project: LoginProject }) {
   return container ? (
     <Button link onClick={() => host.do({ action: 'open', view: 'container', params: { container: project.id } })}>{project.name} (container)</Button>
   ) : (
-    <Button link tip="Project access" onClick={() => host.do({ action: 'open', view: 'access', params: { project: project.id } })}>{project.name}</Button>
+    <Button link tip="Environment access" onClick={() => host.do({ action: 'open', view: 'access', params: { project: project.id } })}>{project.name}</Button>
   );
 }
 
@@ -103,7 +103,7 @@ export function Scope({ name, items }: { name: string; items: Item[] }) {
   return (
     <div className={styles.scope}>
       {!items.some(item => item.grants.length) && !all && 'Ask first'}
-      {all && <span>All projects</span>}
+      {all && <span>All environments</span>}
       {items.flatMap(item => item.grants.map(({ project, mayWrite }) => (
         <div className={styles.line} key={item.id + '/' + project.id}>
           <Project project={project} />
@@ -131,12 +131,12 @@ function Requests({ kind, items, revision }: { kind: Kind; items: Item[]; revisi
     );
     return () => stopped.abort();
   }, [cauldron, kind, revision]);
-  if (failed) return <p role="alert">Cannot load project requests.</p>;
+  if (failed) return <p role="alert">Cannot load environment requests.</p>;
   const pending = needs?.filter(need => requested(items, need));
   if (!pending?.length) return null;
   return (
     <div className={styles.requests}>
-      <h3>Project requests</h3>
+      <h3>Environment requests</h3>
       {pending.map(({ project, name, write }) => (
         <div className={styles.line} key={project.id + '/' + name}>
           <Project project={project} />

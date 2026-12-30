@@ -101,6 +101,6 @@ test('a group has its Compose file, wherever the engine has read it', () => {
 
 test('says that the files are gone, and what to do', () => {
   const { more } = headlineOf(shop({ runsOnly: true, filesGone: true, volume: null, operation: null }), undefined);
-  assert.match(more, /^The project files are gone\. .* volumes stay\.$/);
+  assert.match(more, /^The environment files are gone\. .* volumes stay\.$/);
   assert.deepEqual(stateOfProject(shop({ runsOnly: true, filesGone: true, volume: null, operation: null }), new Map(), 0), { text: 'files are gone', tone: 'bad' });
 });

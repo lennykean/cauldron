@@ -65,21 +65,21 @@ const actions: Record<string, Action> = {
   'cauldron.marks.clear': { title: 'Clear', category: 'Agents', icon: 'close', item: is('(agentMark|agentAnswer)'), button: 1, group: '3_remove', onlyOnItems: true },
   'cauldron.marks.clearAgent': { title: 'Clear Session Marks', category: 'Agents', item: is('agentAnswer'), group: '3_remove', onlyOnItems: true },
 
-  'cauldron.showContainers': { title: 'Show All Containers', icon: 'dashboard', titleOf: 'cauldron.containers' },
-  'cauldron.showNetwork': { title: 'Show Container Network', icon: 'type-hierarchy', titleOf: 'cauldron.containers' },
+  'cauldron.showContainers': { title: 'Show All Containers', icon: 'dashboard', titleOf: 'cauldron.containers', titleOrder: 3 },
+  'cauldron.showNetwork': { title: 'Show Container Network', icon: 'type-hierarchy', titleOf: 'cauldron.containers', titleOrder: 4 },
   'cauldron.openEnvironment': { title: 'Open…', icon: 'arrow-right', item: is('container'), group: '1_state' },
   // The titles have the words that people know from elsewhere: disk, clean up, prune.
   'cauldron.showSpace': { title: 'Show Disk Space', when: hasProjects },
   'cauldron.cleanUp': { title: 'Clean Up Disk Space (docker system prune)', when: hasProjects },
   'cauldron.showSpaceOfImages': { title: 'Show Image Sizes', icon: 'database', titleOf: 'cauldron.images', when: hasProjects, onlyOnItems: true },
   'cauldron.showSpaceOfVolumes': { title: 'Show Volume Sizes', icon: 'database', titleOf: 'cauldron.volumes', when: hasProjects, onlyOnItems: true },
-  'cauldron.showAccess': { title: 'Project Access', when: hasProjects },
+  'cauldron.showAccess': { title: 'Environment access', when: hasProjects },
   'cauldron.showLogins': { title: 'Logins and Secrets', when: hasProjects },
   'cauldron.showSettings': { title: 'Cauldron Settings', category: null, when: '!cauldron.usesProxy' },
   'cauldron.suspend': { title: 'Suspend', category: null, when: 'cauldron.canSuspend' },
   'cauldron.protectLogins': { title: 'Protect Logins…', when: hasProjects },
   'cauldron.addSshKey': { title: 'Add SSH Key…', when: hasProjects },
-  'cauldron.newProject': { title: 'Create Environment…', when: hasProjects },
+  'cauldron.newProject': { title: 'Create Environment…', icon: 'add', titleOf: 'cauldron.containers', titleOrder: 1, when: hasProjects },
   'cauldron.showDetails': { title: 'Show Details', icon: 'info', item: is('(container|image|volume|network)'), group: '2_look', onlyOnItems: true },
 
   // Only the window of Cauldron itself has them. From any other, they open there.
@@ -90,7 +90,7 @@ const actions: Record<string, Action> = {
   'cauldron.copyMountOption': { title: 'Copy -v Option', category: 'Files', onFiles: isOwnFile, onlyOnItems: true },
   'cauldron.showInSpace': { title: 'Show in Space', category: 'Files', onFiles: 'cauldron.isOwnWindow && explorerResourceIsRoot && resourceScheme =~ /^(container|volume)$/', onlyOnItems: true },
 
-  'cauldron.run': { title: 'Run Container…', icon: 'add', titleOf: 'cauldron.containers' },
+  'cauldron.run': { title: 'Run Container…', icon: 'play', titleOf: 'cauldron.containers', titleOrder: 2 },
   'cauldron.start': { title: 'Start', icon: 'play', item: is('stopped'), button: 3, group: '1_state' },
   'cauldron.stop': { title: 'Stop', icon: 'debug-stop', item: is('running'), button: 3, group: '1_state' },
   'cauldron.restart': { title: 'Restart', icon: 'debug-restart', item: is('running'), group: '1_state' },

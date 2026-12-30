@@ -39,7 +39,7 @@ class Question extends Disposable {
 				}
 				const { result: isAllowed } = await this.dialogService.prompt<boolean>({
 					type: Severity.Warning,
-					message: localize('they can start programs', "Extensions can now start programs in the project's container."),
+					message: localize('they can start programs', "Extensions can now start programs in the environment's container."),
 					buttons: [{ label: localize('allow', "Allow"), run: () => true }],
 					cancelButton: { label: localize('keep them off', "Keep Extensions Off"), run: () => false },
 				});

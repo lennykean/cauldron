@@ -9,7 +9,7 @@ import { useEngine, useMachine, useOutside, useRecorder, useRuns } from '../../m
 import { duration, memory, percent, shortId } from '../../model/format.ts';
 import { openPorts, portWords, shownPorts } from '../../model/ports.ts';
 import { Statistics } from '../../model/statistics.ts';
-import { exitWords, isRunning, isUnderWay, statusOf, statusWords } from '../../model/status.ts';
+import { exitWords, isRunning, isUnderWay, runningFor, statusOf, statusWords } from '../../model/status.ts';
 import { useContainer } from '../../model/use-container.ts';
 import { useNow } from '../../model/use-now.ts';
 import type { Action, ContainerTab } from '../../protocol.ts';
@@ -193,7 +193,7 @@ function State({ summary, details, gone }: { summary: ContainerSummary; details:
   if (gone) return <span>Removed</span>;
   if (!details) return <span>{statusWords[status]}</span>;
   const { State } = details;
-  if (isRunning(status)) return <span>{`${statusWords[status]} for ${duration(now - Date.parse(State.StartedAt))}`}</span>;
+  if (isRunning(status)) return <span>{runningFor(statusWords[status], State, now)}</span>;
   if (status !== 'exited' && status !== 'failed') return <span>{statusWords[status]}</span>;
   return <span className={status === 'failed' ? styles.failed : undefined}>{State.EndedBy === 'engine' && !State.Error ? exitWords(State) : `${exitWords(State)}, ${duration(now - Date.parse(State.FinishedAt))} ago`}</span>;
 }

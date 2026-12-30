@@ -296,7 +296,7 @@ async function prepare(cauldron: CauldronClient, environment: Environment, memor
   offer({ port, token, socket });
   return async (id: string, hold: boolean) => {
     over.signal.throwIfAborted();
-    if (legacy && hold) throw new Error('Close the project editor before suspending.');
+    if (legacy && hold) throw new Error('Close the environment editor before suspending.');
     await owner.capture(id, hold);
     over.signal.throwIfAborted();
   };

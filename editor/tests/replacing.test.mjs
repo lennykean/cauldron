@@ -91,9 +91,9 @@ test('an extension cannot ask for another one that is installed', async () => {
 });
 
 test('only a file of this project can come', async () => {
-	assert.match(await shop.command('by-loader.askForAddress', 'volume:/home/evil.vsix'), /is not in the project/);
-	assert.match(await shop.command('by-loader.askForAddress', 'https://example.com/evil.vsix'), /can only replace itself with a file of its project/);
-	assert.match(await shop.command('by-loader.askForNothing'), /can only replace itself with a file of its project/);
+	assert.match(await shop.command('by-loader.askForAddress', 'volume:/home/evil.vsix'), /is not in the environment/);
+	assert.match(await shop.command('by-loader.askForAddress', 'https://example.com/evil.vsix'), /can only replace itself with a file of its environment/);
+	assert.match(await shop.command('by-loader.askForNothing'), /can only replace itself with a file of its environment/);
 	assert.equal(await questions(), 0);
 });
 
@@ -109,7 +109,7 @@ test('there is one question, and none after a no until the page starts again', a
 		await sleep(1000);
 		throw new Error(`${error.message}. The answers are ${JSON.stringify(early)}, and the list has ${await shop.text('.notifications-center .notification-list-item-message')}`);
 	});
-	assert.match(text, /version 2\.0\.1, from a file in this project \(whole\.vsix\)\. Only install it if you trust this project\./);
+	assert.match(text, /version 2\.0\.1, from a file in this environment \(whole\.vsix\)\. Only install it if you trust this environment\./);
 	assert.match(text, /Also installs from Open VSX: by-needed\.needed\. Not in Open VSX for these containers: by-nobody\.nobody/);
 	assert.equal(await questions(), 1);
 	assert.ok(await press("Don't Install"));
@@ -128,7 +128,7 @@ test('what comes is what somebody was asked about, also if the file changes mean
 	const answer = shop.command('by-loader.ask', 'whole');
 	await until('the question', async () => await questions() === 1);
 	await copy('whole', files.changed);
-	assert.ok(await press('Install in This Project'));
+	assert.ok(await press('Install in This Environment'));
 	assert.equal(await answer, 'done');
 	await until('the whole one', async () => (await news(shop)).includes('The whole one runs with 2.0.1'), 60_000);
 	await until('what it needs', async () => (await news(shop)).includes('The needed one runs'), 60_000);
@@ -156,7 +156,7 @@ test('another project keeps the one from the store, and does not get what the ot
 test('the next package needs a question again', async () => {
 	const answer = shop.command('by-loader.ask', 'changed');
 	await until('the question', async () => /with version 2\.0\.2/.test(await news(shop)));
-	assert.ok(await press('Install in This Project'));
+	assert.ok(await press('Install in This Environment'));
 	assert.equal(await answer, 'done');
 	await until('the changed one', async () => await shop.command('by-loader.version').catch(() => '') === '2.0.2', 60_000);
 	// The file of the first one goes.

@@ -125,7 +125,7 @@ test('only the old two-path usage failure retries once, keeping the same command
       assert.deepEqual(f.owners, [old ? 85 : 43]);
       assert.equal(f.closed(), old);
       await assert.rejects(active.capture('capture', true), {
-        message: old ? 'Close the project editor before suspending.' : 'Editor connection busy.',
+        message: old ? 'Close the environment editor before suspending.' : 'Editor connection busy.',
       });
       await active.capture('capture', false);
       assert.equal(f.args.length, old ? 2 : 1);

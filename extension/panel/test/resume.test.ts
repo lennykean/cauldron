@@ -187,7 +187,7 @@ test('the offscreen Suspend reply preserves only known editor connection failure
   await controller.onHostPhase(manager.hostId, 'running', manager.queryPhase().epoch, {});
   for (const [detail, expected] of [
     ['Editor connection busy.', 'Editor connection busy.'],
-    ['Close the project editor before suspending.', 'Close the project editor before suspending.'],
+    ['Close the environment editor before suspending.', 'Close the environment editor before suspending.'],
     ['Editor connection busy. /private/alpha', 'Editor connection unavailable.'],
   ]) {
     failure = detail;

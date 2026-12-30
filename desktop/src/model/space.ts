@@ -324,7 +324,7 @@ function partsOf(things: readonly KeptThing[], owner: Owner, environment: Enviro
 }
 
 /** The volume of a project with its files. */
-export const PROJECT_FILES = 'Project files';
+export const PROJECT_FILES = 'Environment files';
 
 const OWN_THINGS: Record<'home' | 'moments' | 'engine' | 'other', [name: string, about: string]> = {
   home: ['Home folder', 'logins, settings'],

@@ -69,13 +69,18 @@ export function exitWords({ ExitCode, OOMKilled, Error, EndedBy }: Pick<Containe
   return signal ? `Ended by ${signal} (exit code ${ExitCode})` : `Exited with code ${ExitCode}`;
 }
 
+// Docker reports the zero date until the start time is available.
+export function runningFor(words: string, state: ContainerDetails['State'] | undefined, now: number): string {
+  const started = state ? Date.parse(state.StartedAt) : 0;
+  return started > 0 ? `${words} for ${duration(now - started)}` : words;
+}
+
 /** For lists, after the name of the container: `running for 2 h`, `ended with code 1, 3 min ago`. */
 export function stateWords(status: Status, state: ContainerDetails['State'] | undefined, now: number): string {
   if (isRunning(status)) {
-    const time = state ? duration(now - Date.parse(state.StartedAt)) : '';
     if (status === 'checked') return 'checking health';
     const words = status === 'unhealthy' ? 'unhealthy' : status === 'healthy' ? 'healthy' : 'running';
-    return time ? `${words} for ${time}` : words;
+    return runningFor(words, state, now);
   }
   if (status === 'paused') return 'paused';
   if (status === 'again') return 'keeps restarting';

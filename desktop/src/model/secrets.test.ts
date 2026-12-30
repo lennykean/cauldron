@@ -35,7 +35,7 @@ test('a container that somebody has started with -e is no project', () => {
 test('no line has a value, also not that of a setting', () => {
   const all = secretsOf({ logins: [login({ kind: 'variable', site: null, name: 'EDITOR', isSecret: false, value: 'vim-8812' })], lock: 'none' }, files(), []);
   assert.ok(!JSON.stringify(all).includes('vim-8812'));
-  assert.equal(whoOf(all[1]!.rows[0]!), 'All projects');
+  assert.equal(whoOf(all[1]!.rows[0]!), 'All environments');
 });
 
 test('the login of a program is a login and not a file', () => {

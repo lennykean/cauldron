@@ -102,10 +102,10 @@ export function SettingsView({ shownAt }: { shownAt: number }) {
   const [resources] = useState(resourceForms);
   const [search, setSearch] = useState('');
   const [editing, setEditing] = useState<string>();
-  const [selection, setSelection] = useState('Environment');
+  const [selection, setSelection] = useState('Storage and startup');
   const navRef = useRef<HTMLElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
-  const beforeAdd = useRef('Environment');
+  const beforeAdd = useRef('Storage and startup');
   const pendingFocus = useRef<'name' | 'add' | 'current' | undefined>(undefined);
 
   const query = search.trim().toLowerCase();
@@ -168,7 +168,7 @@ export function SettingsView({ shownAt }: { shownAt: number }) {
     if (key === 'add') {
       if (current === 'add') detailRef.current?.querySelector<HTMLInputElement>('input[name="agent-name"]')?.focus();
       else {
-        beforeAdd.current = current ?? 'Environment';
+        beforeAdd.current = current ?? 'Storage and startup';
         pendingFocus.current = 'name';
       }
     }
@@ -263,10 +263,10 @@ export function SettingsView({ shownAt }: { shownAt: number }) {
 }
 
 // Index the controls without opening every section or reading variable values.
-const access = 'Global defaults clear all projects project requests access read write give revoke ask first unlock refresh';
+const access = 'Global defaults clear all environments environment requests access read write give revoke ask first unlock refresh';
 const destinations = [
   {
-    name: 'Environment', component: EnvironmentSection,
+    name: 'Storage and startup', component: EnvironmentSection,
     keywords: 'Manage storage space save everything backup and restore automatic checkpoints interval minutes suspend resume on startup ' +
       'browser extensions not detected download zip install sideload Chrome Brave developer mode load unpacked',
   },

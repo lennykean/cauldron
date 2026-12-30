@@ -200,7 +200,7 @@ export class Reach extends Disposable {
 
 	address(address: UriComponents): void {
 		if (!this.hasAddress(address)) {
-			throw new Refused(`${URI.revive(address)!.toString()} is not in the project`);
+			throw new Refused(`${URI.revive(address)!.toString()} is not in the environment`);
 		}
 	}
 
@@ -291,7 +291,7 @@ export class Reach extends Disposable {
 	/** A host knows the terminals that it has made by a text, and all others by their number. */
 	terminal(id: unknown): void {
 		if (typeof id === 'number' && !this.isHere(id) && !this.endedTerminals.has(id)) {
-			throw new Refused('This terminal is not in the project');
+			throw new Refused('This terminal is not in the environment');
 		}
 	}
 
@@ -342,10 +342,10 @@ export class Reach extends Disposable {
 			return;
 		}
 		if (!this.hasProject) {
-			throw new Refused('This window has no project in which a program could run');
+			throw new Refused('This window has no environment in which a program could run');
 		}
 		if (shellPath !== undefined && (typeof shellPath !== 'string' || (shellPath.startsWith('profile:') && !/^profile:here(\/|$)/.test(shellPath)))) {
-			throw new Refused('A program can only run in the container of the project');
+			throw new Refused('A program can only run in the container of the environment');
 		}
 	}
 
@@ -392,7 +392,7 @@ export class Reach extends Disposable {
 		}
 		const right = rightFor(id);
 		if (!this.mayRun(right, byPerson)) {
-			const reason = { person: ' without a click', editor: ' in an editor of another project', terminal: ' in a terminal of another project', here: ' while something of another project is active' }[right as string] ?? '';
+			const reason = { person: ' without a click', editor: ' in an editor of another environment', terminal: ' in a terminal of another environment', here: ' while something of another environment is active' }[right as string] ?? '';
 			throw new Refused(`An installed extension cannot run the command ${id}${reason}`);
 		}
 		this.values(args);
@@ -446,7 +446,7 @@ export class Reach extends Disposable {
 		}
 		// Of the container, or of the folder of the project. The page would also read an address on the web.
 		if (scheme !== 'file' && !this.contextService.getWorkspaceFolder(URI.revive(source as UriComponents) ?? URI.file('/'))) {
-			throw new Refused('An installed extension can only replace itself with a file of its project');
+			throw new Refused('An installed extension can only replace itself with a file of its environment');
 		}
 		await replaceExtension?.(this.instantiationService, by as string, this.members.nameOf(by as string), URI.revive(source as UriComponents));
 	}
@@ -484,7 +484,7 @@ export class Reach extends Disposable {
 		const isItsOwn = typeof source === 'object' && this.members.has(source.id);
 		const isHarmless = FOR_ALL.test(String(key)) && !property?.restricted;
 		if (!isItsOwn && !isHarmless) {
-			throw new Refused(`An installed extension can only change ${key} for the project, and not for all`);
+			throw new Refused(`An installed extension can only change ${key} for the environment, and not for all`);
 		}
 	}
 }

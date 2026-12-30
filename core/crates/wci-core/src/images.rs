@@ -144,7 +144,7 @@ impl<H: Host> Engine<H> {
         if let Ok(other) = self.image_to_show(text) {
             // People can use it as well, but on purpose.
             let id = short_id(other.id());
-            message += &format!(". Only a project has one with this name. Its ID is {id}");
+            message += &format!(". Only an environment has one with this name. Its ID is {id}");
         }
         Err(ApiError::not_found(message))
     }

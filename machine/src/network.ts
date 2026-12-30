@@ -171,7 +171,7 @@ export class Network implements Part {
     if (container) return this.#gateway.refusal(container, other, port);
     // Everybody reaches what belongs to no project.
     if (!this.#askers.has(other)) return null;
-    return { message: `A page that does not say whose it is asked for port ${port} of this PC, which belongs to a project.`, advice: 'Only pages of the same project can do that.' };
+    return { message: `A page that does not say whose it is asked for port ${port} of this PC, which belongs to an environment.`, advice: 'Only pages from the same environment can use this port.' };
   }
 
   /** All containers of a project reach the same ports, so any of them can answer for a view. */

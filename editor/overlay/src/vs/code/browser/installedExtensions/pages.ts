@@ -133,7 +133,7 @@ export class Pages extends Disposable {
 			const isElsewhere = owner === 'other' && LOCAL.test(new URL(address).hostname);
 			// VS Code makes links of [text](address) in a notice.
 			const shown = (address.length > 300 ? `${address.slice(0, 300)}…` : address).replaceAll('[', '%5B');
-			const message = isElsewhere ? localize('open a page elsewhere', "{0} wants to open {1}, outside of this project: {2}", who, host, shown)
+			const message = isElsewhere ? localize('open a page elsewhere', "{0} wants to open {1}, outside of this environment: {2}", who, host, shown)
 				: localize('open a page', "{0} wants to open {1}: {2}", who, host, shown);
 			const notice = this.notificationService.prompt(Severity.Info, message, [{ label: localize('open the page', "Open Page"), run: () => done(true) }], { sticky: true });
 			this._register(notice.onDidClose(() => done(false)));

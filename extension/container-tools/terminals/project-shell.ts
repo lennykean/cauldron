@@ -71,7 +71,7 @@ export function projectShell({ clients, place, number, find, whenBack, previous 
           const record = records.find((one) => one.id === before.id);
           return !!record && shellOfWindow(record, place.name, before.container, before.window)?.number === number;
         });
-        if (!(await checking)) throw Object.assign(new Error('Project shell unavailable.'), { code: 1 });
+        if (!(await checking)) throw Object.assign(new Error('Environment shell unavailable.'), { code: 1 });
       } else {
         const { container, command, env, user, folder = place.folder, window } = await find();
         signal.throwIfAborted();

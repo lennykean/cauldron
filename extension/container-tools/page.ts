@@ -235,7 +235,7 @@ export async function openContainerEditor({ editor, extensions, webviews, place:
       connect: () => connect('doors'),
       async enter() {
         const here = await place;
-        if (!here) throw new Error('This window has no project');
+        if (!here) throw new Error('This window has no environment');
         const around = await enter();
         if (here.isEnvironment) await prepare(around);
         return { folder: here.folder, ...around };

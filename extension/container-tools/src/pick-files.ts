@@ -13,7 +13,7 @@ interface Item extends vscode.QuickPickItem {
 }
 
 export async function pickFiles(cauldron: CauldronClient, store: DockerStore, nameOfPlace: (place: AnyPlace) => string): Promise<Item['files']> {
-  const picked = await vscode.window.showQuickPick(itemsFor(cauldron, store, nameOfPlace), { placeHolder: 'Open the files of a volume, a container or a project', matchOnDescription: true });
+  const picked = await vscode.window.showQuickPick(itemsFor(cauldron, store, nameOfPlace), { placeHolder: 'Open the files of a volume, a container or an environment', matchOnDescription: true });
   return picked?.files;
 }
 
@@ -31,7 +31,7 @@ async function itemsFor(cauldron: CauldronClient, store: DockerStore, nameOfPlac
     return kept?.size == null ? by : `${sizeWords(kept.size)}, ${by}`;
   };
   return [
-    ...section('Projects', projects.flatMap(({ name, volume, volumePath, state }) => (volume ? [{ label: name, description: state === 'running' ? 'runs' : 'stopped', iconPath: new vscode.ThemeIcon('repo'), files: { place: { volume }, path: volumePath || '/' } }] : []))),
+    ...section('Environments', projects.flatMap(({ name, volume, volumePath, state }) => (volume ? [{ label: name, description: state === 'running' ? 'runs' : 'stopped', iconPath: new vscode.ThemeIcon('repo'), files: { place: { volume }, path: volumePath || '/' } }] : []))),
     ...section('Volumes', volumes.filter(({ Name }) => !ofProjects.has(Name)).map(({ Name }) => ({ label: nameOfPlace({ volume: Name }), description: aboutVolume(Name), iconPath: new vscode.ThemeIcon('database'), files: { place: { volume: Name }, path: '/' } }))),
     ...section('Containers', containers.map((container) => ({ label: nameOf(container), description: `${stateOf(container)}, from ${imageOf(container)}`, iconPath: new vscode.ThemeIcon('package'), files: { place: { container: container.Id }, path: '/' } }))),
     ...section('Cauldron', [{ label: '~', description: 'Cauldron Home', iconPath: new vscode.ThemeIcon('home'), files: { place: { host: true }, path: HOME } }]),

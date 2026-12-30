@@ -22,7 +22,7 @@ const NEW: Item = { label: 'Create Environment…', description: 'empty or from 
 export function pickPlace(containers: readonly ContainerSummary[], here: Place | undefined, canBeNew: boolean): Promise<Destination | 'new' | 'access' | undefined> {
   const { promise, resolve } = Promise.withResolvers<Destination | 'new' | 'access' | undefined>();
   const list = vscode.window.createQuickPick<Item>();
-  list.placeholder = 'Open project';
+  list.placeholder = canBeNew ? 'Open or create an environment' : 'Open an environment or container';
   list.matchOnDescription = true;
   const places = itemsFor(containers, here);
   const ofThis: Item[] = here?.isEnvironment ? [{ label: here.name, kind: vscode.QuickPickItemKind.Separator }, { label: 'Access…', iconPath: new vscode.ThemeIcon('shield'), is: 'access' }] : [];
@@ -56,7 +56,7 @@ function itemsFor(containers: readonly ContainerSummary[], here: Place | undefin
   const rest = others.filter(({ Labels, State }) => !Labels[ENVIRONMENT] && State === 'running');
   const section = (label: string, items: Item[]): Item[] => (items.length > 0 ? [{ label, kind: vscode.QuickPickItemKind.Separator }, ...items] : []);
   return [
-    ...section('Projects', environments.map((container) => item(container, { environment: container.Labels[ENVIRONMENT]! }, container.Labels[ENVIRONMENT]!))),
+    ...section('Environments', environments.map((container) => item(container, { environment: container.Labels[ENVIRONMENT]! }, container.Labels[ENVIRONMENT]!))),
     ...section('Containers', rest.map((container) => item(container, { container: nameOf(container) }, nameOf(container)))),
     ...section('This machine', [{ label: 'Cauldron', description: `all containers${here ? '' : ' · this window'}`, iconPath: new vscode.ThemeIcon('home'), buttons: [APART], wanted: {} }]),
   ];

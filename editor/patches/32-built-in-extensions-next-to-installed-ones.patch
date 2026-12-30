@@ -204,7 +204,7 @@ index f9d95c5..b6a0ece 100644
 +					? localize('needs built-in extensions', "'{0}' can work together with {1}. Extensions restart for this, which ends debugging.", names[0], and(wanted))
 +					: localize('some need built-in extensions', "{0} can work together with {1}. Extensions restart for this, which ends debugging.", and(names), and(wanted)), [
 +					{ label: localize('restart extensions', "Restart Extensions"), run: () => { decide(true); this._restartForBuiltIns(); } },
-+					...projectOfWindow() ? [{ label: localize('together only here', "Only in This Project"), run: () => { decide(true, true); this._restartForBuiltIns(); } }] : [],
++					...projectOfWindow() ? [{ label: localize('together only here', "Only in This Environment"), run: () => { decide(true, true); this._restartForBuiltIns(); } }] : [],
 +					{ label: localize('not together', "Don't Use Together"), run: () => decide(false) },
 +				], { sticky: true });
 +				this._register(shown.onDidClose(() => {

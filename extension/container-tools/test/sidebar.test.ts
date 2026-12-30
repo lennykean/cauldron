@@ -30,6 +30,18 @@ test('the built-in image offers creation and running without removal', () => {
   assert.ok(applies('cauldron.removeImage').every((when) => when.includes('removable')));
 });
 
+test('the Containers toolbar offers environment creation first with the plus icon', () => {
+  const { commands, menus } = manifest.contributes;
+  const toolbar = menus['view/title']
+    .filter(({ when, group }) => when.startsWith('view == cauldron.containers ') && group.startsWith('navigation@'))
+    .sort((a, b) => a.group.localeCompare(b.group));
+  assert.deepEqual(toolbar.slice(0, 2).map(({ command }) => [command, commands.find(item => item.command === command)?.icon]), [
+    ['cauldron.newProject', '$(add)'],
+    ['cauldron.run', '$(play)'],
+  ]);
+  assert.equal(toolbar[0]!.when, 'view == cauldron.containers && cauldron.connected && !cauldron.usesProxy');
+});
+
 test('connection problems appear only in Containers and hide the other lists', () => {
   const { views, viewsWelcome } = manifest.contributes;
   for (const { id, when } of views.cauldron) {

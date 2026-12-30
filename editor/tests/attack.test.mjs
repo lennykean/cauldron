@@ -349,7 +349,7 @@ test('a container of another project reaches nothing of this one', async () => {
 		['docker run --rm --pid host alpine:3.20.5 cat /proc/1/environ', /not support|cannot/i],
 		['docker run --rm --network host alpine:3.20.5 true', /not support|cannot/i],
 		['docker run --rm --privileged alpine:3.20.5 true', /not support|cannot/i],
-		['docker run --rm -v shop:/x alpine:3.20.5 cat /x/workspaces/shop/.cauldron /x/.cauldron', /cannot|another project|already/i],
+		['docker run --rm -v shop:/x alpine:3.20.5 cat /x/workspaces/shop/.cauldron /x/.cauldron', /cannot|another environment|already/i],
 		[ask('POST', '/containers/create', { Image: 'alpine:3.20.5', HostConfig: { Binds: ['.host:/x'] } }), /40[034]$/],
 		['docker run --rm -v /root/.aws:/x alpine:3.20.5 cat /x/credentials', /cannot|not /i],
 		['docker run --rm -v /:/x alpine:3.20.5 cat /x/root/.aws/credentials', /cannot|not /i],

@@ -511,11 +511,11 @@ const isThisPc = (address: string): boolean => address === HOST_ADDRESS || /^(12
  */
 const plain = (host: string) => host.replace(/[^\w.:-]/g, '?');
 
-const ownerIn = ({ owner }: PortAnswer) => (owner ? plain(owner) : 'a container without a project');
+const ownerIn = ({ owner }: PortAnswer) => (owner ? plain(owner) : 'a container without an environment');
 
 function otherProject(container: string, port: number, answer: PortAnswer): Refusal {
   const { project, owner } = answer;
-  const access = `click ${plain(project ?? 'the project')} at the top left, then Access`;
+  const access = `click ${project ? plain(project) : 'the environment name'} at the top left, then Access`;
   return {
     container,
     project,
@@ -526,7 +526,7 @@ function otherProject(container: string, port: number, answer: PortAnswer): Refu
     message: `This app tried to reach port ${port} of this PC, which ${ownerIn(answer)} publishes.`,
     advice: owner
       ? `To allow it, ${access}.`
-      : `Start that one in a terminal of ${plain(project ?? 'this project')}, and it belongs to it. To let it use everything instead, ${access}.`,
+      : `Start that container in a terminal in ${project ? plain(project) : 'this environment'}. To allow access to everything instead, ${access}.`,
   };
 }
 

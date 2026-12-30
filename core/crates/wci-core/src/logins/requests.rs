@@ -219,7 +219,7 @@ impl<H: Host> Engine<H> {
         self.check_can_answer()?;
         let known = self.projects.borrow().get(&project).cloned();
         let known =
-            known.ok_or_else(|| ApiError::not_found(format!("No such project: {project}")))?;
+            known.ok_or_else(|| ApiError::not_found(format!("No such environment: {project}")))?;
         let permission = Permission {
             project: super::project(&known),
             at,
@@ -261,7 +261,7 @@ impl<H: Host> Engine<H> {
         if let Want::Project { .. } = question.wants
             && allow != Allow::Project
         {
-            return Err(ApiError::invalid("Only a whole project can use another one"));
+            return Err(ApiError::invalid("Only a whole environment can use another one"));
         }
         if let Want::Act { .. } | Want::Access { .. } | Want::Project { .. } = question.wants {
             self.settle_question(&question, allow, Ok(Granted::Yes));

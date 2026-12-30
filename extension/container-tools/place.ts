@@ -105,7 +105,7 @@ export async function findPlace({ docker, cauldron, gone }: Clients, { environme
     }
     // A real Docker only has the container.
     const [found] = await docker.containers.list({ all: true, filters: { label: [`${ENVIRONMENT}=${environment}`] } });
-    if (!found) throw new Error(`There is no project with the name ${environment}`);
+    if (!found) throw new Error(`There is no environment with the name ${environment}`);
     container = found.Id;
   }
   const { Id, Name, Config, State } = await docker.containers.inspect(container!);

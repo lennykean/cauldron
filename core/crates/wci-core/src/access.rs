@@ -137,7 +137,7 @@ impl<H: Host> Engine<H> {
         }
         let asks = owner.as_deref().is_some_and(|id| self.has_to_ask_for(id));
         let owner = owner.map(|id| self.project_of(&id).name());
-        let whose = owner.as_deref().unwrap_or("a container without a project");
+        let whose = owner.as_deref().unwrap_or("a container without an environment");
         let request = Some(format!("a connection to port {port} of this PC").into());
         let asker = Asker { request, ..self.asker().clone() };
         self.asked_by(asker).note_refusal("", &format!("{whose} publishes this port"));
@@ -174,7 +174,7 @@ impl<H: Host> Engine<H> {
     fn find_project(&self, name: &str) -> Result<Rc<Project>> {
         let projects = self.projects.borrow();
         let found = projects.get(name).or_else(|| projects.values().find(|it| it.name() == name));
-        found.cloned().ok_or_else(|| ApiError::not_found(format!("No such project: {name}")))
+        found.cloned().ok_or_else(|| ApiError::not_found(format!("No such environment: {name}")))
     }
 
     fn describe_access(&self, project: &Project) -> Access {

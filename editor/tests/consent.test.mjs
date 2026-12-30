@@ -8,7 +8,7 @@ import { openPage, sleep, until } from './harness.mjs';
 import { make } from './made.mjs';
 
 const starts = make('starts', { activationEvents: ['*'] }, "exports.activate = () => new Promise(done => require('child_process').exec('echo started | tee -a /tmp/starts', done));\n");
-const QUESTION = "Extensions can now start programs in the project's container.";
+const QUESTION = "Extensions can now start programs in the environment's container.";
 let home, shop, store;
 
 before(async () => {

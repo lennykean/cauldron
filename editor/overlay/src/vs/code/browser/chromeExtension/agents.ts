@@ -258,7 +258,7 @@ class AgentsView extends ViewPane {
 			}
 			this.changesSummary.replaceChildren(...parts);
 			const when = clockTime(changes.since);
-			this.changes.title = changes.sharedProject ? `Project changes since ${when}` : `Since ${when}`;
+			this.changes.title = changes.sharedProject ? `Environment changes since ${when}` : `Since ${when}`;
 		}
 		this.layoutTerminal();
 	}
@@ -791,7 +791,7 @@ class Row extends DisposableStore {
 		const name = [label, session.project, text].filter(Boolean).join(', ');
 		const shortcuts = [`${action} Session (${isMacintosh ? 'Cmd+Backspace' : 'Delete'})`];
 		if (!session.isHere) {
-			shortcuts.push(`Open ${session.standaloneContainer ? 'Container' : 'Project'} (${isMacintosh ? 'Cmd' : 'Ctrl'}+Enter)`);
+			shortcuts.push(`Open ${session.standaloneContainer ? 'Container' : 'Environment'} (${isMacintosh ? 'Cmd' : 'Ctrl'}+Enter)`);
 		}
 		this.element.title = [name, ...shortcuts].join('\n');
 		this.element.setAttribute('aria-label', name);

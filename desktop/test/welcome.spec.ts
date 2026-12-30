@@ -119,7 +119,7 @@ test('the template menu and Clone Repository keep keyboard control in the field'
   const view = await workbench.open('containers', {}, { run: 'none' });
   await view.getByRole('button', { name: 'Create Environment' }).click();
   await view.getByRole('menuitem', { name: 'Rust' }).click();
-  const name = view.getByRole('combobox', { name: 'Project name' });
+  const name = view.getByRole('combobox', { name: 'Environment name' });
   await expect(name).toBeFocused();
   await name.fill('crate');
   await expect(view.getByRole('option')).toContainText('Create Environment crate');

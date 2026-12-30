@@ -44,7 +44,7 @@ export function previewTasks({ environment, cauldron, docker }: PreviewContext) 
     },
     async run(action: Extract<Action, { action: 'task' | 'terminal' }>) {
       const active = await current(action.container);
-      if (!active) throw new Error('Project unavailable.');
+      if (!active) throw new Error('Environment unavailable.');
       if (action.action === 'terminal') {
         // The project profile supplies its shell, user and variables. A generic container exec does not.
         active.here.openTerminal({ name: active.here.name });

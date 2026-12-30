@@ -79,7 +79,7 @@ test('knows who has the port', () => {
   assert.deepEqual(takenPort(text), { port: '5432', by: 'blog-db-1' });
   assert.deepEqual(failureOf(row({ state: 'failed', text, container: 'x', problem: problem(text) })), { words: 'port 5432 is taken', reason: 'Port 5432 is taken by blog-db-1.' });
   // Docker does not say who.
-  const silent = 'Bind for 0.0.0.0:80 failed: port is already allocated by a container of another project';
+  const silent = 'Bind for 0.0.0.0:80 failed: port is already allocated by a container of another environment';
   assert.deepEqual(takenPort(silent), { port: '80', by: undefined });
   // But whoever sees all containers knows it.
   const container = (name: string, port: number) => ({ Id: name, Names: [`/${name}`], Ports: [{ IP: '0.0.0.0', PublicPort: port, PrivatePort: 80, Type: 'tcp' }] }) as unknown as ContainerSummary;

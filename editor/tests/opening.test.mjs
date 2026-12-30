@@ -176,7 +176,7 @@ test('a page of another container needs a yes, whichever way an extension opens 
 	await shop.page.click('.editor-instance .view-line');
 	for (const [name, way] of Object.entries(ways)) {
 		const tried = tries(way);
-		await asks('outside of this project').catch(error => { throw new Error(`${name}: ${error.message}`); });
+		await asks('outside of this environment').catch(error => { throw new Error(`${name}: ${error.message}`); });
 		await sayNo();
 		assert.deepEqual(await tried, { answer: false, tabs: 0 }, name);
 	}

@@ -272,7 +272,7 @@ impl<H: Host> Engine<H> {
         let Some(container) = self.user_of_name(name) else { return Ok(()) };
         let user = match self.sees(&container.definition().project) {
             true => format!("container \"{}\"", container.id),
-            false => "another project".into(),
+            false => "another environment".into(),
         };
         Err(ApiError::conflict(format!(
             "Conflict. The container name \"/{name}\" is already in use by {user}. You have to remove (or rename) that container to be able to reuse that name."

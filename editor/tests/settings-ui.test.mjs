@@ -200,7 +200,7 @@ test('isolated SettingsView UI (simulated desktop host answers): agent settings,
 
     const search = '#settings-frame input[type="search"][placeholder="Search settings"]';
     const rail = '#settings-frame nav[aria-label="Settings"]';
-    const headings = ['Environment', 'Variables', 'Bind mounts', 'Resources', 'Bridge', 'Agents'];
+    const headings = ['Storage and startup', 'Variables', 'Bind mounts', 'Resources', 'Bridge', 'Agents'];
     const current = `${rail} button[aria-current="true"]`;
     const agent = '#settings-frame section[aria-labelledby="agent-name"]';
     const nameInput = '#settings-frame input[placeholder="Optional"]';

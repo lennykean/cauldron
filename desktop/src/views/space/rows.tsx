@@ -10,7 +10,7 @@ import styles from './space.module.css';
 import type { Inside } from './use-kept.ts';
 
 /** The icon says it for whoever sees it. */
-const KINDS: Record<RowIcon, string> = { image: 'Image', volume: 'Volume', container: 'Container', build: 'Build cache', programs: 'Cache', project: 'Project', home: 'Cauldron' };
+const KINDS: Record<RowIcon, string> = { image: 'Image', volume: 'Volume', container: 'Container', build: 'Build cache', programs: 'Cache', project: 'Environment', home: 'Cauldron' };
 
 const Kind = ({ icon }: { icon: RowIcon }) => (
   <span role="gridcell" className={styles.kind} aria-label={KINDS[icon]} data-tip={KINDS[icon]}>

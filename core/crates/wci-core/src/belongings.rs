@@ -172,7 +172,7 @@ impl<H: Host> Engine<H> {
         let Some(project) = self.project_with_files(volume) else { return Ok(()) };
         let name = &volume.name;
         Err(ApiError::conflict(format!(
-            "remove {name}: volume is in use - it has the files of the project {project}. To remove the project with all of its files and data: cauldron project-rm --volumes {project}"
+            "remove {name}: volume is in use - it has the files of the environment {project}. To remove the environment with all of its files and data: cauldron project-rm --volumes {project}"
         )))
     }
 
@@ -245,7 +245,7 @@ impl<H: Host> Engine<H> {
                 Ok(entries) => entries,
                 Err(RuntimeError::NotFound(_)) => {
                     return Ok(ProjectChanges {
-                        unknown: Some("The project folder is missing".into()),
+                        unknown: Some("The environment folder is missing".into()),
                         ..ProjectChanges::default()
                     });
                 }

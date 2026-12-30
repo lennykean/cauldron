@@ -51,7 +51,7 @@ export async function signIn(dialog: Dialog, request: SignIn): Promise<boolean> 
 const base = ({ site, asker }: SignIn) => ({
   title: `Sign in to ${site.name}`,
   text: [sentence(asker, 'needs it')],
-  note: `Saved in this browser. ${asker.project ? `${asker.project.name} can use it from now on, other projects` : 'Projects'} ask first.`,
+  note: `Saved in this browser. ${asker.project ? `${asker.project.name} can use it from now on, other environments` : 'Environments'} ask first.`,
 });
 
 /** Resolves without an answer, and perhaps with the reason, if it has to be the other way. */

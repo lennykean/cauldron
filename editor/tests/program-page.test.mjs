@@ -197,7 +197,7 @@ test('what an extension writes into a terminal, or starts as a task, asks', asyn
 test('a page of another project asks, and one of Cauldron never opens', async () => {
 	const before = tabs();
 	await enter(`node serve.js xdg-open ${home.server.origin}/?project=shop http://localhost:8099/order`);
-	await asks('outside of this project');
+	await asks('outside of this environment');
 	assert.equal(tabs(), before);
 });
 
