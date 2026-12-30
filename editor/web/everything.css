@@ -3,7 +3,11 @@
 body { margin: 0; background: light-dark(#ffffff, #1f1f1f); color: light-dark(#1f1f1f, #cccccc); font: 14px/1.5 system-ui, sans-serif; }
 main { max-width: 38em; margin: 12vh auto; padding: 0 1em; }
 h1 { font-size: 22px; }
-h2 { margin: 2em 0 0; font-size: 15px; }
+h2 { margin: 0; font-size: 17px; }
+section { padding-block: 1.25em; border-top: 1px solid light-dark(#ddd, #424242); }
+label { display: inline-flex; gap: 0.5em; align-items: center; font-weight: 600; cursor: pointer; }
+input { margin: 0; accent-color: light-dark(#005fb8, #4daafc); width: 1.1em; height: 1.1em; }
+#images-help { margin: 0.2em 0 1.3em 1.6em; }
 p { margin: 0.5em 0 1em; }
 progress { width: 100%; }
 a { color: light-dark(#005fb8, #4daafc); }
@@ -16,7 +20,8 @@ a { color: light-dark(#005fb8, #4daafc); }
 #question + p { margin-top: 2em; }
 
 button {
-  padding: 4px 12px;
+  padding: 6px 14px;
+  cursor: pointer;
   border: 0;
   border-radius: 4px;
   background: light-dark(#005fb8, #0078d4);

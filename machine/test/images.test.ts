@@ -795,6 +795,87 @@ test('downloads a layer again that was cut off, also for an image that was built
   assert.deepEqual(await stores(), before);
 });
 
+test('only anonymous pulls record a source that compact backups can depend on', async (t) => {
+  const { registry, folder, pull } = await setUp(t);
+  registry.add('public:1', { layers: [layer('one')] });
+  const { image: first } = await pull('public:1');
+  registry.access = 'basic';
+  registry.user = { name: 'test', password: 'never-store-this' };
+  registry.add('private:1', { layers: [layer('two')] });
+  const { image: second } = await pull('private:1', { login: { username: 'test', password: 'never-store-this' } });
+  const catalog = new Catalog(folder);
+  await catalog.open();
+  const recorded = (image: Image) => catalog.layers.get(image.layers[0]!.digest)!.downloads[0]!;
+  assert.equal(recorded(first).anonymousSource, registry.host + '/public');
+  assert.equal(recorded(second).anonymousSource, null);
+  assert.ok(!JSON.stringify(recorded(second)).includes('never-store-this'));
+});
+
+test('restore continues with later images, rejoins foreground reads, and retries on reconnect', async (t) => {
+  const { registry, folder, pull, reopen } = await setUp(t);
+  const added = ['one', 'two', 'three'].map(name => registry.add(name + ':1', { layers: [layer(name)] }));
+  const images = [];
+  for (const name of ['one', 'two', 'three']) {
+    const { image } = await pull(name + ':1');
+    images.push(image);
+    await truncate(path.join(folder, `layer-${image.layers[0]!.digest.slice(7)}.tar`), 0);
+  }
+  t.mock.method(console, 'warn', () => {});
+  const store = await reopen();
+  registry.requests.length = 0;
+  const [slow, unavailable] = added.map(image => image.layers[0]!);
+  const resume = Promise.withResolvers<void>();
+  t.after(() => resume.resolve());
+  registry.misbehave = (request, response) => {
+    if (!request.url?.endsWith(slow)) return false;
+    void resume.promise.then(() => response.end(registry.blobs.get(slow)));
+    return true;
+  };
+  const missing = registry.blobs.get(unavailable)!;
+  registry.blobs.delete(unavailable);
+  const waitForImage = async (index: number) => {
+    for (let i = 0; i < 200; i++) {
+      if (!(await store.list())[index]!.is_damaged) return;
+      await sleep(20);
+    }
+    assert.fail('Image was not repaired');
+  };
+  store.recoverLayers();
+  // A stalled first image and unavailable second must not strand the third.
+  await waitForImage(2);
+  assert.equal((await store.list())[1]!.is_damaged, true);
+  const first = store.complete(images[0]!.id);
+  registry.blobs.set(unavailable, missing);
+  store.recoverLayers();
+  resume.resolve();
+  await first;
+  await waitForImage(1);
+  assert.equal(registry.downloads.filter(name => slow.endsWith(name)).length, 1);
+  assert.deepEqual(await store.list(), images);
+});
+
+test('removing an image during recovery does not bring it back', async (t) => {
+  const { registry, folder, pull, reopen } = await setUp(t);
+  const added = registry.add('app:1', { layers: [layer('one')] });
+  const { image } = await pull('app:1');
+  await truncate(path.join(folder, `layer-${image.layers[0]!.digest.slice(7)}.tar`), 0);
+  t.mock.method(console, 'warn', () => {});
+  const store = await reopen();
+  const pending = Promise.withResolvers<() => void>();
+  registry.misbehave = (_, response) => {
+    pending.resolve(() => response.end(registry.blobs.get(added.layers[0]!)));
+    return true;
+  };
+  store.recoverLayers();
+  const done = store.complete(image.id);
+  const finish = await pending.promise;
+  await store.remove(image.id);
+  finish();
+  await done;
+  assert.deepEqual(await store.list(), []);
+  assert.deepEqual((await readdir(folder)).filter(name => name.startsWith('layer-')), []);
+});
+
 test('says so if a layer that was cut off cannot be downloaded', async (t) => {
   const { registry, pull, folder, reopen } = await setUp(t);
   registry.add('app:1', { layers: [layer('one')] });

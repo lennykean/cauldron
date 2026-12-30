@@ -40,6 +40,7 @@ test('everything goes into a file and comes back', { timeout: LIMIT }, async () 
   await browser.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads, eventsEnabled: true });
   let downloadState = '';
   browser.on('Browser.downloadProgress', ({ state }) => { downloadState = state; });
+  assert.equal(await page.$eval('#images', (input) => (input as HTMLInputElement).checked), false);
   await page.click('#save');
   await answer(page, /^Sent to browser · cauldron-[\d-]+\.tar\.gz$/);
   const name = await eventually('the finished download', () => {
@@ -65,7 +66,7 @@ test('everything goes into a file and comes back', { timeout: LIMIT }, async () 
 
   await openBackup(page);
   await ((await page.$('#file')) as ElementHandle<HTMLInputElement>).uploadFile(join(downloads, name));
-  await answer(page, /^Backup loaded .*\nRestoring replaces Cauldron’s disk and VS Code settings and deletes suspend checkpoints\.$/);
+  await answer(page, /^Backup loaded .*\nCauldron will download \d+ image layers? when it starts\..*\nRestoring replaces Cauldron’s disk and settings, including VS Code settings, and deletes suspend checkpoints\.$/);
   await page.click('#replace');
   await startNote(page);
   await new Promise((resolve) => setTimeout(resolve, 2000));

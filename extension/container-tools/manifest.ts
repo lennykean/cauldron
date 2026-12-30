@@ -178,7 +178,10 @@ export const manifest = {
     })),
     menus: {
       commandPalette: entries.map(([command, { onlyOnItems, when = connected }]) => ({ command, when: onlyOnItems ? 'false' : when })),
-      'view/title': entries.flatMap(([command, { titleOf, titleOrder, titleWhen, when = connected }]) => (titleOf ? [{ command, when: `view == ${titleOf} && ${titleWhen ?? when}`, group: titleOrder ? `navigation@${titleOrder}` : 'navigation' }] : [])),
+      'view/title': [
+        ...entries.flatMap(([command, { titleOf, titleOrder, titleWhen, when = connected }]) => (titleOf ? [{ command, when: `view == ${titleOf} && ${titleWhen ?? when}`, group: titleOrder ? `navigation@${titleOrder}` : 'navigation' }] : [])),
+        { command: 'cauldron.saveEverything', when: `view == cauldron.containers && ${hasProjects}`, group: 'backup' },
+      ],
       'view/item/context': entries.flatMap(([command, { item, button, group }]) => [
         ...(item && button ? [{ command, when: item, group: `inline@${button}` }] : []),
         ...(item && group ? [{ command, when: item, group }] : []),

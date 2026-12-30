@@ -18,7 +18,7 @@ async function save(note, localStorage = {}) {
 			yield ['note', { kind: 'file', getFile: async () => note }];
 		},
 	};
-	const root = { async getDirectoryHandle(name) {
+	const root = { async getFileHandle() { throw new DOMException('', 'NotFoundError'); }, async getDirectoryHandle(name) {
 		assert.equal(name, 'cauldron');
 		return folder;
 	} };

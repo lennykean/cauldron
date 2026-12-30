@@ -152,6 +152,11 @@ export class Repository {
     return repositoryName(this.#reference);
   }
 
+  /** Whether this pull uses a user-supplied login. Only this fact belongs in the catalog. */
+  get usesLogin(): boolean {
+    return this.#login !== null;
+  }
+
   /** How to reach this registry, if not in the usual way. */
   get fetch(): Fetch | undefined {
     return this.#endpoint.fetch;

@@ -12,8 +12,10 @@ import type { Item } from '../../desktop/src/model/folder/folder.ts';
 import { archiveOf, sizeOf } from '../../desktop/src/model/folder/archive.ts';
 import { opfsBackupDir, withBackupStoreLock } from './editor-backup-store.ts';
 import { editorBackupInUse } from './editor-backup-barrier.ts';
+import { prepareImages } from './backup-images.ts';
+import { backupSettings, checkedSettings, prepareSettingsRestore } from './backup-settings.ts';
 import { portableSettings } from './portable-settings.ts';
-import { COMING, EMPTIED, FOLDER, REPLACING, type About, type FromWorker, type ToWorker } from './everything-messages.ts';
+import { BACKUP_VERSION, COMING, EMPTIED, FOLDER, REPLACING, type About, type FromWorker, type ToWorker } from './everything-messages.ts';
 import { checkDatabaseTargets, readDatabases, validDatabases, writeDatabases, type Database } from './databases.ts';
 
 const FILES = 'files/';
@@ -39,7 +41,7 @@ onmessage = async ({ data }: MessageEvent<ToWorker>) => {
   if (busy) return tell({ type: 'problem', text: 'Backup or restore in progress.' });
   busy = true;
   try {
-    if (data.type === 'save') await save(data.localStorage);
+    if (data.type === 'save') await save(data.localStorage, data.includeImages);
     else if (data.type === 'read') await read(data.file);
     else if (data.type === 'replace') {
       canFinish = false;
@@ -82,17 +84,21 @@ async function clearStaging(root: FileSystemDirectoryHandle, action: 'forget' | 
 
 // --- Save ------------------------------------------------------------------------------------
 
-async function save(localStorage: Record<string, string>): Promise<void> {
+async function save(localStorage: Record<string, string>, includeImages: boolean): Promise<void> {
   const root = await navigator.storage.getDirectory();
   const folder = await root.getDirectoryHandle(FOLDER).catch(() => null);
   if (!folder) throw new Error('No local Cauldron data to back up.');
   if (await isMarked(FOLDER)) throw new Error('Backup unavailable because the browser deleted local Cauldron data.');
   const files: Item[] = [];
   for await (const { path, handle } of filesIn(folder)) {
+    // An interrupted unpack or upload can leave large temporary files outside the image catalog.
+    if (!includeImages && /^machine\/layer-(?:new|push)-[^/]+$/.test(path)) continue;
     if (!isLeftOut(path)) files.push({ path, file: await handle.getFile() });
   }
+  const downloads = await prepareImages(files, includeImages);
+  const settings = await backupSettings();
   const bytes = files.reduce((sum, { file }) => sum + file!.size, 0);
-  const about: About = { version: 1, made: new Date().toISOString(), files: files.length, bytes };
+  const about: About = { version: BACKUP_VERSION, made: new Date().toISOString(), files: files.length, bytes, downloads, settings };
   const items: Item[] = [
     { path: ABOUT, file: asFile(ABOUT, about) },
     { path: DATABASES, file: asFile(DATABASES, await readDatabases()) },
@@ -129,9 +135,36 @@ function counted(total: number): TransformStream<Uint8Array, Uint8Array> {
 
 // --- Check and put back ----------------------------------------------------------------------
 
-function validAbout(about: About): boolean {
-  return about?.version === 1 && typeof about.made === 'string' && Number.isFinite(Date.parse(about.made))
-    && Number.isSafeInteger(about.files) && about.files >= 0 && Number.isSafeInteger(about.bytes) && about.bytes >= 0;
+class BackupHeaderError extends Error {}
+
+/** Never interpret a newer header using an older layout, even on recovery after a restart. */
+async function readAbout(file: File): Promise<About> {
+  const invalid = new BackupHeaderError('Invalid backup metadata.');
+  try {
+    const raw = await text(file);
+    if (!Number.isSafeInteger(raw?.version) || raw.version < 1) throw invalid;
+    if (raw.version > BACKUP_VERSION) {
+      throw new BackupHeaderError(`Backup format v${raw.version} is newer than this version supports. Update Cauldron before restoring.`);
+    }
+    const { made, files, bytes } = raw;
+    if (typeof made !== 'string' || !Number.isFinite(Date.parse(made))
+      || !Number.isSafeInteger(files) || files < 0 || !Number.isSafeInteger(bytes) || bytes < 0) throw invalid;
+    switch (raw.version) {
+      case 1:
+        if ('downloads' in raw || 'settings' in raw) throw invalid;
+        return { version: 1, made, files, bytes };
+      case 2: {
+        const { downloads, settings } = raw;
+        if (!Number.isSafeInteger(downloads) || downloads < 0 || downloads > files || !settings) throw invalid;
+        return { version: 2, made, files, bytes, downloads, settings: checkedSettings(settings) };
+      }
+      default:
+        throw invalid;
+    }
+  } catch (error) {
+    if (error instanceof BackupHeaderError) throw error;
+    throw invalid;
+  }
 }
 
 /** Read the staged files again on confirmation, including after a browser restart. */
@@ -139,13 +172,14 @@ async function metadata(folder: FileSystemDirectoryHandle) {
   const read = async (name: string) => text(await (await folder.getFileHandle(name)).getFile());
   let result;
   try {
-    const about: About = await read(ABOUT);
+    const about = await readAbout(await (await folder.getFileHandle(ABOUT)).getFile());
     const databases: Database[] = await read(DATABASES);
     const localStorage: Record<string, string> = await read(LOCAL);
     const settings = localStorage && typeof localStorage === 'object' && !Array.isArray(localStorage)
       && Object.values(localStorage).every(value => typeof value === 'string');
-    if (settings && validAbout(about) && validDatabases(databases)) result = { about, databases, localStorage };
+    if (settings && validDatabases(databases)) result = { about, databases, localStorage };
   } catch (error) {
+    if (error instanceof BackupHeaderError) throw error;
     throw new Error('Invalid backup metadata.', { cause: error });
   }
   if (!result) throw new Error('Invalid backup metadata.');
@@ -182,15 +216,15 @@ async function unpack(file: File, coming: FileSystemDirectoryHandle): Promise<vo
         const place = await fileAt(coming, path);
         await write(place, content, size);
         if (path === ABOUT) {
-          about = await text(await place.getFile());
-          if (about?.version !== 1) throw new Error('Backup requires a newer version of Cauldron.');
+          if (about) throw new BackupHeaderError('Duplicate backup header.');
+          about = await readAbout(await place.getFile());
         }
       }
       if (!about) break;
       if (path.startsWith(FILES)) [files, bytes] = [files + 1, bytes + size];
     }
   } catch (error) {
-    if ((error as Error).name === 'QuotaExceededError') throw error;
+    if (error instanceof BackupHeaderError || (error as Error).name === 'QuotaExceededError') throw error;
     throw new Error(about ? `Damaged or incomplete backup: ${(error as Error).message}` : 'Invalid Cauldron backup.');
   }
   if (!about) throw new Error('Invalid Cauldron backup.');
@@ -344,6 +378,7 @@ async function replace(editorCleanups: Record<string, string> = {}): Promise<voi
   const staged = await coming.getDirectoryHandle('files').catch(ignoreMissing);
   const moved = emptied ? await root.getDirectoryHandle(FOLDER).catch(ignoreMissing) : undefined;
   const pending = await remainingFiles(about, staged, moved);
+  const restoreSettings = about.settings && await prepareSettingsRestore(about.settings, !!emptied);
   // The engine and disk are stopped, but a mounted editor can still finish a delayed backup.
   const started = await withBackupStoreLock(FOLDER, async () => {
     if (await editorBackupInUse(FOLDER)) return false;
@@ -363,6 +398,7 @@ async function replace(editorCleanups: Record<string, string> = {}): Promise<voi
     }
   }
   await writeDatabases(databases);
+  await restoreSettings?.();
   canFinish = true;
   tell({ type: 'replaced', localStorage: portableSettings(localStorage), about });
 }

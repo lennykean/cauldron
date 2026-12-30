@@ -44,7 +44,7 @@ interface Job {
 interface Work {
   source: Source;
   /** Where it comes from, if that is a registry. */
-  repository?: string;
+  repository?: Repository;
   /** An estimate is good enough. */
   size: number;
   signal: AbortSignal;
@@ -152,7 +152,7 @@ export class Layers {
     job.done = this.#limit.run(stop.signal, async () =>
       this.#unpack({
         source: await this.#sourceOf(layer, repository, stop.signal),
-        repository: repository.name,
+        repository,
         size,
         signal: stop.signal,
         onProgress(done) {
@@ -244,7 +244,8 @@ export class Layers {
           if (!isCut) layers.set(digest, { size: unpacked.size, downloads: [], keepUntil: 0 });
           this.#catalog.cut.delete(digest);
         }
-        this.#catalog.addDownload(digest, unpacked.download, repository);
+        const record = this.#catalog.addDownload(digest, unpacked.download, repository?.name);
+        if (repository) record.anonymousSource = repository.usesLogin ? null : repository.name;
         onListed(digest);
       });
       return digest;
@@ -282,7 +283,10 @@ export class Layers {
   async delete(digests: string[]): Promise<string[]> {
     const free = digests.filter((digest) => !this.#held.has(digest) && !this.#waiting.has(digest));
     const sizes = new Map(free.map((digest) => [digest, this.#catalog.layers.get(digest)?.size ?? 0]));
-    for (const digest of free) this.#catalog.layers.delete(digest);
+    for (const digest of free) {
+      this.#catalog.layers.delete(digest);
+      this.#catalog.cut.delete(digest);
+    }
     // The list must not mention a layer whose stores are gone.
     const saved = this.#catalog.save();
     const deleting = free.map((digest) =>

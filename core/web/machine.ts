@@ -64,11 +64,13 @@ export async function openMachine(
   // Both use the same folder: the machine reads the files of images from there.
   const storage = { folder: await platform.subfolder(folder, 'machine'), room: createRoom() };
   let connected = false;
+  let store: ImageStore | undefined;
   const machine = Machine.start({
     ...settings, storage,
     onBridge(state) {
       connected = state?.status === 'on';
       settings.onBridge?.(state);
+      if (connected) store?.recoverLayers();
     },
   });
   const [runtime, images] = await Promise.all([
@@ -81,6 +83,9 @@ export async function openMachine(
       },
     }, storage.room, settings.base),
   ]);
+  // A static site may have to wait for its bridge before restoring omitted layers.
+  store = images;
+  if (images.canPull) images.recoverLayers();
   runtime.broken.catch(onBroken);
   return { runtime, images, canPull: () => images.canPull };
 }

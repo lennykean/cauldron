@@ -1,5 +1,6 @@
 // Real archive, decompression and restore worker. Each case gets a disposable in-memory file system.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { archiveOf } from '../../desktop/src/model/folder/archive.ts';
@@ -92,6 +93,8 @@ const store = { name: 'notes', keyPath: null, autoIncrement: false, indexes: [],
 const database = changes => ({ 'databases.json': JSON.stringify([{ name: 'editor', version: 1, stores: [{ ...store, ...changes }] }]) });
 
 for (const [what, changes] of Object.entries({
+	'invalid settings': { 'about.json': JSON.stringify({ ...about, settings: { agents: {}, startup: {} } }) },
+	'invalid download count': { 'about.json': JSON.stringify({ ...about, downloads: -1 }) },
 	'invalid date': { 'about.json': JSON.stringify({ ...about, made: 'unknown' }) },
 	'invalid key path': database({ keyPath: 'one..two' }),
 	'invalid index': database({ indexes: [{ name: 'index' }] }),
@@ -144,6 +147,291 @@ test('a valid backup can be confirmed and restored', async () => {
 	assert.equal(root.get('cauldron'), original);
 	assert.deepEqual(await replace(), { type: 'replaced', localStorage: { theme: 'dark' }, about });
 	assert.equal(await root.get('cauldron').get('note').text(), 'hello');
+});
+
+const digest = text => 'sha256:' + createHash('sha256').update(text).digest('hex');
+
+function addImages(machine) {
+	const layers = {}, images = [];
+	for (const [name, repository] of [['public', 'docker.io/library/test'], ['local', 'localhost:5000/test'], ['built', null], ['private', 'docker.io/library/protected'], ['old', 'example.com/user/app'], ['terminal', 'docker.io/library/test']]) {
+		const id = digest(name);
+		const downloads = repository ? [{ digest: id, size: name.length, compression: 'none', repositories: [repository] }] : [];
+		if (name === 'private') downloads[0].anonymousSource = null;
+		layers[id] = { size: name.length, downloads, keepUntil: 0 };
+		const config = JSON.stringify({ os: 'linux', architecture: 'amd64', rootfs: { type: 'layers', diff_ids: [id] } });
+		const image = digest(config);
+		const configName = 'image-' + image.slice(7) + '.json';
+		machine.set(configName, new File([config], configName));
+		images.push({ id: image, digests: [], names: [name === 'terminal' ? 'docker.io/cauldron/terminal:latest' : name], layers: [id] });
+		const file = 'layer-' + id.slice(7);
+		machine.set(file + '.tar', new File([name], file + '.tar'));
+		machine.set(file + '.index', new File(['index'], file + '.index'));
+	}
+	const list = JSON.stringify({ version: 1, format: 2, images, layers });
+	machine.set('images-1', new File([digest(list) + '\n' + list], 'images-1'));
+	machine.set('images-0', new File(['damaged'], 'images-0'));
+	return images;
+}
+
+for (const [what, damage, reason] of [
+	['missing config', (machine, config) => machine.delete(config), /config.*missing or damaged/],
+	['wrong config digest', (machine, config) => machine.set(config, new File(['{}'], config)), /config.*missing or damaged/],
+	['missing archive', (machine, _, layer) => machine.delete(layer + '.tar'), /layer or its index is missing/],
+	['missing layer index', (machine, _, layer) => machine.delete(layer + '.index'), /layer or its index is missing/],
+	['short local layer', (machine, _, layer) => machine.set(layer + '.tar', new File([], layer + '.tar')), /Cannot include the full image built/],
+	['unreadable catalog', machine => machine.delete('images-1'), /Cannot verify the image catalog/],
+]) test('neither backup mode silently drops a local image with ' + what, async () => {
+	const { root, ask } = await start();
+	const machine = new Folder();
+	const image = addImages(machine).find(image => image.names[0] === 'built');
+	damage(machine, 'image-' + image.id.slice(7) + '.json', 'layer-' + image.layers[0].slice(7));
+	root.set('cauldron', new Folder([['machine', machine]]));
+	for (const includeImages of [true, false]) {
+		const result = await ask({ type: 'save', includeImages, localStorage: {} });
+		assert.equal(result.type, 'problem');
+		assert.match(result.text, reason);
+		assert.equal(root.get('cauldron').get('machine'), machine);
+	}
+});
+
+for (const [store, label] of [
+	['cauldron-environment-settings.cauldron.json', 'startup and checkpoint settings'],
+	['cauldron-agent-preferences.cauldron.json', 'agent preferences'],
+]) test('reports the affected settings store and how to recover a truncated ' + label + ' file', async () => {
+	const { root, ask } = await start();
+	const broken = new File([], store);
+	root.set(store, broken);
+	const saved = await ask({ type: 'save', includeImages: false, localStorage: {} });
+	assert.equal(saved.type, 'problem');
+	assert.ok(saved.text.includes(label));
+	assert.match(saved.text, /retry.*download important files separately.*Restoring replaces local data/);
+	assert.equal(root.get(store), broken);
+	assert.equal(root.get('cauldron'), original);
+});
+
+const savedSettings = {
+	startup: { automaticCheckpoints: true, checkpointIntervalMinutes: 10, resumeOnStartup: false },
+	agents: { harnesses: {}, commands: [] },
+};
+const current = { ...about, version: 2, downloads: 0, settings: savedSettings };
+const withSettings = { 'about.json': JSON.stringify(current) };
+
+for (const [what, header] of [
+	['invalid JSON', '['],
+	['missing version', JSON.stringify({ ...current, version: undefined })],
+	['string version', JSON.stringify({ ...current, version: '3' })],
+	['fractional version', JSON.stringify({ ...current, version: 2.5 })],
+	['zero version', JSON.stringify({ ...current, version: 0 })],
+	['v2 without settings', JSON.stringify({ ...current, settings: undefined })],
+	['v2 without downloads', JSON.stringify({ ...current, downloads: undefined })],
+	['v2 with too many downloads', JSON.stringify({ ...current, downloads: 2 })],
+	['v2 with invalid settings', JSON.stringify({ ...current, settings: {} })],
+]) test('rejects malformed backup headers without suggesting an update, ' + what, async () => {
+	const { read, root } = await start({ 'about.json': header });
+	assert.deepEqual(read, { type: 'problem', text: 'Invalid backup metadata.' });
+	assert.equal(root.get('cauldron'), original);
+	assert.equal(root.has('coming'), false);
+});
+
+for (const header of [about, current]) test('compatible additions and newer app releases keep format v' + header.version + ' readable', async () => {
+	const extended = { ...header, appVersion: '999.0.0', optionalMetadata: { future: true } };
+	const { root, read, replace } = await start({ 'about.json': JSON.stringify(extended) });
+	assert.equal(read.type, 'read');
+	assert.equal(read.about.version, header.version);
+	assert.equal((await replace()).type, 'replaced');
+	assert.equal(await root.get('cauldron').get('note').text(), 'hello');
+});
+
+test('unknown formats ask for an update without interpreting their fields or replacing local files', async () => {
+	const future = JSON.stringify({ version: 3 });
+	const { read, root } = await start({ 'about.json': future });
+	assert.equal(read.type, 'problem');
+	assert.match(read.text, /format v3.*Update Cauldron/);
+	assert.equal(root.get('cauldron'), original);
+	assert.equal(root.has('coming'), false);
+
+	const session = await start(withSettings);
+	const coming = session.root.get('coming');
+	coming.set('about.json', new File([future], 'about.json'));
+	for (const interrupted of [false, true]) {
+		if (interrupted) coming.set('replacing', new File([], 'replacing'));
+		assert.deepEqual(await session.replace(), read);
+		assert.equal(coming.has('replacing'), interrupted);
+		assert.equal(coming.has('emptied'), false);
+		assert.equal(session.root.get('cauldron'), original);
+	}
+});
+
+test('legacy v1 leaves destination preferences intact', async () => {
+	const { root, replace } = await start();
+	const name = 'cauldron-agent-preferences.cauldron.json';
+	const local = new File(['existing preferences'], name);
+	root.set(name, local);
+	assert.equal((await replace()).type, 'replaced');
+	assert.equal(root.get(name), local);
+});
+
+for (const [store, key, label] of [
+	['cauldron-environment-settings.cauldron.json', 'startup', 'startup and checkpoint settings'],
+	['cauldron-agent-preferences.cauldron.json', 'agents', 'agent preferences'],
+]) {
+	const atVersion = version => new File([JSON.stringify({ ...savedSettings[key], epoch: 'local', version })], store);
+	for (const [what, destination] of [['directory', new Folder()], ['exhausted version', atVersion(Number.MAX_SAFE_INTEGER)]]) {
+		test(what + ' blocks replacement before touching local files or ' + label, async () => {
+			const { root, read, replace, ask } = await start(withSettings);
+			assert.equal(read.type, 'read');
+			root.set(store, destination);
+			const result = await replace();
+			assert.equal(result.type, 'problem');
+			assert.ok(result.text.includes(label));
+			assert.equal(root.get('cauldron'), original);
+			assert.equal(root.get(store), destination);
+			assert.equal(root.get('coming').has('replacing'), false);
+			assert.equal(root.get('coming').has('emptied'), false);
+			assert.equal((await ask({ type: 'forget' })).type, 'forgotten');
+		});
+	}
+
+	test('restore preserves corrupt ' + label + ' before recovery', async () => {
+		const { root, replace } = await start(withSettings);
+		root.set(store, new File(['broken'], store));
+		assert.equal((await replace()).type, 'replaced');
+		assert.equal(await root.get(store.replace('.json', '.corrupt')).text(), 'broken');
+		assert.equal(JSON.parse(await root.get(store).text()).version, 1);
+	});
+
+	test('restore skips directories and files in the corrupt backup slots for ' + label, async () => {
+		const { root, replace } = await start(withSettings);
+		const slot = store.replace('.json', '.corrupt');
+		const directory = new Folder();
+		const older = new File(['old'], slot + '.2');
+		root.set(store, new File(['broken'], store));
+		root.set(slot, directory);
+		root.set(slot + '.2', older);
+		assert.equal((await replace()).type, 'replaced');
+		assert.equal(root.get(slot), directory);
+		assert.equal(root.get(slot + '.2'), older);
+		assert.equal(await root.get(slot + '.3').text(), 'broken');
+	});
+
+	test('a retry after writing the last version of ' + label + ' keeps the restored epoch', async () => {
+		const { root, replace } = await start(withSettings);
+		root.set(store, atVersion(Number.MAX_SAFE_INTEGER - 1));
+		assert.equal((await replace()).type, 'replaced');
+		const restored = root.get(store);
+		const { epoch, version } = JSON.parse(await restored.text());
+		assert.notEqual(epoch, 'local');
+		assert.equal(version, Number.MAX_SAFE_INTEGER);
+		assert.equal((await replace()).type, 'replaced');
+		assert.equal(root.get(store), restored);
+	});
+}
+
+test('an interrupted first transfer alone does not require an image catalog for a compact backup', async () => {
+	const { root, ask, replace } = await start();
+	const machine = new Folder([['layer-new-a-1.tar', new File(['partial'], 'layer-new-a-1.tar')]]);
+	const work = new Folder([['layer-push-a-1', new File(['personal'], 'layer-push-a-1')]]);
+	root.set('cauldron', new Folder([['machine', machine], ['work', work]]));
+	const saved = await ask({ type: 'save', includeImages: false, localStorage: {} });
+	assert.equal(saved.type, 'stream', saved.text);
+	const file = new File([await new Response(saved.stream).arrayBuffer()], 'backup.tar.gz');
+	assert.equal((await ask({ type: 'read', file })).type, 'read');
+	assert.equal((await replace()).type, 'replaced');
+	assert.equal(root.get('cauldron').has('machine'), false);
+	assert.equal(await root.get('cauldron').get('work').get('layer-push-a-1').text(), 'personal');
+});
+
+for (const includeImages of [false, true]) test('interrupted pull cache after restore, include images ' + includeImages, async () => {
+	const { root, ask, replace } = await start();
+	const machine = new Folder();
+	addImages(machine);
+	const list = JSON.parse((await machine.get('images-1').text()).split('\n')[1]);
+	const key = name => 'layer-' + digest(name).slice(7);
+	const temporary = ['layer-new-abc-1.tar', 'layer-new-abc-1.index', 'layer-push-def-2'];
+	for (const name of temporary) machine.set(name, new File(['unfinished'], name));
+	const keepUntil = Date.now() + 86_400_000;
+	for (const name of ['interrupted', 'unpublished']) {
+		const downloads = name === 'interrupted' ? [{ digest: digest(name), size: name.length, repositories: ['example.org/demo'] }] : [];
+		list.layers[digest(name)] = { size: name.length, downloads, keepUntil };
+		for (const suffix of ['.tar', '.index']) {
+			const file = key(name) + suffix;
+			machine.set(file, new File([name], file));
+		}
+	}
+	// Even with a grace period, a layer in use must retain its index and local data.
+	list.layers[digest('built')].keepUntil = keepUntil;
+	const json = JSON.stringify(list);
+	machine.set('images-1', new File([digest(json) + '\n' + json], 'images-1'));
+	root.set('cauldron', new Folder([['machine', machine]]));
+	const saved = await ask({ type: 'save', includeImages, localStorage: {} });
+	assert.equal(saved.type, 'stream', saved.text);
+	const file = new File([await new Response(saved.stream).arrayBuffer()], 'backup.tar.gz');
+	const loaded = await ask({ type: 'read', file });
+	assert.equal(loaded.type, 'read', loaded.text);
+	assert.equal(loaded.about.version, 2);
+	assert.equal(loaded.about.downloads, includeImages ? 0 : 1);
+	assert.equal((await replace()).type, 'replaced');
+	const restored = root.get('cauldron').get('machine');
+	for (const name of temporary) {
+		assert.equal(restored.has(name), includeImages);
+		assert.ok(machine.has(name));
+	}
+	for (const suffix of ['.tar', '.index']) {
+		assert.ok(machine.has(key('interrupted') + suffix));
+		assert.equal(restored.has(key('interrupted') + suffix), includeImages);
+		assert.ok(restored.has(key('built') + suffix));
+		assert.ok(restored.has(key('unpublished') + suffix));
+	}
+});
+
+for (const includeImages of [false, true]) test('portable archive round trip, include images ' + includeImages, async () => {
+	const { root, ask, replace } = await start();
+	const startup = { automaticCheckpoints: true, checkpointIntervalMinutes: 12, resumeOnStartup: true };
+	const agents = { harnesses: {}, commands: [{ id: 'demo', enabled: true, command: 'cat' }] };
+	const preferences = { 'cauldron-environment-settings.cauldron.json': startup, 'cauldron-agent-preferences.cauldron.json': agents };
+	for (const [name, value] of Object.entries(preferences)) {
+		root.set(name, new File([JSON.stringify({ ...value, epoch: 'here', version: 3 })], name));
+	}
+	const disk = new Folder([['note', new File(['original'], 'note')]]);
+	root.set('cauldron', disk);
+	const machine = await disk.getDirectoryHandle('machine', { create: true });
+	addImages(machine);
+	const saved = await ask({ type: 'save', includeImages, localStorage: { theme: 'dark' } });
+	assert.equal(saved.type, 'stream', saved.text);
+	const file = new File([await new Response(saved.stream).arrayBuffer()], 'archive.tar.gz');
+	const loaded = await ask({ type: 'read', file });
+	assert.equal(loaded.type, 'read', loaded.text);
+	assert.equal(loaded.about.downloads, includeImages ? 0 : 1);
+	assert.equal(loaded.about.version, 2);
+	assert.deepEqual(loaded.about.settings, { startup, agents });
+	assert.equal(await machine.get('layer-' + digest('public').slice(7) + '.tar').text(), 'public');
+	for (const name of Object.keys(preferences)) root.delete(name);
+	const result = await replace();
+	assert.equal(result.type, 'replaced', result.text);
+	assert.deepEqual(result.localStorage, { theme: 'dark' });
+	const restored = root.get('cauldron');
+	assert.equal(await restored.get('note').text(), 'original');
+	for (const name of ['public', 'local', 'built', 'private', 'old', 'terminal']) {
+		const key = 'layer-' + digest(name).slice(7);
+		assert.equal(await restored.get('machine').get(key + '.tar').text(), name === 'public' && !includeImages ? '' : name);
+		assert.equal(await restored.get('machine').get(key + '.index').text(), 'index');
+	}
+	if (!includeImages) {
+		await ask({ type: 'finish' });
+		const compact = await ask({ type: 'save', includeImages: false, localStorage: {} });
+		assert.equal(compact.type, 'stream');
+		assert.equal(compact.about.downloads, 1);
+		await new Response(compact.stream).arrayBuffer();
+		const full = await ask({ type: 'save', includeImages: true, localStorage: {} });
+		assert.equal(full.type, 'problem');
+		assert.match(full.text, /Cannot include the full image public.*pull it again/);
+		assert.equal(await restored.get('note').text(), 'original');
+	}
+	for (const [name, expected] of Object.entries(preferences)) {
+		const { epoch, version, ...data } = JSON.parse(await root.get(name).text());
+		assert.deepEqual(data, expected);
+		assert.notEqual(epoch, 'here');
+	}
 });
 
 const pair = { 'about.json': JSON.stringify({ ...about, files: 2, bytes: 10 }), 'files/machine/data': 'world' };

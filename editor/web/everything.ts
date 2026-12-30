@@ -23,7 +23,7 @@ const [state, progress, choices, question] = [element('state'), element<HTMLProg
 const retry = element('retry');
 const replaceButton = element('replace');
 const back = element<HTMLAnchorElement>('back');
-const warning = 'Restoring replaces Cauldron’s disk and VS Code settings and deletes suspend checkpoints.';
+const warning = 'Restoring replaces Cauldron’s disk and settings, including VS Code settings, and deletes suspend checkpoints.';
 const closeEditors = 'Close other Cauldron editor tabs.';
 let worker: Worker;
 let pending: ToWorker['type'] | undefined;
@@ -163,7 +163,9 @@ async function receive({ data }: MessageEvent<FromWorker>): Promise<void> {
   } else if (data.type === 'stream' && pending === 'save') {
     await download(data.stream, data.about).catch((error: Error) => show(`Cannot start download: ${error.message}`, { next: choices, isBad: true }));
   } else if (data.type === 'read' && pending === 'read') {
-    show(`Backup loaded · ${sizeOf(data.about.bytes)} · ${timeOf(data.about)}\n${warning}`, { next: question });
+    const count = data.about.downloads;
+    const images = count ? `Cauldron will download ${count} image layer${count === 1 ? '' : 's'} when it starts. The registry must allow downloads without signing in. On a static site, you may need to turn on the bridge. For offline use, choose a backup with full images. If a download fails, reconnect to the internet, then reopen Cauldron or pull the image again.\n` : '';
+    show(`Backup loaded · Format v${data.about.version} · ${sizeOf(data.about.bytes)} · ${timeOf(data.about)}\n${images}${warning}`, { next: question });
   } else if (data.type === 'replaced' && pending === 'replace') restoreSettings(data.localStorage);
 }
 
@@ -205,7 +207,7 @@ element('save').onclick = () => {
   if (choices.hidden) return;
   say('Preparing backup…');
   try {
-    ask({ type: 'save', localStorage: { ...localStorage } });
+    ask({ type: 'save', includeImages: element<HTMLInputElement>('images').checked, localStorage: { ...localStorage } });
   } catch (error) {
     console.error('Back up local storage', error);
     show('Local settings unavailable.', { next: choices, isBad: true });

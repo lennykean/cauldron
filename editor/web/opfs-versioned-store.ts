@@ -137,6 +137,8 @@ async function preserveRawCorruptBackup(
       await root.getFileHandle(candidate);
       exists = true;
     } catch (error) {
+      // A directory also occupies the name. Leave it untouched and try the next slot.
+      if (error instanceof DOMException && error.name === 'TypeMismatchError') continue;
       if (!(error instanceof DOMException && error.name === 'NotFoundError')) throw error;
     }
     if (!exists) {
