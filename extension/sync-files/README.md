@@ -1,6 +1,8 @@
 # Synchronous file access for Node.js workers
 
-The [TypeScript server](../typescript) calls `fs.existsSync` and `fs.readFileSync` while resolving imports. These calls need an immediate result, but the [editor](../../docs/how-it-works/workspace.md) reaches the container through asynchronous engine messages. A separate worker handles those messages while the caller waits, so the editor can keep responding.
+When the [TypeScript server](../typescript) looks up an import, it needs to know immediately whether a file exists. The [editor](../../docs/how-it-works/workspace.md) can only reach the container through asynchronous messages. This package lets the TypeScript worker wait for a reply while the editor stays responsive.
+
+For example, these calls look up a dependency and read a package manifest from the active container. The caller runs in a worker. A separate worker handles the messages to the engine.
 
 ```ts
 // In the extension host, or in another worker:

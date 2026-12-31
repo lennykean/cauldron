@@ -63,11 +63,13 @@ export class Network implements Part {
   #next = Promise.withResolvers<void>();
   #storage: SettingsStorage | undefined;
   #machine: Ways = {};
+  #canPull?: () => boolean;
   /** Changes wait for each other. */
   #last: Promise<unknown> = Promise.resolve();
 
   /** Turns on the bridge that comes with the page, or what somebody has chosen instead, and opens ports again. */
-  async start(storage: SettingsStorage, machine: Ways, own: BridgeAddress | null = null): Promise<void> {
+  async start(storage: SettingsStorage, machine: Ways, own: BridgeAddress | null = null, canPull?: () => boolean): Promise<void> {
+    this.#canPull = canPull;
     this.#storage = storage;
     this.#machine = machine;
     this.#own = own;
@@ -97,6 +99,11 @@ export class Network implements Part {
     const done = this.#last.then(change);
     this.#last = done.catch(() => {});
     return done;
+  }
+
+  /** A new choice is already connecting even if the machine is still replacing the old link. */
+  get bridgeUp(): boolean {
+    return this.#bridge?.status === 'on';
   }
 
   /** The machine says how the bridge is. */
@@ -219,7 +226,7 @@ export class Network implements Part {
     // The saved host number can belong to another container by now. Only open ports have a current one.
     const requested = this.#requested.length ? this.#requested.map(({ container, port, unsaved }) => ({ container, port, unsaved })) : undefined;
     const refused = [...this.#refused, ...this.#portRefusals.values()].sort((a, b) => a.order - b.order).map(({ refusal }) => refusal);
-    return { origin: ORIGIN, own: this.#own !== null, bridge, ports: this.#ports, requested, refused };
+    return { ...(this.#canPull && { canPull: this.#canPull() }), origin: ORIGIN, own: this.#own !== null, bridge, ports: this.#ports, requested, refused };
   }
 
   /** Everything now, and again after each change. A slow client only gets the newest. */

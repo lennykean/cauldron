@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { oneLine, readWish, searchTermOf, wholeRepository, type Known, type Wish } from '../src/wishes.ts';
+import { templateOffers, oneLine, readWish, searchTermOf, wholeRepository, type Known, type Wish } from '../src/wishes.ts';
 
 const known: Known = {
   projects: ['shop', 'blog', 'redis-demo'],
@@ -14,6 +14,20 @@ const known: Known = {
 /** What the field shows, one line for each suggestion. */
 const lines = (text: string) => readWish(text, known).suggestions.map(({ title }) => title);
 const first = (text: string): Wish | undefined => readWish(text, known).suggestions[0]?.wish;
+
+test('the built-in terminal is an image with or without a tag', () => {
+  for (const image of ['cauldron/terminal', 'cauldron/terminal:latest']) {
+    assert.deepEqual(first(image), { does: 'run', image });
+    assert.deepEqual(readWish(image, known).suggestions.at(-1)?.wish, { does: 'create', from: { image }, runs: true });
+  }
+});
+
+test('only external templates need a download when the site cannot pull', () => {
+  const templates = [{ id: 'terminal', title: 'Linux (built in)', text: 'No download.', images: ['cauldron/terminal:latest'] }, ...known.templates];
+  assert.deepEqual(templateOffers(templates, false).map(({ text }) => text), ['No download.', 'Needs a download', 'Needs a download']);
+  assert.deepEqual(templateOffers(templates, true), templates);
+  assert.deepEqual(templateOffers(templates), templates);
+});
 
 test('a repository can be cloned, however somebody writes its address', () => {
   const shop = ['Clone github.com/acme/shop', 'Run github.com/acme/shop…', 'Clone without Running'];

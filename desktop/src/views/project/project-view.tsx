@@ -48,7 +48,7 @@ export function ProjectView({ project: name, state }: { project: string; state?:
   const project = found.projects.find((project) => project.name === name);
   if (project) return <Overview project={project} state={state} />;
   return (
-    <Empty title={`No project ${name}`} actions={<Button look="outlined" onClick={() => host.do({ action: 'work' })}>Show Containers</Button>}>
+    <Empty title={`No environment ${name}`} actions={<Button look="outlined" onClick={() => host.do({ action: 'work' })}>Show Containers</Button>}>
       <p>Removed or renamed</p>
     </Empty>
   );
@@ -138,7 +138,7 @@ function Notices({ project, setup }: { project: Project; setup: Setup | undefine
       await cauldron.environments.rm(name).then((events) => events.cancel());
       await cauldron.environments.create({ name, from, home, runsOnly: environment.runsOnly }).then((events) => events.cancel());
     } catch (error) {
-      host.do({ action: 'notify', kind: 'error', text: `Cannot make ${name}: ${messageOf(error)}` });
+      host.do({ action: 'notify', kind: 'error', text: `Cannot create environment ${name}: ${messageOf(error)}` });
     }
   };
   const answer = (yes: boolean) => {

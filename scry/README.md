@@ -1,10 +1,10 @@
 # Scry web proxy
 
-[Scry](../docs/how-it-works/network.md#scry) lets programs in containers download packages through Chrome when cauldron-bridge is off. For example, Cauldron points npm at `http://scry/https/registry.npmjs.org/`. Scry reads the request inside Chrome, asks the browser to fetch the metadata from `https://registry.npmjs.org/` and rewrites the download links so npm can fetch the package the same way.
+Scry lets a program in a container ask the browser to download something for it. That's how `npm install` can work without [cauldron-bridge](../docs/installation/bridge.md), the program that opens direct connections from your computer. For SSH or an application that encrypts its own connection, use the bridge.
 
-The proxy runs in the browser and remains available with the bridge on. It needs an HTTP request it can read. An application that encrypts its own connection needs [cauldron-bridge](../docs/installation/bridge.md). See [client settings](../docs/networking.md#https-client-configuration) for the tools Cauldron configures and the settings an image can override.
+For example, Cauldron points npm at `http://scry/https/registry.npmjs.org/`. Scry reads that request, asks the browser to fetch the package details from `https://registry.npmjs.org/` and rewrites the download links so npm can fetch each package the same way.
 
-The Chrome extension can use Scry with Git, npm, pip, apt and apk. On a web page, the [site's cross-origin rules](#web-page-restrictions) determine which requests succeed.
+Scry stays available when the bridge is connected. The browser extension can use it with Git, npm, pip, apt and apk. On a web page, the [site's cross-origin rules](#web-page-restrictions) determine which requests succeed. See [client settings](../docs/networking.md#https-client-configuration) for how Cauldron configures each tool.
 
 ## HTTP requests and response rewriting
 
@@ -26,7 +26,7 @@ A plain HTTP request stays HTTP. For proxy URLs, the path specifies the upstream
 | `src/extension/helper.ts`, `forward.ts` | Scry's way to that service worker |
 | The rest of `src/extension/` | An extension that has nothing but Scry, for the tests |
 
-### Chrome extension handling of `fetch` limits
+### How the browser extension handles `fetch` limits
 
 In an extension, the service worker makes the requests. It marks each one with `#scry-TOKEN` at the end of its address, a part that Chrome never sends. So rules of `declarativeNetRequest` and events of `webRequest` can belong to a single request. The extension needs the permissions `webRequest` and `declarativeNetRequestWithHostAccess`, and access to all sites.
 
@@ -56,19 +56,21 @@ On a web page, the runtime uses `new Scry(null)` in the kernel worker. It can ru
 
 ## Request privacy and network restrictions
 
-1. **No cookies and logins of the browser.** Every request has `credentials: 'omit'` and `cache: 'no-store'`. This includes stored passwords for HTTP and Windows logins.
-2. **Nothing about the contents is logged.** Events only have a kind, a host, a port and a reason.
-3. **Scry restricts private destinations.** It refuses addresses such as `127.0.0.1`, `10.0.0.1`, `0x7f.1` and `[::1]` before connecting. For hostnames, `targetAddressSpace: 'public'` asks Chrome to refuse a private destination. The extension handles redirects manually. On a web page the browser follows them.
-4. **Direct HTTPS fails at once,** with an event that names the host, so that Cauldron can suggest cauldron-bridge.
+Scry makes requests for programs in containers. It keeps the browser's saved credentials out of those requests and restricts where the programs can connect.
+
+1. **Browser credentials.** Every request uses `credentials: 'omit'` and `cache: 'no-store'`. The browser omits cookies, stored HTTP passwords and Windows logins.
+2. **Logs.** Events contain the kind, host, port and reason. Scry leaves request contents out of logs.
+3. Scry restricts private destinations. It refuses addresses such as `127.0.0.1`, `10.0.0.1`, `0x7f.1` and `[::1]` before connecting. For hostnames, `targetAddressSpace: 'public'` asks Chrome to refuse a private destination. The extension handles redirects manually. On a web page the browser follows them.
+4. **Direct HTTPS.** Scry needs to read the request to pass it to the browser. If a program has already encrypted it, Scry reports the host in a failure event so Cauldron can suggest the bridge.
 
 The Scry library accepts [address policy options](src/address.ts) such as `allowLocalHosts`. The [Cauldron runtime](../machine/src/platform-browser.ts) uses the defaults in the page and extension and exposes no Scry setting for private hosts. The [bridge option `--allow`](../docs/using/networking.md#reach-the-internet-or-a-private-address) leaves Scry's policy unchanged.
 
 ### Limits of browser address checks
 
-- **Chrome connects before it checks.** A name that leads to a private address gets a TCP connection, and perhaps the first message of TLS. No HTTP is sent. The test sees this at a server that counts bytes.
-- **Proxies** can prevent Chrome from identifying the destination address. Chrome then refuses the request.
-- Chrome's list omits **reserved ranges** `224.0.0.0/4`, `198.18.0.0/15` and `240.0.0.0/4`. Scry refuses literal addresses in those ranges. A hostname resolving into one of them can pass the browser check.
-- **A redirect to a private name** can reach the program in the extension. The extension cannot resolve the name itself, so Chrome checks it on the next request.
+- Chrome connects before it checks. A name that leads to a private address gets a TCP connection, and perhaps the first message of TLS. No HTTP is sent. The test sees this at a server that counts bytes.
+- Proxies can prevent Chrome from identifying the destination address. Chrome then refuses the request.
+- Chrome's list omits reserved ranges `224.0.0.0/4`, `198.18.0.0/15` and `240.0.0.0/4`. Scry refuses literal addresses in those ranges. A hostname resolving into one of them can pass the browser check.
+- A redirect to a private name can reach the program in the extension. The extension cannot resolve the name itself, so Chrome checks it on the next request.
 
 ## Run the Scry tests
 

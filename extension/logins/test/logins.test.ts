@@ -170,7 +170,7 @@ it('projects take turns, and each dialog says who waits after it', async (t) => 
 it('the line about the others stays short', () => {
   assert.equal(wordsForNext(new Map()), '');
   assert.equal(plain(wordsForNext(new Map([['shop', 1]]))), '1 more question waits, from shop.');
-  assert.equal(plain(wordsForNext(new Map([['a', 1], ['b', 2], ['c', 1], ['d', 1], ['e', 1]]))), '6 more questions wait: 1 from a, 2 from b, 1 from c, and 2 other projects.');
+  assert.equal(plain(wordsForNext(new Map([['a', 1], ['b', 2], ['c', 1], ['d', 1], ['e', 1]]))), '6 more questions wait: 1 from a, 2 from b, 1 from c, and 2 other environments.');
   assert.ok(plain(wordsForNext(new Map([['x'.repeat(5000), 1]]))).length < 80);
 });
 

@@ -518,14 +518,24 @@ fn makes_one_from_an_image() {
 }
 
 #[test]
+fn built_in_linux_starts_offline() {
+    let world = world();
+    world.post("/images/create?fromImage=cauldron/terminal&tag=latest");
+    world.simulation.images().set_offline(true);
+    let story = create(&world, json!({ "template": "terminal" }));
+    assert_eq!(story.end(), (0, String::new()), "{:#?}", story.events());
+    assert_eq!(only(&world)["image"], "cauldron/terminal:latest");
+    assert_eq!(world.names(), ["terminal-dev"]);
+}
+
+#[test]
 fn makes_an_empty_one_with_a_name_and_languages() {
     let world = world();
     let templates = world.get("/cauldron/v1/environments/templates");
     let first = &templates[0];
-    assert_eq!(
-        (&first["id"], &first["title"]),
-        (&json!("python-node"), &json!("Python and Node.js"))
-    );
+    assert_eq!(first["id"], "terminal");
+    assert_eq!(first["title"], "Linux (built in)");
+    assert_eq!(first["images"], json!(["cauldron/terminal:latest"]));
     let body = json!({ "name": "reading-list", "from": { "template": "linux" } });
     let story = run(&world, "create", body);
     let environment = only(&world);

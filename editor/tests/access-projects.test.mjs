@@ -71,7 +71,7 @@ test('from the beginning, nothing of another project is there, and nobody is ask
 	assert.equal(await stateOf('blog'), 'never');
 	assert.match(await inShop(FIND), /no such (object|container)/i);
 	assert.equal(await inShop(CONNECT), 'refused');
-	assert.match(await inShop('docker run --rm -v blog-data:/x alpine:3.20.5 ls /x'), /"blog-data" is already in use by another project/);
+	assert.match(await inShop('docker run --rm -v blog-data:/x alpine:3.20.5 ls /x'), /"blog-data" is already in use by another environment/);
 	assert.equal(await dialog(), '');
 });
 
@@ -155,7 +155,7 @@ test('taking it back counts at once, also for a question that is open', async ()
 	await shot('access-volume');
 	await pick('blog', 'Never');
 	await isGone();
-	assert.match(await found, /"blog-data" is already in use by another project/);
+	assert.match(await found, /"blog-data" is already in use by another environment/);
 	assert.equal(await stateOf('blog'), 'never');
 });
 

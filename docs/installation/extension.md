@@ -1,49 +1,49 @@
-# Browser extension
+# Install the Cauldron browser extension
 
 [Documentation](../README.md) / [Installation](README.md)
 
-The Chrome extension runs Cauldron's engine in the background in Chrome or Brave. You can start a container from the side panel and open its files in the editor. Closing both views leaves the engine running. Quitting the browser stops the containers.
+The Cauldron browser extension allows the container engine to run in the background as long as the browser is open. You can close the editor and check on running containers from the browser's side panel.
 
-**Detected** on a Cauldron site means the extension is installed. The site still uses its own engine and storage. Use [Open Editor](#open-the-editor) in the side panel to work in the extension. To retrieve projects or Cauldron Home from the site, return to its original address and browser profile.
-
-Before [moving projects to the extension](../using/saving.md#moving-work-between-installations), keep the site data and copy important Home files separately. A password alone cannot recover protected Home files in the extension. Sign in again and add your variables there.
+The extension requires Chromium 137 or later.
 
 ## Get the ZIP
 
-If you have `cauldron-extension.zip` from a [Pages archive](README.md#from-a-pages-archive), skip to [Load the extension](#load-the-extension).
+Download [cauldron-extension.zip](https://lennykean.github.io/cauldron/cauldron-extension.zip).
 
-1. On the Cauldron site, select the gear at the bottom left, then **Cauldron Settings**.
-2. Select **Environment**. Under **Browser extension**, select **Download ZIP**.
+You can also get the ZIP on the [hosted site](https://lennykean.github.io/cauldron/). Open **Cauldron Settings** > **Storage and startup** and choose **Download ZIP** under **Browser extension**.
 
-If you see **Detected**, [open the editor](#open-the-editor). If you see **Download unavailable**, a full local build also includes the ZIP in `editor/dist/web`.
+If you already have `cauldron-extension.zip` from a [Pages archive](README.md#from-a-pages-archive) or a local build (`editor/dist/web/`), you can use that copy.
 
 ## Load the extension
 
-Use a version of Chrome or Brave based on Chromium 137 or later.
+1. Extract `cauldron-extension.zip` into a folder you can leave in place. The browser loads Cauldron from this folder, so keep it after installation.
+2. Open your browser's extensions page. In Chrome, enter `chrome://extensions` in the address bar. In Edge, use `edge://extensions`. In Brave, use `brave://extensions`.
+3. Turn on **Developer mode** and select **Load unpacked**.
+4. Choose the extracted folder that contains `manifest.json`.
 
-1. Extract `cauldron-extension.zip` into a folder you can keep in place.
-2. Open `chrome://extensions` in Chrome or `brave://extensions` in Brave.
-3. Turn on **Developer mode**. Select **Load unpacked** and choose the folder that contains `manifest.json`.
+Cauldron should now appear in your extensions list. If the browser reports a missing manifest, check that `manifest.json` is directly inside the folder you selected.
 
-### Check detection on the site (optional)
-
-Reloading the web tab that hosts the engine interrupts programs across connected tabs. The browser may still be saving files after a command finishes. Save your work in every tab. On the original site, open the gear menu and choose [**Suspend**](../using/saving.md#suspending-and-resuming). Wait for **Suspended**. If the checkpoint fails, skip the reload.
-
-Reload the original site in the same browser profile. If **Suspended** appears, read any warning and select **Resume**. Once the editor opens, go to the gear menu and select **Cauldron Settings** > **Environment** to check for **Detected**.
-
-![In Cauldron Settings, Environment shows Detected next to Browser extension.](../screenshots/extension-detected.png)
+The [extension](../../extension/panel/wxt.config.ts) requests access to all HTTP and HTTPS sites so it can pull images from registries and make web requests for containers. The [editor](../../editor/page/manifest.json) also requests permission to read the clipboard.
 
 ## Open the editor
 
-Select **Cauldron** from the browser's **Extensions** menu in the toolbar. In the side panel, select **Open Editor**. On a fresh installation, select **Open Terminal** under **Get started** in the editor. The panel lists `cauldron-terminal` as running.
-
-If you [chose another container from the terminal menu](../using/editor.md#choosing-a-terminal), finish any jobs in that shell before closing the editor. The shell can end even while its container keeps running.
-
-Here the editor tab is closed and `cauldron-terminal` is still running. While the same engine and container stay up, **Open Editor** can reconnect to this bundled shell.
+1. Open the browser's **Extensions** menu in the toolbar and select **Cauldron**.
+2. In the side panel, select **Open Editor**. This opens the extension's own editor, which has separate storage from the hosted site.
+3. On a fresh installation, choose **Open Terminal** under **Get started**. Look for `cauldron-terminal` running in the side panel.
 
 <img src="../screenshots/extension-panel.png" width="360" alt="The side panel lists cauldron-terminal as running and shows the Open Editor button at the top right." />
 
-Next, [create a Node.js project](../using/environments.md#creating-a-nodejs-project). For web apps, [connect cauldron-bridge](bridge.md) to use Preview. To add tools to VS Code, see [Installing VS Code extensions](../using/editor.md#installing-vs-code-extensions).
+You can close the editor tab and use **Open Editor** to reconnect to the bundled shell while the engine and container are running. Finish jobs in [shells opened in other containers](../using/editor.md#choosing-a-terminal) before closing the tab. Those shells can end when the tab closes.
+
+The extension can pull images directly from Docker Hub. Try running [nginx](../using/containers.md#pull-and-run-an-image). To open its welcome page in [Preview](../using/networking.md#open-preview), connect [cauldron-bridge](bridge.md).
+
+## If you started on the hosted site
+
+The hosted site and the extension keep separate environments. **Detected** in the site's settings means the extension is installed. Open the editor from the extension's side panel to use its engine.
+
+If the bridge is connected to the hosted site, reconnect it using the extension's [bridge command](bridge.md#switch-between-the-site-and-the-extension) before you open Preview.
+
+To move environments from the hosted site to the extension, follow [Moving work between installations](../using/saving.md#moving-work-between-installations).
 
 ---
 

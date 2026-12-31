@@ -2,43 +2,54 @@
 
 [Documentation](../README.md) / [Automation](README.md)
 
-Cauldron's [bundled terminal](../../cli/terminal/README.md) runs in a container of its own. Its `cauldron` command talks to the [same engine as the editor](../how-it-works/engine.md). Here `docker` runs the same client, and `docker-compose` runs `cauldron compose`.
+In [Cauldron's bundled terminal](../quick-start.md#open-a-terminal), `docker` and `cauldron` run the same client. It talks to Cauldron's container engine by default. Use `docker` for familiar commands and `cauldron` for environment operations such as `cauldron open`. The bundled `docker-compose` command runs `cauldron compose`.
 
-Choose the terminal by what you want to manage.
+The examples below use the bundled terminal so you can see containers across environments. On **Get started**, select **Open Terminal**. If you're already working in an environment, switch to the [bundled terminal](../quick-start.md#open-a-terminal). Look for `cauldron-terminal` or a numbered variant on its tab.
 
-- **All projects.** With no project or container open, select **Open Terminal** under **Get started** or press Ctrl+Backquote. From a project, select its name at the top left, choose **Cauldron** under **This machine** and open a new terminal. Its tab is named `cauldron-terminal` or a numbered variant.
-- **One project.** Open a terminal in the [dev environment](../using/environments.md). For the Node.js example, the tab is `shop-dev` and `pwd` prints `/workspaces/shop`. By default, `docker ps` lists only this project's running containers. To review Docker access, select the project name, then **Access…** > **Use Docker**. The choice applies to all terminals and agents in the project.
+A terminal inside a [development environment](../using/environments.md) normally sees only that environment's containers. For example, the `shop-dev` terminal belongs to the `shop` environment. Select the environment name, then **Access…** > **Use Docker** to review which programs can use the engine socket. The setting applies to all terminals and agents in that environment.
 
 ## Run a container
 
-In Cauldron's own terminal, run these commands with the bundled image. Neither needs a registry.
+To see how the two command names work together, use `cauldron` to list your [containers](../using/containers.md) and `docker` to start a new one. Both commands below use the same engine. You already have the image you need because it runs your terminal.
 
 ```sh
 cauldron ps -a
 docker run --rm cauldron/terminal echo ready
 ```
 
-The first command lists [containers](../using/containers.md), including the terminal itself. Look for `cauldron/terminal` under `IMAGE`. The second starts another container, prints `ready` and removes that container when the command exits.
+Look for `cauldron/terminal` under `IMAGE` in the first command's output. The second command starts a container from that image, prints `ready` and removes the new container when it exits.
 
 Add `--help` to a command to see its options, for example `cauldron run --help`.
 
-## Run a command in a project
+## Run a command in an environment
 
-In the bundled terminal, run `cauldron project-ls --format '{{.Name}} {{.Status}} {{.Container}}'`. To find a running dev container, choose a line with `running` followed by a container ID, such as the one for the [Node.js project](../using/environments.md#creating-a-nodejs-project) named `shop`.
+With `cauldron open`, you can run a command in a development container and get the result back in your current shell. Try asking an environment for its working directory.
 
-Projects started with **Only Run…** can also show `running`, but the ID is blank because only the services are running. To add a dev container, select **More** > **Open in Editor** on the project row in **Containers**.
+Use an existing environment or create a [Node.js environment](../using/environments.md#creating-a-nodejs-environment) named `shop`. If you just created it, you're already in its development container, `shop-dev`. Switch back to the [bundled terminal](../quick-start.md#open-a-terminal) to try running a command from outside.
 
-Use your project's name in place of `shop`. If no project matches, `cauldron open` can create one from an image or repository.
+First, list your environments. The CLI uses the prefix `project-` for commands that manage them.
+
+```sh
+cauldron project-ls --format '{{.Name}} {{.Status}} {{.Container}}'
+```
+
+Find the row for your environment and check for a development container ID. Both `running` and `stopped` work here. The next command starts a stopped container.
+
+If the ID is blank, you may have started just the Compose services with **Only Run…**. To add a development container, select **More** > **Open in Editor** on the environment row in **Containers**. Once it opens, return to the [bundled terminal](../quick-start.md#open-a-terminal).
+
+Now run `pwd` in that environment. Use the exact name from the list in place of `shop`. If no environment matches, `cauldron open` can create one from an image or repository.
 
 ```sh
 cauldron open shop pwd
 ```
 
-This starts the project if needed, prints its working directory and returns to the bundled terminal. Use `cauldron open shop` to work in an interactive shell. Type `exit` to return to Cauldron's terminal.
+This starts the environment if needed, prints its working directory and returns to the bundled terminal. For the example environment, expect `/workspaces/shop`. Use `cauldron open shop` to work in an interactive shell. Type `exit` to return to Cauldron's terminal.
 
-`cauldron open` runs your command as soon as the dev container is available. Setup commands and services can still be starting when it returns. If a script depends on setup in an existing project, run `cauldron project-start shop` first. It waits for the startup operation to finish. Continue only if it succeeds, and check that any service you need is accepting requests.
+`cauldron open` runs your command as soon as the dev container is available. Setup commands and services can still be starting when it returns. If a script depends on setup in an existing environment, run `cauldron project-start shop` first. It waits for the startup operation to finish. Continue only if it succeeds, and check that any service you need is accepting requests.
 
 ## Use container lists in scripts
+
+To see which containers a script can manage, try either format in the terminal where the script will run.
 
 ```sh
 docker ps -a --format '{{.Names}} {{.State}}'
@@ -49,9 +60,9 @@ Both commands include stopped containers visible to the current terminal. The fi
 
 ## Choose an engine
 
-Run `docker version` to check both ends of the connection. With the bundled client and the editor's engine, **Client** and **Server** both name Cauldron. A project image can supply its own Docker client. Run `/opt/cauldron/bin/cauldron version` there to call Cauldron's client directly.
+Run `docker version` to check both ends of the connection. With the bundled client and the editor's engine, `Client` and `Server` both name Cauldron. A development image can supply its own Docker client. Run `/opt/cauldron/bin/cauldron version` there to call Cauldron's client directly.
 
-By default the client uses `/var/run/docker.sock` inside Cauldron. To select another Docker engine, use `--host` or `DOCKER_HOST`. The client supports Unix sockets and plain TCP. Project commands and Cauldron's [Compose](../using/compose.md) commands require Cauldron's engine. See the [command reference](../../cli/README.md) for other [differences from Docker](../../cli/README.md#docker-cli-compatibility).
+By default the client uses `/var/run/docker.sock` inside Cauldron. To select another Docker engine, use `--host` or `DOCKER_HOST`. The client supports Unix sockets and plain TCP. Environment commands and Cauldron's [Compose](../using/compose.md) commands require Cauldron's engine. See the [command reference](../../cli/README.md) for other [differences from Docker](../../cli/README.md#docker-cli-compatibility).
 
 ---
 

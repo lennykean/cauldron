@@ -2,7 +2,9 @@
 
 [Documentation](../docs/README.md) / [Source guide](../docs/development/components.md)
 
-The [CPU emulator](../docs/how-it-works/programs.md) executes arm64 and x86-64 machine instructions from Linux executables in container images. Cauldron loads it on a [program worker](../machine/src/program-worker.ts). A compiled application and a language interpreter use the same execution path. When either issues a system call such as `read` or `write`, the emulator passes it to the [Baba Yaga kernel](../docs/how-it-works/kernel.md).
+A container image can include a compiled server such as nginx or an interpreter such as Python. Cauldron runs both by executing the Linux binary from the image. The [CPU emulator](../docs/how-it-works/programs.md) reads the binary's arm64 or x86-64 instructions and executes them on a [browser worker](../machine/src/program-worker.ts).
+
+When the program asks to read a file or write output, the emulator hands that request to Cauldron's Linux compatibility layer, [Baba Yaga](../docs/how-it-works/kernel.md).
 
 ## Execution and system calls
 
@@ -43,7 +45,7 @@ node cpu/test/translate/programs.mjs --chrome --seconds=60  # Run for up to a mi
 node cpu/test/translate/programs.mjs --only=1234            # Show details if this program fails
 ```
 
-The [replay](test/translate/program-runs.mjs) skips entries marked with zero, including when you select one with `--only`. Of the 20,000 entries in the checked-in `programs.bin`, 66 are marked this way, leaving 19,934 comparisons. Check the `programs` count in the summary. For example, `--only=839` reports `ok` with `"programs":0`. The `--only=1234` example runs one comparison.
+The [replay](test/translate/program-runs.mjs) skips entries in `programs.bin` marked with zero, including when selected with `--only`, so check the `programs` count in the summary.
 
 The generator skips instructions for which the manual allows several results. The [recorder](crates/arm64/examples/programs/main.rs) writes a zero if the interpreter reaches its step limit or accesses memory outside the program's code and data.
 

@@ -106,7 +106,7 @@ async function* versionsOf(cauldron: CauldronClient, name: string, signal?: Abor
   for await (const environments of await cauldron.environments.followList({ signal })) {
     const project = environments.find((one) => one.name === name);
     const now = environments.find((one) => one.was === name)?.name;
-    if (!project) throw wasThere || now ? new ProjectRemoved(name, now) : new Error(`There is no project with the name ${name}`);
+    if (!project) throw wasThere || now ? new ProjectRemoved(name, now) : new Error(`There is no environment with the name ${name}`);
     wasThere = true;
     yield project;
   }

@@ -335,7 +335,7 @@ test('an extension only gets a login when the person agrees to its name', async 
 test('an answer can be for one project only, and another project asks for itself', async () => {
 	await store.install(shop, packs.near);
 	await says("'near' can work together with ");
-	await press('Only in This Project');
+	await press('Only in This Environment');
 	const hasGrunt = async window => (await window.command('alone.neighbours').catch(() => [])).includes('vscode.grunt');
 	await until("VS Code's own", () => hasGrunt(shop), 60_000);
 	const other = await openProject(home, { '.cauldron': 'dev:\n  image: node:24-alpine\n' }, 240_000, 'garden');

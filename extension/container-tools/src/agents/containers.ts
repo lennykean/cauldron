@@ -94,7 +94,7 @@ export class ProjectContainers implements Containers {
     const { State, NetworkSettings: its } = await containers.inspect(Id);
     if (!State.Running) throw new Error(`${whole} has ended with code ${State.ExitCode}. read_logs says more.`);
     const address = its.Networks[network]?.IPAddress;
-    return { name: whole, address: hasNames ? `Other containers of the project reach it as ${name}.` : `Other containers reach it at ${address}.` };
+    return { name: whole, address: hasNames ? `Other containers of the environment reach it as ${name}.` : `Other containers reach it at ${address}.` };
   }
 
   /** Rejects if the person says no. The agent gets the message. */

@@ -123,13 +123,13 @@ function nameFor(kind: 'git' | 'registry', site: string): string | undefined {
 }
 
 function replacingValue(users: readonly string[], isPublic: boolean): string {
-  if (isPublic) return 'All projects can read the new value.';
+  if (isPublic) return 'All environments can read the new value.';
   if (!users.length) return 'The saved value will be overwritten.';
   return `${listOf(users.map(code))} ${users.length === 1 ? 'retains' : 'retain'} access.`;
 }
 
 const [ASKS, ALL] = ['asks', 'all'];
-const WHO = { name: 'who', label: 'Access', choices: [{ value: ASKS, label: 'Approval required' }, { value: ALL, label: 'All projects', about: 'All projects can read the value without approval.' }] };
+const WHO = { name: 'who', label: 'Access', choices: [{ value: ASKS, label: 'Approval required' }, { value: ALL, label: 'All environments', about: 'All environments can read the value without approval.' }] };
 
 async function addVariable(dialog: Dialog, { logins }: ManageOptions): Promise<void> {
   let pasted = Promise.withResolvers<string>();
@@ -180,7 +180,7 @@ async function addAll(dialog: Dialog, text: string, logins: ManageOptions['login
       ...(known.length ? [`The saved ${known.length === 1 ? 'value' : 'values'} of ${listOf(known.map(code))} will be overwritten.`] : []),
     ],
     buttons: [{ id: 'add', label: `Add ${names.length} Variables` }, { id: 'cancel', label: 'Back' }],
-    note: known.length ? 'Existing project approvals still apply.' : 'Approval required',
+    note: known.length ? 'Existing environment approvals still apply.' : 'Approval required',
   });
   if (button !== 'add') return false;
   await logins.addVariables(text);
@@ -222,7 +222,7 @@ async function replaceFile(dialog: Dialog, path: string, { files }: ManageOption
   const isFolder = (await files.stat(HOST, path).catch(() => undefined))?.type === 'directory';
   const content = (): DialogContent => ({
     title: `Replace ${code(name)}?`,
-    text: [`${isFolder ? 'Files with the same names are lost.' : 'The old one is lost.'} Projects with access get the new ${isFolder ? 'ones' : 'one'}.`],
+    text: [`${isFolder ? 'Files with the same names are lost.' : 'The old one is lost.'} Environments with access get the new ${isFolder ? 'ones' : 'one'}.`],
     fields: [{ name: 'file', label: `From this ${computer}`, takesFiles: true }],
     buttons: [{ id: 'replace', label: 'Replace', submits: true }, CANCEL],
     note: HIDDEN,
@@ -279,7 +279,7 @@ async function remove(dialog: Dialog, login: Login | undefined, path: string | u
 const whatIs = ({ kind, site, name }: Login): string => (kind === 'ssh' ? `the SSH key ${code(name)}` : site ? `the login for ${site} as ${code(name)}` : code(name));
 
 function removingValue(users: readonly string[], isPublic: boolean): string {
-  const projects = isPublic ? 'all projects' : listOf(users.map(code));
+  const projects = isPublic ? 'all environments' : listOf(users.map(code));
   return projects ? `Removal is permanent. Running programs in ${projects} keep the current value.` : 'Removal is permanent.';
 }
 

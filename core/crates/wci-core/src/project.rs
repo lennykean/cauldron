@@ -175,11 +175,11 @@ impl<H: Host> Engine<H> {
     fn check_project_name(&self, name: &str) -> Result<()> {
         if !is_name(name) {
             return Err(ApiError::invalid(format!(
-                "\"{name}\" is not a valid name for a project, only [a-zA-Z0-9][a-zA-Z0-9_.-] are allowed, and at least two characters"
+                "\"{name}\" is not a valid name for an environment, only [a-zA-Z0-9][a-zA-Z0-9_.-] are allowed, and at least two characters"
             )));
         }
         if self.project_named(name).is_some() {
-            return Err(ApiError::conflict(format!("There is already a project {name}")));
+            return Err(ApiError::conflict(format!("There is already an environment {name}")));
         }
         Ok(())
     }
@@ -231,7 +231,7 @@ impl<H: Host> Engine<H> {
         let containers: Vec<_> = self.containers.borrow().values().cloned().collect();
         if let Some(container) = containers.iter().find(|it| is_part(&it.definition().project)) {
             return Err(ApiError::conflict(format!(
-                "The project still has the container {}",
+                "The environment still has the container {}",
                 container.name()
             )));
         }

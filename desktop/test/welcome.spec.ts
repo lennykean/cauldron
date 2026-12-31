@@ -36,9 +36,12 @@ test('begins with a field, development and container actions', async ({ workbenc
   const development = view.getByRole('region', { name: 'Development' });
   const containers = view.getByRole('region', { name: 'Containers' });
   await expect(development.getByRole('button').first()).toHaveAccessibleName('Create Environment');
+  await expect(development.getByRole('button').nth(1)).toHaveAccessibleName('Linux (built in)');
   await expect(development.getByRole('button', { name: 'Python and Node.js' })).toBeVisible();
   await expect(containers.getByRole('button').first()).toHaveAccessibleName('Run Container from Image');
   await development.getByRole('button', { name: 'Create Environment' }).click();
+  await expect(view.getByRole('menuitem').first()).toContainText('Linux (built in)');
+  await expect(view.getByRole('menuitem').first()).toContainText('Shell, Git and Vim. No download.');
   await expect(view.getByRole('menuitem', { name: 'Rust' })).toBeVisible();
   await workbench.page.keyboard.press('Escape');
   await expect(development.getByRole('button', { name: 'Create Environment' })).toBeFocused();
@@ -116,7 +119,7 @@ test('the template menu and Clone Repository keep keyboard control in the field'
   const view = await workbench.open('containers', {}, { run: 'none' });
   await view.getByRole('button', { name: 'Create Environment' }).click();
   await view.getByRole('menuitem', { name: 'Rust' }).click();
-  const name = view.getByRole('combobox', { name: 'Project name' });
+  const name = view.getByRole('combobox', { name: 'Environment name' });
   await expect(name).toBeFocused();
   await name.fill('crate');
   await expect(view.getByRole('option')).toContainText('Create Environment crate');

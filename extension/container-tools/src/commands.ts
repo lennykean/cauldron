@@ -8,6 +8,7 @@ import { ENVIRONMENT, FOLDER, type Place, type Wanted } from '../place.ts';
 import { mayEnd } from './ending.ts';
 import type { OpenEnvironment } from './environment.ts';
 import { addressIn, HOME, openFolder, openWish, placeOf } from './folders.ts';
+import { removalTarget } from './image-items.ts';
 import { showError } from './messages.ts';
 import { askForName, newProject } from './new-project.ts';
 import { nameOfPlace } from './own-window.ts';
@@ -75,16 +76,10 @@ export function registerCommands({ docker, cauldron, store, views, host, usesPro
   };
 
   const resolveImage = async (arg: ImageNode | string | undefined): Promise<{ ref: string; label: string } | undefined> => {
-    if (typeof arg === 'string') return { ref: arg, label: arg };
-    if (arg && 'ref' in arg) return { ref: arg.ref, label: arg.label };
-    const active = views.images.activeItem ?? views.images.selection[0];
-    if (active) return { ref: active.ref, label: active.label };
-    const choices = store.getSnapshot().images.flatMap((image) => {
-      const tags = (image.RepoTags ?? []).filter((t) => t && t !== '<none>:<none>');
-      return tags.length > 0 ? tags.map((tag) => ({ label: tag, ref: tag })) : [{ label: image.Id.slice(7, 19), ref: image.Id }];
-    });
+    const choices = removalTarget(store.getSnapshot().images, arg, views.images.activeItem ?? views.images.selection[0]);
+    if (!Array.isArray(choices)) return choices;
     if (choices.length === 0) {
-      void vscode.window.showInformationMessage('No cached images');
+      void vscode.window.showInformationMessage('No removable images');
       return undefined;
     }
     return vscode.window.showQuickPick(choices, { placeHolder: 'Image' });
@@ -197,6 +192,11 @@ export function registerCommands({ docker, cauldron, store, views, host, usesPro
 
     vscode.commands.registerCommand('cauldron.run', () => host.open({ view: 'run', params: {} })),
 
+    vscode.commands.registerCommand('cauldron.createFromImage', async (image?: ImageNode) => {
+      if (usesProxy || !image?.builtIn) return;
+      const name = await askForName('terminal');
+      if (name) await newProject(cauldron, { from: { image: image.ref }, name });
+    }),
     vscode.commands.registerCommand('cauldron.runThis', ({ ref }: ImageNode) => host.open({ view: 'run', params: { image: ref, start: true } })),
 
     vscode.commands.registerCommand('cauldron.runAnother', async (arg?: ContainerNode | string) => {
@@ -285,7 +285,7 @@ export function registerCommands({ docker, cauldron, store, views, host, usesPro
     vscode.commands.registerCommand('cauldron.protectLogins', () => vscode.commands.executeCommand('_cauldron.protectLogins')),
     vscode.commands.registerCommand('cauldron.addSshKey', () => vscode.commands.executeCommand('_cauldron.addSshKey')),
 
-    vscode.commands.registerCommand('cauldron.newProject', (address?: string) => newProject(cauldron, address)),
+    vscode.commands.registerCommand('cauldron.newProject', (address?: string) => newProject(cauldron, address?.trim() ? { from: { git: address.trim() } } : undefined)),
 
     // Without anything, it asks. From a view, it knows what the user has clicked on.
     vscode.commands.registerCommand('cauldron.openEnvironment', async (arg?: ContainerNode | (Wanted & { apart?: boolean })) => {

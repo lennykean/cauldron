@@ -1,8 +1,8 @@
-# GNU less for wosix
+# The Git pager in Cauldron
 
 The [bundled terminal](../../terminal/README.md) uses GNU less as Git's pager. With `LESS=FRX`, a colored `git diff` keeps its colors and short output such as `git branch` returns to the prompt without filling the screen with `~`.
 
-The [tools image](../README.md) installs GNU less 710 at `/opt/cauldron/bin/less` in place of BusyBox's pager. In a dev environment, the project's own `less` can take precedence. The bundled version runs as Wasm through [wosix](../../../docs/how-it-works/kernel.md).
+The [tools image](../README.md) installs GNU less 710 at `/opt/cauldron/bin/less` in place of BusyBox's pager. In a dev environment, the environment's own `less` can take precedence. The bundled version runs as Wasm through [wosix](../../../docs/how-it-works/kernel.md).
 
 ## Build GNU less
 

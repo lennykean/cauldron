@@ -17,5 +17,7 @@ work/
 /machine/dist/
 /desktop/dist/
 /tests/STATUS.md
+/tests/images/dotnet/bin/
+/tests/images/dotnet/obj/
 /extension/screenshots/panel-light.png
 /extension/screenshots/panel-dark.png

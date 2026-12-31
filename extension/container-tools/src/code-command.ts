@@ -96,7 +96,7 @@ async function openTarget(target: Target, goto: boolean, folder: string): Promis
 
   if (stat && (stat.type & vscode.FileType.Directory)) {
     if (!vscode.workspace.getWorkspaceFolder(uri)) {
-      throw new Error(`${shownPath} is a folder outside this project`);
+      throw new Error(`${shownPath} is a folder outside this environment`);
     }
     await vscode.commands.executeCommand('revealInExplorer', uri);
     return [];

@@ -41,7 +41,7 @@ export function List({ entries, chosen, onFold, unfolded, isCalm, around, onSort
   if (entries.length === 0) return null;
   const isPicking = entries.some((entry) => isPickable(entry) && picks.has(entry.id));
   return (
-    <div ref={attachList} role="treegrid" aria-label="Projects and containers" className={classes(styles.rows, styles.list, isPicking && styles.picking)}>
+    <div ref={attachList} role="treegrid" aria-label="Environments and containers" className={classes(styles.rows, styles.list, isPicking && styles.picking)}>
       {isPicking ? <Picked entries={entries} picks={picks} /> : <Heads onSort={onSort} />}
       {entries.map((entry) =>
         entry.project ? (

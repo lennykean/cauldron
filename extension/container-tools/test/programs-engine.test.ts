@@ -84,7 +84,7 @@ test('finds a dev environment by its name, and any container', async () => {
   assert.deepEqual(await findPlace({ docker, cauldron }, { environment: 'shop' }), { name: 'shop', isEnvironment: true, folder: '/workspaces/shop', home: '/root', containerName: 'shop-dev', container, volume: undefined, isOff: false });
   const web = await create('web');
   assert.deepEqual(await findPlace({ docker, cauldron }, { container: 'web' }), { name: 'web', isEnvironment: false, folder: '/srv', home: '/root', containerName: 'web', container: web, isOff: true });
-  await assert.rejects(findPlace({ docker, cauldron }, { environment: 'nothing' }), /There is no project with the name nothing/);
+  await assert.rejects(findPlace({ docker, cauldron }, { environment: 'nothing' }), /There is no environment with the name nothing/);
 });
 
 test('going into a container says what programs have there, and never starts it', async () => {

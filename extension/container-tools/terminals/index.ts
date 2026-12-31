@@ -166,7 +166,7 @@ export class Terminals extends EventTarget implements TerminalPrograms {
     const program = command ? [command, ...args] : args.length > 0 ? ['sh', ...args] : undefined;
     if (profile === OWN) {
       // It has the way to the engine. What a folder says, in its settings or tasks, must not run there.
-      if (isTask) throw new Error('This window has no project in which a task could run. Open the project, and run it there.');
+      if (isTask) throw new Error('This window has no environment in which a task could run. Open the environment, and run it there.');
       return this.#own.create({ id, folders: folders.flatMap(volumeFolderOf), env: async () => asList({ COLORTERM: 'truecolor', ...number }) });
     }
     if (profile?.startsWith(MAIN)) return mainProgramOf(clients(), this.#titleOf(profile.slice(MAIN.length)), profile.slice(MAIN.length));
@@ -200,7 +200,7 @@ export class Terminals extends EventTarget implements TerminalPrograms {
   #containerOf(address: string): string {
     if (address === HERE) return HERE;
     const [key, container] = address.split(':');
-    if (key !== this.key || !container) throw new Error('Settings and tasks can only start programs in the container of their project.');
+    if (key !== this.key || !container) throw new Error('Settings and tasks can only start programs in the container of their environment.');
     return container;
   }
 

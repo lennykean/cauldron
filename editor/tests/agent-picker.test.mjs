@@ -702,7 +702,7 @@ test('session row shortcuts open the other project without selecting its termina
 		assert.deepEqual(opened, [other.id]);
 		assert.equal(view.shown, existing.id);
 		assert.ok(focused() === row(other.id));
-		assert.match(focused().ariaDescription, mac ? /Open Project \(Cmd\+Enter\)/ : /Open Project \(Ctrl\+Enter\)/);
+		assert.match(focused().ariaDescription, mac ? /Open Environment \(Cmd\+Enter\)/ : /Open Environment \(Ctrl\+Enter\)/);
 		assert.deepEqual(sent, []);
 	}
 });

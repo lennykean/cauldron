@@ -22,17 +22,28 @@ class NotPublished extends ImageError {
  * container cannot send anybody to other places either: that would be a way into the network of the PC.
  */
 export function localFetch(published: (port: number) => Promise<PortConnection | null>, onPc?: typeof fetch): Fetch {
+  return registryFetch(async ({ host, port }) => {
+    const connection = await published(Number(port || 80));
+    if (!connection) throw new NotPublished(host);
+    return connection;
+  }, false, onPc);
+}
+
+/** The caller opens a certificate-checked TLS stream to the named server. */
+export function bridgeFetch(connect: (host: string, port: number, signal?: AbortSignal) => Promise<PortConnection>): Fetch {
+  return registryFetch(({ hostname, port }, signal) => connect(hostname.replace(/^\[|\]$/g, ''), Number(port || 443), signal), true);
+}
+
+function registryFetch(open: (url: URL, signal?: AbortSignal) => Promise<PortConnection>, external: boolean, onPc?: typeof fetch): Fetch {
   const clients = new Map<string, HttpClient>();
 
-  const clientFor = ({ host, port }: URL): HttpClient => {
-    let client = clients.get(host);
+  // A pooled connection outlives the request and must not retain its path or query.
+  const clientFor = (origin: string): HttpClient => {
+    let client = clients.get(origin);
     if (!client) {
-      const connect = async () => {
-        const connection = await published(Number(port || 80));
-        if (!connection) throw new NotPublished(host);
-        return connection;
-      };
-      clients.set(host, (client = new HttpClient(connect)));
+      const server = new URL(origin);
+      client = new HttpClient(signal => open(server, signal));
+      clients.set(origin, client);
     }
     return client;
   };
@@ -40,7 +51,7 @@ export function localFetch(published: (port: number) => Promise<PortConnection |
   async function ask(url: URL, { method = 'GET', headers, body, signal, onSent }: Parameters<Fetch>[1]): Promise<Response> {
     const list: HeaderList = [['Host', url.host], ...new Headers(headers)];
     if (body instanceof URLSearchParams) list.push(['Content-Type', 'application/x-www-form-urlencoded']);
-    const { status, statusText, ...answer } = await clientFor(url).request({
+    const { status, statusText, ...answer } = await clientFor(url.origin).request({
       method,
       target: url.pathname + url.search,
       headers: list,
@@ -48,12 +59,19 @@ export function localFetch(published: (port: number) => Promise<PortConnection |
       ...(signal && { signal }),
       ...(onSent && { onSent }),
     });
-    return new Response(answer.body as ReadableStream<Uint8Array<ArrayBuffer>> | null, { status, statusText, headers: answer.headers });
+    const response = new Response(answer.body as ReadableStream<Uint8Array<ArrayBuffer>> | null, { status, statusText, headers: answer.headers });
+    // Upload locations can be relative to the final address after a redirect.
+    Object.defineProperty(response, 'url', { value: url.href });
+    return response;
   }
 
   return async (address, init) => {
     let url = new URL(address);
-    for (let redirects = 0; isLocal(url.host); redirects++) {
+    let changedOrigin = false;
+    for (let redirects = 0; external || isLocal(url.host); redirects++) {
+      if (external && (url.protocol !== 'https:' || url.username || url.password)) {
+        throw new ImageError('failed', 'The bridge requires an HTTPS registry address without embedded credentials.');
+      }
       let response: Response;
       try {
         response = await ask(url, init);
@@ -62,11 +80,21 @@ export function localFetch(published: (port: number) => Promise<PortConnection |
         throw error;
       }
       const place = response.headers.get('location');
-      const isRedirect = response.status > 300 && response.status < 400;
+      // A storage server cannot issue challenges on behalf of the registry.
+      if (changedOrigin && response.status === 401) response.headers.delete('www-authenticate');
+      const isRedirect = [301, 302, 303, 307, 308].includes(response.status);
       if (!isRedirect || !place || redirects === MAX_REDIRECTS) return response;
       await response.body?.cancel();
       const next = new URL(place, url);
-      if (next.host !== url.host) init = withoutLogin(init);
+      if ((response.status === 303 && init.method !== 'HEAD') || ([301, 302].includes(response.status) && init.method === 'POST')) {
+        init = { ...init, method: 'GET', body: null };
+      }
+      if (next.origin !== url.origin) {
+        // A refresh token can be in the form body as well as the Authorization header.
+        if (init.body instanceof URLSearchParams) throw new ImageError('failed', 'Cannot redirect a login to another server.');
+        changedOrigin = true;
+        init = withoutLogin(init);
+      }
       url = next;
     }
     if (onPc) return onPc(url, init);

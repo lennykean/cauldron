@@ -138,7 +138,7 @@ fn a_name_that_comes_back_inherits_nothing() {
     assert_eq!(world.engine.create_project("shop").err().unwrap().status, 409);
     assert_eq!(world.engine.create_project("../shop").err().unwrap().status, 400);
     let message = world.engine.remove_project(&first.id).unwrap_err().message;
-    assert_eq!(message, "The project still has the container shop-dev");
+    assert_eq!(message, "The environment still has the container shop-dev");
     inside(&mut world, &first, |world| {
         world.call("POST", "/volumes/create", json!({ "Name": "data" }));
     });
@@ -321,8 +321,7 @@ fn nothing_of_others_gets_into_a_new_container() {
         socket.fails(&world, status, "POST", "/containers/create", body)
     };
     let host = |host: Value| json!({ "HostConfig": host });
-    let taken =
-        "The volume name \"blog-data\" is already in use by another project. Choose another one.";
+    let taken = "The volume name \"blog-data\" is already in use by another environment. Choose another one.";
     let mount = json!({ "Type": "volume", "Source": "blog-data", "Target": "/x" });
     assert_eq!(create(409, host(json!({ "Binds": ["blog-data:/x"] }))), taken);
     assert_eq!(create(409, host(json!({ "Mounts": [mount] }))), taken);
@@ -381,13 +380,13 @@ fn a_name_that_others_have_is_taken() {
     let Neighbours { world, socket, .. } = neighbours();
     let path = "/containers/create?name=blog-db";
     let message = socket.fails(&world, 409, "POST", path, json!({ "Image": IMAGE }));
-    let expected = "Conflict. The container name \"/blog-db\" is already in use by another project. You have to remove (or rename) that container to be able to reuse that name.";
+    let expected = "Conflict. The container name \"/blog-db\" is already in use by another environment. You have to remove (or rename) that container to be able to reuse that name.";
     assert_eq!(message, expected);
     for (kind, name) in [("volume", "mine-data"), ("network", "blog-net")] {
         let path = format!("/{kind}s/create");
         let message = socket.fails(&world, 409, "POST", &path, json!({ "Name": name }));
         let expected = format!(
-            "The {kind} name \"{name}\" is already in use by another project. Choose another one."
+            "The {kind} name \"{name}\" is already in use by another environment. Choose another one."
         );
         assert_eq!(message, expected);
     }
@@ -546,7 +545,7 @@ fn a_published_port_is_for_its_project() {
     assert_eq!(lines[2]["request"], "a connection to port 5432 of this PC");
     assert_eq!(lines[2]["reason"], "blog publishes this port");
     assert_eq!(lines[2]["by"]["container"], "shop-dev");
-    assert_eq!(lines[0]["reason"], "a container without a project publishes this port");
+    assert_eq!(lines[0]["reason"], "a container without an environment publishes this port");
 
     // Programs cannot find out like this who has a port.
     let body = json!({ "container": id, "port": 5432 });
@@ -628,7 +627,7 @@ fn people_can_allow_more() {
     world.post("/containers/worker/kill");
     assert_eq!(world.get("/cauldron/v1/access/shop")["leftovers"], json!([]));
     let message = socket.fails(&world, 403, "POST", "/containers/worker/start", Value::Null);
-    assert_eq!(message, "cannot start worker: the volume blog-data belongs to another project");
+    assert_eq!(message, "cannot start worker: the volume blog-data belongs to another environment");
 
     // Everything.
     change(&world, "projects/everything", "always");

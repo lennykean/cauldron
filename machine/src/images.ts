@@ -11,9 +11,9 @@ import { accepts, type Manifest, parsePlatform, type Platform, platformName, rea
 import { type Folder, NO_SPACE, storeNames } from './images/host.ts';
 import { Layers } from './images/layers.ts';
 import { manifestOf, MANIFEST_TYPE, Uploads } from './images/push.ts';
-import { localFetch } from './images/local-registry.ts';
+import { bridgeFetch, localFetch } from './images/local-registry.ts';
 import { fullName, parseReference, type Reference, repositoryName, shortName } from './images/reference.ts';
-import { type Access, checkLogin, digestOf, endpoints, type Found, readLogin, Repository, searchRegistry, type Tokens } from './images/registry.ts';
+import { type Access, checkLogin, digestOf, endpoints, type Found, needsBridge, readLogin, Repository, searchRegistry, type Tokens } from './images/registry.ts';
 import { Turns } from './images/turns.ts';
 import { Workers } from './images/workers.ts';
 import type { SharedRoom } from './shared-room.ts';
@@ -62,6 +62,10 @@ export interface ImageStoreOptions {
   registries?: RegistryAccess;
   /** Connects to a port that a container publishes: `localhost:5000/app` is in the registry there. Null if none does. */
   published?(port: number): Promise<PortConnection | null>;
+  bridge?: {
+    isUp(): boolean;
+    connect(host: string, port: number, signal?: AbortSignal): Promise<PortConnection>;
+  };
   /** Where the files of the machine are, if a bundler has moved this code. */
   base?: string;
   /**
@@ -90,13 +94,21 @@ export class ImageStore implements ImageStoreHost {
   readonly #own: Record<string, OwnImage>;
   /** For the stores of an image, by its ID. */
   readonly #turns = new Turns();
+  readonly #closed = new AbortController();
+  readonly #repairs = new Map<string, Promise<void>>();
+  #recovering = false;
+  #retry = false;
   readonly #looked = new Map<string, Looked & { time: number }>();
 
   /** Use `openImageStore`. */
-  constructor(catalog: Catalog, { folder, room, registries = host.defaultAccess(), published, base, own = {} }: ImageStoreOptions) {
+  constructor(catalog: Catalog, { folder, room, registries = host.defaultAccess(), published, bridge, base, own = {} }: ImageStoreOptions) {
     this.#catalog = catalog;
     this.#own = own;
     this.#access = { ...registries, ...(published && { local: localFetch(published, registries.hasThisPc ? fetch : undefined) }) };
+    if (bridge && needsBridge(registries.proxy)) {
+      const ask = bridgeFetch(bridge.connect);
+      this.#access.bridge = () => bridge.isUp() ? ask : undefined;
+    }
     this.#workers = new Workers(folder, base, room);
     // A browser opens six connections to a server without HTTP/2, and other requests need some too.
     const limit = this.#access.proxy ? 4 : 6;
@@ -104,8 +116,13 @@ export class ImageStore implements ImageStoreHost {
     this.#uploads = new Uploads(catalog, this.#workers, limit);
   }
 
+  get canPull(): boolean {
+    return !needsBridge(this.#access.proxy) || !!this.#access.bridge?.();
+  }
+
   /** Ends the workers. */
   close(): void {
+    this.#closed.abort();
     this.#workers.close();
   }
 
@@ -301,15 +318,61 @@ export class ImageStore implements ImageStoreHost {
     return bytes;
   }
 
-  /**
-   * Downloads those layers of an image again of which a part is missing. A registry has a layer even if
-   * the image was built here, as long as it came from there with another one. For all others, nobody has
-   * the rest. Then this does nothing, and programs get an error for the files that are gone.
-   */
-  async complete(id: string, signal: AbortSignal = new AbortController().signal): Promise<void> {
+  /** Continue after the engine's startup deadline. A new connection can arrive while an old one is failing. */
+  recoverLayers(): void {
+    if (!this.#catalog.cut.size || this.#closed.signal.aborted) return;
+    if (this.#recovering) {
+      this.#retry = true;
+      return;
+    }
+    this.#recovering = true;
+    const pending = new Set([...this.#catalog.images.values()].flatMap(image => this.#cutLayers(image))).keys();
+    const next = async () => {
+      for (const digest of pending) {
+        if (this.#closed.signal.aborted) return;
+        if (!this.#catalog.cut.has(digest) || !this.#catalog.layers.has(digest)) continue;
+        try {
+          await this.#repair(digest);
+        } catch (error) {
+          if (!this.#closed.signal.aborted) console.warn(`Could not restore layer ${digest}. Reconnect to the internet, then reopen Cauldron or pull the image again.`, error);
+        }
+      }
+    };
+    // Leave room for foreground pulls even during a large restore.
+    void Promise.all([next(), next()]).then(() => {
+      this.#recovering = false;
+      if (this.#retry) {
+        this.#retry = false;
+        this.recoverLayers();
+      }
+    });
+  }
+
+  /** Container starts and restores share each replacement. No reader should open a short archive mid-repair. */
+  async complete(id: string, signal?: AbortSignal): Promise<void> {
     for (const digest of this.#cutLayers(this.#find(id))) {
-      const downloads = this.#catalog.layers.get(digest)!.downloads;
-      const places = downloads.flatMap((download) => download.repositories.map((repository) => ({ download, repository })));
+      if (this.#catalog.cut.has(digest)) await this.#repair(digest, signal);
+    }
+  }
+
+  #repair(digest: string, signal?: AbortSignal): Promise<void> {
+    // A caller that can cancel must not cancel another caller's work. Layers still shares the download.
+    if (signal) return this.#restore(digest, signal);
+    const active = this.#repairs.get(digest);
+    if (active) return active;
+    const task = this.#restore(digest, this.#closed.signal).finally(() => this.#repairs.delete(digest));
+    this.#repairs.set(digest, task);
+    return task;
+  }
+
+  async #restore(digest: string, signal: AbortSignal): Promise<void> {
+    const layer = this.#catalog.layers.get(digest);
+    if (!layer) throw new ImageError('notFound', `No such layer: ${digest}`);
+    const places = layer.downloads.flatMap((download) => download.repositories.map((repository) => ({ download, repository })));
+    if (!places.length) return; // The registry has never had this layer.
+    const hold = this.#layers.newHold();
+    hold.add(digest);
+    try {
       let problem: unknown;
       for (const { download, repository } of places) {
         if (!this.#catalog.cut.has(digest)) break;
@@ -320,8 +383,15 @@ export class ImageStore implements ImageStoreHost {
           problem = error;
         }
       }
-      if (problem && this.#catalog.cut.has(digest)) throw problem;
+      if (this.#catalog.cut.has(digest)) throw problem ?? new ImageError('failed', `Could not restore layer ${digest}`);
       await this.#catalog.save();
+    } finally {
+      hold.release();
+      // Removal can race a restore. Do not retain the orphan for the normal interrupted-pull grace period.
+      if (this.#catalog.unusedLayers().includes(digest)) {
+        layer.keepUntil = 0;
+        await this.#layers.tidy([digest]);
+      }
     }
   }
 
@@ -369,6 +439,7 @@ export class ImageStore implements ImageStoreHost {
     signal: AbortSignal = new AbortController().signal,
   ): Promise<{ digest: string; size: number }> {
     signal.throwIfAborted();
+    await this.complete(id, signal);
     const { config, layers } = this.#describe(this.#find(id));
     const reference = parseReference(name);
     if (reference.digest) throw new ImageError('failed', 'cannot push a digest reference');
@@ -458,6 +529,7 @@ export class ImageStore implements ImageStoreHost {
 
   async readLayer(digest: string): Promise<Bytes> {
     if (!this.#catalog.layers.has(digest)) throw new ImageError('notFound', `No such layer: ${digest}`);
+    if (this.#catalog.cut.has(digest)) await this.#repair(digest);
     return this.#catalog.stores.stream(storeNames.archive(hex(digest)));
   }
 

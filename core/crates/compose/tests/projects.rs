@@ -1182,7 +1182,7 @@ services:
         }
         let project = json!({ "volume": "evil", "folder": "/" });
         let story = run(world, "up", json!({ "project": project, "detach": true }));
-        let expected = "is already in use by another project";
+        let expected = "is already in use by another environment";
         assert!(story.error().contains(expected), "{}", story.error());
     });
     assert_eq!(world.state("shop-db-1"), "running 0");

@@ -43,6 +43,17 @@ export interface Reading {
   hint?: string;
 }
 
+export const TERMINAL = 'cauldron/terminal';
+export const isBuiltInTerminal = (tag: string, labels: Record<string, string> | null | undefined): boolean =>
+  labels?.['cauldron.own'] === TERMINAL && tag.replace(/^docker\.io\//, '') === `${TERMINAL}:latest`;
+
+export const NEEDS_DOWNLOAD = 'Needs a download';
+
+export function templateOffers(templates: EnvironmentTemplate[], canPull?: boolean): EnvironmentTemplate[] {
+  if (canPull !== false) return templates;
+  return templates.map((template) => template.id === 'terminal' ? template : { ...template, text: NEEDS_DOWNLOAD });
+}
+
 const MOST = 6;
 
 export function readWish(text: string, known: Known): Reading {
@@ -75,7 +86,7 @@ function whyNot(text: string): string {
   if (account) return `Add a repository name: ${account}/shop`;
   const [, server] = /^(?:https?:\/\/)?((?:www\.)?[^/]+)\/?$/.exec(text) ?? [];
   if (server && CODE.test(server)) return `Add a repository name: ${server}/acme/shop`;
-  return 'Not an image, Git URL, template or project';
+  return 'Not an image, Git URL, template or environment';
 }
 
 // Commands
@@ -192,7 +203,7 @@ function addressed(typed: string, known: Known): Suggestion[] {
   if (!repository) return image && !isPopular(typed, known) ? [...runs(image), workWith(image)] : [];
   if (!image || !repository.isGuess) return clones(repository);
   // In `ghcr.io/acme/shop` and `acme/shop:dev`, there is no doubt.
-  if (repository.isGuess === 'image') return [...runs(image), workWith(image)];
+  if (repository.isGuess === 'image' || image === TERMINAL) return [...runs(image), workWith(image)];
   return [...known.images.map(withoutTag), ...POPULAR].includes(withoutTag(image)) ? [...runs(image), ...clones(repository)] : [...clones(repository), ...runs(image).slice(0, 1)];
 }
 

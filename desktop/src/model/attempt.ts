@@ -22,7 +22,7 @@ export const beginAttempt = (options: Attempt['options']): Attempt => ({ options
 /** Until wci says it itself. */
 function wordsFor(from: EnvironmentSource): string {
   if ('git' in from) return `Cloning ${placeOf(from.git)}`;
-  return 'folder' in from ? `Copying ${from.folder}` : 'Making the project';
+  return 'folder' in from ? `Copying ${from.folder}` : 'Creating environment';
 }
 
 /** The attempt after this event. The one before stays as it was. */
@@ -39,7 +39,7 @@ export function attemptAfter(attempt: Attempt, event: EnvironmentEvent): Attempt
     }
     case 'end':
       if (event.code === 0 || attempt.hasFiles) return { ...attempt, hasFiles: true };
-      return { ...attempt, failure: attempt.failure ?? { text: event.error ?? `The project could not be made. The code is ${event.code}.` } };
+      return { ...attempt, failure: attempt.failure ?? { text: event.error ?? `The environment could not be created (code ${event.code}).` } };
     default:
       return attempt;
   }

@@ -177,7 +177,7 @@ test('any container can be opened, and one that has stopped has a button for it'
 
 test('a window without its container says so, and shows the others', async () => {
 	const lost = await home.openWindow('?stand-ins&project=nothing');
-	await until('the reason', async () => (await lost.text('.notifications-toasts')).includes('There is no project with the name nothing'));
+	await until('the reason', async () => (await lost.text('.notifications-toasts')).includes('There is no environment with the name nothing'));
 	await until('the containers', async () => (await lost.trees()).includes('shop-dev'));
 	await lost.page.close();
 });

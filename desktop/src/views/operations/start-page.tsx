@@ -9,6 +9,7 @@ import { Spinner } from '../../ui/progress.tsx';
 import { StatusMark } from '../../ui/status.tsx';
 import { StopOther } from '../containers/stop-other.tsx';
 import { ActivityWords, amountOf, StopButton, useCalm } from './operations.tsx';
+import { DownloadActions } from '../download-actions.tsx';
 import styles from './start-page.module.css';
 
 /** Takes the place of an app while its project starts, and says how far that is. `files` is for somebody who tries again. */
@@ -23,10 +24,14 @@ export function StartPage({ operation, files }: { operation: Operation; files?: 
         <h1 aria-live="polite">{titleOf(operation)}</h1>
         {!failed && <StopButton operation={operation} look="outlined" />}
         {taken?.by && again && <StopOther name={taken.by} port={taken.port} onStopped={again} />}
-        {failed && again && (
-          <Button look={taken?.by ? 'outlined' : 'solid'} icon="restart" onClick={again}>
-            Try Again
-          </Button>
+        {failed && (
+          <DownloadActions text={reasonOf(operation)}>
+            {again && (
+              <Button look={taken?.by ? 'outlined' : 'solid'} icon="restart" onClick={again}>
+                Try Again
+              </Button>
+            )}
+          </DownloadActions>
         )}
         {failed ? <p role="alert">{`${taken ? whyTaken(taken) : reasonOf(operation)}${changedNothing(operation) ? ' Nothing was changed.' : ''}`}</p> : <Activity operation={operation} />}
       </header>

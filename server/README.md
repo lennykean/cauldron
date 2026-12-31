@@ -1,17 +1,21 @@
 # Local Cauldron server
 
-The local server delivers Cauldron's editor to Chrome. The [engine and containers](../docs/how-it-works/engine.md) run in the browser. For a [Gitea project](../docs/using/compose.md#run-gitea-with-postgresql), the server can fetch the Compose repository and images, provide an address for Preview and start the [native bridge](../docs/how-it-works/network.md#cauldron-bridge) for desktop connections. Gitea's connection to PostgreSQL stays inside Chrome.
+The local server serves the Cauldron editor from your computer. It gives a full local build three features a static site can't supply on its own. It can fetch images and Git repositories for the editor, give each web app its own [Preview address](../preview/README.md) and start [cauldron-bridge](../bridge/README.md) for connections outside Cauldron.
+
+The [engine and containers](../docs/how-it-works/engine.md) still run inside the browser. In the [Gitea example](../docs/using/compose.md#run-gitea-with-postgresql), the server can fetch the repository and images, but Gitea connects to PostgreSQL entirely inside Cauldron.
 
 ## Start the local server
 
-After [building from source](../docs/development/README.md), use Node.js 25 or later from the repository root. The server needs no additional packages. The first command serves the default build. The second selects another folder and port.
+To open the editor from [your local build](../docs/development/README.md), start the server from the repository root with Node.js 25 or later. The server needs no additional packages.
+
+By default, the server reads files from `editor/dist/web`. You can specify a different folder and port at startup.
 
 ```sh
 node server/serve.ts            # serves editor/dist/web
 node server/serve.ts some/folder --port 8000
 ```
 
-Open the printed address, normally <http://cauldron.localhost:2739/>. Use `--help` to list the options. Keep the same address, port and browser profile to return to your [saved files](../docs/how-it-works/files.md). The Chrome extension has its own engine and storage.
+Open the printed address, normally <http://cauldron.localhost:2739/>. Use `--help` to list the options. Keep the same address, port and browser profile to return to your [saved files](../docs/how-it-works/files.md). The browser extension has its own engine and storage.
 
 The editor in a [static Pages archive](../tools/pages/README.md#static-host-limits) skips the registry and Git proxies, per-port preview addresses and automatic bridge discovery. Serving the archive with this program leaves the server's proxy routes active. The server can still start its own bridge.
 
@@ -19,7 +23,7 @@ For public hosting, serve the static files only. **Keep the local server private
 
 ## Page hosting and browser storage
 
-[serve.ts](serve.ts) separates the workbench, webviews and previews by hostname.
+The editor, embedded extension views and the apps you preview need separate access to browser storage. [`serve.ts`](serve.ts) gives them different hostnames. The address you use also determines which installation’s saved data you see.
 
 | Host | Response |
 | --- | --- |
@@ -54,7 +58,7 @@ The mirror from `tools/env.sh` applies to Docker Hub pulls. `--mirror NAME=URL` 
 
 ## Git HTTPS proxy
 
-When Cauldron [signs in for Git](../docs/logins.md#credential-use-by-type), the page uses [git.ts](git.ts) to reach Git servers that restrict browser requests. A clone starts with a request for the repository's references.
+When Cauldron uses a [Git login](../docs/logins.md#credential-use-by-type), the page uses [git.ts](git.ts) to reach Git servers that restrict browser requests. A clone starts with a request for the repository's references.
 
 ```
 /git/github.com/acme/shop.git/info/refs?service=git-upload-pack
@@ -66,9 +70,9 @@ The proxy accepts only the three request types of Git's smart HTTP protocol and 
 
 The command-line server normally starts [cauldron-bridge](../bridge/README.md) if the binary exists. `tools/build.sh` builds it, or use `node bridge/build.mjs native`. With `--no-bridge` or a missing binary, the full build still has Preview and the Git and registry proxies. The bridge switch in Cauldron disconnects the engine without a server restart.
 
-- `GET /bridge` returns `204` when the server provides a bridge and `404` otherwise. The browser then opens a WebSocket at `/bridge`. [bridge.ts](bridge.ts) forwards that connection and supplies the token on the server side.
+- `GET /bridge` returns `204` when the server provides a bridge and `404` otherwise. Cauldron's bridge client then opens a WebSocket at `/bridge`. [bridge.ts](bridge.ts) forwards that connection and supplies the token on the server side.
 - The upgrade requires the page's `Host` and `Origin`. Other websites, previews and webviews receive `403`. Local programs can supply their own headers, so these checks apply to browser pages.
-- The bridge ends with the server, including after a server crash. If only the bridge exits, the next connection starts it again. The browser retries automatically.
+- The bridge ends with the server, including after a server crash. If only the bridge exits, the next connection starts it again. Cauldron retries automatically.
 - Containers cannot reach private addresses or the computer itself by default. `--allow 10.0.0.0/8` permits a private network and `--allow 127.0.0.1` permits loopback destinations. These options apply to all containers using this bridge and to the proxies. The server's own port stays closed to containers.
 
 ## Server access rules

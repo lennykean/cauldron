@@ -61,7 +61,7 @@ test('it is still there after a reload', async () => {
 test('a window without a project says when Vim runs', async () => {
 	await home.reload();
 	const row = await rowIn(home, '@installed vim');
-	await until('the reason', async () => (await row.evaluate(row => row.textContent)).includes('Needs a project'));
+	await until('the reason', async () => (await row.evaluate(row => row.textContent)).includes('Needs an environment'));
 });
 
 test('requests went to Open VSX and to nobody at Microsoft', () => {

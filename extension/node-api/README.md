@@ -1,8 +1,8 @@
-# Node.js modules for VS Code extensions
+# Node.js APIs for built-in VS Code extensions
 
-Cauldron bundles a subset of Node.js modules with built-in VS Code extensions. For example, [js-debug](../js-debug) uses `child_process` to start the project's Node.js executable and `net` to reach its inspector. The [editor](../../docs/how-it-works/workspace.md) runs the debugger in the browser and sends these requests to the container.
+The built-in [JavaScript debugger](../js-debug) runs in the browser, while the program you're debugging runs in a container. This package gives the debugger the Node.js functions it expects. For example, it can call `child_process` to start the container's `node` executable and `net` to reach its inspector.
 
-The [host for installed extensions](../../docs/how-it-works/workspace.md#vs-code-extension-host) uses its own [Node.js runtime](../../node/README.md). The compatibility limits below apply to the built-in modules in this package.
+The modules here ship with Cauldron's built-in VS Code extensions. [Extensions you install](../../docs/how-it-works/workspace.md#vs-code-extension-host) use a [separate implementation](../../node/README.md).
 
 Bundle the extension with `nodeApi()`. At startup, activate [container-tools](../container-tools) and wait for `tools.environment`. It resolves to `undefined` in a window without a container. [`from-desktop/src/extension.ts`](../from-desktop/src/extension.ts) sets the host before loading the desktop extension code.
 

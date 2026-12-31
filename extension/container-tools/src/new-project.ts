@@ -2,16 +2,16 @@
 
 import * as vscode from 'vscode';
 import { openedIn, type CauldronClient, type CreateEnvironmentOptions, type EnvironmentTemplate } from '@cauldron/api-client';
-import { fromTemplate, messageOf, nameFrom, readWish, type Suggestion } from '@cauldron/shared';
+import { fromTemplate, messageOf, nameFrom, readWish, templateOffers, type Suggestion } from '@cauldron/shared';
 import { readHomeDefaults } from '../../../desktop/src/views/settings/home-defaults.ts';
 import { customize } from './customize.ts';
 import { showError } from './messages.ts';
 
 type Wanted = Pick<CreateEnvironmentOptions, 'from' | 'name' | 'filesOnly' | 'home'>;
 
-/** Asks what it should be unless there is an address, and leads this window to the project. The window changes when there are files. */
-export async function newProject(cauldron: CauldronClient, address?: string): Promise<void> {
-  const wanted: Wanted | undefined = address?.trim() ? { from: { git: address.trim() } } : await ask(cauldron);
+/** Asks what it should be unless a source is given, and leads this window to the project. The window changes when there are files. */
+export async function newProject(cauldron: CauldronClient, source?: Wanted): Promise<void> {
+  const wanted = source ?? await ask(cauldron);
   if (!wanted) return;
   await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: 'Create Environment', cancellable: true }, async (progress, token) => {
     const stopped = new AbortController();
@@ -40,8 +40,11 @@ interface Item extends vscode.QuickPickItem {
 /** The same as the field in the first view, but only for what is new. */
 async function ask(cauldron: CauldronClient): Promise<Wanted | undefined> {
   // An engine without them still clones.
-  const templates = await cauldron.environments.templates().catch(() => []);
-  const picked = await pick(templates);
+  const [templates, network] = await Promise.all([
+    cauldron.environments.templates().catch(() => []),
+    cauldron.network.inspect().catch(() => undefined),
+  ]);
+  const picked = await pick(templateOffers(templates, network?.canPull));
   if (picked?.suggestion.wish.does !== 'create') return undefined;
   const { from, runs, name = 'template' in from ? await askForName(from.template) : undefined } = picked.suggestion.wish;
   if ('template' in from && !name) return undefined;

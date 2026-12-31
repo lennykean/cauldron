@@ -152,7 +152,7 @@ impl<H: Host> Engine<H> {
             return Ok(());
         };
         Err(ApiError::forbidden(format!(
-            "cannot start {}: the {kind} {name} belongs to another project",
+            "cannot start {}: the {kind} {name} belongs to another environment",
             definition.name
         )))
     }
@@ -198,6 +198,6 @@ impl<H: Host> Engine<H> {
 /// Names are for all of Cauldron, as in Docker. This is all that a project learns about the others.
 pub(crate) fn name_taken(kind: &str, name: &str) -> ApiError {
     ApiError::conflict(format!(
-        "The {kind} name \"{name}\" is already in use by another project. Choose another one."
+        "The {kind} name \"{name}\" is already in use by another environment. Choose another one."
     ))
 }

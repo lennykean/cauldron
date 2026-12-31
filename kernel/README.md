@@ -1,15 +1,13 @@
-# Baba Yaga kernel
+# Baba Yaga Linux compatibility layer
 
 [Documentation](../docs/README.md) / [Source guide](../docs/development/components.md)
 
-[Baba Yaga](../docs/how-it-works/kernel.md) manages processes, files, terminals and sockets for the containers in one Cauldron runtime. In the [file read example](../docs/how-it-works/kernel.md#reading-the-saved-file), a Linux program supplies a file descriptor, a destination address and a byte limit. Baba Yaga copies data from the project volume into the process's memory and returns the number of bytes read.
+[Baba Yaga](../docs/how-it-works/kernel.md) is Cauldron's Linux compatibility layer, mapping Linux system calls onto the browser runtime (internal code and paths call it the kernel). It gives programs in containers access to files, processes, terminals and sockets. When you run a script you saved in the editor, Baba Yaga handles the program's [file reads](../docs/how-it-works/kernel.md#reading-the-saved-file).
 
-The runtime loads `babayaga.wasm` on each program worker. The workers share one kernel state.
+The runtime loads `babayaga.wasm` on each worker that runs a program. All those workers share the same kernel state. The program's format determines how it asks the kernel to do something.
 
-Programs reach the same services through two interfaces.
-
-- **Linux executables** use the [CPU emulator](../cpu/README.md), which passes calls such as `read` to [`linux_1.call`](babayaga/src/linux/mod.rs). The [Linux call table](../docs/linux-calls.md) lists support, differences from Docker and calls the emulator handles itself.
-- **WebAssembly (Wasm) programs** built for [wosix](../docs/how-it-works/kernel.md#wosix) import named functions such as `wosix_1.read`. This directory includes the [musl port](#musl-port), [Rust standard library](rust-std/README.md) and [BusyBox build](#busybox-build-and-alpine-compatibility) for that interface.
+- Linux executables use the [CPU emulator](../cpu/README.md), which passes calls such as `read` to [`linux_1.call`](babayaga/src/linux/mod.rs). The [Linux call table](../docs/linux-calls.md) lists support, differences from Docker and calls the emulator handles itself.
+- WebAssembly (Wasm) programs built for [wosix](../docs/how-it-works/kernel.md#wosix) import named functions such as `wosix_1.read`. This directory includes the [musl port](#musl-port), [Rust standard library](rust-std/README.md) and [BusyBox build](#busybox-build-and-alpine-compatibility) for that interface.
 
 Follow a call through the [kernel implementation](#kernel-implementation), find the [source directory](#kernel-source-directories) or check the [development rules](#kernel-development-rules) before changing a handler.
 
@@ -48,7 +46,9 @@ To run a pipeline and interrupt a loop, use `npm run try -- "echo hello | cat" "
 
 ### wosix calls
 
-The [wosix call reference](wosix/reference.md) lists all 75 calls, their arguments, return values and errors. [wosix.toml](wosix/wosix.toml) defines the calls and the [structure layouts](wosix/reference.md#structures) used by the kernel and the C and Rust bindings.
+wosix is the interface Cauldron provides to programs built for WebAssembly. A tool can ask the kernel to read a file by importing a named function rather than issuing a Linux system call.
+
+The [wosix call reference](wosix/reference.md) is generated from [wosix.toml](wosix/wosix.toml) and lists every call, its arguments, return values, errors and [structure layouts](wosix/reference.md#structures) used by the kernel and the C and Rust bindings.
 
 - **Processes** `spawn` `exec` `exit` `fork` `vfork` `wait` `getargs` `getpid` `getppid` `getpgid` `setpgid` `setsid`
 - **Users** `getuid` `geteuid` `getgid` `getegid` `getgroups`
@@ -61,33 +61,35 @@ The [wosix call reference](wosix/reference.md) lists all 75 calls, their argumen
 
 ### Kernel services
 
-- **Processes and signals** include process groups, sessions, orphan adoption by process 1, `exec` in place, signal handlers (`SA_SIGINFO`, `SA_RESTART`, `SA_RESETHAND`, `SA_NODEFER`, `sigsetjmp` and `siglongjmp`) and [termination on fatal signals](#stopping-a-program). Threads in a process share its Wasm memory. Each running thread has a worker.
-- **Terminals** pair a master and a slave in [terminal.rs](babayaga/src/terminal.rs). [discipline.rs](babayaga/src/discipline.rs) handles line editing, echo and flow control. The [terminal interface](../docs/machine.md#terminals) also supports packet mode, sessions, foreground groups and hangups. The Linux comparison tests exercise random settings, keys, reads and writes.
-- **File systems** implement the [`FileSystem` trait](../images/crates/file-system/src/lib.rs) described in [the file system reference](../docs/file-systems.md). [memory_files.rs](babayaga/src/memory_files.rs) supports directories, hard links, symlinks, modes, owners, setuid/setgid/sticky bits, timestamps, unlinked but open files, holes, extended attributes and a `tmpfs` limit. [devices.rs](babayaga/src/devices.rs) and [pts.rs](babayaga/src/pts.rs) provide `/dev` and `/dev/pts` alongside the container's root file system.
+- Processes and signals include process groups, sessions, orphan adoption by process 1, `exec` in place, signal handlers (`SA_SIGINFO`, `SA_RESTART`, `SA_RESETHAND`, `SA_NODEFER`, `sigsetjmp` and `siglongjmp`) and [termination on fatal signals](#stopping-a-program). Threads in a process share its Wasm memory. Each running thread has a worker.
+- Terminals pair a master and a slave in [terminal.rs](babayaga/src/terminal.rs). [discipline.rs](babayaga/src/discipline.rs) handles line editing, echo and flow control. The [terminal interface](../docs/machine.md#terminals) also supports packet mode, sessions, foreground groups and hangups. The Linux comparison tests exercise random settings, keys, reads and writes.
+- File systems implement the [`FileSystem` trait](../images/crates/file-system/src/lib.rs) described in [the file system reference](../docs/file-systems.md). [memory_files.rs](babayaga/src/memory_files.rs) supports directories, hard links, symlinks, modes, owners, setuid/setgid/sticky bits, timestamps, unlinked but open files, holes, extended attributes and a `tmpfs` limit. [devices.rs](babayaga/src/devices.rs) and [pts.rs](babayaga/src/pts.rs) provide `/dev` and `/dev/pts` alongside the container's root file system.
   - For [directory operations](../docs/file-systems.md#filesystem-operations), `lookup` handles `.` and `..`. Each successful lookup needs a matching `release` except for the permanently held root. `list` orders entries by name bytes and the [kernel](babayaga/src/files/list.rs) adds `.` and `..`.
   - The kernel passes `now: Time` to `write`, `create`, `link`, `remove` and `rename`. Writes use `Position::At(u64)` for a fixed offset and `Position::End` for atomic `O_APPEND`. The [removal checks](babayaga/src/names.rs) use `is_directory` to distinguish `unlink` on a directory (`EISDIR`) from `rmdir` on a file (`ENOTDIR`).
-- **`/proc` and `/sys`** expose process and resource data for `ps`, `top`, `free`, `lsof` and `sysctl`. Java, Go and Node read limits from `/sys/fs/cgroup`. [proc/](babayaga/src/proc/mod.rs) and [sys/](babayaga/src/sys/mod.rs) generate contents on demand through [generated.rs](babayaga/src/generated.rs). Some hardware and Linux counters [report zero](../docs/machine.md#proc-sys-and-limits).
-- **Sockets** include Unix sockets, TCP, UDP, ping and netlink queries about interfaces. Linux and wosix share [sockets/](babayaga/src/sockets/mod.rs) and [gossamer/](babayaga/src/gossamer/mod.rs). A Unix socket can connect to JavaScript, as it does when `cauldron` reaches the engine. See [container networking](../docs/networking.md) and the [Gossamer host interface](../docs/machine.md#gossamer-host-interface).
-- **Pausing and saving** use [attention.rs](babayaga/src/attention.rs). An emulated program can resume from a saved copy. A native Wasm program can resume in place after a pause, but [restoring a copy ends it](#saving-kernel-state).
+- `/proc` and `/sys` expose process and resource data for `ps`, `top`, `free`, `lsof` and `sysctl`. Java, Go and Node read limits from `/sys/fs/cgroup`. [proc/](babayaga/src/proc/mod.rs) and [sys/](babayaga/src/sys/mod.rs) generate contents on demand through [generated.rs](babayaga/src/generated.rs). Some [hardware and Linux counters](../docs/machine.md#proc-sys-and-limits) report zero.
+- Sockets include Unix sockets, TCP, UDP, ping and netlink queries about interfaces. Linux and wosix share [sockets/](babayaga/src/sockets/mod.rs) and [gossamer/](babayaga/src/gossamer/mod.rs). A Unix socket can connect to JavaScript, as it does when `cauldron` reaches the engine. See [container networking](../docs/networking.md) and the [Gossamer host interface](../docs/machine.md#gossamer-host-interface).
+- Pausing and saving use [attention.rs](babayaga/src/attention.rs). An emulated program can resume from a saved copy. A native Wasm program can resume in place after a pause, but restoring a [saved copy](#saving-kernel-state) ends it.
 
 ### Programs built for wosix
 
 The musl 1.2.6 port provides static `libc.a` and `crt1.o` for `wasm32-unknown-unknown` through `wosix-cc`. [rust-std/](rust-std/README.md) builds compatible Cargo packages with the Rust standard library.
 
-BusyBox 1.38.0 provides 170 applets built without `fork` and a separate [ash shell](#busybox-ash-shell). The [test launcher](programs/launch.c) supports pipelines, redirections (`<`, `>`, `>>`, `2>`, `2>&1`), lists (`;`, `&&`, `||`, `&`), `cd` and `exit`. It starts programs with `posix_spawn`. The [bundled terminal](../cli/terminal/README.md) uses a Linux build of BusyBox by default.
+The WebAssembly build of BusyBox provides the applets enabled in [busybox/tools.config](busybox/tools.config) (built without `fork`) and a separate [ash shell](#busybox-ash-shell). The [test launcher](programs/launch.c) supports pipelines, redirections (`<`, `>`, `>>`, `2>`, `2>&1`), lists (`;`, `&&`, `||`, `&`), `cd` and `exit`. It starts programs with `posix_spawn`. The [bundled terminal](../cli/terminal/README.md) uses a Linux build of BusyBox by default.
 
 The wosix interface lacks threads, shared `mmap`, `setuid`/`setgid`, creation of terminals (`posix_openpt`) and `inotify`.
 
 ## musl port
 
-- [libc/VERSION](libc/VERSION) pins musl **1.2.6** by URL and SHA-256. Alpine 3.25.1 uses the same release.
+Many C programs call the standard library to work with files, memory and threads. This port of musl lets those programs use [wosix](#wosix-calls) when compiled to WebAssembly.
+
+- [libc/VERSION](libc/VERSION) pins musl 1.2.6 by URL and SHA-256. Alpine 3.25.1 uses the same release.
 - [libc/build.sh](libc/build.sh) unpacks the upstream tarball, applies the patches in `libc/patches/`, overlays our wasm32 files from `libc/port/`, and builds `libc.a`, `crt1.o`, headers, and `wosix-cc`. [libc/sysroot.sh](libc/sysroot.sh) does this if something changed, and prints where the result is. All worktrees share it.
 - **Patches in `libc/patches/`**
-  1. [0001-no-cancellation.patch](libc/patches/0001-no-cancellation.patch) — adds `SYSCALL_NO_CANCEL` in `src/internal/syscall.h` so cancellable syscalls expand to constant-number inline dispatch instead of routing through a runtime switch (which would force every wasm module to import every wosix call).
-  2. [0002-sigsetjmp.patch](libc/patches/0002-sigsetjmp.patch) — defines `_setjmp`, `_longjmp` and `sigsetjmp` around `setjmp`/`longjmp` in `include/setjmp.h`, because clang's wasm SjLj lowering only recognizes direct `setjmp` calls.
-  3. [0003-spawn-in-foreground.patch](libc/patches/0003-spawn-in-foreground.patch) — declares `posix_spawn_file_actions_addtcsetpgrp_np` in `include/spawn.h` (matching glibc) so launchers and shells can move a new process into the terminal foreground before it starts.
-  4. [0004-vfork.patch](libc/patches/0004-vfork.patch) — makes `vfork` a macro around `setjmp` in `include/unistd.h`. The other half is in `src/process/wasm32/vfork.c`.
-- The **wasm32 port** in `libc/port/` includes `crt1.c` and [syscall_arch.h](libc/port/arch/wasm32/syscall_arch.h), which maps musl's Linux system call numbers to named `wosix_1.*` imports.
+  1. [0001-no-cancellation.patch](libc/patches/0001-no-cancellation.patch): adds `SYSCALL_NO_CANCEL` in `src/internal/syscall.h` so cancellable syscalls expand to constant-number inline dispatch instead of routing through a runtime switch (which would force every wasm module to import every wosix call).
+  2. [0002-sigsetjmp.patch](libc/patches/0002-sigsetjmp.patch): defines `_setjmp`, `_longjmp` and `sigsetjmp` around `setjmp`/`longjmp` in `include/setjmp.h`, because clang's wasm SjLj lowering only recognizes direct `setjmp` calls.
+  3. [0003-spawn-in-foreground.patch](libc/patches/0003-spawn-in-foreground.patch): declares `posix_spawn_file_actions_addtcsetpgrp_np` in `include/spawn.h` (matching glibc) so launchers and shells can move a new process into the terminal foreground before it starts.
+  4. [0004-vfork.patch](libc/patches/0004-vfork.patch): makes `vfork` a macro around `setjmp` in `include/unistd.h`. The other half is in `src/process/wasm32/vfork.c`.
+- The wasm32 port in `libc/port/` includes `crt1.c` and [syscall_arch.h](libc/port/arch/wasm32/syscall_arch.h), which maps musl's Linux system call numbers to named `wosix_1.*` imports.
   - Private `mmap`/`mremap`/`munmap` use `memory.grow`.
   - The port provides `posix_spawn` and `fork`. The latter uses Binaryen's Asyncify to unwind the stack and rebuild it in both processes.
   - `setjmp`/`sigsetjmp` use Wasm exceptions. [wosix-cc](libc/wosix-cc) links with `--table-base=3` to reserve `SIG_DFL` (0), `SIG_IGN` (1) and `SIG_HOLD` (2).
@@ -95,45 +97,47 @@ The wosix interface lacks threads, shared `mmap`, `setuid`/`setgid`, creation of
 
 ## BusyBox build and Alpine compatibility
 
-- [busybox/VERSION](busybox/VERSION) pins BusyBox **1.38.0** by URL and SHA-256. Alpine 3.25.1 uses the same release.
+The [bundled terminal](../cli/terminal/README.md) uses a Linux build of BusyBox by default. This directory also provides a WebAssembly version so the kernel tests can compare shell commands with Alpine. To use that version when building the [bundled tools](../cli/tools/build.ts), set `BUSYBOX` to the folder containing the Wasm programs.
+
+- [busybox/VERSION](busybox/VERSION) pins BusyBox 1.38.0 by URL and SHA-256. Alpine 3.25.1 uses the same release.
 - [busybox/build.sh](busybox/build.sh) builds GPL-licensed BusyBox as two separate programs, `build/busybox.wasm` and `build/sh.wasm`. No BusyBox code is copied into `babayaga/` or `libc/`.
 - `busybox.wasm` contains the tools and `sh.wasm` contains the [BusyBox ash shell](#busybox-ash-shell). [busybox/programs.sh](busybox/programs.sh) builds both if something changed, and prints where they are. All worktrees share them.
 - **Patches in `busybox/patches/`**
-  1. [0001-no-vfork.patch](busybox/patches/0001-no-vfork.patch) — replaces `vfork()` in `spawn()`, `fork_transformer()`, and `vfork_compressor()` with `posix_spawnp()` (`CONFIG_NOMMU=y`), enabling `xargs`, `find -exec`, and `tar -z`/`-j` without `fork`.
-  2. [0002-completion-by-programs.patch](busybox/patches/0002-completion-by-programs.patch) — lets a program complete its own arguments when somebody presses Tab. `/etc/completion/NAME` holds the command to ask, for example `docker __completeNoDesc`. The protocol is the one of cobra, a library that many programs in Go use.
-  3. [0003-signals-in-loops.patch](busybox/patches/0003-signals-in-loops.patch) — lets Ctrl-C and `trap` end a loop that makes no calls, such as `while :; do :; done`.
-  4. [0004-timeout-without-fork.patch](busybox/patches/0004-timeout-without-fork.patch) — repairs `timeout` in a build without `fork`. There, it starts itself again to watch the time, and did not understand its own arguments.
-  5. [0005-wget-through-scry.patch](busybox/patches/0005-wget-through-scry.patch) — `wget https://…` goes through [Scry](../scry/README.md), Cauldron's way to the web. The browser then makes the encrypted connection, and checks the certificate.
-  6. [0006-wget-accept.patch](busybox/patches/0006-wget-accept.patch) — sends `Accept: */*`, as Alpine's `wget` does.
-  7. [0007-no-question-after-the-prompt.patch](busybox/patches/0007-no-question-after-the-prompt.patch) — the shell does not ask the terminal where the cursor is. A command that is pasted, or typed by a button, can be there before the answer, and then the program that it starts, such as Python, gets the answer as if somebody had typed it. If output ends without a line break, this can put a long wrapped command in the wrong place during editing.
-- **Recorded comparison results**
-  - Use the [isolated project Docker context](#build-and-test-the-kernel) because setup can remove an existing `alpine:3.25.1` tag. `npm run test:tools` [compares](test/tools.mjs) the combined output (`2>&1`) byte for byte and checks the exit status of each command in [BusyBox ash](#busybox-ash-shell) in Chrome and `cauldron-kernel-alpine:3.25.1`. In the recorded run, **633 of 634 command lines** matched, covering **158 tools** out of 170 built applets. The [one known difference](test/compare/differences.mjs) concerns `zcat`.
-  - `npm run test:linux` [uses prebuilt binaries](test/linux.mjs) from `npm run build:all` to compare 4 C test suites (`paths`, `files`, `processes`, `rights`) on Linux and Baba Yaga. In the recorded run, **1,880 of 1,880 output lines** matched (0 differences).
+  1. [0001-no-vfork.patch](busybox/patches/0001-no-vfork.patch): replaces `vfork()` in `spawn()`, `fork_transformer()`, and `vfork_compressor()` with `posix_spawnp()` (`CONFIG_NOMMU=y`), enabling `xargs`, `find -exec`, and `tar -z`/`-j` without `fork`.
+  2. [0002-completion-by-programs.patch](busybox/patches/0002-completion-by-programs.patch): lets a program complete its own arguments when you press Tab. `/etc/completion/NAME` holds the command to ask, for example `docker __completeNoDesc`. The protocol is the one of cobra, a library that many programs in Go use.
+  3. [0003-signals-in-loops.patch](busybox/patches/0003-signals-in-loops.patch): lets Ctrl-C and `trap` end a loop that makes no calls, such as `while :; do :; done`.
+  4. [0004-timeout-without-fork.patch](busybox/patches/0004-timeout-without-fork.patch): repairs `timeout` in a build without `fork`. There, it starts itself again to watch the time, and did not understand its own arguments.
+  5. [0005-wget-through-scry.patch](busybox/patches/0005-wget-through-scry.patch): `wget https://…` goes through [Scry](../scry/README.md), Cauldron's way to the web. The browser then makes the encrypted connection, and checks the certificate.
+  6. [0006-wget-accept.patch](busybox/patches/0006-wget-accept.patch): sends `Accept: */*`, as Alpine's `wget` does.
+  7. [0007-no-question-after-the-prompt.patch](busybox/patches/0007-no-question-after-the-prompt.patch): the shell does not ask the terminal where the cursor is. A command that is pasted, or typed by a button, can be there before the answer, and then the program that it starts, such as Python, gets the answer as keyboard input. If output ends without a line break, this can put a long wrapped command in the wrong place during editing.
+- **Comparison tests**
+  - Use an [isolated Docker Engine](#build-and-test-the-kernel) because setup can remove an existing Alpine tag. [`npm run test:tools`](test/tools.mjs) compares combined output (`2>&1`) byte for byte and checks exit status for each command in [BusyBox ash](#busybox-ash-shell) in Chrome against Alpine. Known differences are tracked in [differences.mjs](test/compare/differences.mjs) (currently `zcat` on pipes).
+  - [`npm run test:linux`](test/linux.mjs) uses prebuilt binaries from `npm run build:all` to compare 4 C test suites (`paths`, `files`, `processes`, `rights`) on Linux and Baba Yaga.
 
 ### BusyBox ash shell
 
 `sh.wasm` runs BusyBox's `ash` with [Alpine's shell options](busybox/shell.config). BusyBox's `hush` can use `vfork` alone, but some scripts for Alpine rely on features of `ash`.
 
-- **Script compatibility** includes `~`, `set -u` and `&>`, which `hush` lacks.
-- **`vfork`** starts ordinary commands in `ash` without copying process memory. Only subshells, `$(...)`, pipelines and `&` need `fork`.
-- **`fork` in ash** uses Binaryen's Asyncify at link time. The [C library](libc/port/src/process/wasm32/wosix_fork.c) saves the stack and restores it in both processes. A signal handler calling `fork` gets `EAGAIN`. The call reference covers [`fork`](wosix/reference.md#fork) and [`vfork`](wosix/reference.md#vfork).
+- Script compatibility includes `~`, `set -u` and `&>`, which `hush` lacks.
+- `vfork` starts ordinary commands in `ash` without copying process memory. Only subshells, `$(...)`, pipelines and `&` need `fork`.
+- `fork` in ash uses Binaryen's Asyncify at link time. The [C library](libc/port/src/process/wasm32/wosix_fork.c) saves the stack and restores it in both processes. A signal handler calling `fork` gets `EAGAIN`. The call reference covers [`fork`](wosix/reference.md#fork) and [`vfork`](wosix/reference.md#vfork).
 
 Building `ash` separately keeps the cost of Asyncify out of the other tools. In the shell build, Asyncify slowed down functions and increased program size by 45%.
 
 ### Known differences from Alpine BusyBox
 
-1. **`zcat` reading from a pipe** differs from Alpine in `gzip -c words | zcat | cmp - words`. With `CONFIG_NOMMU=y` (no `fork`), `zcat` inspects the stream header and then spawns `gunzip` as a child process. A pipe cannot be rewound. `zcat` on a file path works, and `gzip -c words | gunzip` works on pipes.
-2. [busybox/tools.config](busybox/tools.config) enables 170 applets that work without `fork` and with the available wosix calls. The **139 applets omitted** from Alpine's 309 fall into these groups.
+1. `zcat` reading from a pipe differs from Alpine in `gzip -c words | zcat | cmp - words`. With `CONFIG_NOMMU=y` (no `fork`), `zcat` inspects the stream header and then spawns `gunzip` as a child process. A pipe cannot be rewound. `zcat` on a file path works, and `gzip -c words | gunzip` works on pipes.
+2. [busybox/tools.config](busybox/tools.config) enables applets that work without `fork` and with the available wosix calls. The applets omitted from Alpine's BusyBox fall into these groups:
    - The [ash shell](#busybox-ash-shell) builds separately.
    - Background programs include `crond`, `syslogd`, `klogd`, `ntpd`, `udhcpc`, `init`, `watchdog`, etc.
    - Programs that require Linux headers or system calls include `ip`, `ifconfig`, `route`, `arp`, `traceroute`, `mount`, `umount`, `chroot`, `nsenter`, `unshare`, `inotifyd`, `flock`, `fallocate`, `ionice`, `dmesg`, `iostat`, `mpstat`, `vmstat`, etc.
    - Programs for hardware, block devices, virtual consoles and other users include `fdisk`, `fsck`, `mkfs.vfat`, `losetup`, `modprobe`, `reboot`, `poweroff`, `halt`, `login`, `su`, `passwd`, `adduser`, `deluser`, `setpriv`, `chvt`, `fbset`, etc.
    - Programs that need external network access include `whois`, `sendmail`, `rdate`, `ether-wake`, etc.
-3. **System identity and stubbed calls** come from the musl port.
+3. System identity and stubbed calls come from the musl port.
    - `uname` reports `sysname="wosix"`, `machine="wasm32"`, `release="1"` and `version="1"`. It reads `nodename` from `/etc/hostname`, so `uname -n` and `hostname` match Alpine when that file is set. `uname -s` and `uname -m` report `wosix` and `wasm32`.
    - `sched_getaffinity` reports 1 CPU. `nproc` returns 1 and `test/compare/alpine.mjs` pins Alpine to `--cpuset-cpus 0`.
    - `mprotect`/`madvise`/`mlock`/`munlock`/`sched_yield`/`sync`/`fadvise64_64`/`setpriority` are no-ops. Writable `MAP_SHARED` returns `ENODEV`.
-   - `getrlimit` [reports fixed limits](libc/port/src/misc/wasm32/wosix_system.c) including `RLIMIT_NOFILE=256`, `RLIMIT_NPROC=120` and `RLIMIT_STACK=1 MiB`. The [kernel's default soft limit](babayaga/src/settings.rs) is 1024 open files.
+   - [`getrlimit`](libc/port/src/misc/wasm32/wosix_system.c) reports fixed limits including `RLIMIT_NOFILE=256`, `RLIMIT_NPROC=120` and `RLIMIT_STACK=1 MiB`. The [kernel's default soft limit](babayaga/src/settings.rs) is 1024 open files.
 
 ## Direct system call performance
 
@@ -166,13 +170,10 @@ The same measurements included worker startup, throughput and binary sizes.
 | Start a program and wait for it | ~30 to 120 µs, with a worker ready |
 | Data through a pipe | About 6 GB/s, in blocks of 64 KB |
 | Ctrl-C on an endless loop | The process ends in ~5 ms |
-| The kernel (`build/babayaga.wasm`) | 187 KB of wasm |
-| BusyBox (`build/busybox.wasm`, 170 applets) | 638 KB of wasm |
-| Static C library (`libc.a`) | 1.37 MB |
 
 ## Kernel implementation
 
-The runtime sets up the [kernel instances and imports](../docs/machine.md#kernel-instances-and-imports) on each program worker.
+A program can enter the kernel to read a file on its own worker. This avoids sending every system call to a central thread. The runtime sets up the [kernel instances and imports](../docs/machine.md#kernel-instances-and-imports) so each worker can reach the shared kernel state.
 
 ### System call dispatch
 
@@ -181,7 +182,7 @@ A file read enters the kernel on the calling worker. Both interfaces reach the s
 1. For Linux, [`linux_1.call`](babayaga/src/linux/mod.rs) takes a call number and six arguments. [files/mod.rs](babayaga/src/linux/files/mod.rs) dispatches number 63 to [`transfer::read`](babayaga/src/linux/files/transfer.rs). For wosix, the generated [`wosix_1.read`](babayaga/src/entry.rs) calls [`calls::read`](babayaga/src/calls.rs).
 2. Both entry points call [`thread::enter`](babayaga/src/thread.rs) before the handler runs. It checks that the thread may enter the kernel and has [enough stack space](#stack-space-checks).
 3. The handler looks up the descriptor in the calling process, reads into `Output::to_program` and returns the byte count or a negative error number. Locks protect shared state while other threads run kernel code.
-4. The emulator handles pending Linux signals at a check-in. For wosix, the kernel can [deliver a signal](wosix/reference.md#sigaction) before returning and repeat an interrupted read when `SA_RESTART` applies. The [program worker](../machine/src/program-worker.ts) calls the program's `wosix_signal` export or falls back to `cauldron.run_handler`. If `siglongjmp` leaves the handler through a Wasm exception, the worker restores the kernel stack pointer.
+4. The emulator handles pending Linux signals at a check-in. For wosix, the kernel can deliver a [signal](wosix/reference.md#sigaction) before returning and repeat an interrupted read when `SA_RESTART` applies. The [program worker](../machine/src/program-worker.ts) calls the program's `wosix_signal` export or falls back to `cauldron.run_handler`. If `siglongjmp` leaves the handler through a Wasm exception, the worker restores the kernel stack pointer.
 
 The kernel instance on a program worker has access to three Wasm memories. One holds kernel state, one belongs to the calling process and one is shared within the container. The build merges [program-memory.wat](babayaga/src/program-memory.wat) into the kernel to check addresses and copy data across memories. See the [process memory layout](../docs/machine.md#process-memory-layout) and [memory isolation limits](../docs/machine.md#memory-isolation-limits).
 
@@ -189,7 +190,7 @@ The kernel instance on a program worker has access to three Wasm memories. One h
 
 A thread reading from an empty pipe registers on the pipe's waiting list, releases the lock and waits on its own wakeup counter. A write wakes all the readers on the list. Each checks the pipe again. Signals use the same wakeup mechanism regardless of what the thread is waiting for.
 
-The thread checks for a wakeup briefly before sleeping. Early measurements with a one to two microsecond check showed about a fourfold speedup for programs exchanging data. The current [wait loop](babayaga/src/thread.rs) adapts the number of checks. Some long waits in emulated programs can [release the worker](babayaga/src/parking.rs) until the thread wakes up.
+The thread checks for a wakeup briefly before sleeping. Early measurements with a one to two microsecond check showed about a fourfold speedup for programs exchanging data. The current [wait loop](babayaga/src/thread.rs) adapts the number of checks. During some long waits in emulated programs, [thread parking](babayaga/src/parking.rs) releases the worker until the thread wakes up.
 
 ### Stopping a program
 
@@ -221,7 +222,9 @@ The [worker pool](../machine/src/pool.ts) defaults to 112 WebAssembly memory slo
 
 ## Kernel development rules
 
-1. Do not touch the kernel's memory before `enter` has returned. `npm test` [checks the compiled `build/babayaga.wat`](test/run.mjs) for this. The exception is `wosix_1.getpid`, which reads only the current thread's process number.
+The kernel runs on several workers at once. These rules protect shared state and keep blocking calls safe to interrupt when the runtime pauses a container.
+
+1. Do not touch the kernel's memory before `enter` has returned. The [test runner](test/run.mjs) checks the compiled `build/babayaga.wat` for this during `npm test`. The exception is `wosix_1.getpid`, which reads only the current thread's process number.
 2. Do not sleep while holding a lock. `thread::wait` releases it first.
 3. A waiting call can be interrupted and restarted. Keep the state needed to resume in the thread record. The kernel clears both fields when the call ends.
    - For a timeout, get the end of the wait from `Thread::deadline_after`. Reading the clock again would extend the wait.

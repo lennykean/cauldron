@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { checkRelocations, embeddedBridge } from './pe.mjs';
 
 function checkImage(file, subsystem) {
   const bytes = readFileSync(file);
@@ -20,5 +21,6 @@ const setup = checkImage(process.argv[2], 2);
 const bridge = checkImage(process.argv[3], 3);
 assert.ok(setup.includes('NullsoftInst'), 'NSIS signature');
 assert.ok(setup.includes('level="asInvoker"'), 'per-user setup');
-assert.ok(setup.includes(bridge), 'missing or changed bridge payload');
+checkRelocations(bridge);
+assert.ok(embeddedBridge(setup).equals(bridge), 'missing or changed bridge payload');
 console.log('Embedded bridge matches the Rust build.');

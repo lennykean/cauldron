@@ -114,7 +114,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Contai
   };
   const here = place && { place, environment: enter(place) };
   context.subscriptions.push(vscode.commands.registerCommand('_cauldron.hasMoved', async (folder: string, unsaved: string[]) => {
-    const text = `The project moved to ${folder}. Copy unsaved files before you reload: ${unsaved.map((path) => path.split('/').at(-1)).join(', ')}`;
+    const text = `The environment moved to ${folder}. Copy unsaved files before you reload: ${unsaved.map((path) => path.split('/').at(-1)).join(', ')}`;
     return (await vscode.window.showWarningMessage(text, 'Reload')) === 'Reload';
   }));
   void here?.environment.then((environment) => {

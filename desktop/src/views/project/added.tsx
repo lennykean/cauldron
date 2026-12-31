@@ -11,7 +11,7 @@ export function Added({ environment: { features = [] }, known }: { environment: 
   for (const feature of features) {
     const end = feature.lastIndexOf('/');
     // A folder of the project starts with a slash. Everything else comes from a registry.
-    const place = feature.startsWith('/') ? 'the project' : feature.slice(0, end);
+    const place = feature.startsWith('/') ? 'the environment' : feature.slice(0, end);
     places.set(place, [...(places.get(place) ?? []), feature.slice(end + 1)]);
   }
   return (

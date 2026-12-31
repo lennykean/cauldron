@@ -34,6 +34,9 @@ export interface Compressed {
 }
 
 export interface DownloadRecord extends Compressed {
+  /** The repository from which this blob was downloaded without a user login.
+   * Null for an authenticated download or an upload alone. Older catalogs omit the field. */
+  anonymousSource?: string | null;
   /** Where registries have it, for example `docker.io/library/alpine`. */
   repositories: string[];
 }
@@ -101,8 +104,7 @@ export class Catalog {
   /** Reads the list, and deletes everything that is not in it. */
   async open(): Promise<void> {
     const names = new Set(await this.stores.names());
-    const lists = await Promise.all([this.#readList(0), this.#readList(1)]);
-    const newest = lists.filter((list) => list !== null).sort((a, b) => b.version - a.version)[0];
+    const newest = await latestList(this.stores.read);
     // The first list of all is alone, and may not have been complete.
     const isDamaged = !newest && names.has(storeNames.list(0)) && names.has(storeNames.list(1));
     const list = isDamaged ? await this.#rebuildList(names) : newest;
@@ -135,17 +137,6 @@ export class Catalog {
     for (const [id, image] of sorted) this.images.set(id, image);
     this.#safe = new Set([...this.layers.keys(), ...this.images.keys()]);
     await this.#sweep(names);
-  }
-
-  async #readList(version: number): Promise<List | null> {
-    const bytes = await this.stores.read(storeNames.list(version));
-    if (!bytes) return null;
-    const [digest, ...rest] = decoder.decode(bytes).split('\n');
-    const text = rest.join('\n');
-    if (digest !== (await digestOf(encoder.encode(text)))) return null;
-    const list = JSON.parse(text) as List;
-    if (list.format !== FORMAT) throw new Error('A newer version of Cauldron has stored the images, and this one cannot read their list. Nothing was changed');
-    return list;
   }
 
   /** Images have everything but their names in stores of their own, and containers only need that. */
@@ -263,4 +254,21 @@ export class Catalog {
     if (files.every((file) => this.#safe.has(file))) return;
     await this.stores.settle?.().then(() => (this.#safe = new Set(files)), (error) => console.warn(`The names of new images are not safe yet: ${error.message}`));
   }
+}
+
+/** Read either copy without opening the store. A backup must never sweep or repair the source. */
+export async function latestList(read: Stores['read']): Promise<List | undefined> {
+  const lists = await Promise.all([readList(read, 0), readList(read, 1)]);
+  return lists.filter((list) => list !== null).sort((a, b) => b.version - a.version)[0];
+}
+
+async function readList(read: Stores['read'], version: number): Promise<List | null> {
+  const bytes = await read(storeNames.list(version));
+  if (!bytes) return null;
+  const [digest, ...rest] = decoder.decode(bytes).split('\n');
+  const text = rest.join('\n');
+  if (digest !== (await digestOf(encoder.encode(text)))) return null;
+  const list = JSON.parse(text) as List;
+  if (list.format !== FORMAT) throw new Error('A newer version of Cauldron has stored the images, and this one cannot read their list. Nothing was changed');
+  return list;
 }

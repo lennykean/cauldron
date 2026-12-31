@@ -33,7 +33,7 @@ export function hasLine({ plan }: Item, project: Project): boolean {
   return project.environment?.operation?.command !== 'open' || !!plan.parts || plan.line !== undefined;
 }
 
-const FILES_GONE = 'The project files are gone. Remove the project and create it again. Its volumes stay.';
+const FILES_GONE = 'The environment files are gone. Remove the environment and create it again. Its volumes stay.';
 
 /** `acme/shop · main`, the same in full, and then the one thing that is worth knowing now. */
 export function headlineOf(project: Project, setup: Setup | undefined): { origin: string; whole: string; more: string } {
@@ -100,7 +100,7 @@ export function wholeOriginOf({ source, git }: Pick<Environment, 'source' | 'git
   return originOf({ source, git });
 }
 
-const LANGUAGES: Record<string, string> = { node: 'Node.js', php: 'PHP', dotnet: '.NET' };
+const LANGUAGES: Record<string, string> = { terminal: 'Linux (built in)', linux: 'Debian', node: 'Node.js', php: 'PHP', dotnet: '.NET' };
 
 /** The one with this short name, as people write it. */
 const languageOf = (id: string): string => LANGUAGES[id] ?? id.charAt(0).toUpperCase() + id.slice(1);

@@ -57,8 +57,8 @@ export function Customize({ wish, onCreate, onCancel }: CustomizeProps) {
           if (home && !nameProblem && !invalid) onCreate({ variables: home.variables, bindings }, normalized || undefined);
         }}>
           {from && (
-            <Labeled label="Project name" problem={nameProblem}>
-              <Field autoFocus aria-label="Project name" placeholder={'template' in from ? from.template : 'Automatic'} value={name} onChange={setName} hint={normalized !== name && normalized} />
+            <Labeled label="Environment name" problem={nameProblem}>
+              <Field autoFocus aria-label="Environment name" placeholder={'template' in from ? from.template : 'Automatic'} value={name} onChange={setName} hint={normalized !== name && normalized} />
             </Labeled>
           )}
           {error ? (

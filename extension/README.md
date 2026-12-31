@@ -1,26 +1,26 @@
-# Cauldron Chrome extension
+# Cauldron browser extension
 
 [Documentation](../docs/README.md) / [Development](../docs/development/README.md)
 
-The Cauldron Chrome extension keeps the [container engine](../docs/how-it-works/engine.md) running in the background while Chrome is open. Start a container from **Run Image** in the side panel, then select **Open Editor**. The [editor](../editor/README.md) shows the same container. Finish any jobs in [shells opened in other containers](#terminals) before closing the editor tab. You can still follow the container's logs in the panel.
+The Cauldron browser extension allows the [container engine](../docs/how-it-works/engine.md) to run in the background as long as the browser is open. The side panel and the [editor](../editor/README.md) share the same containers. You can close the editor and keep watching a container's logs in the panel.
 
-Quitting Chrome ends the running engine. The extension and the Cauldron website keep separate files and containers. To return to work started on the site, open its original address in the same browser profile.
+The extension and the hosted site have separate engines and storage. To move environments between them, see the [backup and restore instructions](../docs/using/saving.md#moving-work-between-installations).
 
-To move projects to the extension, [download a backup](../docs/using/saving.md#downloading-a-backup) and copy personal files from Cauldron Home separately. Keep the originals. Read the [restore instructions](../docs/using/saving.md#restoring-a-backup) before replacing the extension's data. Sign in again in the extension. Even with a password, saved logins still need the original browser key.
-
-The Chrome extension lives in [`panel/`](panel). Both the extension and the website use the same [VS Code workbench](../docs/how-it-works/workspace.md) and built-in [container tools](#container-tools-for-vs-code). To add features such as Vim to the editor, [install a VS Code extension](../docs/using/editor.md#installing-vs-code-extensions).
+The browser extension lives in [`panel/`](panel). Both the extension and the website use the same [VS Code workbench](../docs/how-it-works/workspace.md) and built-in [container tools](#container-tools-for-vs-code). To add features such as Vim to the editor, install a [VS Code extension](../docs/using/editor.md#installing-vs-code-extensions).
 
 ## Install and open the extension
 
-The extension requires Chromium 137 or later. To get the ZIP from the web page, use **Cauldron Settings** > **Environment** > **Download ZIP**. The [installation guide](../docs/installation/extension.md) covers extraction and **Load unpacked** in Chrome or Brave. The [side panel screenshot](../docs/installation/extension.md#open-the-editor) shows where to select **Open Editor**.
+Download the [extension ZIP](https://lennykean.github.io/cauldron/cauldron-extension.zip) and extract it. In a browser based on Chromium 137 or later, turn on **Developer mode** on the extensions page, choose **Load unpacked** and select the folder containing `manifest.json`. Open the [extension’s editor](../docs/installation/extension.md#open-the-editor) from the side panel.
 
-For a local build, check the [build prerequisites](../docs/development/README.md) and run `tools/build.sh` from the repository root. [Load the extension](../docs/installation/extension.md#load-the-extension) from `extension/dist/chrome-mv3`. After changing the extension, run `npm run build` in `extension/`.
+### Test a local change
 
-Reloading the extension interrupts programs and can discard recent changes from any editor tab, even after a command finishes. [Save your work](../docs/using/saving.md) in every tab, choose [**Suspend**](../docs/using/saving.md#suspending-and-resuming) in the side panel and wait for **Suspended**. If the checkpoint fails, postpone the reload. Use the reload arrow on the extension card at `chrome://extensions` or `brave://extensions`. Select **Resume** if prompted.
+To try your own version of the browser extension, check the [build prerequisites](../docs/development/README.md) and run `tools/build.sh` from the repository root. Load the [extension](../docs/installation/extension.md#load-the-extension) from `extension/dist/chrome-mv3`. After changing the extension, run `npm run build` in `extension/`.
+
+Reloading the extension interrupts programs and can discard recent changes from any editor tab, even after a command finishes. Save your work in every tab, choose [Suspend](../docs/using/saving.md#suspending-and-resuming) in the side panel and wait for **Suspended**. If the checkpoint fails, postpone the reload. Use the reload arrow on the extension card at `chrome://extensions` or `brave://extensions`. Select **Resume** if prompted.
 
 ### Connect to Docker Engine
 
-For interface development, the panel and editor can use a separate Docker Engine through the [development proxy](#docker-development-proxy). To work on the web page instead, see [Build and run the editor](../editor/README.md#build-and-run-the-editor). Start the proxy in `extension/`.
+For interface development, the panel and editor can use a separate Docker Engine through the [development proxy](#docker-development-proxy). To work on the web page instead, see the [editor build instructions](../editor/README.md#build-and-run-the-editor). Start the proxy in `extension/`.
 
 ```sh
 npm run proxy
@@ -38,63 +38,44 @@ To use the `docker` command through the proxy, put the following `config.json` i
 
 ## Test the extension
 
-For `npm run test:tools` and `npm run test:container-tools`, first build the web engine with `node core/scripts/build.ts web` from the repository root. Run the test commands below in `extension/`.
+For `npm run test:tools` and `npm run test:container-tools`, first build the web engine with `node core/scripts/build.ts web` from the repository root. Run the tests from `extension/`.
 
 | Command | Coverage |
 |---|---|
-| `npm test` | Type checks, package tests and the panel suite listed in [package.json](package.json) |
-| `npm run test:shared` | What the panel and the editor have in common, without Docker |
-| `npm run test:client` | The client against a real Docker, once through the proxy and once through a `MessagePort` |
-| `npm run test:proxy` | Every safety rule of the proxy |
-| `npm run test:container-tools` | Files in a real container, and through the engine |
-| `npm run test:tools` | Files and programs through the web engine, search patterns and Compose schema. Runs without Docker |
-| `npm run test:git` | [Git](git), with VS Code's own tests |
-| `npm run test:logins` | What people read and can answer when a program [needs a login](logins) |
-| `npm run test:node-api` | [Node.js modules for VS Code extensions](node-api), compared with Node |
-| `npm run test:debugging` | [Debugging](debugging): Python programs in a container, and what F5 offers. It needs the engine and the machine, and no Docker |
-| `npm run test:js-debug` | [js-debug](js-debug) with JavaScript programs in a container, using the same setup |
-| `npm run test:panel` | The built extension in Chrome: the real side panel, and the editor page. Most of it needs a Docker |
-| `npm run test:engine` | Uses Cauldron's engine without Docker. Checks that output continues with the panel and editor closed, that a stopped container can restart after engine failure, and that containers can fetch and clone through Scry |
-| `npm run screenshots` | [Captures the side panel](scripts/screenshots.ts) in light and dark themes through the Docker development proxy. Saves the images locally in `screenshots/` |
+| `npm test` | Type checks, package tests and the panel suite listed in [`package.json`](package.json) |
+| `npm run test:tools` | Files, programs, search patterns and Compose schema through the web engine (no Docker needed) |
+| `npm run test:panel` | Opens the built extension's side panel and editor in Chrome (most cases use Docker Engine) |
+| `npm run test:engine` | Uses Cauldron's engine without Docker to check background execution, recovery and Scry |
+
+See [`extension/package.json`](package.json) for per-package suites (`test:shared`, `test:client`, `test:proxy`, `test:container-tools`, `test:git`, `test:logins`, `test:node-api`, `test:debugging`, `test:js-debug` and `screenshots`).
 
 - The tests allow extra time, but a busy computer can still cause timeouts.
-- The first run downloads Chrome for Testing into the project's `.cache` (about 200 MB). It runs without a window and with a temporary profile.
+- By default the first run downloads Chrome for Testing (about 200 MB) into `.cache/chrome` in the main checkout. Worktrees share that download. The tests run Chrome without a window and with a temporary profile.
 - Set `CAULDRON_CHROME` to use another browser. On macOS, the Brave executable is `/Applications/Brave Browser.app/Contents/MacOS/Brave Browser`. [`tools/profile.ts`](../tools/profile.ts) supplies Brave's Shields lists.
-- With `CAULDRON_MIRROR`, which `tools/env.sh` sets, `npm run test:engine` needs no internet: [a stand-in for Docker Hub](test-support/docker-hub.ts) gives Chrome what the mirror has. The tests name images as people do. A name with `127.0.0.1` would not lead to the mirror, because in the browser it stands for what containers publish.
+- With `CAULDRON_MIRROR` unset, `npm run test:engine` pulls images from Docker Hub. To use a mirror, set `CAULDRON_MIRROR` to `host:port` in the shell that runs the test. The [local test server](test-support/docker-hub.ts) needs a mirror that accepts anonymous pulls over plain HTTP. On macOS, `tools/env.sh` sets `CAULDRON_MIRROR=127.0.0.1:5001` for the project's Docker VM. On Linux, set it yourself to use a mirror.
+- Keep the ordinary Docker Hub image names in the test. The test server routes those requests to the mirror. Inside Cauldron, `127.0.0.1` refers to local container services.
 - Test containers have the label `cauldron.dev=true` and a name that starts with `cauldron-ext-test-` and a random number. The tests only remove what has both.
 - **Use a disposable Docker engine.** The tests leave `alpine:3.20.5` in place and pull and remove `busybox:1.36.1-musl` and `nginx:1.27.5-alpine-slim`. An existing tag normally stops the pull test. If an interrupted run left a matching marker in `extension/.cache`, the next run can remove the image currently carrying that tag.
 - To "stop" Docker, the tests cut a relay between the proxy and Docker. Docker itself keeps running.
-- **The panel's tests also pass with our own engine in Docker's place.** On a busy PC that is much faster than a Docker in a virtual machine. Start it with `node ../core/web/daemon.ts --socket /tmp/wci.sock`, and set `DOCKER_HOST=unix:///tmp/wci.sock` for the tests.
+- The panel's tests also pass with our own engine in Docker's place. On a busy PC that is much faster than a Docker in a virtual machine. Start it with `node ../core/web/daemon.ts --socket /tmp/wci.sock`, and set `DOCKER_HOST=unix:///tmp/wci.sock` for the tests.
 
 ## Extension packages
 
-[`panel/wxt.config.ts`](panel/wxt.config.ts) packages the [Chrome side panel](#chrome-side-panel), editor and [offscreen engine](#offscreen-engine-connections). [`build.ts`](build.ts) bundles VS Code integrations for both the website and the extension.
+This directory contains two kinds of extensions. The browser extension keeps the engine running and adds a side panel to the browser. The VS Code extensions add editor features on both the website and the browser extension.
 
-| Folder | Role |
+[`panel/wxt.config.ts`](panel/wxt.config.ts) packages the [browser side panel](#browser-side-panel), editor and [offscreen engine](#offscreen-engine-connections). [`build.ts`](build.ts) bundles VS Code integrations for both the website and the extension.
+
+| Area | Packages |
 |---|---|
-| `api-client` | [Docker API client](#docker-api-client) for browsers and Node.js |
-| `dev-proxy` | [Connects to Docker Engine](#connect-to-docker-engine) for development using the [supported API](../docs/docker-api.md) |
-| `shared` | What the panel and the editor have in common: the list of everything that follows Docker's events, and how to run an image |
-| `container-tools` | [Container tools for VS Code](#container-tools-for-vs-code), built into the editor |
-| `git` | [VS Code's Git extension](git), built for the page. `git` runs in the open container |
-| `logins` | [Project login and access prompts](logins) |
-| `agents` | Connects [coding agents](../docs/automation/agents.md) to the editor through the [agent panel](container-tools/README.md#coding-agent-sessions) |
-| `languages` | [Python and Go language servers](languages/README.md) in project containers |
-| `typescript` | [TypeScript and JavaScript support](typescript/README.md) in the browser |
-| `node-api` | [Node.js modules](node-api) for bundled VS Code extensions that use container files or programs |
-| `node-worker` | [Browser workers for Node.js programs](node-worker/README.md) such as the TypeScript server |
-| `sync-files` | [Synchronous file access](sync-files/README.md) for workers |
-| `extension-packs` | [VSIX archives](extension-packs/README.md) and installation files for the [VS Code extension host](../docs/how-it-works/workspace.md#vs-code-extension-host) |
-| `from-desktop` | [VS Code's desktop extensions](from-desktop) for npm and other tasks missing from the web version |
-| `js-debug` | [VS Code's debugger for JavaScript and TypeScript](js-debug), built for the page |
-| `debugging` | [Python debugging and automatic attachment](debugging), including F5 behavior in projects without a `launch.json` |
-| `panel` | The Chrome extension: WXT, React and TypeScript. It has the side panel, the page with the editor, and the offscreen page with the engine |
-| `test-support` | Shared by the tests: direct access to Docker, Chrome, and the relay |
-| `scripts` | The screenshots |
+| Browser extension | [`panel`](panel) (side panel, editor, offscreen engine), [`shared`](shared), [`api-client`](api-client), [`dev-proxy`](dev-proxy) |
+| Workbench & container tools | [`container-tools`](container-tools/README.md), [`git`](git/README.md), [`logins`](logins/README.md), [`agents`](agents), [`from-desktop`](from-desktop/README.md) |
+| Languages & debugging | [`languages`](languages/README.md), [`typescript`](typescript/README.md), [`debugging`](debugging/README.md), [`js-debug`](js-debug/README.md) |
+| Desktop extension host support | [`node-api`](node-api/README.md), [`node-worker`](node-worker/README.md), [`sync-files`](sync-files/README.md), [`extension-packs`](extension-packs/README.md) |
+| Test helpers | `test-support`, `scripts` |
 
 ## Docker API client
 
-The panel and the editor use [`DockerClient`](api-client/src/client.ts) to list containers, run images and follow logs. This example uses the development proxy. The in-browser engine accepts the same [API messages](../docs/docker-api.md#messages) over a message port.
+The panel and the editor use [`DockerClient`](api-client/src/client.ts) to list containers, run images and follow logs. This example uses the development proxy. Cauldron's container engine accepts the same [API messages](../docs/docker-api.md#messages) over a message port.
 
 ```ts
 const docker = new DockerClient(new WebSocketConnection('http://127.0.0.1:23750', token));
@@ -139,7 +120,7 @@ The extension keeps the engine in an [offscreen page](panel/src/entrypoints/offs
 
 ## Docker development proxy
 
-The [development proxy](../docs/docker-api.md#development-proxy) filters requests before sending them to Docker Engine.
+For development, the panel can manage containers in Docker Engine on your computer. The [development proxy](../docs/docker-api.md#development-proxy) receives requests from the panel and filters them before forwarding them to Docker Engine.
 
 | Rule | How |
 |---|---|
@@ -152,107 +133,82 @@ The [development proxy](../docs/docker-api.md#development-proxy) filters request
 
 The proxy never passes on what a client sent. It writes a new request with only the allowed options, because Docker ignores upper and lower case in names and would accept `privileged` too.
 
-<a id="proxy-rules-for-unspecified-cases"></a>
-
 ### Proxy defaults and refusals
 
-- **Images:** the proxy shows all of them, because they have no label.
-- For **published ports**, the proxy rejects any explicit host address except `127.0.0.1`. If `HostIp` is empty or omitted, the proxy supplies `127.0.0.1` and returns a warning.
-- **Pulling without a tag:** refused, because Docker would then pull every tag of the image. The client adds `latest`, as the `docker` command does.
-- **Removing a container with its volumes:** refused if one of its anonymous volumes does not have the label.
-- **Docker is not running:** status 502 and Docker's usual message.
+- Images: the proxy shows all of them, because they have no label.
+- For published ports, the proxy rejects any explicit host address except `127.0.0.1`. If `HostIp` is empty or omitted, the proxy supplies `127.0.0.1` and returns a warning.
+- Pulling without a tag: refused, because Docker would then pull every tag of the image. The client adds `latest`, as the `docker` command does.
+- Removing a container with its volumes: refused if one of its anonymous volumes does not have the label.
+- Docker is not running: status 502 and Docker's usual message.
 
 ## Container tools for VS Code
 
-The built-in `cauldron.container-tools` extension adds the **Containers** sidebar, [terminals](#terminals) and access to files in containers and volumes. It connects the [views](../desktop) to the engine and exposes an [API for other VS Code extensions](container-tools/README.md). It runs in a sandboxed frame and communicates with the engine over a port supplied by the workbench.
+The built-in `cauldron.container-tools` extension adds the Containers sidebar, [terminals](#terminals) and access to files in containers and volumes. It connects the [views](../desktop) to the engine and exposes an [API for other VS Code extensions](container-tools/README.md). It runs in a sandboxed frame and communicates with the engine over a port supplied by the workbench.
 
-[`container-tools/build.ts`](container-tools/build.ts) bundles the extension with the views. [`container-tools/page.ts`](container-tools/page.ts) opens the editor with it.
-
-| File in `src/` | What it does |
-|---|---|
-| `extension.ts` | The start. Shows all containers if there is no tab and no folder |
-| `views.ts` | The lists of containers, images, volumes and networks |
-| `commands.ts` | All commands. `cauldron.show` opens any view, and most others open one too |
-| `view-host.ts` | Shows the views from `desktop/` in tabs and in the panel |
-| `actions.ts` | What a view may ask the editor for: a tab, a terminal, files, the clipboard |
-| `files.ts`, `fs-provider.ts` | Files of containers and volumes. The engine supports [file requests](../docs/docker-api.md#files). A real Docker has none, so they go through `exec` there: only in a container that runs and has a shell |
-| `search.ts`, `glob.ts` | The search for files and text in containers and volumes. It reads up to 16 folders or files at a time, and lists them once while somebody types a name |
-| `changes.ts` | Watches folders, so that the explorer and Git see what programs change |
-| `folders.ts` | Their addresses: `file:` for the container that the window works in, `container://ID/path` and `volume:/NAME/path`. Adds folders to Explorer in [container and project workspaces](../editor#container-and-project-workspaces) |
-| `environment.ts`, `programs.ts` | The container that the window works in, and programs in it. Other extensions use the [container tools API](container-tools/README.md) |
-| `places.ts` | The list of all places where a window can be |
-| [`../terminals/index.ts`](container-tools/terminals/index.ts) | Terminal sessions and the list of profiles next to the plus sign |
-| [`../terminals/programs.ts`](container-tools/terminals/programs.ts) | A new shell through `exec` or the main program of a container |
-| [`../terminals/own.ts`](container-tools/terminals/own.ts) | The container for the [bundled terminal](#terminals) |
-| `compose.ts` | [Compose files](#compose-files): what is wrong with them, and the buttons above the services |
-| `compose-words.ts`, `compose-schema.ts` | Suggestions and explanations in Compose files |
+[`container-tools/build.ts`](container-tools/build.ts) bundles the extension with the views. [`container-tools/page.ts`](container-tools/page.ts) opens the editor with it. Its `src/` and `terminals/` directories implement the sidebar views and [view host](#container-view-host), container/volume file provider and search (`file:`, `container://`, `volume:/` workspaces for [container and environment workspaces](../editor/README.md#container-and-environment-workspaces)), [terminals](#terminals), [Compose validation and actions](#compose-files) and the [container tools API](container-tools/README.md).
 
 ### Terminals
 
-- In a dev environment, **New Terminal** opens a shell in the project folder. In other containers, the shell starts in the working directory. With no container open, **New Terminal** opens the bundled terminal.
-- **The arrow next to the plus sign** lists other running containers and the bundled terminal.
-- **The bundled terminal** includes `cauldron` and `docker`. Each shell runs in a container from the [bundled `cauldron/terminal` image](../cli/terminal/README.md). Containers take the first available name (`cauldron-terminal`, `cauldron-terminal-2` and so on) and carry the label `cauldron.terminal`. Closing the terminal or exiting the shell removes its container.
-- **Working directory.** A fresh bundled terminal starts in `/root` by default. Volumes open in Explorer appear under `/volumes/NAME`. The shell starts in the first open volume folder, so `cauldron compose up` can find its project files. Open a new terminal to mount volumes added later.
-- **Before closing the editor tab**, finish jobs in shells opened in other containers. Such a shell uses [`execIn`](container-tools/terminals/programs.ts) without a persistent session ID. Closing the tab can send it `SIGHUP` and end its work even while the container keeps running.
-- **Reconnecting** is possible for the bundled terminal and the [default dev environment shell](container-tools/terminals/project-shell.ts) while their sessions and the engine stay active. Browser locks identify sessions in use. The Chrome extension runs the engine offscreen. On the web, closing the [tab that owns the engine](../editor/README.md#engine-ownership-across-tabs) interrupts programs in every connected tab.
-- **With a real Docker,** "New Terminal" asks for a container, because Docker does not have the image.
+- In a dev environment, **New Terminal** opens a shell in the environment folder. In other containers, the shell starts in the working directory. With no container open, **New Terminal** opens the bundled terminal.
+- The arrow next to the plus sign lists other running containers and the bundled terminal.
+- The bundled terminal includes `cauldron` and `docker`. Each shell runs in a container from the [bundled `cauldron/terminal` image](../cli/terminal/README.md). Containers take the first available name (`cauldron-terminal`, `cauldron-terminal-2` and so on) and carry the label `cauldron.terminal`. Closing the terminal or exiting the shell removes its container.
+- **Working directory.** A fresh bundled terminal starts in `/root` by default. Volumes open in Explorer appear under `/volumes/NAME`. The shell starts in the first open volume folder, so `cauldron compose up` can find its source files. Open a new terminal to mount volumes added later.
+- Before closing the editor tab, finish jobs in shells opened in other containers. Such a shell uses [`execIn`](container-tools/terminals/programs.ts) without a persistent session ID. Closing the tab can send it `SIGHUP` and end its work even while the container keeps running.
+- Reconnecting is possible for the bundled terminal and the [default dev environment shell](container-tools/terminals/project-shell.ts) while their sessions and the engine stay active. Browser locks identify sessions in use. The browser extension runs the engine offscreen. On the web, closing the [tab that owns the engine](../editor/README.md#engine-ownership-across-tabs) interrupts programs in every connected tab.
+- When connected to Docker Engine, **New Terminal** asks you to choose a container because the bundled terminal image comes with Cauldron.
 
 ### Compose files
 
-The engine reads the files, so the editor and `cauldron compose` always agree. Docker Engine lacks the [Compose project API](../docs/docker-api.md#compose-projects), so only suggestions work there.
+When you edit a Compose file, the editor can show errors before you save and let you start the services next to the file. The same engine reads the configuration for the editor and `cauldron compose`. A connection to Docker Engine supports suggestions only because it lacks [Cauldron's Compose API](../docs/docker-api.md#compose-projects).
 
-- **What is wrong** appears at its place while somebody types, in the words of Docker Compose. The engine gets the texts of the editor, saved or not. If it knows a word that is meant, "Quick Fix" puts it there.
-- **Buttons** above `services:` start, stop and remove the project, and the ones above a service show its logs, its page and a terminal. They follow what happens elsewhere, for example after `cauldron compose down` in a terminal. The commands are also in the explorer's menu.
-- **Start** saves the files, and shows the first published port that can have a page next to the file. Until the app answers, the preview shows how far the project is.
-- **Which project a file belongs to:** the one of its folder, if the engine reads the file for it, such as `compose.override.yaml` and included files. Any other file is a project of its own. If that has errors, the editor tries it together with the one of the folder, because files such as `compose.prod.yaml` often only have the differences.
-- **Suggestions** are the keys and values from the [Compose specification](https://github.com/compose-spec/compose-spec), known images, and names from the file. `core/crates/compose/schema/update.py` brings a newer specification for the engine and the editor.
+- **Validation.** The editor passes unsaved text to the engine and shows Docker Compose errors where they occur. **Quick Fix** can correct a recognized misspelling.
+- **Controls.** Use the buttons above `services:` to start or stop the Compose services. **Remove…** runs `compose down`, which removes the service containers and unused networks. The source files and volumes stay. Removing the [entire environment](../docs/using/compose.md#stop-or-remove-services) is a separate action. The buttons above an individual service open its logs, page or terminal. Explorer offers the same commands. Controls update after terminal commands such as `cauldron compose down`.
+- **Start** saves the files and opens Preview beside them for the first published web port. Preview shows startup progress until the app responds.
+- **Which files belong together.** The engine groups the folder’s Compose file, overrides and included files into a Compose project. The editor initially checks other files as separate Compose projects. If validation fails, it tries combining the file with the default configuration because an override such as `compose.prod.yaml` may contain only the differences.
+- Suggestions include names in the file, known images and keys and values from the [Compose specification](https://github.com/compose-spec/compose-spec). `core/crates/compose/schema/update.py` updates the specification for the engine and editor.
 
 ### Container view host
 
-`desktop/` builds each view as a page. `desktop/src/protocol.ts` defines the messages between the view and its host.
+Opening **Logs** twice for the same container takes you back to the existing tab. The editor's view host manages those tabs and their connections to the engine. [`desktop/`](../desktop/README.md) builds each view as a page. `desktop/src/protocol.ts` defines how the page talks to its host.
 
-- **One tab for each thing.** `ViewHost.open` goes to the tab of this container, or opens one.
-- **The engine.** Every page gets a channel of its own. When the page ends, its requests end too, so a hidden view costs nothing. The table `kinds` says which views go on while another tab covers them.
-- **Memory.** Titles and what a view has asked to remember are in VS Code's storage for the workspace, so tabs come back after a reload.
-- **Nothing else.** The content policy allows the view's own script and styles, and no requests. Only the preview can show other pages in a frame: the previews of this page, and ports of this PC.
+- **Opening a tab.** `ViewHost.open` selects an existing tab or creates one. After a reload VS Code can defer loading a tab until you select it. If the extension cannot activate that tab, it opens a replacement.
+- **Talking to the engine.** Each page has its own channel. Closing it cancels its requests. The `kinds` table specifies which views keep running while hidden.
+- **Restoring a view.** VS Code saves titles and any state the view requests in workspace storage.
+- **Loading content.** The content policy allows the view's own scripts and styles and blocks network requests. Only Preview can embed other pages, limited to this installation's previews and ports on this computer.
 
-After a reload, VS Code starts the page of a tab only when somebody looks at it, and an extension cannot go to such a tab. `ViewHost.open` then puts a new tab in its place.
+## Browser side panel
 
-## Chrome side panel
-
-[The panel](panel/src/components/App.tsx) lists containers and shows their logs. You can run an image, start or stop a container, or remove one.
+The [side panel](panel/src/components/App.tsx) lets you check on containers while the editor is closed. You can watch logs, run an image, start or stop a container, or remove one.
 
 - After each of Docker's events, the panel asks for the whole list again. When it loses the connection, it hides the list, because the list may be wrong. It connects again on its own.
 - **Suspend** keeps the **Run Image** draft in the open panel. Closing the panel discards the draft.
 - It shows the state without "5 minutes ago", because that text would soon be wrong.
 - **Stop** asks for confirmation when programs run in terminals, files are unsaved or an editor does not respond. **Remove** always asks and keeps mounted volumes. A state change or restart closes the confirmation.
 - **Save and Stop** and **Save and Remove** wait for the editors to confirm the save. Removing the container still deletes files outside mounts.
-- **Run Image** requests `127.0.0.1` unless you enter another IPv4 address in **Ports**. With Cauldron's browser engine, [cauldron-bridge](../docs/docker-api.md#published-ports) ignores the requested address and accepts connections only on localhost. The [development proxy](#proxy-defaults-and-refusals) rejects other addresses.
+- **Run Image** requests `127.0.0.1` unless you enter another IPv4 address in **Ports**. With Cauldron's container engine, [cauldron-bridge](../docs/docker-api.md#published-ports) ignores the requested address and accepts connections only on localhost. The [development proxy](#proxy-defaults-and-refusals) rejects other addresses.
 - Colors follow VS Code's "Light Modern" and "Dark Modern". Borders of fields and the red in the light theme are stronger, for better contrast.
 
 ## Docker integration and panel tests
 
 1. Docker can send a `start` event before published ports appear in the container list. The [store](shared/src/store.ts) checks again after 0.1, 0.5 and 2 seconds.
-2. **The events of networks and volumes have no labels.** The proxy looks the labels up, and remembers them for `destroy`.
-3. **A Windows named pipe cannot be closed in one direction.** With Node's `end()`, all output after the end of the input is lost. An empty message means "end", but Docker overlooks it while it still has unread data. The proxy therefore repeats it. See `endNamedPipe` in `dev-proxy/src/docker.ts`.
+2. The events of networks and volumes have no labels. The proxy looks the labels up, and remembers them for `destroy`.
+3. A Windows named pipe cannot be closed in one direction. With Node's `end()`, all output after the end of the input is lost. An empty message means "end", but Docker overlooks it while it still has unread data. The proxy therefore repeats it. See `endNamedPipe` in `dev-proxy/src/docker.ts`.
 4. Panel tests use Chrome's own window size and pixel density to capture the side panel at its actual scale.
-
-<a id="unresolved-options-in-docsdocker-apimd"></a>
 
 ## Development proxy options
 
-The [browser engine](../docs/docker-api.md#creating-a-container) supports `ulimits`, `read_only`, `cap_drop`, `group_add` and `no-new-privileges` in `security_opt`. It warns about unsupported security profiles and log drivers selected in `logging`. The development proxy rejects nonempty `Ulimits`, `ReadonlyRootfs`, `CapDrop`, `GroupAdd`, `SecurityOpt` and `LogConfig` settings.
+Cauldron's [container engine](../docs/docker-api.md#creating-a-container) supports `ulimits`, `read_only`, `cap_drop`, `group_add` and `no-new-privileges` in `security_opt`. It warns about unsupported security profiles and log drivers selected in `logging`. The development proxy rejects nonempty `Ulimits`, `ReadonlyRootfs`, `CapDrop`, `GroupAdd`, `SecurityOpt` and `LogConfig` settings.
 
-- The proxy forwards `Memory`, `MemoryReservation`, `MemorySwap`, `NanoCpus`, `CpuShares`, `CpuPeriod` and `CpuQuota`. The browser engine warns about `MemorySwap` because it has no swap.
+- The proxy forwards `Memory`, `MemoryReservation`, `MemorySwap`, `NanoCpus`, `CpuShares`, `CpuPeriod` and `CpuQuota`. Cauldron's engine warns about `MemorySwap` because it has no swap.
 - For network and volume creation, the proxy accepts the default network driver or `bridge` and the `local` volume driver. It rejects custom driver options.
 
 ## Extension limits and test coverage
 
 - With a real Docker, the files of volumes cannot be opened.
-- **Preview** in the extension requires [cauldron-bridge](../docs/installation/bridge.md) to open the container's published port on this computer.
-- Webviews of installed extensions need the full local page server to load scripts dynamically and show container servers. The Chrome extension's sandboxed pages cannot register a service worker.
+- Preview in the extension requires [cauldron-bridge](../docs/installation/bridge.md) to open the container's published port on this computer.
+- Webviews of installed extensions need the full local page server to load scripts dynamically and show container servers. The browser extension's sandboxed pages cannot register a service worker.
 - Quitting the browser ends the running engine. To save a checkpoint first, select **Suspend** in the panel and wait for **Suspended**.
-- All pages of the extension share one process with the containers. If it dies, for example because the PC has no memory left, Chrome turns the extension off, and blocks its pages until somebody reloads it at `chrome://extensions`.
+- Extension pages and containers share a process. If it crashes, for example because the computer runs out of memory, Chrome disables the extension. Reload it at `chrome://extensions` to reopen its pages.
 - Opening or reopening **Logs** fetches the last 1,000 lines. As new output arrives, the panel keeps up to 5,000 complete lines and strips colors.
 
 ## Credits

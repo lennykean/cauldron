@@ -1,79 +1,96 @@
 # Quick start
 
-[Documentation](README.md)
+[Documentation](README.md) / [Installation](installation/README.md)
 
-Use the bundled terminal to save a note, then open the same file in the editor. The terminal image comes with Cauldron, so this works on the static site without a connection to Docker Hub.
+Cauldron comes with a terminal that runs in a Linux container. In this quick start, you'll use it to run a command in a second container.
 
-To [run Cauldron locally](installation/README.md#from-a-source-checkout), clone this repository and [set up the build tools](development/README.md#build-requirements). Run `tools/try.sh` from the repository root. The script opens the editor in your default browser. If the editor doesn’t open in Chrome or Brave, paste the printed address into a regular window in either browser.
-
-If someone hosts Cauldron for you, open the address they provide in a regular Chrome or Brave window. If they supplied `cauldron-pages.tar.gz`, follow the [Pages archive instructions](installation/README.md#from-a-pages-archive).
+Open [Cauldron](https://lennykean.github.io/cauldron/) in a regular window of a Chromium-based browser. Everything you need is included. If you already have the [browser extension](installation/extension.md), you can follow along in its editor instead.
 
 ## Open a terminal
 
-On the first visit, the **Containers** tab shows **Get started**. Select **Open Terminal**.
+On your first visit, select **Open Terminal** under **Get started** in the **Containers** tab. This opens the bundled terminal, where you can manage all the containers in Cauldron.
 
-![Open Terminal has keyboard focus in Get started.](screenshots/open-terminal.png)
+If **Get started** isn't visible, open the bundled terminal from your current workspace.
 
-On a return visit, the terminal panel can show a shell in another container.
+1. If an environment or container is open, select its name at the top left and choose **Cauldron** under **This machine**. If you're already in **Cauldron**, skip this step.
+2. If the terminal panel is hidden, press Ctrl+Backquote.
+3. If the panel opens a new bundled shell, you're ready. Otherwise, select the arrow beside **New Terminal** (+) and choose **Cauldron**.
 
-1. If a project or container is open, select its name at the top left and choose **Cauldron** under **This machine**.
-2. If the terminal panel is hidden, press Ctrl+Backquote. If no terminal was open, use the new bundled shell.
-3. If an existing terminal appears or you’re unsure which shell is active, select the arrow beside **New Terminal** (the plus sign), then choose **Cauldron**.
+Check the tab in the terminal panel. Look for `cauldron-terminal` or a numbered variant. A name like `shop-dev` means you're in the development container for an environment, a group of files, tools and services for one app. That shell normally sees only the environment's containers.
 
-At the new prompt in the bottom panel, run these commands one at a time.
+## Run a temporary container
+
+Wait for a prompt ending in `#` in the bottom panel. If you already ran the three commands in the [README](../README.md#quick-start), you can pick up at `docker ps -a` below.
+
+First, check which engine the bundled `docker` command uses.
 
 ```sh
-pwd
+docker version
+```
+
+Both `Client` and `Server` should name Cauldron. Now list the running containers.
+
+```sh
 docker ps
 ```
 
-In a fresh terminal, `pwd` prints `/root`. If you opened a volume in Explorer, the shell can start in that volume instead.
+Look for `cauldron/terminal` under `IMAGE`. That's the image Cauldron used to start your shell. Now use it to run `echo ready` in a second container.
 
-`docker ps` lists running containers in Cauldron, including the one running your shell. Look for `cauldron/terminal` under `IMAGE`. The first terminal usually has `cauldron-terminal` under `NAMES`. Several terminals can use the same image.
+```sh
+docker run --rm cauldron/terminal echo ready
+```
+
+After the second container prints `ready` and exits, list all containers, including stopped ones.
+
+```sh
+docker ps -a
+```
+
+The container running your shell is still there. Cauldron removed the second one as soon as it exited because you used `--rm`.
+
+Try the [networking example](using/networking.md#send-a-request-between-two-containers) to send an HTTP request between two containers, or keep going to see how your shell and the editor share files.
 
 ## Save and reopen a file
 
-In the bundled terminal, `~` means **Cauldron Home** (`/root`). Create a note there. The parentheses limit overwrite protection (`set -C`) to this command.
+You can open files from the bundled terminal in Cauldron's VS Code editor. Try writing a note in the shell, changing it in the editor and reading the change back in the shell.
+
+Save the note in Cauldron Home, a directory that all your bundled terminals share. Cauldron mounts it at `/root`, so you can use `~` to reach it from any folder.
 
 ```sh
-(set -C && echo Bread and coffee > ~/notes.txt)
+echo "Bread and coffee" > ~/notes.txt
 ```
 
-On success the prompt returns without any output. If the shell reports `File exists`, retry with an unused name such as `~/notes-2.txt`. The original file stays unchanged. Use the new name in Explorer and after a reload.
+If you already have a `~/notes.txt` file you want to keep, choose another filename such as `~/notes-2.txt` and use it for the rest of this guide.
 
 1. Open **Explorer**. If `~` is missing, hover over the file list heading, select **Open Volume or Container…** (the folder icon) and choose `~` (**Cauldron Home**).
-2. Under `~`, double-click the note you just created. The editor shows `Bread and coffee`.
-3. Close only the note's editor tab. Reopen the file in **Explorer** and check the text.
-
-The note belongs to Home. A project has a separate volume for its files. See [Editor and terminals](how-it-works/workspace.md) for the folder each shell uses.
-
-## Optional reload check
-
-On the web, Cauldron runs the container engine in one tab and shares it with other tabs at the same site. Reloading that tab interrupts running programs in **all connected tabs**.
-
-Even after a shell command finishes, Cauldron may still be writing files to disk.
-
-1. Save work in every tab. In the gear menu, choose [**Suspend**](using/saving.md#suspending-and-resuming) and wait for **Suspended**. If the checkpoint fails, keep Cauldron open and skip the reload.
-2. Reload the tab at the same site address in the same browser profile. Select **Resume** if prompted. Programs can continue from where they stopped only with a usable checkpoint.
-3. [Open the bundled shell](#open-a-terminal). Read your note, replacing `notes.txt` with the filename you used.
+2. Double-click `notes.txt`. You should see `Bread and coffee`.
+3. Change the line to `Bread, coffee and milk`. Save with Ctrl+S or Cmd+S on macOS.
+4. Close the file's editor tab, reopen it from Explorer and compare the text with the output of this command.
 
 ```sh
 cat ~/notes.txt
 ```
 
-The terminal prints `Bread and coffee`. Home keeps the saved file even when programs restart. Before clearing site data, [back up your projects](using/saving.md#downloading-a-backup) and keep a separate copy of important files from Home.
+Both should show `Bread, coffee and milk`. The editor and shell share this file. A [development environment](using/environments.md) has its own volume. In an environment terminal, `~` refers to the home directory inside that container.
 
-## Run a container or start a project
+## Optional reload check
 
-On the static site, [start a second container with a volume](using/containers.md#run-a-container-and-keep-a-file). This uses the same bundled image.
+Cauldron keeps the contents of Home between visits. To check this with your note, you can reload the page and read it from the terminal.
 
-The Node.js template needs to pull `node:lts-slim` from Docker Hub if the image is missing. The static site has no registry proxy. [Install the Chrome extension](installation/extension.md) and [open its editor](installation/extension.md#open-the-editor), or use a [full local build](installation/README.md#from-a-source-checkout).
+**Reloading the web tab that runs the engine interrupts programs in every connected tab.** Skip this check if other work is running.
 
-To find the note again, use the same browser profile and the same protocol, host and port. Different paths on that site share storage. Restoring a backup at one path replaces Cauldron data for all of them. The Chrome extension has separate storage.
+1. Save changes in every tab. From the gear menu, choose [Suspend](using/saving.md#suspending-and-resuming) and wait for **Suspended**. If the checkpoint fails, keep Cauldron open and skip the reload.
+2. Reload the same tab. Select **Resume** if prompted.
+3. Open the [bundled terminal](#open-a-terminal) and run `cat ~/notes.txt` again. The edited note should still be there, even if the shell restarted.
 
-Keep the original installation and copy important Home files separately before [moving projects](using/saving.md#moving-work-between-installations). Protected Home files can be lost at the destination.
+Return with the same browser profile, protocol, host and port (the extension keeps separate storage). See [Saving and restoring work](using/saving.md#moving-work-between-installations) before clearing site data or moving installations.
 
-To [create `shop`](using/environments.md#creating-a-nodejs-project), choose **Node.js** under **Development** on **Get started**. If a project is open, select **Show All Containers** in the **Containers** sidebar. Above an existing list, choose **Create Environment** > **Node.js**. Then [run a Node.js file](using/editor.md#running-a-file) in the project terminal.
+## Run a container or start an environment
+
+- **Any installation:** Mount a [volume](using/containers.md#run-a-container-and-keep-a-file) and inspect its files after removing the container.
+- **No image download:** Create a [Linux environment](using/environments.md#start-with-built-in-linux) with a shell, Git and Vim.
+- **With Docker Hub access:** Create a [Node.js environment](using/environments.md#creating-a-nodejs-environment) and debug a [JavaScript file](using/editor.md).
+- **With Docker Hub access and Preview:** Run [nginx](using/networking.md#publish-a-port) or set up [Gitea and PostgreSQL](using/compose.md#run-gitea-with-postgresql). See [installation requirements](installation/README.md#choose-an-installation).
 
 ---
 

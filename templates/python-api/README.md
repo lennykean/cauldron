@@ -1,6 +1,6 @@
 # Python API
 
-A task API with [FastAPI](https://fastapi.tiangolo.com) and Postgres.
+This sample runs a task API with [FastAPI](https://fastapi.tiangolo.com) and Postgres. Open it for development to try requests in the interactive API docs. Use the Compose build below to run the packaged app.
 
 | Path | Purpose |
 |---|---|
@@ -11,11 +11,19 @@ A task API with [FastAPI](https://fastapi.tiangolo.com) and Postgres.
 
 ## Work on it
 
-Open the folder in its dev container. Setup installs dependencies, applies migrations and starts Uvicorn with automatic reload.
+To see how the API saves data, create a task and fetch it again using the interactive API docs.
 
-The API listens on port `8000`. In a browser workspace, select its port under **Ports** to open Preview. With the same port forwarded to your computer, open <http://localhost:8000>. The root path redirects to `/docs`, where you can try requests.
+Open this folder in its development container. Setup installs dependencies, applies database migrations and starts Uvicorn on port `8000`. Once it's running, select that port under **Containers** > **Ports** if your editor offers Preview. If the port is forwarded to your computer, you can open <http://localhost:8000>. The root path redirects to `/docs`.
 
-[uv](https://docs.astral.sh/uv) manages the packages and runs the tools.
+1. Expand `POST /tasks`, choose **Try it out** and replace the request body with `{"title": "Buy coffee"}`.
+2. Select **Execute**. Look for a `201` response containing the new task and its ID.
+3. Expand `GET /tasks`, select **Try it out** and then **Execute**. The list should contain the same task.
+
+To change a route, edit `app/tasks.py`. Uvicorn reloads the API when you save. You can repeat the request to check your change.
+
+### Development commands
+
+Run these [uv](https://docs.astral.sh/uv) commands in the development container's terminal as needed. Setup has already started the API.
 
 | Command | What it does |
 |---|---|
@@ -24,13 +32,15 @@ The API listens on port `8000`. In a browser workspace, select its port under **
 | `uv run ruff check --fix && uv run ruff format` | Applies lint fixes and formats the code |
 | `uv run alembic revision --autogenerate -m "Add a due date"` | Generates a migration from model changes |
 | `uv run alembic upgrade head` | Brings the database up to date |
-| `uv add NAME` | Adds a package |
+| `uv add NAME` | Adds a package. Replace `NAME` with the package name. |
 
 Select **API** in **Run and Debug** and press F5 to start a second API server on port `8001` with the debugger.
 
 ## Run it as in production
 
-This example uses the default development password. If Compose reuses the development `db` volume, `POSTGRES_PASSWORD` must match the `app` role's current password. Editing `.env` cannot change the stored password or the dev container's fixed `DATABASE_URL`.
+The Compose build packages the API and runs it alongside Postgres. You can try it with the default development password and an unused port `8000`.
+
+If Compose reuses the development `db` volume, `POSTGRES_PASSWORD` must match the `app` role's current password. Editing `.env` cannot change the stored password or the dev container's fixed `DATABASE_URL`.
 
 If port `8000` is busy, set `API_PORT` to an unused port in `.env` before starting Compose. Create `.env` from `.env.example` in the project root if needed.
 

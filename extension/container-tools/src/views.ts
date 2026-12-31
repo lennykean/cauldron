@@ -94,16 +94,16 @@ export class ImagesTreeProvider extends StoreTreeProvider<ImageNode> {
     return imageNodes(this.store.getSnapshot().images);
   }
 
-  protected itemFor({ image, ref, label }: ImageNode): vscode.TreeItem {
+  protected itemFor({ image, ref, label, builtIn }: ImageNode): vscode.TreeItem {
     const size = sizeWords(image.Size);
     const shortId = image.Id.startsWith('sha256:') ? image.Id.slice(7, 19) : image.Id.slice(0, 12);
     const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.None);
     item.id = `${image.Id}:${ref}`;
-    item.description = size;
+    item.description = builtIn ? 'Built in' : size;
     item.iconPath = new vscode.ThemeIcon('layers');
-    item.contextValue = 'image';
+    item.contextValue = builtIn ? 'image builtIn' : 'image removable';
     item.tooltip = `${label}\nSize: ${size}\nID: ${shortId}`;
-    item.accessibilityInformation = { label: `${label}, ${size}` };
+    item.accessibilityInformation = { label: `${label}, ${builtIn ? 'Built in, ' : ''}${size}` };
     return item;
   }
 }

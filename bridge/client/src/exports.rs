@@ -162,7 +162,7 @@ pub extern "C" fn port(id: u32) -> u32 {
 
 /// Calls `take` with up to `most` bytes, if there are any.
 #[unsafe(no_mangle)]
-pub extern "C" fn read(id: u32, most: usize) {
+pub extern "C" fn tcp_read(id: u32, most: usize) {
     with(|started| {
         started
             .link
@@ -172,7 +172,7 @@ pub extern "C" fn read(id: u32, most: usize) {
 
 /// Calls `give` if there is room, and returns how many bytes that gave.
 #[unsafe(no_mangle)]
-pub extern "C" fn write(id: u32) -> usize {
+pub extern "C" fn tcp_write(id: u32) -> usize {
     with(|started| {
         started
             .link

@@ -80,7 +80,7 @@ export function SecretsView({ find }: ViewParams['logins']) {
   return (
     <Page
       title="Logins and Secrets"
-      meta="Projects ask first"
+      meta="Environments ask first"
       actions={
         <Button look="solid" icon="plus" aria-haspopup="menu" onClick={({ currentTarget }) => add(currentTarget)}>
           Add

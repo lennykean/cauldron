@@ -162,7 +162,7 @@ function dayOf(time: number): string {
 
 /** `shop and blog` in the line. */
 export function whoOf({ isForAll, permissions, containers }: SecretRow): string {
-  if (isForAll) return 'All projects';
+  if (isForAll) return 'All environments';
   const names = [...new Set([...permissions.map(({ project }) => project.name), ...containers.map(({ name }) => name)])];
   return names.length === 0 ? 'None' : names.length <= 2 ? names.join(' and ') : `${names[0]} and ${names.length - 1} others`;
 }

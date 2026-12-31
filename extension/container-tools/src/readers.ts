@@ -75,9 +75,9 @@ function isPrivate({ isKnown, isForAll, projects, containers }: Readers, ready: 
 }
 
 function accessLabel(readers: Readers, ready: boolean): string | undefined {
-  if (!readers.isKnown) return 'Project access unknown · Logins locked';
+  if (!readers.isKnown) return 'Environment access unknown · Logins locked';
   if (!ready) return 'Access unknown';
-  if (readers.isForAll) return 'All projects';
+  if (readers.isForAll) return 'All environments';
   if (isPrivate(readers, ready)) return 'Private';
 }
 
@@ -104,7 +104,7 @@ export function wordsAbout(readers: Readers, ready = true): string {
   const { name, projects, containers } = readers;
   const label = accessLabel(readers, ready);
   // Somebody can have allowed the folder around it, or only something in it.
-  const ofProject = ({ name: project, what, used }: ReadingProject) => `Project ${quoted(project)}${what === name ? '' : ` · ${what}`}${lastUsed(used)}`;
+  const ofProject = ({ name: project, what, used }: ReadingProject) => `Environment ${quoted(project)}${what === name ? '' : ` · ${what}`}${lastUsed(used)}`;
   return [
     ...(label ? [label] : []),
     ...projects.map(ofProject),
@@ -116,7 +116,7 @@ export const mountOption = (name: string): string => `-v ${name}:${name.replace(
 
 /** For the tree: how many projects, and which. */
 export function markFor({ isForAll, projects }: Readers): { badge?: string; tooltip: string } | undefined {
-  if (isForAll) return { tooltip: 'All projects' };
+  if (isForAll) return { tooltip: 'All environments' };
   const names = unique(projects.map(({ name }) => name));
   return names.length > 0 ? { badge: String(Math.min(names.length, 99)), tooltip: `Read by ${listOf(names.map(quoted))}` } : undefined;
 }

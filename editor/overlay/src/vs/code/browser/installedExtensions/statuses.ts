@@ -32,8 +32,8 @@ export const inMarkdown = (text: string): string => text.replace(/\s+/g, ' ').re
 
 const waitsForProject = (): Status => ({
 	isInfo: true,
-	short: localize('runs with a project, short', "Needs a project"),
-	message: localize('runs with a project', "Runs only in the window of a project."),
+	short: localize('runs with a project, short', "Needs an environment"),
+	message: localize('runs with a project', "Runs only in the window of an environment."),
 });
 
 /** The most important one is first. */

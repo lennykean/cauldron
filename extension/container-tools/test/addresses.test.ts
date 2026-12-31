@@ -31,7 +31,7 @@ const inside = (address: string) => address.replace(/^profile:/, '');
 test('only who has the key of the page gets a terminal elsewhere', async () => {
   const { terminals: window, asked } = terminals(place);
   for (const profile of ['diary-dev', 'cauldron', 'main-diary-dev', ':diary-dev', `${'0'.repeat(32)}:diary-dev`, `${window.key}:`]) {
-    assert.throws(() => window.start(order({ profile })), /in the container of their project/, profile);
+    assert.throws(() => window.start(order({ profile })), /in the container of their environment/, profile);
   }
   assert.equal(asked.length, 0);
   useKey(window.key);
@@ -53,7 +53,7 @@ test('the container of the window needs no key', async () => {
 
 test('no task runs in the own terminal of Cauldron, and it takes no program and no variables', async () => {
   const { terminals: window, asked } = terminals();
-  assert.throws(() => window.start(order({ isTask: true, args: ['-c', 'docker ps'] })), /has no project/);
+  assert.throws(() => window.start(order({ isTask: true, args: ['-c', 'docker ps'] })), /has no environment/);
   await window.start(order({ command: 'evil', args: ['-c', 'evil'], variables: async () => ({ LD_PRELOAD: 'evil' }) })).started.catch(() => {});
   assert.ok(asked.length > 0);
   assert.doesNotMatch(asked.join('\n'), /evil/);

@@ -112,8 +112,10 @@ fn a_name_is_only_there_for_the_project_that_has_given_it() {
     });
     let in_shop = inside(&mut world, &shop, |world| started(world, "node:24"));
     assert_eq!(in_shop, Err(NOT_FOUND.into()));
-    let hint =
-        format!("{NOT_FOUND}. Only a project has one with this name. Its ID is {}", &bad[7..19]);
+    let hint = format!(
+        "{NOT_FOUND}. Only an environment has one with this name. Its ID is {}",
+        &bad[7..19]
+    );
     assert_eq!(started(&world, "node:24"), Err(hint.clone()));
 
     // Both can have the same name.

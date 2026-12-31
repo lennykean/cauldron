@@ -172,11 +172,11 @@ test('agent change line shows +A -R, opens Review by click or Tab, updates toolt
 		await editor.command('editor.action.toggleTabFocusMode');
 		await editor.command('workbench.action.closeActiveEditor');
 
-		// 5. Two sessions in one project -> tooltip says "All changes in this project since HH:MM".
+		// 5. Two sessions in one project -> tooltip says "Environment changes since HH:MM".
 		await editor.command('cauldron.agents.new', 'claude');
 		await until('two sessions listed', async () => (await page.$$(row)).length === 2, 30_000);
 		await page.click(`${row}:first-child`);
-		await until('shared-project tooltip', async () => /^All changes in this project since \d{2}:\d{2}$/.test((await barState())?.title ?? ''), 10_000);
+		await until('shared-project tooltip', async () => /^Environment changes since \d{2}:\d{2}$/.test((await barState())?.title ?? ''), 10_000);
 		// End second session -> tooltip returns to "Since HH:MM".
 		await page.hover(`${row}:nth-child(2)`);
 		await page.click(`${row}:nth-child(2) .end`);

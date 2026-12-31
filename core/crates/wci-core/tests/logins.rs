@@ -1185,8 +1185,7 @@ fn a_container_can_have_a_volume_of_another_project_after_a_yes() {
     // Nobody is asked about a name that is only taken.
     choose(&world, "never");
     create(&body);
-    let taken =
-        "The volume name \"blog-data\" is already in use by another project. Choose another one.";
+    let taken = "The volume name \"blog-data\" is already in use by another environment. Choose another one.";
     assert_eq!(program.answer().unwrap(), (409, taken.into()));
     choose(&world, "asks");
     create(&body);

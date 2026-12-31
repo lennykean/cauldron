@@ -90,7 +90,8 @@ for (const host of ['web', 'extension']) test(`backup and restore in the ${host}
 		await page.goto(origin + '/everything.html');
 		await page.waitForSelector('#choices', { visible: true, timeout: 5000 });
 		assert.deepEqual(await page.$$eval('#choices button', buttons => buttons.map(button => button.innerText)), ['Download backup', 'Choose backup…']);
-		assert.match(await page.$eval('#choices', el => el.innerText), /Excluded · Suspend checkpoints, startup and checkpoint settings, agent preferences/);
+		assert.match(await page.$eval('#choices', el => el.innerText), /Suspend checkpoints stay on this device/);
+		assert.equal(await page.$eval('#images', input => input.checked), false);
 		await note(page, 'one disposable note');
 		const worker = await until('the save worker', () => page.workers().find(one => one.url().includes('everything-worker')));
 		// Fail only the first read of our file. Both stream transfers and the download are real.

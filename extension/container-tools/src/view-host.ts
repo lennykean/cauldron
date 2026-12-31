@@ -26,7 +26,7 @@ const kinds: Record<ViewName, Kind> = {
   containers: { title: 'Containers', icon: 'dashboard', goesOn: true },
   map: { title: 'Live Network', icon: 'type-hierarchy', goesOn: true },
   container: { title: 'Container', icon: 'package', goesOn: true },
-  project: { title: 'Project', icon: 'dashboard', goesOn: true },
+  project: { title: 'Environment', icon: 'dashboard', goesOn: true },
   logs: { title: 'Logs', icon: 'output', goesOn: true },
   access: { title: 'Access', icon: 'shield', goesOn: false },
   logins: { title: 'Logins and Secrets', icon: 'key', goesOn: true },
@@ -333,7 +333,7 @@ class Page {
         const { type: _, ...action } = message;
         if (action.action === 'close') this.#around.close();
         else if (action.action === 'task' || (action.action === 'terminal' && this.#shown.view === 'preview')) {
-          if (!this.#tasks) return showError('Project unavailable.');
+          if (!this.#tasks) return showError('Environment unavailable.');
           void this.#tasks.run(action).catch((error) => showError(messageOf(error)));
         } else this.#around.act(action);
         break;

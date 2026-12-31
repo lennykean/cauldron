@@ -55,7 +55,10 @@ export class Uploads {
       return this.#upload(layer, repository, listener, signal);
     });
     // The next push does not have to compress it again to know its digest.
-    return this.#catalog.addDownload(layer, form, repository.name);
+    const known = this.#catalog.addDownload(layer, form, repository.name);
+    // An upload alone does not prove that a future restore can read it anonymously.
+    known.anonymousSource ??= null;
+    return known;
   }
 
   async #upload(layer: string, repository: Repository, listener: (news: News) => void, signal: AbortSignal): Promise<Compressed> {

@@ -54,7 +54,7 @@ test('each secret says who may use it, and one click takes it back', async ({ wo
   const view = await openPage(workbench);
   await expect(lineOf(view, 'git.test')).toContainText('Git, as ada');
   await expect(lineOf(view, 'git.test')).toContainText('shop');
-  await expect(lineOf(view, 'EDITOR')).toContainText('All projects');
+  await expect(lineOf(view, 'EDITOR')).toContainText('All environments');
   await expect(lineOf(view, '~/.npmrc')).toContainText('None');
 
   await lineOf(view, 'STRIPE_KEY').click();

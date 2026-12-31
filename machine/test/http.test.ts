@@ -4,7 +4,7 @@ import http from 'node:http';
 import net, { type AddressInfo, type Socket } from 'node:net';
 import { test, type TestContext } from 'node:test';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { HttpClient, HttpError, type HttpClientOptions, type HttpRequest, type HttpResponse } from '../src/http.ts';
+import { HttpClient, HttpError, type HttpClientOptions, type HttpRequest, type HttpResponse, type Line } from '../src/http.ts';
 import { connectionOf } from '../src/way-out-node.ts';
 
 /** Opens a server, and a client for it. `connections` counts what the client opened. */
@@ -206,6 +206,35 @@ test('ends the connection when somebody gives up', async (t) => {
   await (await ask('/')).body!.cancel();
   for (let waits = 0; sockets.size > 0 && waits < 500; waits++) await sleep(10);
   assert.equal(sockets.size, 0);
+});
+
+test('cancels queued and opening requests without waiting for the connection', { timeout: 5000 }, async () => {
+  const first = new AbortController();
+  const queued = new AbortController();
+  const started = Promise.withResolvers<void>();
+  const late = Promise.withResolvers<Line>();
+  const closed = Promise.withResolvers<void>();
+  const next = new Error('next request got a slot');
+  let attempts = 0;
+  const client = new HttpClient(async signal => {
+    if (++attempts > 1) throw next;
+    assert.equal(signal, first.signal);
+    started.resolve();
+    return late.promise;
+  }, { limit: 1 });
+  const ask = (signal?: AbortSignal) => client.request({ method: 'GET', target: '/', headers: [], signal });
+  const opening = ask(first.signal);
+  await started.promise;
+  const waiting = ask(queued.signal);
+  const following = ask();
+  queued.abort(new Error('left queue'));
+  await assert.rejects(waiting, queued.signal.reason);
+  assert.equal(attempts, 1);
+  first.abort(new Error('stopped opening'));
+  await Promise.all([assert.rejects(opening, first.signal.reason), assert.rejects(following, next)]);
+  assert.equal(attempts, 2);
+  late.resolve({ readable: new ReadableStream(), writable: new WritableStream(), reset: closed.resolve });
+  await closed.promise;
 });
 
 test('gives up while the connection is still being opened', { timeout: 10_000 }, async () => {

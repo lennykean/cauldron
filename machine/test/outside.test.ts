@@ -528,6 +528,14 @@ test('at the address of this PC, containers reach what others publish, without t
   assert.deepEqual(bridge.asked, [`connect ${HOST_ADDRESS} 5432`]);
 });
 
+test('a port outside an environment gives readable advice without owner names', async (t) => {
+  const { gateway } = setUp(t, { askForPort: async () => ({ may: false }) });
+  const refusal = await gateway.refusal('one', 'two', 8080);
+  assert.match(refusal!.message, /a container without an environment/);
+  assert.match(refusal!.advice, /in this environment/);
+  assert.match(refusal!.advice, /click the environment name/);
+});
+
 test('what another project publishes is not there, whatever way a program takes', async (t) => {
   const bridge = new FakeBridge();
   Object.assign(bridge.names, { 'here.example.com': ['127.0.0.1'], 'anywhere.example.com': ['0.0.0.0'] });

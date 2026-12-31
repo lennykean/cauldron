@@ -73,7 +73,7 @@ export function EnvironmentSection() {
   const error = answer?.error ?? saveError?.message;
   return (
     <section className={styles.section} aria-labelledby="settings-heading-environment">
-      <h2 id="settings-heading-environment">Environment</h2>
+      <h2 id="settings-heading-environment">Storage and startup</h2>
       <dl className={styles.values}>
         <dt>Storage</dt>
         <dd>{storage?.amount ?? (supported && !picture ? 'Loading…' : 'Unavailable')}</dd>

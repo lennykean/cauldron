@@ -110,7 +110,7 @@ function asked({ kind }: LoginProtection): DialogContent {
 async function startAgain(dialog: Dialog): Promise<boolean> {
   const { button } = await dialog.ask({
     title: 'Delete all logins, variables and files?',
-    text: ['This cannot be undone. Projects stay.'],
+    text: ['This cannot be undone. Environments stay.'],
     buttons: [{ id: 'back', label: 'Back' }, { id: 'delete', label: 'Delete' }],
   });
   return button === 'delete';

@@ -182,11 +182,11 @@ test('a window without a project says when they run', async () => {
 	await home.reload();
 	await home.command('workbench.extensions.search', '@installed');
 	const row = '.extensions-list [data-extension-id="by-module.module"]';
-	await until('the words in the row', async () => (await home.text(`${row} .description`)).trim() === 'Needs a project', 30_000)
+	await until('the words in the row', async () => (await home.text(`${row} .description`)).trim() === 'Needs an environment', 30_000)
 		.catch(async error => { throw new Error(`${error.message}. It says "${await home.text(`${row} .description`)}"`); });
 	await home.start('extension.open', 'by-module.module');
 	const status = '.extension-editor .actions-status-container .status';
-	await until('the reason', async () => (await home.text(status)).includes('Runs only in the window of a project.'), 30_000);
+	await until('the reason', async () => (await home.text(status)).includes('Runs only in the window of an environment.'), 30_000);
 	assert.doesNotMatch(await home.text('.extension-editor .actions-status-container'), /by the environment/);
 });
 

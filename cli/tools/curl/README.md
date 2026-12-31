@@ -1,6 +1,6 @@
-# curl for wosix
+# How Cauldron's curl reaches the web
 
-The `curl` bundled with [Cauldron's terminal](../../terminal/README.md) and [dev environments](../README.md) can fetch web pages with or without the native bridge. It selects a route for each new connection. The same library, libcurl, handles HTTPS for [Git](../git) in `git-remote-https`.
+The `curl` in the [bundled terminal](../../terminal/README.md) and [development containers](../README.md) can ask the browser to fetch a page through [Scry](../../../docs/networking.md#scry). With [cauldron-bridge](../../../docs/networking.md#cauldron-bridge) connected, it can also open a direct connection from your computer. It chooses a route for each connection. [Git](../git) uses the same library, libcurl, in `git-remote-https`.
 
 Cauldron builds curl 8.24.0 for Wasm with the [wosix interface](../../../docs/how-it-works/kernel.md) and mbedTLS for HTTPS. To check the bundled version when an image has its own `curl`, run `/opt/cauldron/bin/curl --version`.
 
@@ -9,7 +9,7 @@ Cauldron builds curl 8.24.0 for Wasm with the [wosix interface](../../../docs/ho
 The [network route](../../../docs/how-it-works/network.md) determines which sites curl can reach and who checks the server certificate.
 
 - With [cauldron-bridge](../../../docs/networking.md) connected, curl opens a connection and handles TLS itself, as on Linux.
-- With the bridge off, curl passes the request to [Scry](../../../docs/networking.md#scry) inside the browser. The browser makes the HTTPS request and checks the certificate. On a web page, the destination must let the browser read its response.
+- With the bridge off, curl passes the request to Cauldron's web proxy, [Scry](../../../docs/networking.md#scry). The browser makes the HTTPS request and checks the certificate. On a web page, the destination must let the browser read its response.
 
 For an external name with the bridge off, the name server returns a placeholder in `198.18.0.0/15`. The bundled curl recognizes this address and selects Scry before attempting a direct connection.
 
@@ -47,10 +47,12 @@ To update a dependency, change its address and digest in `VERSIONS`. For curl, r
 
 ## Tests
 
+To check both ways the bundled curl can fetch a page, run this test from the repository root after building the [bundled tools](../README.md). It sends requests to a local server using your computer's network and then Scry.
+
 ```sh
 node --test cli/tools/curl/test/curl.test.ts
 ```
 
-The test runs curl against a local server from a container, first using the computer's network and then using Scry. [bridge-off.ts](test/bridge-off.ts) simulates Chrome's fetch behavior in Node. Git's network tests use the same server.
+[bridge-off.ts](test/bridge-off.ts) simulates browser requests in Node.js on your computer. Git’s network tests use the same server.
 
 Set `CURL=FILE` to test another build.

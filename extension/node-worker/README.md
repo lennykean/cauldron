@@ -1,8 +1,8 @@
-# Node.js programs in browser workers
+# Running the TypeScript server in a browser worker
 
-The built-in [TypeScript extension](../typescript) calls `child_process.fork` to start its language server. This package runs `tsserver.js` in a browser worker and passes it the active container's files. Completions can resolve project packages even when the image has no `node` binary.
+The editor can complete TypeScript imports even in a container with no `node` executable. Cauldron runs the language server in a browser worker and gives it access to the active container's files and packages.
 
-[Installed VS Code extensions](../../docs/how-it-works/workspace.md#vs-code-extension-host) use a [separate Node.js runtime](../../node/README.md). A [terminal command](../../docs/how-it-works/programs.md) such as `node sum.js` runs the image's executable.
+When the built-in [TypeScript extension](../typescript) calls `child_process.fork` to start `tsserver.js`, this package starts that worker. [Installed VS Code extensions](../../docs/how-it-works/workspace.md#vs-code-extension-host) use a [separate implementation](../../node/README.md). A [terminal command](../../docs/how-it-works/programs.md) such as `node sum.js` runs the executable from the image.
 
 ```ts
 setHost({ ...containerHost(connection, environment), filesSync, fork: (script, args, options) => forkInWorker({ worker, home, user, seat }, script, args, options) });
@@ -12,7 +12,7 @@ const child = fork('/workspaces/shop/node_modules/typescript/lib/tsserver.js', [
 
 [`fork.ts`](src/fork.ts) starts the worker and carries messages, input and output. Inside it, [`worker.ts`](src/worker.ts) sets up `process`, `console`, other Node.js globals and uncaught error handling. [`loader.ts`](src/loader.ts) implements CommonJS `require` and resolves `node_modules`, `exports` and `imports`.
 
-The worker loads modules from [node-api](../node-api) and reads files through [sync-files](../sync-files). A project can supply the code it loads, so the worker receives a file channel for one container and no direct connection to the engine.
+The worker loads modules from [node-api](../node-api) and reads files through [sync-files](../sync-files). An environment can supply the code it loads, so the worker receives a file channel for one container and no direct connection to the engine.
 
 ## Worker lifecycle and Node.js limitations
 

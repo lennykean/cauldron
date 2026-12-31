@@ -1,9 +1,10 @@
 // Without an image, the page for running helps to find one.
 
-import type { FoundImage } from '@cauldron/api-client';
+import { isBuiltInTerminal, TERMINAL } from '@cauldron/shared';
 import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useHost } from '../../host/host.ts';
 import { useLists } from '../../model/engine.ts';
+import { runImages } from '../../model/known-images.ts';
 import { isCommand } from '../../model/run-options.ts';
 import { useSearch } from '../../model/use-search.ts';
 import { Button } from '../../ui/button.tsx';
@@ -32,9 +33,8 @@ export function RunSearch({ search, onRun, isStarting, problem }: RunSearchProps
   const isWhole = isCommand(wanted);
   const { found, searching, problem: searchProblem, isLocal } = useSearch(isWhole ? '' : text);
   const here = useMemo(() => imagesHere(images), [images]);
-  // Those that are here can come from a registry that nobody can search.
-  const own = [...here.keys()].filter((name) => name !== '<none>' && !name.startsWith('cauldron/') && name.includes(wanted) && !found.some((image) => image.name === name));
-  const all = isWhole ? [] : [...own.map((name): FoundImage => ({ name, description: '', star_count: 0, is_official: false })), ...found];
+  const builtIn = images.some(({ RepoTags, Labels }) => RepoTags?.some((tag) => isBuiltInTerminal(tag, Labels)));
+  const all = isWhole ? [] : runImages(here, found, wanted, builtIn);
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (wanted && !isStarting) onRun(wanted);
@@ -71,10 +71,10 @@ export function RunSearch({ search, onRun, isStarting, problem }: RunSearchProps
             <button type="button" data-name={name} data-tip="Options…" onClick={() => host.do({ action: 'open', view: 'run', params: { image: name } })}>
               <ImageName name={name} isOfficial={is_official} />
               <span data-cut>{description}</span>
-              <span>{here.has(name) && 'pulled'}</span>
+              <span>{here.has(name) && !(builtIn && name === TERMINAL) && 'pulled'}</span>
               <Stars count={star_count} />
             </button>
-            <Button look="outlined" small aria-label={`Run ${name}`} disabled={isStarting} onClick={() => onRun(here.get(name)?.includes('latest') === false ? `${name}:${here.get(name)![0]}` : name)}>
+            <Button look="outlined" small aria-label={`Run ${name}`} disabled={isStarting} onClick={() => onRun(!(builtIn && name === TERMINAL) && here.get(name)?.includes('latest') === false ? `${name}:${here.get(name)![0]}` : name)}>
               Run
             </Button>
           </li>

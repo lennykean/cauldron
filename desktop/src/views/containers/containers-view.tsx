@@ -221,8 +221,8 @@ function Everything({ memory, found, ways }: EverythingProps) {
     <WishField
       text={text}
       onChange={change}
-      label={cloning ? 'Git URL' : template ? 'Project name' : 'Open, clone or run'}
-      placeholder={cloning ? 'Git URL' : template ? 'Project name' : isFirst ? 'Image, command or Git URL' : 'Open, clone or run'}
+      label={cloning ? 'Git URL' : template ? 'Environment name' : 'Open, clone or run'}
+      placeholder={cloning ? 'Git URL' : template ? 'Environment name' : isFirst ? 'Image, command or Git URL' : 'Open, clone or run'}
       icon={isFirst ? undefined : 'search'}
       tip={template ? undefined : ENTER_KEYS}
       chosen={chosen}
@@ -303,14 +303,14 @@ function Everything({ memory, found, ways }: EverythingProps) {
             {field}
             <Facts onSort={sort} />
             <span className={styles.tools}>
-              <Button look="solid" icon="start" onClick={openSearch}>
-                Run…
-              </Button>
               {known.templates.length > 0 && (
-                <Button look="outlined" icon="create" onClick={({ currentTarget }) => showMenu(templateEntries(known.templates, begin), currentTarget)}>
+                <Button look="solid" icon="create" onClick={({ currentTarget }) => showMenu(templateEntries(known.templates, begin), currentTarget)}>
                   Create Environment
                 </Button>
               )}
+              <Button look="outlined" icon="start" onClick={openSearch}>
+                Run…
+              </Button>
               <Button look="outlined" icon="map" onClick={() => host.do({ action: 'open', view: 'map', params: {} })}>
                 Live Network
               </Button>

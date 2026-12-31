@@ -1,5 +1,7 @@
 // What the page with everything in a file, its worker and its service worker say to each other.
 
+import type { BackupSettings } from './backup-settings.ts';
+
 /** The engine's folder. See `options` in main.ts. */
 export const FOLDER = 'cauldron';
 /** The folder for what comes from a file. It is next to the engine's. */
@@ -9,16 +11,27 @@ export const REPLACING = 'replacing';
 /** The same: what was in the engine's folder is gone, so what is there now has come from this one. */
 export const EMPTIED = 'emptied';
 
-/** What a file says about itself, at its beginning. */
-export interface About {
-  version: 1;
+/**
+ * about.json is the first entry in every archive. Its format version is independent
+ * of the app release and of the machine's internal image catalog.
+ * v1 stored the disk, databases and local storage with full image layers.
+ * v2 adds portable preferences and the number of image layers to fetch on restore.
+ * Bump only for breaking changes. Ignore unknown optional metadata, including
+ * newer app versions. Add a reader in readAbout for each new format so archive
+ * inspection and interrupted restores agree. Keep the earlier fixtures working.
+ */
+export const BACKUP_VERSION = 2;
+export type About = {
   made: string;
   files: number;
   bytes: number;
-}
+} & (
+  | { version: 1; downloads?: never; settings?: never }
+  | { version: 2; downloads: number; settings: BackupSettings }
+);
 
 export type ToWorker =
-  | { type: 'save'; localStorage: Record<string, string> }
+  | { type: 'save'; includeImages: boolean; localStorage: Record<string, string> }
   | { type: 'read'; file: File }
   | { type: 'replace'; editorCleanups: Record<string, string> }
   /** Cancels a backup that has not been confirmed. */

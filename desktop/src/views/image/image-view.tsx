@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ImageDetails, ImageStep } from '@cauldron/api-client';
-import { messageOf } from '@cauldron/shared';
+import { isBuiltInTerminal, messageOf } from '@cauldron/shared';
 import { useHost } from '../../host/host.ts';
 import { useEngine, useLists } from '../../model/engine.ts';
 import { ago, bytes, plural, shortId } from '../../model/format.ts';
@@ -8,7 +8,7 @@ import { layersOf, type Step, type StepLayer } from '../../model/image-steps.ts'
 import { quote } from '../../model/run-options.ts';
 import { Button, IconButton } from '../../ui/button.tsx';
 import { Empty } from '../../ui/empty.tsx';
-import { showMenu } from '../../ui/menu.tsx';
+import { showMenu, type MenuEntry } from '../../ui/menu.tsx';
 import { Page, PageSection } from '../../ui/page.tsx';
 import { Waiting } from '../../ui/progress.tsx';
 import { Rows } from '../../ui/rows.tsx';
@@ -38,6 +38,15 @@ export function ImageView({ image: wanted }: { image: string }) {
     );
   }
   if (!details || !history) return <Waiting />;
+  const builtIn = isBuiltInTerminal(name, details.Config.Labels);
+  const menu: MenuEntry[] = [
+    { label: 'Copy Name', icon: 'copy', run: () => host.do({ action: 'copy', text: name }) },
+    { label: 'Copy ID', icon: 'copy', detail: shortId(details.Id), run: () => host.do({ action: 'copy', text: details.Id }) },
+  ];
+  if (!builtIn) {
+    menu.unshift({ label: 'Pull Again', icon: 'pull', disabled: !details.RepoTags?.length && 'No name', run: () => host.do({ action: 'open', view: 'pull', params: { image: name } }) });
+    menu.push(null, { label: 'Remove…', icon: 'remove', run: () => host.do({ action: 'remove', kind: 'image', id: name }) });
+  }
   const users = containers.filter(({ ImageID }) => ImageID === details.Id);
   const others = (details.RepoTags ?? []).filter((tag) => tag !== name);
   return (
@@ -51,26 +60,12 @@ export function ImageView({ image: wanted }: { image: string }) {
           <Button look="solid" icon="start" onClick={() => host.do({ action: 'open', view: 'run', params: { image: name, start: true } })}>
             Run
           </Button>
-          <IconButton
-            icon="more"
-            label="More"
-            onClick={(event) =>
-              showMenu(
-                [
-                  { label: 'Pull Again', icon: 'pull', disabled: !details.RepoTags?.length && 'No name', run: () => host.do({ action: 'open', view: 'pull', params: { image: name } }) },
-                  { label: 'Copy Name', icon: 'copy', run: () => host.do({ action: 'copy', text: name }) },
-                  { label: 'Copy ID', icon: 'copy', detail: shortId(details.Id), run: () => host.do({ action: 'copy', text: details.Id }) },
-                  null,
-                  { label: 'Remove…', icon: 'remove', run: () => host.do({ action: 'remove', kind: 'image', id: name }) },
-                ],
-                event.currentTarget,
-              )
-            }
-          />
+          <IconButton icon="more" label="More" onClick={(event) => showMenu(menu, event.currentTarget)} />
         </>
       }
       meta={
         <>
+          {builtIn && <span>Built in</span>}
           <span>{bytes(details.Size)}</span>
           {details.Created && <span>Created {ago(Date.now() - Date.parse(details.Created))}</span>}
           <span>

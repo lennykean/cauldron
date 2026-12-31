@@ -1,27 +1,29 @@
-# Git for wosix
+# Git in Cauldron containers
 
-Source Control and the [project terminal](../../../docs/how-it-works/workspace.md) can run Git even when the project image omits it. The [tools image](../README.md) supplies `/opt/cauldron/bin/git`. Run that path with `--version` to identify the bundled Git 2.56.1. An image's own `git` normally comes first on `PATH`.
+Source Control and the [environment terminal](../../../docs/how-it-works/workspace.md) can run Git even when the environment image omits it. The [tools image](../README.md) supplies `/opt/cauldron/bin/git`. Run that path with `--version` to check the bundled Git version. An image's own `git` normally comes first on `PATH`.
 
 The same Wasm executable runs in arm64 and x86-64 images. It makes system calls through [wosix](../../../docs/how-it-works/kernel.md) and needs no CPU emulation.
 
 ## HTTPS and SSH remotes
 
-- **`https://`** uses [curl for wosix](../curl). The client can use [Scry](../../../docs/networking.md#scry) while cauldron-bridge is off. Passwords, credential helpers and redirects belong to the original address in either case. A static site lacks the Git proxy, so for clones that depend on it use a [full local build](../../../docs/installation/README.md#from-a-source-checkout).
-- **`git@github.com:` and `ssh://`** use the `ssh` in `PATH`. They need the bridge.
-- **`url.http://scry/https/.insteadOf`** is ignored. Cauldron sets it for an image's own Git. The bundled libcurl selects the route itself.
+A remote that looks like an SSH address can use HTTPS. In a full local build, Cauldron routes Git requests for known servers through its [sign-in service](../../../docs/logins.md#git-over-https). For example, a push to `git@github.com:ORG/REPO.git` from the development container can use your GitHub login without contacting an SSH server.
+
+- Direct SSH uses the `ssh` executable on `PATH`. To reach an external SSH server, connect the [bridge](../../../docs/installation/bridge.md).
+- HTTPS uses [curl for wosix](../curl). When the bridge is off, the client can ask [Scry](../../../docs/networking.md#scry) to fetch a URL. Git still uses the original address for passwords, credential helpers and redirects. A static site lacks the Git proxy; use the [browser extension](../../../docs/installation/extension.md) for ordinary Git clones, or a [full local build](../../../docs/installation/README.md#from-a-source-checkout) for clones that use Cauldron's managed HTTPS sign-in.
+- **Scry settings.** Cauldron sets `url.http://scry/https/.insteadOf` for an image's own Git in the browser extension when the bridge is off. The bundled Git ignores this setting because its libcurl selects the route itself.
 
 ## Compatibility with Git on Linux
 
 The port targets the same commands, options, output and file formats as Git on Linux. [compare.ts](test/compare.ts) checks recorded sessions against Alpine's Git of the same release. These differences affect the port.
 
-- **It starts programs with `posix_spawn`.** `fork` works on wosix, but a program that uses it has to be able to save its stack. That would make git almost twice as large, and slower. Most of the [patches](patches) are about a place where git used `fork`.
-- **It has no threads.** Packing, `git grep` and checking out many files use one CPU.
-- **It reads files instead of mapping them into memory.** wosix has no shared mappings.
-- **By default Git calls `fsync` after updating references.** The [patch](patches/0010-make-references-safe-at-the-end-of-a-command.patch) flushes changes after the final rename, including preceding writes to the same file system. `core.fsync=none` disables this protection. Browser [write durability limits](../../../docs/machine.md#file-storage-and-write-durability) still apply.
-- **`git fsmonitor--daemon` does not work,** because it needs threads. Alpine's git does not have it either.
-- **System settings** come from `/etc/gitconfig`, the standard path used by container images.
-- **The build omits** translations, Perl, Python and Tcl tools (`send-email`, `svn`, `gitk`) and server programs (`git daemon`, `git shell`, `git http-backend`). Most distributions package these separately.
-- **It cannot push to a server that has nothing but WebDAV** (`git http-push`), because that needs an XML parser.
+- It starts programs with `posix_spawn`. `fork` works on wosix, but a program that uses it has to be able to save its stack. That would make git almost twice as large, and slower. Most of the [patches](patches) are about a place where git used `fork`.
+- It has no threads. Packing, `git grep` and checking out many files use one CPU.
+- It reads files instead of mapping them into memory. wosix has no shared mappings.
+- By default Git calls `fsync` after updating references. The [patch](patches/0010-make-references-safe-at-the-end-of-a-command.patch) flushes changes after the final rename, including preceding writes to the same file system. `core.fsync=none` disables this protection. Browser [write durability limits](../../../docs/machine.md#file-storage-and-write-durability) still apply.
+- `git fsmonitor--daemon` does not work, because it needs threads. Alpine's git does not have it either.
+- System settings come from `/etc/gitconfig`, the standard path used by container images.
+- The build omits translations, Perl, Python and Tcl tools (`send-email`, `svn`, `gitk`) and server programs (`git daemon`, `git shell`, `git http-backend`). Most distributions package these separately.
+- It cannot push to a server that has nothing but WebDAV (`git http-push`), because that needs an XML parser.
 
 A hook or filter can be any program in the image. For Linux executables, Cauldron uses the [CPU emulator](../../../docs/how-it-works/programs.md).
 
@@ -52,6 +54,8 @@ To update Git, change the release, source URL and checksum in `VERSION`. Run `sh
 Before recording the Linux results again, update the Alpine package version in [compare.ts](test/compare.ts). The script currently installs `git=2.56.1-r0` on Alpine 3.25.1. If the new Git release needs a different Alpine image, update `ALPINE` too. Docker must be able to pull that image through the mirror at `127.0.0.1:5001`. On macOS, [tools/vm.sh](../../../tools/vm.sh) starts the mirror. Then run `node cli/tools/git/test/compare.ts --record`.
 
 ## Tests
+
+To compare the bundled Git commands with their Linux equivalents, run the first command from the repository root after building the [bundled tools](../README.md). The other commands cover individual checks. `--record` updates the expected results using Alpine in Docker.
 
 ```sh
 node cli/tools/git/test/compare.ts            # sessions of git commands, compared with Linux

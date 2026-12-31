@@ -1,8 +1,8 @@
 # Experimental v8s Kubernetes node
 
-This December 2026 experiment runs a small Kubernetes deployment inside one Cauldron project. A node built on Virtual Kubelet starts a Cauldron container for each Pod. It can handle the Deployment from `kubectl create deployment web --image=nginx`. Many other manifests leave Pods **Pending**. See [Pod support and node limits](#pod-support-and-node-limits) for the reasons.
+This December 2026 experiment runs a small Kubernetes deployment inside one Cauldron environment. A node built on Virtual Kubelet starts a Cauldron container for each Pod. It can handle the Deployment from `kubectl create deployment web --image=nginx`. Many other manifests leave Pods `Pending`. See [Pod support and node limits](#pod-support-and-node-limits) for the reasons.
 
-The [project configuration](project/.cauldron) runs an unmodified k3s control plane with several features disabled. k3s writes the configuration to a shared volume. The node reads it at `KUBECONFIG` and uses `KUBERNETES_MASTER` to reach the API. It asks the [container engine](../docs/how-it-works/engine.md) to start containers through the project's [Docker socket](../docs/docker-api.md#project-access-limits). That socket limits it to this project. Pods communicate over the [project network](../docs/how-it-works/network.md#gossamer) using container IP addresses. Use a fresh disposable project.
+The [environment configuration](project/.cauldron) runs an unmodified k3s control plane with several features disabled. k3s writes the configuration to a shared volume. The node reads it at `KUBECONFIG` and uses `KUBERNETES_MASTER` to reach the API. It asks the [container engine](../docs/how-it-works/engine.md) to start containers through the environment's [Docker socket](../docs/docker-api.md#environment-access-limits). That socket limits it to this environment. Pods communicate over the [environment network](../docs/how-it-works/network.md#gossamer) using container IP addresses. Use a fresh disposable environment.
 
 ## Build and test the node
 

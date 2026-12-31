@@ -59,7 +59,7 @@ The kernel uses the [`FileSystem` trait](../docs/file-systems.md#filesystem-oper
 
 ## Build and test the image store
 
-Follow the [development setup](../docs/development/README.md) and run these commands in `images/` with Node.js 26. The [build script](scripts/build.ts) writes to `dist/`. Use `npm run build -- wasm` to build only the image store module.
+Follow the [development setup](../docs/development/README.md) and run these commands in `images/` with Node.js 25 or later. The [build script](scripts/build.ts) writes to `dist/`. Use `npm run build -- wasm` to build only the image store module.
 
 ```sh
 npm ci
@@ -67,7 +67,7 @@ npm run build
 npm run unit
 ```
 
-`npm test` runs the checks below in order. The browser tests launch a separate headless Chrome. The [Docker comparisons](test/lib/docker.ts) use the `colima-cauldron` context. The [image tests](test/lib/images.ts) use `CAULDRON_MIRROR` for Docker Hub, defaulting to `127.0.0.1:5001`. See [project tools](../tools/README.md) for setup.
+`npm test` runs the checks below in order. The browser tests launch a separate headless Chrome. The [Docker comparisons](test/lib/docker.ts) use the `colima-cauldron` context. The [image tests](test/lib/images.ts) use `CAULDRON_MIRROR` for Docker Hub, defaulting to `127.0.0.1:5001`. See [build and test tools](../tools/README.md) for setup.
 
 | Command | Coverage |
 |---|---|

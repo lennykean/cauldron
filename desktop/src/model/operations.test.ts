@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ApiError, type CauldronClient, type ProgressEvent, type ProjectEvent, type ProjectOperation, type ProjectSummary } from '@cauldron/api-client';
 import { activityOf, after, begin, hasFailed, onlyWatches, Operations, picture, reasonOf, titleOf, type Operation } from './operations.ts';
+import { needsRegistryRoute } from './making.ts';
 import { until } from '../simulation/test-kit.ts';
 
 const step = (kind: ProgressEvent['kind'], name: string, text: string, more: Partial<ProgressEvent> = {}): ProjectEvent => ({
@@ -207,6 +208,18 @@ test('finds the last failure when a view opens later', async (t) => {
   const operations = new Operations(cauldron, stopped.signal);
   await soon();
   assert.deepEqual(operations.shown.get().map((operation) => [operation.project, reasonOf(operation)]), [['moon', 'No such image']]);
+});
+
+test('a recent pull failure can offer offline recovery even without files for retry', async (t) => {
+  const stopped = new AbortController();
+  t.after(() => stopped.abort());
+  const error = 'web: This site can’t download images by itself. Turn on the bridge or use the Cauldron extension.';
+  const { cauldron } = engine([], [], [{ project: 'moon', ended: Date.now(), code: 1, error }]);
+  const operations = new Operations(cauldron, stopped.signal);
+  await until(() => operations.shown.get().some(hasFailed));
+  const failed = operations.shown.get()[0]!;
+  assert.equal(operations.again(failed), undefined);
+  assert.ok(needsRegistryRoute(reasonOf(failed)));
 });
 
 test('a build that has failed says which command it was, and what helps', () => {

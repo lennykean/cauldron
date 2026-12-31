@@ -79,11 +79,11 @@ async function cleansUp(): Promise<void> {
   await picture('volume-prune');
   say(`docker volume prune -af says: ${flat(text)}`);
   assert.match(text, /^spare$/m);
-  assert.match(flat(text), /kept: counter \(files\), a project\. To remove it with everything: cauldron project-rm --volumes counter/);
+  assert.match(flat(text), /kept: counter \(files\), an environment\. To remove it with everything: cauldron project-rm --volumes counter/);
   await hasFiles();
   const refused = await typed('docker volume rm -f counter', 1);
   say(`docker volume rm -f counter says: ${flat(refused)}`);
-  assert.match(flat(refused), /volume is in use - it has the files of the project counter/);
+  assert.match(flat(refused), /volume is in use - it has the files of the environment counter/);
   await hasFiles();
 }
 

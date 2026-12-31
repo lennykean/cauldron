@@ -46,7 +46,7 @@ export const SUSPEND_MESSAGES = Object.freeze({
   noSpace: 'Not enough space for a checkpoint.',
   backupFailed: 'Could not save unsaved editor changes.',
   editorBusy: 'Editor connection busy.',
-  closeEditor: 'Close the project editor before suspending.',
+  closeEditor: 'Close the environment editor before suspending.',
   editorUnavailable: 'Editor connection unavailable.',
   retentionFailed: 'Could not keep newer files for recovery.',
   suspendFailed: 'Could not save checkpoint.',

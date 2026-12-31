@@ -1,8 +1,8 @@
 # Git integration for VS Code
 
-In [Source Control](../../docs/using/editor.md#reviewing-changes-in-git), staging a change runs `git` in the same container as the project terminal. The [editor](../../docs/how-it-works/workspace.md) runs VS Code's Git extension in the browser and sends commands to that container through [container-tools](../container-tools). Both the web page and the Chrome extension include this integration.
+In [Source Control](../../docs/using/editor.md#reviewing-changes-in-git), staging a change runs `git` in the same container as the environment terminal. The [editor](../../docs/how-it-works/workspace.md) runs VS Code's Git extension in the browser and sends commands to that container through [container-tools](../container-tools). Both the web page and the browser extension include this integration.
 
-Run the following commands in `extension/` after [editor setup](../../editor#build-and-run-the-editor). Replace `<folder>` with the output directory. Both commands need VS Code's sources and can run before building VS Code.
+Run the following commands in `extension/` after [editor setup](../../editor/README.md#build-and-run-the-editor). Replace `<folder>` with the output directory. Both commands need VS Code's sources and can run before building VS Code.
 
 ```sh
 node git/build.ts <folder>   # one second. The result is a VS Code extension
@@ -32,7 +32,7 @@ npm run test:git             # 20 seconds, with the `git` of this PC
 
 The extension uses the first `git` in `PATH`. If the image has none, development environments include [Cauldron's Git build](../../cli/tools/git) in `/opt/cauldron/bin`.
 
-VS Code's desktop helpers for passwords and commit messages live outside the container, so the extension omits their terminal variables. On the full local server, a terminal `git push` to a [supported HTTPS remote](../../docs/logins.md#git-over-https) can trigger a [Cauldron login prompt](../logins). The static site lacks the Git proxy. In the Chrome extension, Git uses its usual authentication.
+VS Code's desktop helpers for passwords and commit messages live outside the container, so the extension omits their terminal variables. On the full local server, a terminal `git push` to a [supported HTTPS remote](../../docs/logins.md#git-over-https) can trigger a [Cauldron login prompt](../logins). The static site lacks the Git proxy. In the browser extension, Git uses its usual authentication.
 
 ## Source Control refresh times
 

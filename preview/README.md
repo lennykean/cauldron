@@ -1,14 +1,14 @@
 # Browser previews of published ports
 
-With a full build on the [local page server](../server/README.md), Preview can display a container's web app even when the bridge is off or the published port is busy on the computer. Chrome gives each app port its own origin. A service worker on that origin sends requests to the container inside the browser.
+Preview opens a container's web app in the editor. On the hosted site or in the browser extension, [cauldron-bridge](../docs/installation/bridge.md) opens a port on your computer so Preview can reach the app at `localhost`. A [full local build](../server/README.md) can reach the app directly inside Cauldron, even with the bridge off.
 
-For example, `docker run -p 8080:80 nginx` makes nginx available at this address with the server's default settings.
+This directory implements Preview for a full local build. Suppose you publish nginx with `docker run -p 8080:80 nginx`. Preview displays `localhost:8080` but loads the page at a separate address. Even if another program on your computer owns port `8080`, **Open in Browser** can open nginx at this address on the default local server.
 
 ```
 http://8080.cauldron.localhost:2739/
 ```
 
-Nginx receives a request for `localhost:8080` on its port `80`. Preview translates addresses in the reply. In the Chrome extension or on a static site, [Preview uses the bridge](../docs/how-it-works/network.md#preview) and connects to `localhost:8080` on the computer. The service worker described here belongs to the full local build.
+The browser treats each port’s address as a separate site origin. A service worker on that origin delivers the request to nginx on port `80` inside Cauldron. Nginx sees a request for `localhost:8080`. Preview translates addresses in the reply back to the browser’s address.
 
 ## Request routing to containers
 
@@ -32,13 +32,15 @@ sequenceDiagram
     SW-->>Page: Return the page
 ```
 
-- **Origins** separate apps on different ports from each other and from the engine. Each port has its own `localStorage`. As on `localhost`, ports [share cookies](../machine/src/cookies.ts). The runtime enforces [access between projects](../docs/networking.md#cross-project-preview-access). See [test/projects.test.ts](test/projects.test.ts).
-- **HTTP** goes through [previews.ts](../machine/src/previews.ts). Its HTTP client uses [Gossamer](../docs/how-it-works/network.md#gossamer) connections and applies [CORS](../machine/src/cors.ts) and `SameSite` cookie rules between ports.
-- **WebSockets** bypass service workers, so [page.ts](src/page.ts) replaces `WebSocket` before the app's own scripts run. The app page holds a Web Lock for each connection. The hidden frame watches for the browser to release that lock when the page closes or crashes. A `MessagePort` alone cannot signal that loss.
+- Origins separate apps on different ports from each other and from the engine. Each port has its own `localStorage`. As on `localhost`, ports share [cookies](../machine/src/cookies.ts). The runtime enforces [access between environments](../docs/networking.md#preview-access-between-environments). See [test/projects.test.ts](test/projects.test.ts).
+- HTTP goes through [previews.ts](../machine/src/previews.ts). Its HTTP client uses [Gossamer](../docs/how-it-works/network.md#gossamer) connections and applies [CORS](../machine/src/cors.ts) and `SameSite` cookie rules between ports.
+- WebSockets bypass service workers, so [page.ts](src/page.ts) replaces `WebSocket` before the app's own scripts run. The app page holds a Web Lock for each connection. The hidden frame watches for the browser to release that lock when the page closes or crashes. A `MessagePort` alone cannot signal that loss.
 
 A separate preview tab also works while Cauldron is open in the same browser. If Cauldron closes, the tab reports the interruption and reconnects when Cauldron returns.
 
 ## Register ports in the host page
+
+The host page connects each preview to the runtime that owns the port. This example shows how to supply that connection to `PreviewHost`.
 
 ```ts
 const host = new PreviewHost({ connect: (channel, place) => cauldron.servePreview(channel, place) });
@@ -47,6 +49,8 @@ const host = new PreviewHost({ connect: (channel, place) => cauldron.servePrevie
 Call [`host.open(port)`](host.ts) for each published TCP port. It creates the hidden frame. Leave the frame in place when the port closes so the app can restart. For automatic forwards at `32768` and above, the [editor](../editor/web/engine.ts) creates frames on demand.
 
 ## Embed an app preview
+
+To display a preview inside an editor tab, give `PreviewView` an iframe and the address of the Cauldron page. This example opens the app’s login page, then goes back in its history.
 
 ```ts
 const view = new PreviewView(iframe, { home: 'http://cauldron.localhost:2739', onChange: ({ address, title }) => … });
@@ -58,7 +62,7 @@ view.go('back');
 - `onChange` says where the app is, with the address as the app knows it. Pictures and other files that are not pages say nothing.
 - `open` takes precedence over pending loads. If the service worker's installation page reloads while a new address is pending, [the view](view.ts) requests that address again and ignores older loads.
 - `view.url(address)` is the address for a tab of its own.
-- **All pages between the tab and the preview have to be at `cauldron.localhost` or a name under it.** Browsers keep the storage of frames apart by the site at the top, and a frame of another site never finds the service worker. A sandboxed frame in between needs `allow-same-origin` for the same reason.
+- All pages between the tab and the preview have to be at `cauldron.localhost` or a name under it. Browsers keep the storage of frames apart by the site at the top, and a frame of another site never finds the service worker. A sandboxed frame in between needs `allow-same-origin` for the same reason.
 - A Content Security Policy around the view needs `frame-src http://*.cauldron.localhost:2739`.
 
 ## Serve preview files
@@ -76,7 +80,7 @@ view.go('back');
 - An app that only speaks HTTPS does not work, and gets a page that says so.
 - In a view, frames of other websites only show if these allow it with `Cross-Origin-Embedder-Policy`. In a tab of its own they work.
 
-To open the app directly, [connect the bridge](../docs/installation/bridge.md) and use its active `localhost` port. That route bypasses the Preview service worker. The app must accept connections on the container's network address for a published port to work this way.
+To open the app directly, connect the [bridge](../docs/installation/bridge.md) and use its active `localhost` port. That route bypasses the Preview service worker. The app must accept connections on the container's network address for a published port to work this way.
 
 ## Tests
 

@@ -2,7 +2,9 @@
 
 [Documentation](../docs/README.md) / [Source guide](../docs/development/components.md)
 
-The TypeScript runtime connects the [wci engine](../docs/how-it-works/engine.md) to the [Baba Yaga kernel](../docs/how-it-works/kernel.md). Chrome and Node.js can both host this runtime. It assigns workers and memory to [programs](../docs/how-it-works/programs.md) and carries input, output and exit status between them and the engine. The CPU emulator runs supported Linux binaries from the container image on these workers.
+The runtime starts programs inside Cauldron containers. When you type `docker exec`, the [container engine](../docs/how-it-works/engine.md) selects the container and asks the runtime to run the command. The runtime provides memory and a browser worker, connects the program to the terminal and reports the exit status.
+
+On that worker, the [CPU emulator](../docs/how-it-works/programs.md) executes the Linux binary from the image. Cauldron's [Linux compatibility layer](../docs/how-it-works/kernel.md), Baba Yaga, handles system calls. To test the same TypeScript runtime outside the browser, use the [diagnostic CLI](#build-and-run-the-cli) with Node.js on your computer.
 
 ## Starting a process
 
@@ -13,66 +15,50 @@ To start a container, the engine calls `start` on a `Machine` instance with the 
 3. [`program-worker.ts`](src/program-worker.ts) runs the program with the CPU emulator for Linux binaries or directly for Wasm programs. Both use kernel functions on that worker.
 4. [`containers.ts`](src/containers.ts) reads the output with `host.read_output`. The engine forwards the requested streams to the client.
 
-For example, [`docker exec shop-dev node sum.js`](../docs/machine.md#runtime-components) runs the image's Linux build of Node.js in `shop-dev`. The terminal receives `The sum is 6` and the container keeps running.
+For example, [`docker exec shop-dev node sum.js`](../docs/machine.md#runtime-components) runs the script from the [editor guide](../docs/using/editor.md#running-a-file) with the Linux build of Node.js in the development container. The terminal displays the sum. Node.js exits and `shop-dev` keeps running.
 
 See the [runtime contracts](../docs/machine.md) for the [kernel host calls](../docs/machine.md#kernel-host-interface) and the [engine interfaces](src/types.ts) for the TypeScript API.
 
 ## Build and run the CLI
 
-Use the [development toolchain](../docs/development/README.md) and run these examples from `machine/`. This diagnostic CLI calls the runtime directly. It accepts a root file system tar archive or a name listed by `node cli.ts images`. The named examples require local images in `.cache/rootfs` at the repository root. See the [compatibility tests](../tests/README.md#run-tests).
+Use the diagnostic CLI to run a command in a container without starting the editor. Start in `machine/` on your computer with the [build requirements](../docs/development/README.md#build-requirements) installed. These commands build the kernel and emulator, then list the images the CLI can use by name.
 
 ```sh
-npm ci                                     # once, in this folder
-../kernel/build-kernel.sh && node ../cpu/build.mjs
-(cd ../images && npm ci && npm run build -- wasm)   # only for the image store
-node cli.ts images                         # the images in .cache/rootfs
-node cli.ts run -it alpine                 # a shell
-node cli.ts run -i -p 8080:80 alpine nc -l -p 80    # and now open http://localhost:8080
-node cli.ts run --strace alpine ls /       # every Linux call, with its arguments
-node cli.ts run --stats --repeat 5 python python3 -c 'print(1)'
-node cli.ts run --chrome alpine uname -a   # the same in a page of a headless Chrome
-node cli.ts run --disk alpine df -h /      # with files on a disk, as in the product, and not in memory
-node cli.ts help
+node ../tools/setup.ts
+. ../tools/env.sh
+npm ci
+../kernel/build-kernel.sh
+node ../cpu/build.mjs
+node cli.ts images
 ```
 
-Node.js runs the TypeScript CLI directly. For example, in `node cli.ts run --strace alpine ls /`, the program inside Alpine is `ls`. After a TypeScript edit, rerun the command. Use `--strace` for Linux calls and `--stats` for execution and translation counts. The default file system lives in memory. `--disk` uses the image store and disk worker.
+An empty list is normal on a fresh checkout. The CLI accepts a root file system tar archive, such as one made by `docker export`. To use a short name like `alpine`, put `alpine.tar` in `.cache/rootfs` at the repository root. A bare archive has no default command, so specify the program to run, such as `sh`. The [compatibility tests](../tests/README.md#run-tests) also populate that folder.
 
-## Source files
+Choose an example for an image you have. Node.js on your computer runs the TypeScript CLI. In the first example, `ls` runs inside Alpine. After a TypeScript edit, rerun the command.
 
-| File | What it does |
+| Command in `machine/` | What to expect |
+| --- | --- |
+| `node cli.ts run --strace alpine ls /` | List the root directory and trace Linux system calls. |
+| `node cli.ts run -it alpine sh` | Open a shell. Type `exit` to return to your computer's terminal. |
+| `node cli.ts run -i -p 8080:80 alpine nc -l -p 80` | Listen for a connection. Open `http://localhost:8080` on your computer to see the request in the terminal. |
+| `node cli.ts run --stats --repeat 5 python python3 -c 'print(1)'` | Run Python five times and report execution and translation counts. |
+| `node cli.ts run --chrome alpine uname -a` | Run the container in a headless Chrome tab. |
+| `node cli.ts run --disk alpine df -h /` | Use the disk worker and image store. Build the store first with `(cd ../images && npm ci && npm run build -- wasm)`. |
+| `node cli.ts help` | List CLI options. |
+
+## Source layout
+
+Files under `src/` are grouped into these subsystems (most files begin with a summary comment):
+
+| Area | Entry points |
 |---|---|
-| `src/machine.ts`, `src/types.ts` | Message-based API for the engine, CLI and tests |
-| `src/kernel-thread.ts` | Kernel notifications, worker startup and runtime services |
-| `src/containers.ts` | Container lifecycle, program input, output and exit codes |
-| `src/pool.ts`, `src/asleep.ts`, `src/room.ts` | Worker assignment, idle memory release and memory budgets |
-| `src/program-worker.ts` | Wasm instances, `fork`, `execve` and traps |
-| `src/jit.ts`, `src/code.ts` | The function table of a thread, and the library of translated code of a container |
-| `src/translations.ts`, `src/translator.ts` | Translated code that all containers share, and the worker that makes it |
-| `src/packs.ts`, `src/packs-node.ts`, `src/packs-browser.ts`, `src/packs-worker.ts` | Persistent translation cache and its worker |
-| `src/packs-service.ts`, `src/packs-page.ts` | A service worker, so that browsers keep the machine code of it too |
-| `src/kernel.ts`, `src/list.ts` | The kernel's exports for JavaScript, with their types, and what runs right now |
-| `src/memory.ts` | Copies and clears ranges of a process's memory |
-| `src/moments.ts`, `src/gate.ts` | Snapshot and restore, with changes blocked during the copy |
-| `src/checkpoint-format.ts`, `src/checkpoint-store.ts` | Format checks and storage for [Suspend and Resume](../docs/saving.md#suspend-and-resume) |
-| `src/files.ts`, `src/tar.ts` | Files in the kernel's memory, from tar archives, and what every container has mounted |
-| `src/stored-files.ts` | Files of images, containers and volumes on the disk |
-| `src/disk.ts`, `src/disk-worker.ts`, `src/stores*.ts` | Disk requests, the browser's origin private file system (OPFS) and Node directories |
-| `src/file-service.ts`, `src/files-worker.ts` | The worker for `docker cp`, `commit` and the editor |
-| `src/users.ts` | Finds `--user` in `/etc/passwd` and `/etc/group` |
-| `src/network.ts` | [Gossamer](../docs/how-it-works/network.md#gossamer) network membership, published ports and connections to programs |
-| `src/gossamer.ts` | The interface of the network inside the machine, for everything on the kernel thread. `gossamer-stub.ts` is one without a kernel, for tests |
-| `src/kernel-gossamer.ts`, `src/kernel-end.ts` | The same on top of the kernel, and one connection as a pair of streams |
-| `src/connections.ts` | Who is connected to whom, for the live view of the network |
-| `src/outside.ts`, `src/way-out*.ts` | External connections through cauldron-bridge (`way-out-bridge.ts`) or native Node sockets (`way-out-node.ts`) |
-| `src/dns.ts` | Answers name lookups |
-| `src/images.ts` | The image store: pulls images, and keeps their layers where the kernel finds them |
-| `src/images/` | Its parts: `registry.ts` talks to registries, `layers.ts` decides what to download and delete, `push.ts` uploads, `catalog.ts` is the list of images, and `worker.ts` unpacks |
-| `src/wasm-program.ts` | Prepares Wasm programs, including the bundled tools and kernel tests |
-| `src/strace*.ts` | Turns Linux calls into text for `--strace` |
-| `src/platform*.ts` | What browsers and Node do differently |
-| `cli.ts`, `cli/` | The command line |
-| `chrome/` | Runs the machine in a page of a headless Chrome, for `--chrome` and for tests |
-| `build.ts` | Makes `dist/` for pages: the scripts of the machine and the image store, their wasm files, and the image of the terminal |
+| Engine API & lifecycle | `src/machine.ts`, `src/types.ts`, `src/kernel-thread.ts`, `src/containers.ts` |
+| Worker, memory & sleep pools | `src/pool.ts`, `src/asleep.ts`, `src/room.ts`, `src/program-worker.ts`, `src/wasm-program.ts` |
+| Translation & pack caches | `src/jit.ts`, `src/code.ts`, `src/translations.ts`, `src/translator.ts`, `src/packs*.ts` |
+| Storage, mounts & snapshots | `src/files.ts`, `src/stored-files.ts`, `src/disk*.ts`, `src/file-service.ts`, `src/files-worker.ts`, `src/moments.ts`, `src/checkpoint-*.ts` |
+| Networking & DNS | `src/network.ts`, `src/gossamer.ts`, `src/outside.ts`, `src/way-out*.ts`, `src/dns.ts`, `src/connections.ts` |
+| Image store | `src/images.ts`, `src/images/` (registry, layers, push, catalog, unpack worker) |
+| CLI, Chrome runner & bundling | `cli.ts`, `cli/`, `chrome/`, `build.ts`, `src/platform*.ts`, `src/strace*.ts` |
 
 ## Worker communication
 
@@ -101,10 +87,12 @@ With disk storage and shared translations enabled, the `packs` option of `Machin
 
 ## Add a component to the kernel thread
 
+Use the kernel thread for work that must continue while a program is busy, such as forwarding messages.
+
 Register the component in [`src/kernel-thread.ts`](src/kernel-thread.ts). The interfaces in [`src/containers.ts`](src/containers.ts) separate lifecycle events from file access.
 
-- **`Part`** receives notifications when a container is created, starts, ends or is removed. Its `reasons` declare which kernel notifications it handles. For each public entry in `methods`, add a wrapper to `Machine`, such as `connect(...) { return this.#caller.call('connect', ...) }`.
-- **`Files`** supplies a container's file system. With the `storage` option, `StoredFiles` in `src/stored-files.ts` uses the image store's folder and persists changes to containers and volumes. Without it, `MemoryFiles` in `src/files.ts` unpacks a tar archive in kernel memory. Those files disappear when the runtime ends.
+- `Part` receives notifications when a container is created, starts, ends or is removed. Its `reasons` declare which kernel notifications it handles. For each public entry in `methods`, add a wrapper to `Machine`, such as `connect(...) { return this.#caller.call('connect', ...) }`.
+- `Files` supplies a container's file system. With the `storage` option, `StoredFiles` in `src/stored-files.ts` uses the image store's folder and persists changes to containers and volumes. Without it, `MemoryFiles` in `src/files.ts` unpacks a tar archive in kernel memory. Those files disappear when the runtime ends.
 
 Keep the kernel thread free to handle notifications. Avoid blocking waits.
 
@@ -112,27 +100,43 @@ A component that tracks containers or programs must implement `save()` and `rest
 
 ## Run the runtime tests
 
+Use these tests to check a runtime change in Node.js on your computer and in a Chrome tab. Both run the [shared cases](test/cases.ts). The Node suite also checks storage, networking and worker management. The Chrome suite exercises the bridge in a browser worker and interrupts an install to check recovery.
+
+First complete the [CLI build](#build-and-run-the-cli) through `node cli.ts images`. You can continue with an empty image list. From `machine/`, build the test programs that run inside containers and the image store used by the storage tests.
+
 ```sh
-npm test                   # in Node
-npm run test:chromium      # the same cases in Chrome
+../kernel/build-programs.sh
+(cd ../images && npm ci && npm run build -- wasm)
 ```
 
-[`test/pool.test.ts`](test/pool.test.ts) covers worker and memory reuse. [`test/checkpoint-store.test.ts`](test/checkpoint-store.test.ts) exercises failed checkpoint transactions with real files and simulated failures, without guest processes.
+Cases that use a particular image skip if its tar archive is missing from `.cache/rootfs`. To include the bridge tests, build the [bridge and its browser client](../bridge/README.md#build-and-test-the-client). Otherwise those tests report a skip.
 
-`test/way-out-bridge.test.ts` and `test/chromium/bridge.ts` test connections through cauldron-bridge. See the [browser client instructions in `bridge/README.md`](../bridge/README.md#browser-client) to build the test prerequisites.
+Run either suite in `machine/` and check the skip messages as well as failures.
 
-`test/storage.test.ts` tests the files of containers and volumes with a small image and without programs. `test/crash.test.ts` kills a process again and again while it writes (`SEEDS=50` for more rounds). `test/store-history.test.ts` and `test/store-moments.test.ts` go back to earlier moments of the files, the second one together with the kernel's memory. `node test/storage/measure-node.ts` and `measure-chrome.ts` measure, with real images in the folder that they are told.
+```sh
+npm test                   # TypeScript checks and the Node suite
+npm run test:chromium      # Chrome suite
+```
 
-`test/packages.test.ts` lets several programs install thousands of packages into one volume, while everything is made safe again and again. Then it compares every file. `node test/storage/measure-packages.ts 30000 --chrome` measures what `npm install`, `git status`, `git checkout`, `rm -rf` and copying do with a volume. `node test/chromium/closing.ts 5` does an install five times and closes the tab or kills Chrome in the middle of it. `npm run test:chromium` does that once.
+### Find the test for a change
 
-`test/copies.test.ts` copies volumes and containers while somebody writes to them.
+| What you're changing | Tests in `machine/test/` |
+| --- | --- |
+| Worker and memory reuse | [`pool.test.ts`](test/pool.test.ts) |
+| Network access | `network.test.ts` checks published ports and access to the host from Node. `way-out-bridge.test.ts` and `chromium/bridge.ts` use the real bridge. |
+| Images | `images.test.ts` and `image-push.test.ts` run their own registries. The [image store tests](../images/README.md) also compare results with Docker and run in Chrome. |
+| Container and volume files | `storage.test.ts` uses a small image without running programs. `copies.test.ts` checks copies during writes. `mounts.test.ts` changes mounts while programs run. `stored-containers.test.ts` exercises more disk-backed containers than the kernel can hold at once. |
+| Interrupted writes | `crash.test.ts` kills a process during writes. Set `SEEDS=50` for more rounds. `packages.test.ts` checks every file after several programs install packages into one volume while the runtime saves changes. |
+| Recovery | `checkpoint-store.test.ts` simulates failures during a save. `store-history.test.ts` restores earlier files. `store-moments.test.ts` restores them together with kernel memory. |
 
-`test/stored-containers.test.ts` runs programs in containers whose files are on the disk: more containers than the kernel has room for, and somebody who follows the changes. `test/mounts.test.ts` mounts volumes and images while programs run.
+The [snapshot tests](test/moment-cases.ts) save and restore [runtime moments](../docs/saving.md#moments). To repeat a randomized run, set `SEED` to the number it printed. To check that a Linux program still prints the expected output across restores, follow the [compatibility test setup](../tests/README.md#run-tests), then run `node tests/run.ts signals --rewind 123` from the repository root. Supported targets are `node` (the default), `disk` and `chromium`.
 
-`test/images.test.ts` and `test/image-push.test.ts` test the image store in Node, with registries of their own. `images/test` compares its images with Docker, and tests it in Chrome.
+### Measure storage and repeat interruption tests
 
-`test/network.test.ts` has what only works in Node: published ports, and this PC as seen from a container.
+Run these commands individually in `machine/`.
 
-`test/cases.ts` has the cases for both. Those with an image need the emulator (`node ../cpu/build.mjs`) and `.cache/rootfs`. Without them, they are skipped.
-
-[Snapshot tests](test/moment-cases.ts) save and restore [runtime moments](../docs/saving.md#moments). The randomized script prints its seed. Set `SEED=123` to repeat a run with that seed. To check that a program still prints the expected output after random saves and restores, run `node ../tests/run.ts --rewind 123 WHAT` with a test name in place of `WHAT`. Supported targets are `node` (the default), `disk` and `chromium`.
+| Command | What it checks |
+| --- | --- |
+| `node test/storage/measure-node.ts` or `node test/storage/measure-chrome.ts` | File operations with Python and Node.js images. The [image loader](test/storage/stores.ts) fetches missing images through the mirror at `127.0.0.1:5001`. |
+| `node test/storage/measure-packages.ts 30000 --chrome` | The cost of installing, copying, checking out and removing files in a volume. |
+| `node test/chromium/closing.ts 5` | Recovery when the tab closes or Chrome exits during an install. The Chrome suite uses one round. |

@@ -145,7 +145,7 @@ async function takesItBack(): Promise<void> {
     const text = await editor.text('.monaco-dialog-box');
     return text.includes('File Access — ~/.aws/config') && text;
   });
-  assert.match(String(words), /Project “pictures” · ~\/\.aws/);
+  assert.match(String(words), /Environment “pictures” · ~\/\.aws/);
   assert.doesNotMatch(String(words), /Who can read|You/);
   say(`File Access\n${String(words).replaceAll(/^/gm, '          ')}`);
   await picture('who');

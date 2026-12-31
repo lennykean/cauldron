@@ -817,7 +817,7 @@ impl<H: Host> Engine<H> {
         // The message stays with our container, so it must fit for whoever sees that one.
         Some(match ours.is_none() || *ours == user.definition().project {
             true => format!("container {}", user.name()),
-            false => "a container of another project".into(),
+            false => "a container of another environment".into(),
         })
     }
 

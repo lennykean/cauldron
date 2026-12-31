@@ -1,18 +1,20 @@
 # System calls
 
-What becomes of each system call of Linux 6.8. The numbers are the generic ones, which arm64 has. The emulator turns the calls of x86-64 programs into these (`cpu/`).
+[Documentation](README.md) / [Technical reference](reference/README.md)
 
-The standard for this list is a container with Docker's default settings, on Linux 6.8 for arm64. What Docker refuses is refused here with the same error, because programs know how to deal with that.
+When a Linux program in a container makes a system call, Cauldron's [Linux compatibility layer](how-it-works/kernel.md) or [CPU emulator](how-it-works/programs.md) handles it. For a high-level summary of tested images and practical boundaries, see [What works and current limits](compatibility.md).
+
+Comparisons with Docker use its default settings on Linux 6.8 for arm64. For x86-64 programs, look up calls by name. The emulator translates x86-64 call numbers to the generic Linux numbers used by arm64.
 
 | Status | Meaning |
 |---|---|
-| works | Does what it does in Docker. The next column names the file in `kernel/babayaga/src/linux/` |
-| emulator | The emulator does it itself, because it is about the memory or the registers of the program |
-| refused | Fails with this error, as in Docker |
-| differs | Works in Docker, but fails with this error here |
-| later | Fails with ENOSYS until somebody writes it |
+| works | Matches Docker. The “How” column names the file in `kernel/babayaga/src/linux/`. |
+| emulator | The emulator handles the call because it controls the program's memory or registers. |
+| refused | Docker also refuses the call with the listed error. |
+| differs | Docker supports the call. Cauldron returns the listed error. |
+| later | Cauldron hasn't implemented the call and returns `ENOSYS`. |
 
-`node test/linux-calls.mjs` in `kernel/` makes all of these calls and compares the results with this list. Run it with `--update` after adding a call. Whether a call does the right thing is up to other tests: `test/calls.mjs` compares programs that make many calls with real Linux.
+**Checking an implementation change.** In `kernel/`, run `node test/linux-calls.mjs` to compare the results with the table. After adding a call, run it with `--update`. For behavior beyond the return code, `test/calls.mjs` compares programs with their results on Linux.
 
 | Number | Call | Status | How | Notes |
 |---|---|---|---|---|
@@ -334,17 +336,21 @@ The standard for this list is a container with Docker's default settings, on Lin
 | 460 | lsm_set_self_attr | refused | ENOSYS |  |
 | 461 | lsm_list_modules | refused | ENOSYS |  |
 
-Numbers that no call has: 244 to 259 and 295 to 423 fail with EPERM, because Docker's filter knows higher ones. All after 461 fail with ENOSYS.
+Unused system call numbers 244 to 259 and 295 to 423 fail with `EPERM`, matching Docker's seccomp filter. All numbers above 461 fail with `ENOSYS`.
 
 ## Where a call is not the same as in Docker
 
-- **Users belong to processes.** On Linux, each thread has a user of its own, and C libraries change all of them at once. Here all threads share one.
-- **A user can be in at most 32 groups** besides the main one. On Linux, the limit is 65,536.
-- **All processor time counts as the program's own.** `getrusage` and `times` never report time in the kernel. A thread uses time whenever it does not sleep, also while the browser runs something else.
-- **Priorities, processors and scheduling policies are only remembered.** The browser decides what runs. Every program sees 4 processors.
-- **Filters of `seccomp` do not see the calls that the emulator answers itself**, such as `mmap` and `mprotect` ([Linux system calls](machine.md#linux-system-calls)). They also miss a few old calls of x86-64 that the emulator turns into others, such as `poll` and `select`. All other calls are filtered as on Linux. Nobody can listen to a filter: SECCOMP_FILTER_FLAG_NEW_LISTENER fails with EINVAL, as before Linux 5.0.
-- **Files cannot have capabilities**, so `setcap` has no effect.
-- **Some files in `/proc` and `/sys` always say the same**, because there is nothing behind them. They only exist for programs that look for them, and have the text of an idle computer: `/proc/diskstats`, `interrupts`, `locks`, `modules`, `partitions`, `pressure`, `slabinfo`, `softirqs` and `swaps`, and most of `memory.stat` in `/sys/fs/cgroup`.
-- **Settings in `/proc/sys` are only remembered**, except for the name of the host and its domain. As in Docker, a program can only change them with `--privileged`.
-- **RLIMIT_AS is 3 GB at the start, and not unlimited.** Our machine has no more addresses for a process. MariaDB, Node and .NET ask for this limit and then reserve less. Without it, MariaDB does not start, because it reserves 128 GB, and WebAssembly in Node 24 fails, because it reserves 8 GB for each memory. Node 22 and older do not ask, so [their reservations](machine.md) are a special case. A program can raise the limit, but not get more.
-- **RLIMIT_CPU and most other limits are only remembered.** RLIMIT_AS counts for new mappings, and RLIMIT_NOFILE, RLIMIT_FSIZE and RLIMIT_CORE where the calls about files use them.
+- **Process-wide user IDs.** On Linux, each thread has its own user ID and C libraries update every thread together. In Cauldron, all threads of a process share one user ID.
+- **Supplementary groups.** A user can belong to at most 32 supplementary groups (compared to 65,536 on Linux).
+- **CPU accounting.** `getrusage` and `times` count all elapsed non-sleeping time as user time and never report kernel time, including intervals where the browser is running other work.
+- **Scheduling and CPUs.** Priorities, CPU affinity and scheduling policies are stored and returned on query, while the browser schedules actual execution. Every program sees 4 CPUs.
+- **seccomp filters.** Filters do not see calls handled inside the emulator itself, such as `mmap` and `mprotect` ([Linux system calls](machine.md#linux-system-calls)), nor a few legacy x86-64 calls that the emulator translates before dispatch (such as `poll` and `select`). All other calls are filtered as on Linux. `SECCOMP_FILTER_FLAG_NEW_LISTENER` fails with `EINVAL`, as on Linux before 5.0.
+- **File capabilities.** Files cannot carry capabilities, so `setcap` has no effect.
+- **Static `/proc` and `/sys` entries.** Certain files exist for programs that read them and always report an idle machine: `/proc/diskstats`, `interrupts`, `locks`, `modules`, `partitions`, `pressure`, `slabinfo`, `softirqs`, `swaps` and most fields of `memory.stat` under `/sys/fs/cgroup`.
+- **`/proc/sys` settings.** Changes are stored in memory only, except for the hostname and domain name. As in Docker, writing to them requires `--privileged` (which Cauldron does not support).
+- **Address space limit (`RLIMIT_AS`).** Starts at 3 GiB instead of unlimited to reflect a process's default private WebAssembly memory. MariaDB, Node.js and .NET check this limit and scale down their reservations accordingly (without it, MariaDB reserves 128 GB and fails to start, and WebAssembly in Node 24 reserves 8 GB per memory). Runtimes that reserve larger virtual address ranges anyway (such as Node 22 and older, JavaScriptCore and GraalVM) are handled through [far addresses](machine.md#far-addresses), and a process can also use up to 704 MiB of extra private memory [behind the shared window](machine.md#memory-behind-the-shared-window). Raising `RLIMIT_AS` updates the reported limit but does not add backed address space beyond those mechanisms.
+- **Other `rlimit` values.** `RLIMIT_CPU` and most other limits are stored without enforcement. Cauldron enforces `RLIMIT_AS` on new mappings, and `RLIMIT_NOFILE`, `RLIMIT_FSIZE` and `RLIMIT_CORE` on file operations.
+
+---
+
+[Technical reference](reference/README.md) | [Documentation](README.md) | [Cauldron overview](../README.md)

@@ -1,6 +1,8 @@
 # Rust programs on wosix
 
-This port of Rust's standard library lets programs built for WebAssembly (Wasm) use [wosix](../../docs/how-it-works/kernel.md#wosix) for files, processes and sockets in a Cauldron container. The [bundled tools build](../../cli/tools/build.ts) uses it to compile the `cauldron` client. When the client lists containers, it reaches the engine through a Unix socket and prints the result on the terminal.
+The [`cauldron` command](../../cli/README.md) is a Rust program. When it lists containers, it opens a Unix socket to the engine and writes the result to the terminal. This port of Rust's standard library lets the command do both as a WebAssembly (Wasm) program inside Cauldron.
+
+The port uses [wosix](../../docs/how-it-works/kernel.md#wosix), the interface Cauldron gives Wasm programs for files, processes and sockets. See the [bundled tools build](../../cli/tools/build.ts) for how Cauldron compiles the client.
 
 ## Build a Cargo package
 
@@ -39,19 +41,19 @@ The runner supplies no shell. Set `WOSIX_FOLDER=PATH` to copy a folder into the 
 
 ### Limitations
 
-- **Threads** are unavailable. `thread::Builder::spawn` returns an error, and `thread::spawn` panics. Locking a `Mutex` twice on the same thread also panics.
-- **`Command`** uses `posix_spawn`. Selecting another user, groups or root directory or using `pre_exec` requires `fork` and returns an error. The standard library avoids `fork` to reduce program size and run time.
-- **`libc::fork`** uses the [same implementation as C](../libc/port/src/process/wasm32/wosix_fork.c).
-- **Missing calls** such as `getsid` fail with `ENOSYS`. The [musl port](../libc/port/src/misc/wasm32/wosix_system.c) implements `setitimer` for `ITIMER_REAL` through [`wosix_1.alarm`](../wosix/reference.md#alarm). Other timer types return `EINVAL`. See the [wosix call reference](../wosix/reference.md) for the supported operations and their errors.
-- **Panics** print their message and end the program with SIGABRT. Nothing can catch them, and there are no backtraces.
-- **Too much recursion** ends the program with SIGSEGV. Linux prints a message and uses SIGABRT.
-- **Target selection** uses `target_os = "linux"` and `target_env = "musl"` for the musl port. The family is `unix` because many crates omit processes, files and sockets for the `wasm` family. To select this port, use `cfg(target_vendor = "wosix")`. The following entry in `Cargo.toml` prevents rustc from warning about that name on other targets.
+- Threads are unavailable. `thread::Builder::spawn` returns an error, and `thread::spawn` panics. Locking a `Mutex` twice on the same thread also panics.
+- `Command` uses `posix_spawn`. Selecting another user, groups or root directory or using `pre_exec` requires `fork` and returns an error. The standard library avoids `fork` to reduce program size and run time.
+- `libc::fork` uses the [same implementation as C](../libc/port/src/process/wasm32/wosix_fork.c).
+- Missing calls such as `getsid` fail with `ENOSYS`. The [musl port](../libc/port/src/misc/wasm32/wosix_system.c) implements `setitimer` for `ITIMER_REAL` through [`wosix_1.alarm`](../wosix/reference.md#alarm). Other timer types return `EINVAL`. See the [wosix call reference](../wosix/reference.md) for the supported operations and their errors.
+- Panics print their message and end the program with SIGABRT. Nothing can catch them, and there are no backtraces.
+- Too much recursion ends the program with SIGSEGV. Linux prints a message and uses SIGABRT.
+- Target selection uses `target_os = "linux"` and `target_env = "musl"` for the musl port. The family is `unix` because many crates omit processes, files and sockets for the `wasm` family. To select this port, use `cfg(target_vendor = "wosix")`. The following entry in `Cargo.toml` prevents rustc from warning about that name on other targets.
 
   ```toml
   [lints.rust]
   unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_vendor, values("wosix"))'] }
   ```
-- **Vectored reads** only fill the first buffer, which every system may do.
+- Vectored reads only fill the first buffer, which every system may do.
 
 ## Rust target and toolchain
 

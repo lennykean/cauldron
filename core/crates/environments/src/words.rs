@@ -401,7 +401,7 @@ pub fn adding(features: &[String]) -> String {
     }
     let each =
         places.iter().map(|(place, names)| match place.starts_with(['/']) || place.is_empty() {
-            true => format!("{} from the project", list(names)),
+            true => format!("{} from the environment", list(names)),
             false => format!("{} from {place}", list(names)),
         });
     format!("Adding {}", each.collect::<Vec<_>>().join(", "))
@@ -460,7 +460,7 @@ pub fn missing_folders(folders: &[String]) -> String {
 }
 
 pub fn no_such_feature(name: &str) -> String {
-    format!("{name} is neither in a registry nor in the project")
+    format!("{name} is neither in a registry nor in the environment")
 }
 
 pub fn no_feature_in(name: &str, file: &str) -> String {
@@ -510,11 +510,11 @@ pub fn of_container(name: &str, text: &str) -> String {
 }
 
 pub fn volume_of_others(volume: &str) -> String {
-    format!("The volume {volume} belongs to another project. Copy it first")
+    format!("The volume {volume} belongs to another environment. Copy it first")
 }
 
 pub fn not_from_files(source: &str) -> String {
-    format!("cannot mount {source}: a project can only mount its own files and volumes")
+    format!("cannot mount {source}: an environment can only mount its own files and volumes")
 }
 
 pub fn leaves_out(LeftOut { from, parts }: &LeftOut) -> String {
@@ -523,7 +523,7 @@ pub fn leaves_out(LeftOut { from, parts }: &LeftOut) -> String {
 
 /// The project is only one folder of a repository, and the rest is around it.
 pub fn part_elsewhere(folder: &str) -> String {
-    format!("the folder {folder}, because the project is only a part of its repository")
+    format!("the folder {folder}, because the environment is only a part of its repository")
 }
 
 pub fn not_theirs(labels: &str) -> String {

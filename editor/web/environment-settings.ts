@@ -22,7 +22,7 @@ export const DEFAULT_ENVIRONMENT_SETTINGS: Readonly<EnvironmentSettingsData> = O
 
 const unreadable = 'Environment settings unreadable.';
 
-function parseSettings(raw: unknown): EnvironmentSettingsData {
+export function parseSettings(raw: unknown): EnvironmentSettingsData {
   const { automaticCheckpoints, checkpointIntervalMinutes, resumeOnStartup } = raw as Partial<EnvironmentSettingsData>;
   if (typeof automaticCheckpoints !== 'boolean' || typeof resumeOnStartup !== 'boolean' ||
       typeof checkpointIntervalMinutes !== 'number' || !Number.isInteger(checkpointIntervalMinutes) ||
@@ -53,10 +53,8 @@ function applyPatch(current: EnvironmentSettingsData, patch: unknown): Environme
   }
 }
 
-export function createEnvironmentSettingsBridge(folder: string, { fullCheckpoints = false } = {}): EnvironmentSettingsBridge {
-  // everything-worker.ts exports this folder only.
-  const saveEverything = folder === 'cauldron';
-  const store = fullCheckpoints === true && createOpfsVersionedBackend<EnvironmentSettingsData>({
+export function environmentSettingsBackend() {
+  return createOpfsVersionedBackend<EnvironmentSettingsData>({
     filePrefix: 'cauldron-environment-settings.',
     lockPrefix: 'cauldron-environment-settings-write',
     allowVersionOnly: true,
@@ -65,6 +63,11 @@ export function createEnvironmentSettingsBridge(folder: string, { fullCheckpoint
     normalize: parseSettings,
     corruptMessage: unreadable,
   });
+}
+
+export function createEnvironmentSettingsBridge(folder: string, { fullCheckpoints = false } = {}): EnvironmentSettingsBridge {
+  const saveEverything = folder === 'cauldron';
+  const store = fullCheckpoints === true && environmentSettingsBackend();
 
   return {
     async read() {

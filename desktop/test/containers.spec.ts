@@ -171,7 +171,9 @@ test('no row moves when the numbers of the machine arrive', async ({ workbench }
   const header = view.locator('header');
   const numbers = header.getByRole('button', { name: /^CPU <?\d+\.\d cores?$/ });
   const memory = header.getByRole('button', { name: /^Memory \d+(?:\.\d+)? (?:B|kB|MB|GB|TB)$/ });
-  await expect(header.getByRole('button', { name: 'Create Environment' })).toBeVisible();
+  const actions = header.getByRole('button', { name: /^(Create Environment|Run…)$/ });
+  await expect(actions).toHaveText(['Create Environment', 'Run…']);
+  await expect(actions.first()).toBeVisible();
   await expect(numbers).toBeVisible();
   await expect(numbers).toHaveAccessibleDescription('Sort by CPU');
   await expect(memory).toHaveAccessibleDescription('Sort by memory');

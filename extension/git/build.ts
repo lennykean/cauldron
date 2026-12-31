@@ -79,7 +79,7 @@ export async function buildGit(outDir: string): Promise<void> {
 const welcome: { when: string; contents: string }[] = [
   {
     when: 'config.git.enabled && workspaceFolderCount == 0',
-    contents: 'Source Control shows the repository of the project that is open.\n[Open a Project](command:cauldron.openEnvironment)',
+    contents: 'Source Control shows the repository of the environment that is open.\n[Open an Environment](command:cauldron.openEnvironment)',
   },
   {
     when: 'config.git.enabled && git.missing',

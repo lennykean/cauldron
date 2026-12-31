@@ -9,6 +9,8 @@ const run = (from: EnvironmentSource, events: EnvironmentEvent[]): Attempt => ev
 const git = { git: 'https://github.com/acme/shop.git' };
 
 test('says what happens before wci does', () => {
+  assert.equal(run({ template: 'node' }, []).text, 'Creating environment');
+  assert.equal(run({ template: 'node' }, [{ type: 'end', code: 1, time: 0 }]).failure?.text, 'The environment could not be created (code 1).');
   assert.equal(run(git, []).text, 'Cloning github.com/acme/shop');
   assert.equal(run({ folder: 'shop' }, []).text, 'Copying shop');
 });

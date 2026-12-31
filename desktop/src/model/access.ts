@@ -39,9 +39,9 @@ export function sectionsOf({ project, lines }: ProjectAccess, { logins }: Pick<L
     section('agents', 'Agents'),
     // Cauldron cannot tell an agent from somebody who types.
     section('programs', 'Programs', 'Includes agents and your own terminals'),
-    section('projects', 'Other projects'),
+    section('projects', 'Other environments'),
     section('logins', 'Logins'),
-    section('files', 'Variables and files', settings.length ? `For all projects: ${settings.join(', ')}` : undefined),
+    section('files', 'Variables and files', settings.length ? `For all environments: ${settings.join(', ')}` : undefined),
   ];
 }
 

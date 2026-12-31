@@ -96,7 +96,7 @@ test('a whole .env is one question, with names and without values', async () => 
   press('add');
   await run({ task: 'add', kind: 'variable' });
   assert.match(said()[1]!, /^Add 2 variables \| A and B \| The saved value of B will be overwritten\./);
-  assert.equal(shown[1]!.note, 'Existing project approvals still apply.');
+  assert.equal(shown[1]!.note, 'Existing environment approvals still apply.');
   assert.equal(shown[1]!.buttons[0]!.label, 'Add 2 Variables');
   assert.doesNotMatch(JSON.stringify(shown), /8812/);
   assert.deepEqual(done, [['variables', text]]);
@@ -107,7 +107,7 @@ test('a variable is a secret, unless somebody says that it is none', async () =>
   press('add', { name: 'EDITOR', value: 'vim', who: 'all' });
   await run({ task: 'add', kind: 'variable' });
   assert.deepEqual(shown[0]!.fields!.map(field => plain(field.label)), ['Name', 'Value', 'Access']);
-  assert.equal(shown[0]!.fields!.find(({ name }) => name === 'who')!.choices!.find(({ value }) => value === 'all')!.about!, 'All projects can read the value without approval.');
+  assert.equal(shown[0]!.fields!.find(({ name }) => name === 'who')!.choices!.find(({ value }) => value === 'all')!.about!, 'All environments can read the value without approval.');
   assert.equal(shown[1]!.problem, '"1A" is not the name of a variable.');
   assert.deepEqual(done, [['add', { kind: 'variable', name: 'EDITOR', secret: 'vim', isPublic: true }]]);
 });
@@ -155,7 +155,7 @@ test('replacement names each project and warns when all projects have access', a
   press('cancel');
   press('cancel');
   await run({ task: 'add', kind: 'variable' });
-  assert.match(said()[2]!, /^Replace EDITOR \| All projects can read the new value\./);
+  assert.match(said()[2]!, /^Replace EDITOR \| All environments can read the new value\./);
   assert.deepEqual(done, []);
 });
 

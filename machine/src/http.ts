@@ -47,7 +47,7 @@ export interface HttpClientOptions {
 const MAX_HEAD = 256 * 1024;
 
 export class HttpClient {
-  readonly #connect: () => Promise<Line>;
+  readonly #connect: (signal?: AbortSignal) => Promise<Line>;
   readonly #limit: number;
   readonly #idleTime: number;
   readonly #idle: Wire[] = [];
@@ -55,7 +55,7 @@ export class HttpClient {
   #busy = 0;
   #isClosed = false;
 
-  constructor(connect: () => Promise<Line>, { limit = 6, idle = 30_000 }: HttpClientOptions = {}) {
+  constructor(connect: (signal?: AbortSignal) => Promise<Line>, { limit = 6, idle = 30_000 }: HttpClientOptions = {}) {
     this.#connect = connect;
     this.#limit = limit;
     this.#idleTime = idle;
@@ -63,7 +63,7 @@ export class HttpClient {
 
   /** Resolves when the headers are here. Fails with a NetworkError or an HttpError. */
   async request(request: HttpRequest): Promise<HttpResponse> {
-    await this.#turn();
+    await this.#turn(request.signal);
     let isBusy = true;
     const done = () => {
       if (isBusy) this.#next();
@@ -98,6 +98,7 @@ export class HttpClient {
     const abort = () => wire.reset();
     request.signal?.addEventListener('abort', abort);
     try {
+      request.signal?.throwIfAborted();
       await wire.send(writeHead(request, 'upgrade'));
       const head = await wire.readHead();
       if (head.status === 101) return { response: { ...head, body: null }, connection: wire };
@@ -119,6 +120,7 @@ export class HttpClient {
   // --- One request ---------------------------------------------------------------
 
   async #exchange(wire: Wire, request: HttpRequest, done: () => void): Promise<HttpResponse> {
+    request.signal?.throwIfAborted();
     const abort = () => wire.reset();
     request.signal?.addEventListener('abort', abort);
     let isSent = false;
@@ -174,20 +176,44 @@ export class HttpClient {
 
   // --- Connections ---------------------------------------------------------------
 
-  /** A new connection. Fails if the caller gave up before it was open: `abort` does not come again. */
+  /** A port or worker can finish opening after the caller has already given up. */
   async #open(signal?: AbortSignal): Promise<Wire> {
-    const wire = new Wire(await this.#connect());
-    if (signal?.aborted) wire.reset();
-    signal?.throwIfAborted();
-    return wire;
+    if (!signal) return new Wire(await this.#connect());
+    signal.throwIfAborted();
+    const opening = Promise.withResolvers<Wire>();
+    const abort = () => opening.reject(signal.reason);
+    signal.addEventListener('abort', abort);
+    try {
+      this.#connect(signal).then(line => {
+        const wire = new Wire(line);
+        if (signal.aborted) wire.reset();
+        else opening.resolve(wire);
+      }).catch(opening.reject);
+      return await opening.promise;
+    } finally {
+      signal.removeEventListener('abort', abort);
+    }
   }
 
-  #turn(): Promise<void> {
+  #turn(signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
     if (this.#busy < this.#limit) {
       this.#busy++;
       return Promise.resolve();
     }
-    return new Promise((resolve) => this.#waiting.push(resolve));
+    if (!signal) return new Promise(resolve => this.#waiting.push(resolve));
+    return new Promise((resolve, reject) => {
+      const ready = () => {
+        signal.removeEventListener('abort', abort);
+        resolve();
+      };
+      const abort = () => {
+        this.#waiting.splice(this.#waiting.indexOf(ready), 1);
+        reject(signal.reason);
+      };
+      this.#waiting.push(ready);
+      signal.addEventListener('abort', abort, { once: true });
+    });
   }
 
   #next(): void {
@@ -258,7 +284,7 @@ export class Wire {
   /** Waits until the program can take more. */
   async send(bytes: Uint8Array): Promise<void> {
     this.#stopWaiting();
-    await this.#writer.write(bytes);
+    await this.#writer.write(bytes).catch(lineFailure);
   }
 
   /** Nothing more will be sent. */
@@ -387,12 +413,18 @@ export class Wire {
   }
 
   async #fill(): Promise<boolean> {
-    const { done, value } = await this.#reader.read();
+    const { done, value } = await this.#reader.read().catch(lineFailure);
     if (done) return false;
     this.hasAnswered = true;
     this.#queue.push(value);
     return this.#queue.length > 0 || this.#fill();
   }
+}
+
+// A TLS line from another worker carries connection failures as DOMExceptions.
+function lineFailure(error: unknown): never {
+  if (error instanceof DOMException && error.name === 'NetworkError') throw new NetworkError('ECONNRESET', error.message);
+  throw error;
 }
 
 const cutOff = () => new NetworkError('ECONNRESET', 'The server has closed the connection in the middle of its answer');

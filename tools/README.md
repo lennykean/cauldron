@@ -1,6 +1,8 @@
 # Shared build and test tools
 
-The [development build](../docs/development/README.md) uses these scripts to set up the compilers, build the [components](../docs/development/components.md) and run tests. Run commands from the repository root after `. tools/env.sh`. The shared TypeScript utilities run directly on Node.js 24.2 or later. Use Node.js 25 or later for `tools/try.sh`.
+To build Cauldron and open the editor locally, start with [the development guide](../docs/development/README.md). This directory contains the scripts behind those steps and the shared utilities for [component](../docs/development/components.md) tests.
+
+For the commands below, start at the repository root and load the build environment with `. tools/env.sh`. The TypeScript utilities run directly on Node.js 24.2 or later on your computer. Use Node.js 25 or later for `tools/try.sh`.
 
 | Script | Purpose |
 |---|---|

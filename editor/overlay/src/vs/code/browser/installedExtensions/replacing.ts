@@ -44,7 +44,7 @@ class Replacing extends Disposable {
 	/** `name` is how people know the installed one. What the package calls itself does not count. */
 	async replace(by: string, name: string, source: URI): Promise<void> {
 		if (!projectOfWindow()) {
-			throw new Refused('This window has no project for which an extension could be replaced');
+			throw new Refused('This window has no environment for which an extension could be replaced');
 		}
 		if (this.refused.has(by.toLowerCase())) {
 			throw new Refused(`Somebody has decided that ${by} does not replace itself`);
@@ -93,14 +93,14 @@ class Replacing extends Disposable {
 	/** A notice, and no dialog: nobody has clicked at anything that asks for this. */
 	private ask(name: string, { fileName, manifest, brought, notInStore }: Candidate): Promise<boolean> {
 		const message = [
-			localize('wants to replace itself', "'{0}' wants to replace itself with version {1}, from a file in this project ({2}). Only install it if you trust this project.", name, manifest.version, fileName),
+			localize('wants to replace itself', "'{0}' wants to replace itself with version {1}, from a file in this environment ({2}). Only install it if you trust this environment.", name, manifest.version, fileName),
 			brought.length > 0 && localize('brings others too', "Also installs from Open VSX: {0}.", brought.map(({ identifier }) => identifier.id).join(', ')),
 			notInStore.length > 0 && localize('others are not there', "Not in Open VSX for these containers: {0}.", notInStore.join(', ')),
 			localize('starts again', "All extensions restart, which ends debugging."),
 		].filter(line => !!line).join(' ');
 		return new Promise(done => {
 			const notice = this.notificationService.prompt(Severity.Warning, message, [
-				{ label: localize('install here', "Install in This Project"), run: () => done(true) },
+				{ label: localize('install here', "Install in This Environment"), run: () => done(true) },
 				{ label: localize('do not install', "Don't Install"), run: () => done(false) },
 			], { sticky: true });
 			this._register(notice.onDidClose(() => done(false)));

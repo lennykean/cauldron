@@ -110,7 +110,7 @@ test('what is free again is only what nothing else has', () => {
 test('a project says what it consists of', () => {
   const { parts } = space.used[0]!;
   assert.deepEqual(parts.map(({ name, about, size }) => [name, about, size]), [
-    ['Project files', '', 30],
+    ['Environment files', '', 30],
     ['data', 'web', 20],
     ['web:latest', 'built', 157],
     ['web', 'changed files', 2],

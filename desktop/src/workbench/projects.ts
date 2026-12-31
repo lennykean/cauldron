@@ -27,6 +27,7 @@ import { ProjectStory, type NewEvent } from './project-story.ts';
 const template = (id: string, title: string, images: string[]): EnvironmentTemplate => ({ id, title, text: '', images });
 
 const TEMPLATES: EnvironmentTemplate[] = [
+  { ...template('terminal', 'Linux (built in)', ['cauldron/terminal:latest']), text: 'Shell, Git and Vim. No download.' },
   template('python-node', 'Python and Node.js', ['python:3-slim', 'node:lts-slim']),
   template('python', 'Python', ['python:3-slim']),
   template('node', 'Node.js', ['node:lts-slim']),

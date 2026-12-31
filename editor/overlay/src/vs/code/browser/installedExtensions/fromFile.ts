@@ -153,21 +153,21 @@ export class FromFile {
 		const old = this.extensionsWorkbenchService.local.find(({ identifier }) => areSameExtensions(identifier, { id }));
 		const detail = [
 			project === undefined ? localize('from this computer', "File: {0}, from this computer", fileName)
-				: localize('from the project', "File: {0}, from the project '{1}'", fileName, quoted(project, 60)),
-			localize('what it says', "{0}, version {1}, by {2}: nobody has checked this. It can read and change your projects, and start programs in their containers.", id, manifest.version, manifest.publisher),
-			old && localize('takes the place', "Replaces '{0}' {1} from {2} in all projects, and gets its settings and logins.", nameFrom(old.displayName), old.version, isFromFile(old) ? localize('another file', "another file") : localize('the store', "Open VSX")),
+				: localize('from the project', "File: {0}, from the environment '{1}'", fileName, quoted(project, 60)),
+			localize('what it says', "{0}, version {1}, by {2}: nobody has checked this. It can read and change your environments, and start programs in their containers.", id, manifest.version, manifest.publisher),
+			old && localize('takes the place', "Replaces '{0}' {1} from {2} in all environments, and gets its settings and logins.", nameFrom(old.displayName), old.version, isFromFile(old) ? localize('another file', "another file") : localize('the store', "Open VSX")),
 			!old && await this.hasKept(id) && localize('was here before', "Gets the settings and logins of an earlier extension with the same ID."),
 			brought.length > 0 && localize('brings others', "Also installs from Open VSX: {0}", brought.map(({ identifier }) => identifier.id).join(', ')),
 			notInStore.length > 0 && localize('others are missing', "Not in Open VSX for these containers: {0}", notInStore.join(', ')),
 		].filter(line => !!line).join('\n\n');
 		const message = localize('install from file?', "Install '{0}' from a file?", name);
-		const everywhere = project === undefined ? localize({ key: 'install it', comment: ['&& denotes a mnemonic'] }, "&&Install") : localize({ key: 'in all projects', comment: ['&& denotes a mnemonic'] }, "In &&All Projects");
+		const everywhere = project === undefined ? localize({ key: 'install it', comment: ['&& denotes a mnemonic'] }, "&&Install") : localize({ key: 'in all projects', comment: ['&& denotes a mnemonic'] }, "In &&All Environments");
 		const { result } = await this.dialogService.prompt<boolean>({
 			type: Severity.Warning,
 			message,
 			detail,
 			buttons: [
-				...project === undefined ? [] : [{ label: localize({ key: 'only in this project', comment: ['&& denotes a mnemonic'] }, "Only in &&This Project"), run: () => false }],
+				...project === undefined ? [] : [{ label: localize({ key: 'only in this project', comment: ['&& denotes a mnemonic'] }, "Only in &&This Environment"), run: () => false }],
 				{ label: everywhere, run: () => true },
 			],
 			cancelButton: true,
@@ -252,7 +252,7 @@ export class FromFile {
 		await keepFile(hash, file);
 		await this.bring(candidate, isForAll, () => this.server.install(URI.from({ scheme: FILE_SCHEME, path: pathOf(hash, id, manifest.version) }), { donotIncludePackAndDependencies: true }), id);
 		const extension = (await this.extensionsWorkbenchService.queryLocal()).find(one => areSameExtensions(one.identifier, identifier));
-		const message = isForAll ? localize('it is installed', "'{0}' is installed.", name) : localize('it is installed here', "'{0}' is installed in this project.", name);
+		const message = isForAll ? localize('it is installed', "'{0}' is installed.", name) : localize('it is installed here', "'{0}' is installed in this environment.", name);
 		const needsRestart = extension?.runtimeState?.action === ExtensionRuntimeActionType.RestartExtensions;
 		this.notificationService.prompt(Severity.Info, message, [
 			...needsRestart ? [{ label: localize('restart the extensions', "Restart Extensions"), run: () => this.extensionsWorkbenchService.updateRunningExtensions() }] : [],
@@ -321,7 +321,7 @@ function filesOfThisComputer(): Promise<File[]> {
 export async function chooseFiles(accessor: ServicesAccessor): Promise<void> {
 	const [instantiation, fileDialogs, quickInput] = [accessor.get(IInstantiationService), accessor.get(IFileDialogService), accessor.get(IQuickInputService)];
 	const [folder] = accessor.get(IWorkspaceContextService).getWorkspace().folders;
-	const fromProject = folder && { label: localize('from project', "From the Project '{0}'...", folder.name), description: localize('its files', "a file in its folder") };
+	const fromProject = folder && { label: localize('from project', "From the Environment '{0}'...", folder.name), description: localize('its files', "a file in its folder") };
 	const choice = fromProject && await quickInput.pick([{ label: localize('from computer', "From This Computer...") }, fromProject], { placeHolder: localize('where is the file', "Where is the .vsix file?") });
 	if (fromProject && !choice) {
 		return;

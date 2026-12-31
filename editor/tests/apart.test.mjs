@@ -259,7 +259,7 @@ test('the person hears of it, and can allow it under Access', async () => {
 		break;
 	}
 	const view = await editor.webview('access');
-	const text = await until('what evil may use', async () => { const text = await view.evaluate(() => document.body.innerText); return text.includes('Other projects') && text; }, 30_000);
+	const text = await until('what evil may use', async () => { const text = await view.evaluate(() => document.body.innerText); return text.includes('Other environments') && text; }, 30_000);
 	assert.match(text, /port 18080 of this PC/);
 	if (process.env.SHOTS) await editor.screenshot(path.join(process.env.SHOTS, 'access-of-evil.png'));
 	const refusals = await engine(async () => (await globalThis.testEngine.cauldron.access.get('evil')).refused.map(({ request, reason }) => `${request}: ${reason}`));

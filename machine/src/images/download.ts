@@ -42,8 +42,16 @@ export async function* download(
       const { status } = response;
       if (status === 200 || status === 206) {
         // Some only send everything again. The bytes are the same, so what is here already is skipped.
-        let position = status === 200 ? 0 : startOf(response);
-        if (position > done) throw new Error('the registry sent another part than the one it was asked for');
+        let position = 0;
+        if (status === 206) {
+          try {
+            position = startOf(response);
+            if (position > done) throw new Error('the registry sent another part than the one it was asked for');
+          } catch (error) {
+            await response.body?.cancel();
+            throw error;
+          }
+        }
         for await (const piece of response.body as ReadableStream<Uint8Array<ArrayBuffer>>) {
           watch.touch();
           const known = done - position;

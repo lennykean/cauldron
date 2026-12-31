@@ -13,7 +13,7 @@ class NamedByProject {
 	recommendations: readonly GalleryExtensionRecommendation[] = [];
 
 	set(ids: readonly string[]): void {
-		const reason = { reasonId: ExtensionRecommendationReason.Workspace, reasonText: localize('named by the project', "Recommended by this project") };
+		const reason = { reasonId: ExtensionRecommendationReason.Workspace, reasonText: localize('named by the project', "Recommended by this environment") };
 		this.recommendations = ids.map(extension => ({ extension, reason }));
 		this.changed.fire();
 	}

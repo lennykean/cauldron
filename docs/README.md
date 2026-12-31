@@ -2,50 +2,51 @@
 
 [Cauldron overview](../README.md)
 
-Cauldron runs Linux containers and Docker Compose stacks in Chrome. The VS Code editor and terminal share a project's files and tools in a development container. Applications and databases can run alongside it, so restarting a service leaves your shell open.
-
-- [**Quick start**](quick-start.md) shows how to save and reopen a file in Cauldron without pulling an image.
-- The [**illustrated walkthrough**](how-it-works/README.md) shows how a container runs a Linux program and how Gitea connects to PostgreSQL.
+Cauldron runs Linux containers in your browser. You can manage them from a terminal, run a Compose stack or work on an app in the built-in VS Code editor. An environment groups your app's files, tools and services so you can work on them together.
 
 ## Getting started
 
-- [Choose an installation](installation/README.md) or [start from a source checkout](installation/README.md#from-a-source-checkout).
-- [Install the Chrome extension](installation/extension.md) to keep containers running after closing the editor tab.
-- [Install and start `cauldron-bridge`](installation/bridge.md) to reach a container from an app on your computer.
+Open [Cauldron](https://lennykean.github.io/cauldron/) and follow the [quick start](quick-start.md) to run a container. The [networking example](using/networking.md#send-a-request-between-two-containers) shows how to send a request from one container to another.
 
-## How Cauldron works
+On the hosted site you can also keep files in a [volume](using/containers.md#run-a-container-and-keep-a-file) or create a [Linux environment](using/environments.md#start-with-built-in-linux) with the built-in shell, Git and Vim.
 
-- [Editor and terminals](how-it-works/workspace.md) share the project folder. New shells start in the selected project's container.
-- [wci](how-it-works/engine.md), the container engine, creates containers from images and mounts project files.
-- [Cauldron's CPU emulator](how-it-works/programs.md) runs Linux programs in Chrome and translates frequently used arm64 code to WebAssembly (Wasm).
-- [Baba Yaga](how-it-works/kernel.md), the kernel, handles requests to open files and write to the terminal. Wasm tools make these calls through [wosix](how-it-works/kernel.md#wosix).
-- [Project volumes](how-it-works/files.md) keep files across rebuilds. Checkpoints save the state of running programs.
-- [Gossamer](how-it-works/network.md) connects Gitea to `db:5432`. [Scry](how-it-works/network.md#scry) handles web requests for supported tools. [`cauldron-bridge`](installation/bridge.md) provides direct network access.
+The optional [cauldron-bridge](installation/bridge.md) program lets containers connect to outside servers and lets desktop apps reach containers. For Docker Hub, Preview and Git support across the hosted site, browser extension and local build, see [Choose an installation](installation/README.md#choose-an-installation).
 
 ## Using Cauldron
 
-- [Choose a workspace or run a service](using/README.md)
-- [Create or reopen a development environment](using/environments.md) and [edit and debug a file](using/editor.md)
-- [Install VS Code extensions from Open VSX or VSIX](using/editor.md#installing-vs-code-extensions)
-- [Manage containers, images, volumes and networks](using/containers.md) or [run a Compose project](using/compose.md)
-- [Publish a port](using/networking.md) and [open Preview](using/networking.md#open-preview)
-- [Set variables, mount files and limit resources](using/settings.md)
-- [Save work and resume programs](using/saving.md), [download a backup](using/saving.md#downloading-a-backup) or [restore one](using/saving.md#restoring-a-backup)
-- [Troubleshoot startup and storage problems](troubleshooting.md) or [check why Preview cannot open an app](troubleshooting.md#preview-does-not-open-the-app)
+| I want to… | Start here |
+| --- | --- |
+| Write and debug code | [Node.js environment](using/environments.md#creating-a-nodejs-environment) · [Existing code](using/environments.md#opening-existing-code) · [JavaScript debugger](using/editor.md) |
+| Use coding agents | [Agent panel](automation/agents.md) · [Review changes and marks](automation/agents.md#review-changes-and-marks) · [Docker access](automation/agents.md#environment-access) |
+| Set up my editor | [VS Code extensions](using/editor.md#installing-vs-code-extensions) · [Variables, mounts and resources](using/settings.md) |
+| Run services | [nginx](using/containers.md#pull-and-run-an-image) · [Gitea with PostgreSQL](using/compose.md#run-gitea-with-postgresql) · [Your own Compose file](using/compose.md#run-your-own-file) |
+| Connect to a service | [Published ports](using/networking.md#publish-a-port) · [Preview](using/networking.md#open-preview) · [Desktop apps and the bridge](installation/bridge.md) |
+| Connect from a container | [Other containers](using/networking.md#send-a-request-between-two-containers) · [Internet and private addresses](using/networking.md#reach-the-internet-or-a-private-address) |
+| Keep or move work | [Suspend and Resume](using/saving.md#suspending-and-resuming) · [File downloads](using/saving.md#downloading-files-and-folders) · [Backups and recovery](using/saving.md#downloading-a-backup) |
+
+See [Using Cauldron](using/README.md) for menu locations on first visit and in an existing workspace.
+
+## Troubleshooting
+
+[Image pulls fail](troubleshooting.md#image-search-or-a-pull-fails) · [Environment won't start](troubleshooting.md#environment-startup-fails) · [Preview won't open](troubleshooting.md#preview-does-not-open-the-app) · [Missing environments](troubleshooting.md#environments-are-missing) · [All symptoms](troubleshooting.md)
 
 ## Automation
 
-[Choose where to run commands](automation/README.md), [write a script](automation/cli.md) or [start a coding agent](automation/agents.md).
+The [automation guide](automation/README.md) explains which files and containers your [shell commands](automation/cli.md) and [coding agents](automation/agents.md) can access.
 
 ## Reference
 
-The [technical reference](reference/README.md) covers [project configuration](cauldron-file.md), the [Docker Engine API](docker-api.md), [container runtime](machine.md), [file systems](file-systems.md) and [networking](networking.md).
+The [technical reference](reference/README.md) covers [what works and current limits](compatibility.md), [environment configuration](cauldron-file.md), the [Docker Engine API](docker-api.md), [container runtime](machine.md), [file systems](file-systems.md) and [networking](networking.md).
 
-<a id="building-cauldron"></a>
+## How Cauldron works
+
+The [architecture overview](how-it-works/README.md) follows nginx from a click in the editor to a running web server.
+
+[Editor and terminals](how-it-works/workspace.md) · [Container engine](how-it-works/engine.md) · [CPU emulator](how-it-works/programs.md) · [Linux compatibility layer](how-it-works/kernel.md) · [Storage](how-it-works/files.md) · [Networking](how-it-works/network.md)
 
 ## Development
 
-[Build and test Cauldron](development/README.md) or [package a Pages archive](../tools/pages/README.md#release). The [component guide](development/components.md) locates the code and tests for each part, including the [container engine](../core/README.md), [CPU emulator](../cpu/README.md) and [Scry web proxy](../scry/README.md).
+The [development guide](development/README.md) covers local builds and tests. For static hosting, package a [Pages archive](../tools/pages/README.md#release). The [component guide](development/components.md) locates the code and tests for each part, including the [container engine](../core/README.md), [CPU emulator](../cpu/README.md) and [Scry web proxy](../scry/README.md).
 
 ---
 

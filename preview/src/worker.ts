@@ -384,7 +384,7 @@ function showRefusal({ message, advice, isWanted }: Extract<FromMachine, { type:
   const isTab = destination === 'document';
   const itself = new URLSearchParams({ referrer: `${location.origin}/` });
   return showPage({
-    title: `${nameOf(port)} belongs to another project`,
+    title: `${nameOf(port)} belongs to another environment`,
     text: `${escape(message)} ${escape(advice)}`,
     isWaiting: false,
     status: 403,

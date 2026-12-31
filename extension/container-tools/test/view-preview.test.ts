@@ -200,7 +200,7 @@ test('Open Terminal uses the active project profile and folder and refuses a sta
   await shell();
   assert.equal(terminals.length, 1);
   assert.deepEqual(commands, []);
-  assert.deepEqual(errors, ['Project unavailable.', 'Project unavailable.']);
+  assert.deepEqual(errors, ['Environment unavailable.', 'Environment unavailable.']);
 });
 
 test('a late offer cannot replace the key from the most recent Preview request', async () => {

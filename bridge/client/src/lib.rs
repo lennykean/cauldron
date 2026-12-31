@@ -20,4 +20,7 @@ mod packet;
 pub mod tcp;
 #[cfg(test)]
 mod tests;
+
+#[cfg(target_os = "wasi")]
+mod tls;
 mod window;

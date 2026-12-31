@@ -1,8 +1,10 @@
 # Debugger startup scripts for containers
 
-When you [set a breakpoint in `sum.js`](../docs/using/editor.md#inspecting-a-variable) and press `F5`, Node.js starts in `shop-dev`. A startup script tells the [editor](../docs/how-it-works/workspace.md) where to connect before Node.js runs the file. The editor can then stop on the first pass through the loop and show `number` equal to `1`.
+Cauldron's debugger runs in the browser. Your program runs inside a container. The scripts in this directory let the editor connect before the program reaches your first breakpoint.
 
-The JavaScript debugger [js-debug](../extension/js-debug) and the [Python debug adapter](../extension/debugging) run in the browser. The container needs the language runtime. Cauldron supplies the debugger helpers, so these launches need no separate debugger installation or download on `F5`.
+In the [JavaScript example](../docs/using/editor.md#inspecting-a-variable), the script `sum.js` adds three numbers in a loop. Pressing `F5` starts Node.js inside the development container, `shop-dev`. A startup script tells the [editor](../docs/how-it-works/workspace.md) where to connect before Node.js runs `sum.js`. That lets you stop on the first pass through the loop, when `number` is still `1`.
+
+Cauldron supplies the scripts for [js-debug](../extension/js-debug) and the [Python debug adapter](../extension/debugging). The container needs the language runtime. You can press `F5` without installing or downloading a debugger.
 
 ## Debugger connection sequence
 
@@ -12,11 +14,11 @@ The JavaScript debugger [js-debug](../extension/js-debug) and the [Python debug 
 
 Child processes that inherit the variables can report their own ports through the same pipe. This lets a watcher such as `node --watch` or `uvicorn --reload` restart the program and keep its breakpoints. If the pipe has no reader, new programs continue without a debugger.
 
-For programs already running, see [attaching to Node.js](../extension/js-debug/README.md#attach-to-a-running-program) and [attaching on a breakpoint](../extension/debugging/README.md#attach-on-breakpoint).
+For programs already running, see [Node.js attachment](../extension/js-debug/README.md#attach-to-a-running-program) and [automatic attachment on a breakpoint](../extension/debugging/README.md#attach-on-breakpoint).
 
 ## Build and test the helpers
 
-Dev environments include `/opt/cauldron/debug` in [Cauldron's tools](../cli/tools/README.md). The editor can also [copy the Node.js script](../extension/js-debug/src/container.ts) into a container that lacks it and [unpack the Python helpers](../extension/debugging/src/python/tools.ts) under `/tmp`.
+Dev environments include `/opt/cauldron/debug` in [Cauldron's tools](../cli/tools/README.md). The editor can also copy the [Node.js script](../extension/js-debug/src/container.ts) into a container that lacks it and unpack the [Python helpers](../extension/debugging/src/python/tools.ts) under `/tmp`.
 
 | File | Role in the container |
 |---|---|

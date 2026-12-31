@@ -171,7 +171,7 @@ async function isWhereTheFileWantsIt(): Promise<void> {
   await until('it to be unsaved', () => moved.view.$('.tab.dirty'));
   await write(`/${PLACE}`, JSON.stringify(file));
   await finished((await cauldron()).environments.rebuild('placed'));
-  await until('the question', async () => /The project moved to \/src\/placed\b.*notes\.txt/.test(await moved.text('.notification-list-item-message')), 60_000);
+  await until('the question', async () => /The environment moved to \/src\/placed\b.*notes\.txt/.test(await moved.text('.notification-list-item-message')), 60_000);
   assert.ok(await moved.view.$('.tab.dirty'), 'what is not saved is gone');
   await picture('asks-before-it-goes-along');
   const button = await withText(moved.view, '.notifications-toasts .monaco-button', 'Reload');
@@ -282,7 +282,7 @@ chmod +x /usr/local/bin/*
   assert.equal((await docker.images.list()).filter(({ RepoTags }) => RepoTags?.includes('tools-dev:latest')).length, 0, 'it was built before anybody could read it');
   await clickRow('tools');
   const view = await viewOf('project');
-  await text(view, 'Runs as root during the build: hello from the project; docker-outside-of-docker:1, github-cli:1, node:1 from ghcr.io/devcontainers/features');
+  await text(view, 'Runs as root during the build: hello from the environment; docker-outside-of-docker:1, github-cli:1, node:1 from ghcr.io/devcontainers/features');
   await picture('says-what-it-adds');
   say('the page of the project says what is added to its image, and from where, before it is built');
   await made;

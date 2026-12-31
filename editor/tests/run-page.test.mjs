@@ -217,7 +217,7 @@ test('a page of another project asks although somebody has pressed F5, and a no 
 	await configure({ ...server, serverReadyAction: { ...server.serverReadyAction, uriFormat: 'http://localhost:8099/?%s' } });
 	await pressF5();
 	await isReady();
-	await until('the question', async () => (await said()).includes('outside of this project'), 60_000);
+	await until('the question', async () => (await said()).includes('outside of this environment'), 60_000);
 	await shop.command('notifications.clearAll');
 	await stop();
 	await configure();

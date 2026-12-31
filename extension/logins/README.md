@@ -1,8 +1,8 @@
-# Project login and access prompts
+# Login and access prompts in the editor
 
-When a project needs to sign in or use a saved login, the engine asks the [editor page](../../docs/how-it-works/workspace.md). This package displays the request and sends the answer back to the engine, which stores logins and controls access. See [Logins and secrets](../../docs/logins.md).
+When you run `git push`, Cauldron may ask whether the environment can use a saved login for that repository. This package shows the request in the [editor](../../docs/how-it-works/workspace.md) and returns your answer to the engine. The engine stores the credentials and enforces [your decision](../../docs/logins.md).
 
-For example, `git push` can trigger a prompt for [Git over HTTPS](../../docs/logins.md#git-over-https) on the full local server with a supported remote. The static site lacks the Git proxy. In the Chrome extension, Git uses its usual authentication.
+This example uses [Git over HTTPS](../../docs/logins.md#git-over-https) with a supported remote on the full local server. The static site has no Git proxy. In the browser extension, Git uses its usual authentication.
 
 [`editor/web/page.ts`](../../editor/web/page.ts) starts the prompt handler with a client that can answer engine requests. The handler runs in the page because container programs and editor extensions lack that connection.
 
@@ -16,7 +16,7 @@ void showLoginQuestions({ client }, signal);
 
 | Request | Dialog |
 |---|---|
-| A project requests a saved login | Identifies the command, project, login and whether the program receives the login itself. For a Git request in `shop`, the choices include **Allow for shop**, **Allow Once** and **No**. |
+| An environment requests a saved login | Identifies the command, environment, login and whether the program receives the login itself. For a Git request in `shop`, the choices include **Allow for shop**, **Allow Once** and **No**. |
 | No login yet | GitHub and GitLab offer a token page in a new tab. Pasting a token advances the dialog. Other servers can use a name and password. |
 | No SSH key yet | Generate or import a key and copy the public key to the account on the server. |
 | The server rejects a login | The dialog stays open and shows the server's error. |
@@ -26,9 +26,9 @@ void showLoginQuestions({ client }, signal);
 
 With password or passkey protection, the web app asks for that password or passkey only if the [session cookie](../../docs/logins.md#unlock-prompts-and-browser-sessions) cannot unlock the logins. Chrome can restore this cookie after a restart.
 
-Protection tied to this computer uses a persistent cookie. If the key is missing, the page shows **The key to your logins is gone**. Try the original browser profile and read [Lost passwords, passkeys and cookies](../../docs/logins.md#lost-passwords-passkeys-and-cookies) before choosing **Start Again…**. Confirming with **Delete** permanently removes saved logins, variables and personal files. Projects stay.
+Protection tied to this computer uses a persistent cookie. If the key is missing, the page shows **The key to your logins is gone**. Try the original browser profile and read [Lost passwords, passkeys and cookies](../../docs/logins.md#lost-passwords-passkeys-and-cookies) before choosing **Start Again…**. Confirming with **Delete** permanently removes saved logins, variables and personal files. Environments stay.
 
-A pending prompt closes if the command ends (including `Ctrl+C`) or another window answers it. Dialog buttons ignore clicks for the first 500 ms. The keyboard handler guards against keystrokes intended for the editor. Only the recognized GitHub server uses the name **GitHub**.
+A pending prompt closes if the command ends (including `Ctrl+C`) or another window answers it. Dialog buttons ignore clicks for the first 500 ms. The keyboard handler guards against keystrokes intended for the editor. Only the recognized GitHub server uses the name GitHub.
 
 ## Login dialog implementation
 

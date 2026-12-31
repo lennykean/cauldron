@@ -13,7 +13,7 @@ registerHooks({
 	},
 });
 
-const about = { made: '2026-12-25T00:00:00Z', bytes: 12 };
+const about = { version: 1, made: '2026-12-25T00:00:00Z', bytes: 12 };
 const restored = { type: 'replaced', localStorage: { theme: 'light' }, about };
 const problem = { type: 'problem', text: 'Disk full.' };
 let number = 0;
@@ -90,6 +90,34 @@ async function openPage(t, { waiting = false, inaccessible = false, query = asyn
 	}
 	return { nodes, worker, disk, storage, settings, sent, navigation, choose, replace, reply, recoveryOnly };
 }
+
+for (const includeImages of [false, true]) test('download passes the image choice ' + includeImages, async t => {
+	const page = await openPage(t);
+	page.nodes.images.checked = includeImages;
+	page.nodes.save.onclick();
+	assert.equal(page.worker.last.includeImages, includeImages);
+});
+
+test('restore explains the registry requirement before confirmation', async t => {
+	const page = await openPage(t);
+	page.choose();
+	await page.reply({ type: 'read', about: { ...about, version: 2, downloads: 2 } });
+	assert.match(page.nodes.state.textContent, /Format v2/);
+	assert.match(page.nodes.state.textContent, /download 2 image layers/);
+	assert.match(page.nodes.state.textContent, /static site.*turn on the bridge/);
+	assert.match(page.nodes.state.textContent, /offline use.*full images/);
+	assert.match(page.nodes.state.textContent, /reconnect to the internet, then reopen Cauldron or pull the image again/);
+	assert.equal(page.nodes.replace.hidden, false);
+	assert.deepEqual(page.sent, ['read']);
+});
+
+test('a full backup has no bridge or download requirement', async t => {
+	const page = await openPage(t);
+	page.choose();
+	await page.reply({ type: 'read', about: { ...about, version: 2, downloads: 0 } });
+	assert.doesNotMatch(page.nodes.state.textContent, /bridge|download/i);
+	assert.equal(page.nodes.replace.hidden, false);
+});
 
 test('after replacement starts only the staged backup can be retried', async t => {
 	const page = await openPage(t);
