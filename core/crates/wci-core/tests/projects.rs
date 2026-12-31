@@ -321,8 +321,7 @@ fn nothing_of_others_gets_into_a_new_container() {
         socket.fails(&world, status, "POST", "/containers/create", body)
     };
     let host = |host: Value| json!({ "HostConfig": host });
-    let taken =
-        "The volume name \"blog-data\" is already in use by another environment. Choose another one.";
+    let taken = "The volume name \"blog-data\" is already in use by another environment. Choose another one.";
     let mount = json!({ "Type": "volume", "Source": "blog-data", "Target": "/x" });
     assert_eq!(create(409, host(json!({ "Binds": ["blog-data:/x"] }))), taken);
     assert_eq!(create(409, host(json!({ "Mounts": [mount] }))), taken);
