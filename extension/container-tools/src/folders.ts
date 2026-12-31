@@ -25,8 +25,11 @@ const ADDED_WITHIN = 5000;
 /** What this window works in. */
 let own: Pick<Place, 'container' | 'folder' | 'volume'> | undefined;
 
-export function workIn(place: typeof own): void {
+let isOff = false;
+
+export function workIn(place: typeof own, off = false): void {
   own = place;
+  isOff = off;
 }
 
 /** From the volume, as long as there is no container. */
@@ -101,11 +104,12 @@ export interface Wish {
 
 /**
  * Shows a folder in the explorer, or a file in a tab. The window of a project only shows what is in its container:
- * everything else opens in the window of Cauldron itself, in another tab of the browser. `nameOf` is what people call a place.
+ * everything else opens in the window of Cauldron itself, in the same tab. After an update, a new tab would have another
+ * version, which cannot use the engine of this one. `nameOf` is what people call a place.
  */
 export async function openWish(wish: Wish, nameOf: (place: AnyPlace) => string): Promise<void> {
   const { place, path, line, column = 1 } = wish;
-  const isElsewhere = own && !('container' in place && place.container === own.container) && !('volume' in place && place.volume === ownVolume()?.name);
+  const isElsewhere = isOff || own && !('container' in place && place.container === own.container) && !('volume' in place && place.volume === ownVolume()?.name);
   if (isElsewhere) return goToFiles(wish);
   const uri = addressIn(place, path);
   const name = nameOf(place);
@@ -117,10 +121,9 @@ export async function openWish(wish: Wish, nameOf: (place: AnyPlace) => string):
   await vscode.commands.executeCommand('vscode.open', uri, at && { selection: new vscode.Range(at, at) });
 }
 
-/** The page puts it into the address of the new tab. */
 async function goToFiles({ place, path, line, column }: Wish): Promise<void> {
   const uri = addressForAll(place, path).with({ fragment: line ? `${line},${column ?? 1}` : '' });
-  await vscode.commands.executeCommand('_cauldron.go', { files: uri.toString() }, { apart: true });
+  await vscode.commands.executeCommand('_cauldron.go', { files: uri.toString() });
 }
 
 /** The other end of `goToFiles`. Undefined if it is no address of ours. */
@@ -155,6 +158,10 @@ export async function openHome(): Promise<void> {
  */
 export async function openFolder(uri: vscode.Uri, name: string): Promise<void> {
   if (own) return showFolder(uri);
+  if (isOff) {
+    const [place, path] = placeOf(uri);
+    return goToFiles({ place, path });
+  }
   const adding = adds.then(() => addFolder(uri, name));
   adds = adding.catch(() => {});
   await adding;

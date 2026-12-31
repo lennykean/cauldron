@@ -549,6 +549,11 @@ export async function openEditorPage<Link extends EngineLink>({ openEngine, prox
     await waitToShow(here);
     if (closed) return;
     tab.ready(window, report);
+    if (!here) {
+      tab.acceptFiles(window, (files) => {
+        workbench.commands.executeCommand('_cauldron.showFiles', files).catch((error: Error) => report(`Cannot show files: ${error.message}`));
+      });
+    }
     if (here && !here.isEnvironment && !proxy && folder === 'cauldron') {
       void offerOlderDrafts(folder, workbench.window, () => !closed && tab.shows(window)).catch(error => console.warn('Older draft notice failed', error));
     }

@@ -36,7 +36,7 @@ Before the editor assigns a container to an environment, `file:` paths under the
 - `vscode.workspace.fs`, `createFileSystemWatcher`, `findFiles` and search can access environment files before the container runs.
 - Other containers use `container://ID/path` and volumes use `volume:/NAME/path`. Cauldron Home (`cauldron-home:/root`) can contain private files. It opens in the Cauldron workspace, where installed extensions and environment agents are absent. See [folders in Explorer](../../docs/using/environments.md#choosing-a-folder-in-explorer).
 - In an environment window, `openWish` in [`src/folders.ts`](src/folders.ts) opens files from the environment volume before assignment and from the active container afterwards. It reveals a directory in Explorer only if it belongs to the active container and lies within the workspace.
-- All other requests open a separate Cauldron tab using `?files=ADDRESS`. This includes volume directories before assignment and explicit `volume:` addresses for the mounted environment afterwards.
+- All other requests switch the same browser tab to the main Cauldron view, which gets the address through `_cauldron.showFiles`. A link to Cauldron can have it as `?files=ADDRESS`. This includes every file while the environment is stopped, volume directories before assignment and explicit `volume:` addresses for the mounted environment afterwards.
 
 ## Start and connect to programs
 

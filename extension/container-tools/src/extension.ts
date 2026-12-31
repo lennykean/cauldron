@@ -78,7 +78,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<Contai
   const fileOptions = { isCaseSensitive: true, handlesOverwrite: true };
   const search = new PlaceSearch(filesOf);
   const { previewHome, confirmClose, whyBroken, wasDeleted, whyLost, usesProxy, canSuspend, place, off, terminalKey, files } = await vscode.commands.executeCommand<PageFacts>('_cauldron.about');
-  workIn(place);
+  workIn(place, !!off && !usesProxy);
   useKey(terminalKey);
   void vscode.commands.executeCommand('setContext', 'cauldron.usesProxy', usesProxy);
   if (canSuspend) {

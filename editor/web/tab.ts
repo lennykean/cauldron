@@ -23,6 +23,7 @@ interface Place {
   /** The editor workbench has mounted, even if tools or files are still loading. */
   isOpened: boolean;
   report?: (message: string) => void;
+  showFiles?: (files: string) => void;
   title: string;
   /** What has the keyboard when somebody comes back to it. */
   focused?: Element | null;
@@ -49,6 +50,7 @@ export class Tab extends EventTarget {
   /** Where somebody wants to go. The same as the shown one, unless it takes a moment. */
   #wanted: Place;
   #checking?: symbol;
+  #pendingFiles?: string;
   /** Takes away what the tab says while somebody waits. */
   #endNotice = () => {};
   #changeNotice: (text: string, hasFailed: boolean) => void = () => {};
@@ -108,6 +110,10 @@ export class Tab extends EventTarget {
   async go(wanted: Wanted, { apart }: { apart?: boolean } = {}): Promise<void> {
     // With an opener, it would share the thread and the memory of this one.
     if (apart) return void open(whole(addressFor(wanted)), '_blank', 'noopener');
+    if (wanted.files) {
+      this.#goTo(addressFor({}), wanted.files);
+      return this.#passFiles();
+    }
     const name = wanted.container;
     const previous = this.#places.find((place) =>
       place.address !== undefined && place.identify && place.bound?.containerName === name);
@@ -151,6 +157,21 @@ export class Tab extends EventTarget {
     if (place === this.#wanted) this.#show(place);
   }
 
+  acceptFiles(window: Window, showFiles: (files: string) => void): void {
+    const place = this.#places.find((place) => place.window === window);
+    if (!place) return;
+    place.showFiles = showFiles;
+    this.#passFiles();
+  }
+
+  #passFiles(): void {
+    const { address, showFiles } = this.#wanted;
+    if (this.#pendingFiles === undefined || !showFiles || address !== addressFor({})) return;
+    const files = this.#pendingFiles;
+    this.#pendingFiles = undefined;
+    showFiles(files);
+  }
+
   /** A direct project link starts the engine before the first workbench can report recovery errors. */
   report(message: string): void {
     if (this.#shown.report) this.#shown.report(message);
@@ -192,6 +213,7 @@ export class Tab extends EventTarget {
 
   /** Nobody waits for another place any more. */
   #stay(): void {
+    this.#pendingFiles = undefined;
     this.#wanted = this.#shown;
     this.#endNotice();
   }
@@ -205,8 +227,9 @@ export class Tab extends EventTarget {
     });
   }
 
-  #goTo(address: string): void {
+  #goTo(address: string, files?: string): void {
     this.#checking = undefined;
+    this.#pendingFiles = files;
     const wanted = wantedIn(address);
     const existing = (wanted && this.#bound(wanted)) ??
       this.#places.find((place) => place.address === address && (!wanted?.container || !place.bound));
@@ -232,8 +255,12 @@ export class Tab extends EventTarget {
     const buttons = [
       // An editor can have changes as soon as it is shown, even while tools load.
       ['Show', () => this.ready(place.window)],
-      ['Try Again', () => (this.#remove(place), this.#goTo(place.address ?? address))],
-      ['Open New Tab', () => (this.#cancel(place), open(whole(place.address ?? address), '_blank', 'noopener'))],
+      ['Try Again', () => (this.#remove(place), this.#goTo(place.address ?? address, this.#pendingFiles))],
+      ['Open New Tab', () => {
+        const next = this.#pendingFiles === undefined ? place.address ?? address : addressFor({ files: this.#pendingFiles });
+        this.#cancel(place);
+        open(whole(next), '_blank', 'noopener');
+      }],
       ['Cancel', () => this.#cancel(place)],
     ] as const;
     const offers = buttons.map(([label, run]) => {
