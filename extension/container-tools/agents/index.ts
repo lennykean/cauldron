@@ -14,8 +14,8 @@ import { randomText } from '../src/random.ts';
 import { PROJECT_SHELL } from '../terminals/addresses.ts';
 import { TERMINAL } from '../terminals/programs.ts';
 import { TerminalSession, type Program } from '../terminals/session.ts';
-import { choices, executableName, launchEnvironment, prepareCommand, words } from './launch.ts';
-import { AGENTS, codexArguments, integrated, TOKEN, type EditorAddress } from './kinds.ts';
+import { choices, connectAgent, executableName, launchEnvironment, prepareCommand, words } from './launch.ts';
+import { AGENTS, editorVariables, integrated, type EditorAddress } from './kinds.ts';
 import { AGENT, AGENT_NAME, PROMPT_HOOK, SESSION } from './labels.ts';
 
 const SHELL: AgentKind = { id: 'terminal', name: 'Terminal', icon: 'terminal' };
@@ -46,6 +46,7 @@ export interface AgentsOptions {
   open(wanted: Wanted, options?: { apart: boolean }): unknown;
   /** What Cauldron asks right now. */
   questions?: OpenQuestions;
+  onWarning?(message: string): void;
   /** Called before sending Enter for agents that do not report prompts via hooks. */
   onPrompt?(session: string, timeoutMs: number): Promise<unknown> | undefined;
   /** Called when an agent session in this project changes state. */
@@ -136,7 +137,9 @@ export class Agents extends EventTarget implements AgentPrograms {
     const standalone = id === CUSTOM.id || id === SHELL.id;
     const choice = standalone ? undefined : this.#choices().find(({ kind }) => kind.id === id);
     if (!standalone && !choice) throw new Error('Command unavailable.');
-    const cmd = id === SHELL.id ? [] : words(choice ? choice.settings.command : command, choice?.settings.arguments);
+    const line = [choice ? choice.settings.command : command, choice?.settings.arguments] as const;
+    // Reports wrong quotes before the wait for the container, which has the variables.
+    let cmd = id === SHELL.id ? [] : words(...line);
     const name = choice?.kind.name ?? (cmd.length ? executableName(cmd[0]!) : SHELL.name);
     onProgress(`Starting ${name}`);
     const surroundings = await enter();
@@ -146,7 +149,7 @@ export class Agents extends EventTarget implements AgentPrograms {
     const { cauldron, gone } = target;
     const session = randomText();
     const env = launchEnvironment(surroundings, id === SHELL.id);
-    if (id === SHELL.id) cmd.push(shell);
+    cmd = id === SHELL.id ? [shell] : words(...line, env);
     let promptHook = false;
     let claude = false;
     if (choice) {
@@ -167,16 +170,26 @@ export class Agents extends EventTarget implements AgentPrograms {
         if (settings.connectMcp && !this.#editorReady) await Promise.race([this.#editor.promise, sleep(EDITOR_PATIENCE)]);
         check();
         const editor = settings.connectMcp ? this.#currentEditor : undefined;
+        // Every program can read arguments, so the MCP install command must not get the token.
+        const envWithoutToken = { ...env };
+        if (editor) Object.assign(env, editorVariables(editor, session, name));
         if (claude) {
           const agent = AGENTS.find((one) => one.id === id)!;
           Object.assign(env, agent.variables(surroundings, editor));
           if (editor) {
-            cmd.splice(1, 0, ...agent.arguments(editor, session));
+            cmd.splice(1, 0, ...agent.arguments(session));
             promptHook = true;
           }
-        } else if (editor) {
-          env[TOKEN] = editor.token;
-          cmd.splice(1, 0, ...codexArguments(editor, session));
+        }
+        if (editor && settings.mcpInstallCommand) {
+          onProgress(`Connecting ${name}`);
+          try {
+            await connectAgent(target, surroundings, folder, id, cmd[0], settings.mcpInstallCommand, envWithoutToken);
+          } catch (error) {
+            gone?.throwIfAborted();
+            this.#options.onWarning?.(`${name}: ${error instanceof Error ? error.message : String(error)}`);
+          }
+          check();
         }
       }
     }

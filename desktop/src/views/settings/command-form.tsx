@@ -1,10 +1,11 @@
-import { useId, type KeyboardEvent } from 'react';
+import { Fragment, useId, type KeyboardEvent, type ReactNode } from 'react';
 import { commandFields, type CommandField, type CommandFormDraft } from '../../model/command-form.ts';
 import styles from './settings.module.css';
 
 export interface CommandFormProps {
   form: CommandFormDraft;
   editing: boolean;
+  mcp?: { checkbox: ReactNode };
   onChangeName(value: string): void;
   onChangeCommand(field: CommandField, value: string): void;
   onKeyDown(event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>): void;
@@ -16,6 +17,7 @@ export interface CommandFormProps {
 const labels = {
   installCommand: 'Install Command',
   installArguments: 'Install arguments',
+  mcpInstallCommand: 'MCP Install Command',
   command: 'Start Command',
   arguments: 'Start arguments',
 };
@@ -23,6 +25,7 @@ const labels = {
 export function CommandForm({
   form,
   editing,
+  mcp,
   onChangeName,
   onChangeCommand,
   onKeyDown,
@@ -48,8 +51,10 @@ export function CommandForm({
           />
         </label>
       )}
-      {commandFields.map(field => (
-        <label key={field} className={styles.formField}>
+      {commandFields.filter(field => mcp || field !== 'mcpInstallCommand').map(field => (
+        <Fragment key={field}>
+        {field === 'mcpInstallCommand' && mcp?.checkbox}
+        <label className={styles.formField}>
           <span>{field === 'arguments' || field === 'installArguments' ? 'Arguments' : labels[field]}</span>
           <textarea
             rows={1}
@@ -63,6 +68,7 @@ export function CommandForm({
             onKeyDown={onKeyDown}
           />
         </label>
+        </Fragment>
       ))}
       {form.error && (
         <span id={errorId} role="alert" className={styles.error}>

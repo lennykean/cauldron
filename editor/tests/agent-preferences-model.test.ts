@@ -13,7 +13,7 @@ import {
 } from '../web/agent-preferences-model.ts';
 import { ValidationError } from '../web/opfs-versioned-store.ts';
 
-test('adapter metadata defaults Claude Code MCP on, Codex MCP off, and never assumes extra capabilities', () => {
+test('adapter metadata defaults MCP on for Claude Code only and never assumes extra capabilities', () => {
   assert.deepEqual(
     DEFAULT_HARNESS_ADAPTERS.map((a) => ({
       id: a.id,
@@ -26,8 +26,8 @@ test('adapter metadata defaults Claude Code MCP on, Codex MCP off, and never ass
     [
       { id: 'claude', name: 'Claude Code', defaultEnabled: true, supportsArguments: true, supportsMcp: true, defaultConnectMcp: true },
       { id: 'codex', name: 'Codex', defaultEnabled: true, supportsArguments: true, supportsMcp: true, defaultConnectMcp: false },
-      { id: 'opencode', name: 'OpenCode', defaultEnabled: true, supportsArguments: true, supportsMcp: false, defaultConnectMcp: undefined },
-      { id: 'agy', name: 'Antigravity', defaultEnabled: true, supportsArguments: true, supportsMcp: false, defaultConnectMcp: undefined },
+      { id: 'opencode', name: 'OpenCode', defaultEnabled: true, supportsArguments: true, supportsMcp: true, defaultConnectMcp: false },
+      { id: 'agy', name: 'Antigravity', defaultEnabled: true, supportsArguments: true, supportsMcp: true, defaultConnectMcp: false },
     ],
   );
   const minimalAdapter: HarnessAdapterMetadata = {
@@ -57,11 +57,26 @@ test('preset start and install defaults split into distinct words without runnin
     assert.ok(install.ok);
     return install.words;
   }), [
-    ['npm', 'install', '-g', '@anthropic-ai/claude-code'],
+    ['bash', '-c', 'set -eo pipefail; curl -fsSL https://claude.ai/install.sh | bash'],
     ['npm', 'install', '-g', '@openai/codex'],
     ['npm', 'install', '-g', '@opencode/cli'],
     ['bash', '-c', 'set -eo pipefail; curl -fsSL https://antigravity.google/cli/install.sh | bash'],
   ]);
+});
+
+test('MCP install commands are single lines that can be edited, cleared and refused', () => {
+  const commands = DEFAULT_HARNESS_ADAPTERS.map((adapter) => resolveHarnessPreference(adapter).mcpInstallCommand);
+  for (const [index, command] of commands.entries()) {
+    const checked = validateAgentCommandText(command!);
+    assert(checked.ok);
+    assert.deepEqual(checked.words.slice(0, 3), [DEFAULT_HARNESS_ADAPTERS[index]!.id, 'mcp', 'add']);
+    assert.equal(checked.words.at(-1), '/opt/cauldron/libexec/editor-mcp');
+  }
+  const save = (mcpInstallCommand: string) => parseStoredAgentPreferences(JSON.parse(JSON.stringify(applyAgentPreferencesMutation(
+    { harnesses: {}, commands: [] }, { kind: 'setHarness', id: 'agy', patch: { mcpInstallCommand } })))).harnesses.agy;
+  assert.equal(save('agy mcp add x "a b"')?.mcpInstallCommand, 'agy mcp add x "a b"');
+  assert.equal(resolveHarnessPreference(DEFAULT_HARNESS_ADAPTERS[3]!, save('  ')).mcpInstallCommand, '');
+  assert.throws(() => save('agy "'), ValidationError);
 });
 
 test('removal, restore and explicit blanks preserve overrides without copying adapter defaults', () => {
@@ -75,7 +90,7 @@ test('removal, restore and explicit blanks preserve overrides without copying ad
   assert.equal(resolveHarnessPreference(adapter, { ...pref, enabled: true }).enabled, false);
   const restored = applyAgentPreferencesMutation(roundTrip, { kind: 'setHarness', id, patch: { removed: false, enabled: true } });
   assert.deepEqual(resolveHarnessPreference(adapter, restored.harnesses[id]), {
-    ...patch, installCommand: '', enabled: true, removed: false,
+    ...patch, installCommand: '', mcpInstallCommand: adapter.mcpInstallCommand, enabled: true, removed: false,
   });
   assert.equal(pref.removed, true);
   assert.equal(pref.enabled, false);

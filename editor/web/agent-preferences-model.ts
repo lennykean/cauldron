@@ -11,6 +11,8 @@ interface AgentCommandFields {
   /** An explicit empty string disables installation even when an adapter has a default. */
   installCommand?: string;
   installArguments?: string;
+  /** A whole command line. Only presets have one. */
+  mcpInstallCommand?: string;
 }
 
 export interface HarnessPreference extends AgentCommandFields {
@@ -67,15 +69,16 @@ export type AgentPreferencesMutation =
   | ({ kind: 'updateCommand'; id: string; name?: string; enabled?: boolean } & AgentCommandFields)
   | { kind: 'removeCommand'; id: string };
 
-/** Built-in harness adapters supported by the runtime (Claude Code MCP default on; Codex MCP default off). */
+/** Built-in harness adapters supported by the runtime (MCP default on for Claude Code only). */
 export const DEFAULT_HARNESS_ADAPTERS: readonly HarnessAdapterMetadata[] = Object.freeze([
   Object.freeze({
     id: 'claude',
     name: 'Claude Code',
     command: 'claude',
     arguments: '',
-    installCommand: 'npm',
-    installArguments: 'install -g @anthropic-ai/claude-code',
+    installCommand: 'bash',
+    installArguments: "-c 'set -eo pipefail; curl -fsSL https://claude.ai/install.sh | bash'",
+    mcpInstallCommand: 'claude mcp add --scope user cauldron -- /opt/cauldron/libexec/editor-mcp',
     defaultEnabled: true,
     supportsArguments: true,
     supportsMcp: true,
@@ -85,9 +88,11 @@ export const DEFAULT_HARNESS_ADAPTERS: readonly HarnessAdapterMetadata[] = Objec
     id: 'codex',
     name: 'Codex',
     command: 'codex',
-    arguments: '',
+    // Otherwise all sessions share one server, whose MCP server has the variables of the first session.
+    arguments: '--no-daemon',
     installCommand: 'npm',
     installArguments: 'install -g @openai/codex',
+    mcpInstallCommand: 'codex mcp add cauldron -- /opt/cauldron/libexec/editor-mcp',
     defaultEnabled: true,
     supportsArguments: true,
     supportsMcp: true,
@@ -97,12 +102,14 @@ export const DEFAULT_HARNESS_ADAPTERS: readonly HarnessAdapterMetadata[] = Objec
     id: 'opencode',
     name: 'OpenCode',
     command: 'opencode',
-    arguments: '',
+    arguments: '--standalone',
     installCommand: 'npm',
     installArguments: 'install -g @opencode/cli',
+    mcpInstallCommand: 'opencode mcp add cauldron --global -- /opt/cauldron/libexec/editor-mcp',
     defaultEnabled: true,
     supportsArguments: true,
-    supportsMcp: false,
+    supportsMcp: true,
+    defaultConnectMcp: false,
   }),
   Object.freeze({
     id: 'agy',
@@ -111,9 +118,11 @@ export const DEFAULT_HARNESS_ADAPTERS: readonly HarnessAdapterMetadata[] = Objec
     arguments: '',
     installCommand: 'bash',
     installArguments: "-c 'set -eo pipefail; curl -fsSL https://antigravity.google/cli/install.sh | bash'",
+    mcpInstallCommand: 'agy mcp add cauldron /opt/cauldron/libexec/editor-mcp',
     defaultEnabled: true,
     supportsArguments: true,
-    supportsMcp: false,
+    supportsMcp: true,
+    defaultConnectMcp: false,
   }),
 ]);
 
@@ -175,7 +184,7 @@ export function validateHarnessArguments(args: string): { ok: true; value: strin
   }
 }
 
-const commandKeys = ['command', 'arguments', 'installCommand', 'installArguments'] as const;
+const commandKeys = ['command', 'arguments', 'installCommand', 'installArguments', 'mcpInstallCommand'] as const;
 
 // Parse each field independently. Keep the original quoting for editing and legacy command lines.
 function readCommandFields(
@@ -190,11 +199,11 @@ function readCommandFields(
       if (ErrorType) throw new ErrorType('Invalid command field.');
       continue;
     }
-    if (key === 'installCommand' && !value.trim()) {
-      fields.installCommand = '';
+    if ((key === 'installCommand' || key === 'mcpInstallCommand') && !value.trim()) {
+      fields[key] = '';
       continue;
     }
-    const checked = key === 'command' || key === 'installCommand'
+    const checked = key === 'command' || key === 'installCommand' || key === 'mcpInstallCommand'
       ? validateAgentCommandText(value)
       : validateHarnessArguments(value);
     if (checked.ok) fields[key] = 'command' in checked ? checked.command : checked.value;
@@ -213,6 +222,7 @@ export function resolveHarnessPreference(
   if (stored?.removed !== undefined) result.removed = stored.removed;
   for (const key of commandKeys) {
     if (key === 'arguments' && !adapter.supportsArguments) continue;
+    if (key === 'mcpInstallCommand' && !adapter.supportsMcp) continue;
     const value = stored?.[key] ?? adapter[key];
     if (typeof value === 'string') result[key] = trimCommandField(value);
   }

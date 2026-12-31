@@ -9,13 +9,12 @@ import { screen, screenWith, state } from '../../tests/story/agents-panel.ts';
 const AGENT = `#!/usr/local/bin/node
 const fs = require('node:fs');
 const say = (state) => process.stdout.write('\\x1b]7501;state=' + state + ':app=claude-code\\x1b\\\\');
-const config = process.argv.map((one) => one.replace('--mcp-config=', '')).find((one) => one.startsWith('{"mcpServers"'));
+// claude mcp add ...
+if (process.argv[2] === 'mcp') process.exit();
 async function call(name, args = {}) {
-  if (!config) return 'It has not got the address of the editor';
-  const { url, headers } = JSON.parse(config).mcpServers.cauldron;
-  headers.Authorization = headers.Authorization.replace('\${CAULDRON_EDITOR_TOKEN}', process.env.CAULDRON_EDITOR_TOKEN);
+  if (!process.env.CAULDRON_EDITOR_TOKEN) return 'It has not got the address of the editor';
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
-  return (await fetch(url, { method: 'POST', body, headers })).text();
+  return require('node:child_process').execFileSync('/opt/cauldron/libexec/editor-mcp', { input: body + '\\n', encoding: 'utf8' });
 }
 say('idle');
 console.log('This is a stand-in for Claude Code, and it needs no account. It is ready');

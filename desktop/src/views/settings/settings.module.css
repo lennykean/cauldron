@@ -218,6 +218,21 @@
   transform: translateY(-1px) rotate(-45deg);
 }
 
+.withHelp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.help {
+  display: inline-flex;
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+.help:hover {
+  color: var(--vscode-textLink-foreground, inherit);
+}
+
 .title h2 {
   margin-bottom: 0;
 }
@@ -306,6 +321,7 @@
 }
 
 .check input:focus-visible,
+.help:focus-visible,
 .primaryButton:focus-visible,
 .remove:focus-visible,
 .secondaryButton:focus-visible {

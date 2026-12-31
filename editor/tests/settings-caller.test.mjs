@@ -10,6 +10,7 @@ const helper = { name: 'Helper', installCommand: 'printf', installArguments: 'se
 const commandFields = [
 	['Install Command', 'installCommand'],
 	['Install arguments', 'installArguments', 'Arguments'],
+	['MCP Install Command', 'mcpInstallCommand'],
 	['Start Command', 'command'],
 	['Start arguments', 'arguments', 'Arguments'],
 ];
@@ -245,15 +246,16 @@ async function namedControl(frame, selector, role, name, label) {
 }
 
 async function checkForm(frame, values, customName) {
+	const fields = commandFields.filter(([, key]) => !customName || key !== 'mcpInstallCommand');
 	const inputs = await frame.$$eval(`${nameField}, ${detail} textarea`, all => all.map(el => [
 		el.getAttribute('aria-label'), el.value,
 	]));
 	assert.deepEqual(inputs, [
 		...(customName ? [[null, customName]] : []),
-		...commandFields.map(([name, key]) => [name, values[key]]),
+		...fields.map(([name, key]) => [name, values[key] ?? '']),
 	]);
 	if (customName) await namedControl(frame, nameField, 'textbox', 'Name', 'Name');
-	for (const [name, , label = name] of commandFields) {
+	for (const [name, , label = name] of fields) {
 		await namedControl(frame, field(name), 'textbox', name, label);
 	}
 }
@@ -262,8 +264,8 @@ async function checkAgent(frame, agent, enabled = true) {
 	await checkSelection(frame, agent.name);
 	await checkForm(frame, agent, agent === helper ? helper.name : undefined);
 	const expected = [['Enabled', enabled]];
-	if (enabled && ['Claude Code', 'Codex'].includes(agent.name)) {
-		expected.push(['Cauldron MCP', agent.name === 'Claude Code']);
+	if (enabled && agent !== helper) {
+		expected.push(['Use Cauldron MCP', agent.name === 'Claude Code']);
 	}
 	assert.deepEqual(await frame.$$eval(checkbox, boxes => boxes.map(box =>
 		[box.labels[0].innerText.trim(), box.checked])), expected);
@@ -382,7 +384,7 @@ test('Cauldron Settings keeps the working field, custom ID and choices across a 
 		assert.equal(await frame.$eval(nameField, field => field.value), 'Hel');
 		await page.keyboard.type('per');
 		assert.equal(await frame.$eval(nameField, field => field.value), 'Helper');
-		for (const [label, key] of commandFields) {
+		for (const [label, key] of commandFields.filter(([, key]) => key in helper)) {
 			await page.keyboard.press('Tab');
 			assert.ok(await focused(frame, field(label)), `${label} focused`);
 			await page.keyboard.type(helper[key]);

@@ -18,6 +18,7 @@ The [CPU emulator](../../docs/how-it-works/programs.md) runs Linux executables s
 | `bin/ssh`, `bin/scp`, `bin/ssh-keygen` and so on, `bin/sqlite3`, `bin/vim` | Ordinary Linux programs from [linux/](linux), with the libraries that they need in `lib/`, and with colors for about 130 languages in Vim. `sqlite3` has to share memory with an app that has the same database open, and wosix does not have that |
 | `bin/code`, `bin/xdg-open` | Ask the editor to open a file, a comparison or an address |
 | `libexec/askpass` | Asks the editor for a password, for `GIT_ASKPASS` and `SSH_ASKPASS` |
+| `libexec/editor-mcp` | The MCP server that [coding agents](../../docs/automation/agents.md#cauldron-mcp) start. It passes messages to the editor, which it finds in the variables of the agent |
 | `libexec/tell-editor` | Sends anything else to the editor, for the hooks of agents and for scripts |
 | `libexec/editor-link` | Carries commands, program output and connections between the container and the editor |
 | `starters/` | The editor puts this directory first on `PATH` in environment terminals. It includes `xdg-open` and the `claude` launcher, which locates the agent and connects it to the editor |

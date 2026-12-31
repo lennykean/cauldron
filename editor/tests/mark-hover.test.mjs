@@ -9,12 +9,11 @@ import { screenWith, state } from '../../tests/story/agents-panel.ts';
 const AGENT = `#!/usr/local/bin/node
 const fs = require('node:fs');
 const say = (state) => process.stdout.write('\\x1b]7501;state=' + state + ':app=claude-code\\x1b\\\\');
-const config = process.argv.map((one) => one.replace('--mcp-config=', '')).find((one) => one.startsWith('{"mcpServers"'));
+// claude mcp add ...
+if (process.argv[2] === 'mcp') process.exit();
 async function call(name, args = {}) {
-  const { url, headers } = JSON.parse(config).mcpServers.cauldron;
-  headers.Authorization = headers.Authorization.replace('\${CAULDRON_EDITOR_TOKEN}', process.env.CAULDRON_EDITOR_TOKEN);
   const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
-  const text = await (await fetch(url, { method: 'POST', body, headers })).text();
+  const text = require('node:child_process').execFileSync('/opt/cauldron/libexec/editor-mcp', { input: body + '\\n', encoding: 'utf8' });
   return /"isError":true/.test(text) ? 'REFUSED ' + text : 'shown';
 }
 say('idle');

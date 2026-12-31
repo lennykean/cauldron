@@ -37,6 +37,8 @@ if [ -r "$file" ] && [ ! "$CAULDRON_EDITOR_TOKEN" ]; then
 		token=${lock##*'"authToken":"'}
 		export CLAUDE_CODE_SSE_PORT="$port" CAULDRON_EDITOR_TOKEN="${token%%\"*}"
 		read -r session </proc/sys/kernel/random/uuid
+		# For editor-mcp.
+		export CAULDRON_EDITOR_PORT="$port" CAULDRON_EDITOR_SESSION="$session" CAULDRON_EDITOR_AGENT='Claude Code'
 		# Everybody can read the arguments of a program, so the token is in a variable. With `=`, the next argument is not
 		# taken for another value.
 		set -- --mcp-config="{\"mcpServers\":{\"cauldron\":{\"type\":\"http\",\"url\":\"http://127.0.0.1:$port/mcp\",\"headers\":{\"Authorization\":\"Bearer \${CAULDRON_EDITOR_TOKEN}\",\"x-cauldron-session\":\"$session\",\"x-cauldron-agent\":\"Claude Code\"}}}}" --allowedTools=mcp__cauldron "$@"

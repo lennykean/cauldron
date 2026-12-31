@@ -209,7 +209,7 @@ test('isolated SettingsView UI (simulated desktop host answers): agent settings,
     const alert = '#settings-frame [role="alert"]';
     const control = (role, name) => `::-p-aria([name="${name}"][role="${role}"])`;
     const enabled = control('checkbox', 'Enabled');
-    const mcp = control('checkbox', 'Cauldron MCP');
+    const mcp = control('checkbox', 'Use Cauldron MCP');
     const railLabels = () => page.$$eval(`${rail} :is(h2, button)`, nodes =>
       nodes.map(el => el.checkVisibility() && el.innerText.trim()));
     const clickButton = async (name, text = name) => {
@@ -241,7 +241,7 @@ test('isolated SettingsView UI (simulated desktop host answers): agent settings,
       }));
       assert.deepEqual(checks, [
         ['Enabled', isEnabled],
-        ...(connectMcp === undefined ? [] : [['Cauldron MCP', connectMcp]]),
+        ...(connectMcp === undefined ? [] : [['Use Cauldron MCP', connectMcp]]),
       ]);
     };
     const checkForm = async (values, name) => {
@@ -254,6 +254,7 @@ test('isolated SettingsView UI (simulated desktop host answers): agent settings,
         ...(name !== undefined ? [['Name', null, name]] : []),
         ['Install Command', 'Install Command', values.installCommand ?? ''],
         ['Arguments', 'Install arguments', values.installArguments ?? ''],
+        ...(values.supportsMcp ? [['MCP Install Command', 'MCP Install Command', values.mcpInstallCommand ?? '']] : []),
         ['Start Command', 'Start Command', values.command],
         ['Arguments', 'Start arguments', values.arguments ?? ''],
       ]);
@@ -352,7 +353,7 @@ test('isolated SettingsView UI (simulated desktop host answers): agent settings,
     assert.equal(await page.$eval(search, el => el === document.activeElement), true);
     await replace(search, '');
     assert.deepEqual(await railLabels(), allLabels);
-    const presetMcp = [true, false, undefined, undefined];
+    const presetMcp = [true, false, false, false];
     for (const [index, preset] of presets.entries()) {
       await clickButton(preset.name);
       assert.equal(await page.$eval(current, el => el.innerText.trim()), preset.name);
@@ -557,7 +558,7 @@ test('isolated SettingsView UI (simulated desktop host answers): agent settings,
     await checkForm(presets[0]);
     await fillCommands(presetEdit);
     await clickButton('Save');
-    await checkForm(presetEdit);
+    await checkForm({ ...presets[0], ...presetEdit });
     await page.click(mcp);
     await checkToggles(true, false);
     await page.click(enabled);
@@ -572,11 +573,11 @@ test('isolated SettingsView UI (simulated desktop host answers): agent settings,
     assert.equal(await page.$(mcp), null);
     assert.equal(await page.$(start), null);
     await clickButton('Restore Claude Code');
-    await checkForm(presetEdit);
+    await checkForm({ ...presets[0], ...presetEdit });
     await checkToggles(true, false);
     await page.evaluate(() => window.__mountSettings({ widthPx: 700 }));
     await clickButton('Claude Code');
-    await checkForm(presetEdit);
+    await checkForm({ ...presets[0], ...presetEdit });
     await checkToggles(true, false);
     assert.deepEqual(await page.evaluate(() => window.__simHost.recordedUpdates), [
       { kind: 'addCommand', name: 'Bot', ...added },

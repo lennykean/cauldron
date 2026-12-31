@@ -174,6 +174,7 @@ export async function openContainerEditor({ editor, extensions, webviews, place:
           agentPreferences,
           loadPreferences: agentPreferences && agentPreferencesBridge ? () => agentPreferencesBridge.read() : undefined,
           open: go,
+          onWarning: (message) => void workbench?.window.showInformationMessage(message),
           onPrompt: (session, timeoutMs) => runCommand('_cauldron.agentChanges.snapshot', session, timeoutMs),
           onState: (session, state) => runCommand('_cauldron.agentChanges.state', session, state),
           onForget: (session) => runCommand('_cauldron.agentChanges.forget', session),

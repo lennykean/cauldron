@@ -12,6 +12,12 @@ test('commands are split like in a shell', () => {
   assert.deepEqual(splitCommand(`sh -c "while true; do echo 'a b'; done"`), ['sh', '-c', `while true; do echo 'a b'; done`]);
   assert.deepEqual(splitCommand(`echo '' a"b c"d 'x\\y' "say \\"hi\\" \\n" back\\ slash`), ['echo', '', 'ab cd', 'x\\y', 'say "hi" \\n', 'back slash']);
   assert.throws(() => splitCommand('echo "oops'), /a " that does not end/);
+  assert.deepEqual(splitCommand('echo $HOME "${HOME}"'), ['echo', '$HOME', '${HOME}']);
+  const values: Record<string, string> = { HOME: '/home/ada', TEXT: `two "words" $HOME`, NONE: '' };
+  const split = (text: string) => splitCommand(text, (name) => values[name] ?? assert.fail(name));
+  assert.deepEqual(split('$HOME/bin/x a${HOME}b "in $HOME"'), ['/home/ada/bin/x', 'a/home/adab', 'in /home/ada']);
+  assert.deepEqual(split('$TEXT $NONE "$NONE"'), ['two "words" $HOME', '', '']);
+  assert.deepEqual(split(`'$HOME' \\$HOME "\\$HOME" $ $1 "$(x)" \${HOME:-x}`), ['$HOME', '$HOME', '$HOME', '$', '$1', '$(x)', '${HOME:-x}']);
 });
 
 test('ports are written like for docker run -p', () => {

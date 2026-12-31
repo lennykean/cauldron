@@ -124,6 +124,21 @@ test('preset defaults, blank overrides and MCP stay local to each preference sna
   assert.equal(plain?.connectMcp, undefined);
 });
 
+test('only presets with MCP have an MCP install command, and an edit patches nothing else', () => {
+  const prefs = { harnesses: {}, commands: rows };
+  const [preset, custom] = commandRows(prefs, [{ ...adapter, mcpInstallCommand: 'grove mcp add' }]);
+  assert.equal(preset?.mcpInstallCommand, 'grove mcp add');
+  assert(custom && !('mcpInstallCommand' in custom));
+  const [plain] = commandRows(prefs, [{ ...adapter, supportsMcp: false, mcpInstallCommand: 'grove mcp add' }]);
+  assert(plain && !('mcpInstallCommand' in plain));
+  for (const text of ['grove mcp add "a b"', '']) {
+    const saved = beginCommandFormSubmit(editCommandFormCommand(openCommandForm(1, 'preset', preset), text, 'mcpInstallCommand'));
+    assert.deepEqual(saved.ok && saved.mutation, { kind: 'setHarness', id: 'one', patch: { mcpInstallCommand: text } });
+  }
+  const refused = beginCommandFormSubmit(editCommandFormCommand(openCommandForm(1, 'preset', preset), 'grove "', 'mcpInstallCommand'));
+  assert.equal(!refused.ok && refused.form?.invalidField, 'mcpInstallCommand');
+});
+
 test('enable, remove and restore are separate preference patches even for overlapping IDs', () => {
   const [preset, custom] = defaults;
   assert(preset && custom);
