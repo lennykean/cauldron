@@ -146,6 +146,8 @@ jobs:
   # Has the right to publish, and so runs nothing from the repository.
   publish:
     needs: build
+    # Without a condition, GitHub skips this whenever the bridge jobs are skipped.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -169,6 +171,7 @@ jobs:
   # If only this fails, "Re-run failed jobs" publishes the site of the same release again.
   site:
     needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
     permissions:
       contents: read
       pages: write
