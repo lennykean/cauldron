@@ -113,13 +113,26 @@ const PIECE = 1 << 20;
 const ROOM = 'room';
 const MOST_ROOM = 2 ** 42;
 const LEAST_ROOM = 2 ** 20;
+/** While there is this much more, what was found before is still good enough. */
+const ENOUGH_ROOM = 2 ** 32;
 
 /**
  * How much more this page can save. `navigator.storage.estimate()` always says that there are 10 GB more in
- * Chrome, whatever is true. So this makes a file as large as possible, which takes a few milliseconds. Others
- * that write at the same time still find a part of the room, because this stops before it has everything.
+ * Chrome, whatever is true. So this makes a file as large as possible. Others that write at the same time still find a
+ * part of the room, because this stops before it has everything. On Windows, that can take seconds and really takes the
+ * room from the disk, and if the page ends in the middle of it, the file stays that large. So with more than enough
+ * `expected`, this only looks whether there is enough.
  */
-function findRoom(file: OpenStore): number {
+function findRoom(file: OpenStore, expected: number): number {
+  if (expected > ENOUGH_ROOM) {
+    try {
+      file.resize(ENOUGH_ROOM);
+      file.resize(0);
+      return expected;
+    } catch {
+      // Something else has taken it.
+    }
+  }
   let room = 0;
   for (let step = MOST_ROOM; step >= Math.max(LEAST_ROOM, room / 32); step /= 2) {
     try {
@@ -264,6 +277,10 @@ export const openFolder: OpenFolder = async (folder) => {
   };
   // Somebody may have closed the page in the middle of it.
   await finishAgain();
+  // The same goes for `findRoom`.
+  await whenClosed(() => top.removeEntry(ROOM)).catch(() => {});
+  /** What is in use and what was free, when somebody has looked last. */
+  let total = 0;
   const releaseReserve = () => whenClosed(() => top.removeEntry(RESERVE)).catch(() => {});
   return {
     async open(name, access) {
@@ -306,7 +323,8 @@ export const openFolder: OpenFolder = async (folder) => {
         if (place === 'disk') {
           const file = await open(top, ROOM, 'change');
           try {
-            free = findRoom(file);
+            free = findRoom(file, total - used);
+            total = used + free;
           } finally {
             await closeUnlessDeleted(ROOM, file);
           }
