@@ -1,0 +1,139 @@
+#!/opt/cauldron/bin/sh
+# An MCP server that passes messages from standard input on to the editor. It only uses programs of this folder, because an
+# image can lack all others.
+
+box=/opt/cauldron/bin/busybox
+curl=/opt/cauldron/bin/curl
+# The editor does not answer while its page reloads or saves a checkpoint.
+RETRY_SECONDS=10
+
+# Codex starts MCP servers without its own variables, so look for them in the parent processes.
+agent=$PPID
+process=$agent
+while [ ! "$CAULDRON_EDITOR_TOKEN" ] || [ ! "$CAULDRON_EDITOR_PORT" ]; do
+	[ "$process" ] && [ "$process" -gt 1 ] || break
+	for name in PORT TOKEN SESSION AGENT; do
+		value=$($box tr '\0' '\n' 2>/dev/null <"/proc/$process/environ" | $box sed -n "s/^CAULDRON_EDITOR_$name=//p")
+		[ "$value" ] && export "CAULDRON_EDITOR_$name=$value"
+	done
+	process=$($box sed -n 's/^PPid:[^0-9]*//p' "/proc/$process/status" 2>/dev/null)
+done
+if [ ! "$CAULDRON_EDITOR_TOKEN" ] || [ ! "$CAULDRON_EDITOR_PORT" ]; then
+	echo 'editor-mcp: Cauldron has not connected this agent. Turn on "Use Cauldron MCP" in its settings, and start it from the panel.' >&2
+	exit 1
+fi
+[ "$CAULDRON_EDITOR_AGENT" ] || CAULDRON_EDITOR_AGENT='An agent'
+
+umask 077
+folder=$($box mktemp -d) || exit 1
+
+# Ends the open requests, too, because the editor then takes back what it asks the person for them.
+end() {
+	trap - EXIT
+	[ "$reader" ] && kill "$reader" 2>/dev/null
+	# With `cat`, because `read` hangs in a trap of BusyBox.
+	for pid in $($box cat "$folder"/*.pid 2>/dev/null); do
+		kill "$pid" 2>/dev/null
+	done
+	$box rm -rf "$folder"
+	exit "$1"
+}
+trap 'end 0' EXIT
+trap 'end 1' HUP INT TERM
+
+# The token is in a file, because every program can read the arguments of curl.
+$box cat >"$folder/headers" <<END
+Authorization: Bearer $CAULDRON_EDITOR_TOKEN
+Content-Type: application/json
+Accept: application/json
+x-cauldron-session: $CAULDRON_EDITOR_SESSION
+x-cauldron-agent: $CAULDRON_EDITOR_AGENT
+END
+
+# Prints the "id" of the message itself. Its parameters can have others.
+id_of() {
+	$box awk '{
+		for (i = 1; i <= length($0); i++) {
+			c = substr($0, i, 1)
+			if (quoted) {
+				if (c == "\\") i++
+				else if (c == "\"") { quoted = 0; text = substr($0, start, i - start + 1) }
+			} else if (c == "\"") { quoted = 1; start = i }
+			else if (c == "{" || c == "[") depth++
+			else if (c == "}" || c == "]") depth--
+			else if (c == ":" && depth == 1 && text == "\"id\"") {
+				rest = substr($0, i + 1)
+				if (match(rest, /^[ \t]*("([^"\\]|\\.)*"|-?[0-9.eE+-]+)/)) {
+					id = substr(rest, 1, RLENGTH)
+					sub(/^[ \t]*/, "", id)
+					print id
+				}
+				exit
+			} else if (c == ",") text = ""
+		}
+	}' "$1" 2>/dev/null
+}
+
+# Takes turns, because parallel writes would mix long answers.
+say() {
+	until $box mkdir "$folder/turn" 2>/dev/null; do
+		[ -d "$folder" ] || return
+		$box sleep 0.05
+	done
+	$box cat "$1"
+	echo
+	$box rmdir "$folder/turn"
+}
+
+pass_on() {
+	name=$folder/$1
+	tries=0
+	while :; do
+		# -q ignores .curlrc.
+		$curl -q -s -o "$name.out" -w '%{http_code}' --noproxy '*' -H "@$folder/headers" --data-binary "@$name.in" "http://127.0.0.1:$CAULDRON_EDITOR_PORT/mcp" >"$name.code" 2>/dev/null &
+		echo $! >"$name.pid"
+		wait $!
+		result=$?
+		[ -d "$folder" ] || return
+		read -r code <"$name.code"
+		# Tries again only if the editor has not begun with the request, so that nothing runs twice.
+		{ [ $result = 7 ] || [ "$code" = 503 ]; } && [ $tries -lt $RETRY_SECONDS ] || break
+		tries=$((tries + 1))
+		$box sleep 1
+	done
+	case $result$code in
+	0200) [ -s "$name.out" ] && say "$name.out" ;;
+	0202) ;;
+	*)
+		id=$(id_of "$name.in")
+		if [ "$id" ]; then
+			printf '%s' "{\"jsonrpc\":\"2.0\",\"id\":$id,\"error\":{\"code\":-32000,\"message\":\"The editor of Cauldron does not answer. It may work again in a moment.\"}}" >"$name.out"
+			say "$name.out"
+		fi
+		;;
+	esac
+	$box rm -f "$name.in" "$name.out" "$name.code" "$name.pid"
+}
+
+take_all() {
+	number=0
+	while IFS= read -r message; do
+		[ "$message" ] || continue
+		number=$((number + 1))
+		printf '%s' "$message" >"$folder/$number.in"
+		pass_on $number &
+	done
+}
+
+# Reads in the background, because in BusyBox a signal interrupts `wait` but not `read`. Background jobs have no standard
+# input, so it is passed on as 3.
+exec 3<&0
+take_all <&3 &
+reader=$!
+wait $reader
+
+while [ -d "/proc/$agent" ]; do
+	set -- "$folder"/*.in
+	[ -e "$1" ] || break
+	$box sleep 0.1
+done

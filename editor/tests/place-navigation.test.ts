@@ -247,6 +247,52 @@ test('a folder is local to the project that opened it, including when switching 
   assert.equal(address.searchParams.get('folder'), 'file:///workspace');
 });
 
+test('files of other places open in Cauldron itself, in the same tab', async (t) => {
+  const { tab, frames, windows, address } = await open(t, '?stand-ins&project=shop');
+  const shown: string[] = [];
+  await tab.go({ files: 'container://web-id/etc' });
+  assert.equal(frames[1], '/?stand-ins#view');
+  assert.equal(address.search, '?stand-ins&project=shop', 'the project stays until there is something to see');
+  tab.ready(windows[1]!);
+  assert.equal(address.search, '?stand-ins');
+  tab.acceptFiles(windows[1]!, (files) => shown.push(files));
+  assert.deepEqual(shown, ['container://web-id/etc']);
+  await tab.go({ environment: 'shop' });
+  await tab.go({ files: 'volume:/cache' });
+  assert.deepEqual(shown, ['container://web-id/etc', 'volume:/cache']);
+  assert.equal(frames.length, 2, 'both places keep their frames');
+});
+
+test('files that nobody waits for any more do not open later', async (t) => {
+  const { tab, windows } = await open(t, '?project=shop');
+  const shown: string[] = [];
+  await tab.go({ files: 'volume:/cache' });
+  await tab.go({ environment: 'shop' });
+  await tab.go({});
+  tab.ready(windows.at(-1)!);
+  tab.acceptFiles(windows.at(-1)!, (files) => shown.push(files));
+  assert.deepEqual(shown, []);
+});
+
+test('Open New Tab keeps the files that somebody waits for, and Back gives them up', async (t) => {
+  const { tab, windows, notices, frame } = await open(t, '?project=shop');
+  const opened: string[] = [];
+  const before = Object.getOwnPropertyDescriptor(globalThis, 'open');
+  Object.assign(globalThis, { open: (address: string) => opened.push(address) });
+  t.after(() => before ? Object.defineProperty(globalThis, 'open', before) : Reflect.deleteProperty(globalThis, 'open'));
+  await tab.go({ files: 'volume:/cache' });
+  t.mock.timers.tick(12_000);
+  [...notices][0]!.children.find(({ textContent }) => textContent === 'Open New Tab')!.onclick!();
+  assert.deepEqual(opened, ['/?files=volume%3A%2Fcache#view']);
+
+  const shown: string[] = [];
+  await tab.go({ files: 'volume:/cache' });
+  tab.giveUp(frame as unknown as Window);
+  tab.ready(windows.at(-1)!);
+  tab.acceptFiles(windows.at(-1)!, (files) => shown.push(files));
+  assert.deepEqual(shown, []);
+});
+
 test('Open Folder in an existing frame survives both parent and frame reloads', async (t) => {
   const { tab, frame, frames, address, reopenFrame } = await open(t, '?stand-ins&project=shop');
   await reopenFrame('?stand-ins&project=shop&folder=file%3A%2F%2F%2Fworkspace');

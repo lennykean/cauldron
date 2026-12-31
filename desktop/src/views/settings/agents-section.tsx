@@ -16,10 +16,13 @@ import {
   type CommandRow,
 } from '../../model/command-form.ts';
 import { shouldRestoreFocusAfterFormClose } from '../../model/settings-state.ts';
+import { Icon } from '../../ui/icon.tsx';
 import type { AgentPreferencesAnswer, AgentPreferencesMutationData } from '../../protocol.ts';
 import { CommandForm } from './command-form.tsx';
 import { HarnessRow } from './harness-row.tsx';
 import styles from './settings.module.css';
+
+const MCP_HELP = 'https://github.com/lennykean/cauldron/blob/main/docs/automation/agents.md#cauldron-mcp';
 
 export interface AgentItem {
   key: string;
@@ -39,7 +42,8 @@ export function matchesAgent({ name, row, draft }: AgentItem, terms: string[]) {
     fields.push('Install Command Install arguments Start Command Start arguments Save Cancel');
     if (!row?.preset) fields.push('Name Optional');
     if (row) fields.push('Enabled Remove');
-    if (row?.enabled && row.connectMcp !== undefined) fields.push('Cauldron MCP');
+    if (row?.enabled && row.connectMcp !== undefined) fields.push('Use Cauldron MCP');
+    if (row?.connectMcp !== undefined) fields.push('MCP Install Command');
     if (draft) fields.push(draft.name, draft.submitting ? 'Saving' : 'Unsaved changes');
     for (const field of commandFields) fields.push(draft?.[field] ?? row?.[field] ?? '');
   }
@@ -201,6 +205,24 @@ export function AgentsSection({ agents, item, onClose }: AgentsSectionProps) {
           <CommandForm
             form={form}
             editing={!!draft || adding}
+            mcp={row?.connectMcp === undefined ? undefined : { checkbox: row.enabled && (
+              <div className={styles.withHelp}>
+              <label className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={row.connectMcp}
+                  disabled={agents.pending}
+                  onChange={event => void agents.changeAgent(name, {
+                    kind: 'setHarness', id: row.id, patch: { connectMcp: event.target.checked },
+                  })}
+                />
+                Use Cauldron MCP
+              </label>
+              <a className={styles.help} href={MCP_HELP} target="_blank" rel="noreferrer" title="About Cauldron MCP" aria-label="About Cauldron MCP">
+                <Icon name="question" />
+              </a>
+              </div>
+            ) }}
             onChangeName={value => agents.setDraft(key, editCommandFormName(agents.edit(key, form), value))}
             onChangeCommand={(field, value) =>
               agents.setDraft(key, editCommandFormCommand(agents.edit(key, form), value, field))}

@@ -36,7 +36,7 @@ Before the editor assigns a container to an environment, `file:` paths under the
 - `vscode.workspace.fs`, `createFileSystemWatcher`, `findFiles` and search can access environment files before the container runs.
 - Other containers use `container://ID/path` and volumes use `volume:/NAME/path`. Cauldron Home (`cauldron-home:/root`) can contain private files. It opens in the Cauldron workspace, where installed extensions and environment agents are absent. See [folders in Explorer](../../docs/using/environments.md#choosing-a-folder-in-explorer).
 - In an environment window, `openWish` in [`src/folders.ts`](src/folders.ts) opens files from the environment volume before assignment and from the active container afterwards. It reveals a directory in Explorer only if it belongs to the active container and lies within the workspace.
-- All other requests open a separate Cauldron tab using `?files=ADDRESS`. This includes volume directories before assignment and explicit `volume:` addresses for the mounted environment afterwards.
+- All other requests switch the same browser tab to the main Cauldron view, which gets the address through `_cauldron.showFiles`. A link to Cauldron can have it as `?files=ADDRESS`. This includes every file while the environment is stopped, volume directories before assignment and explicit `volume:` addresses for the mounted environment afterwards.
 
 ## Start and connect to programs
 
@@ -73,8 +73,9 @@ A session uses an [engine terminal](../../docs/docker-api.md#terminals) through 
 
 - **Terminal** opens the environment’s shell. Configured commands use the environment’s user and `PATH`. Lookup skips dangling links and link loops. An unreadable or non-executable file blocks installation if no usable copy is on `PATH`.
 - For a preset’s original program, Cauldron checks previous installations under `/opt/cauldron-agents/<preset>/<version>/<program>` after `PATH` and before installation.
-- Installation uses the configured command. If npm is absent, the Claude Code preset can use an integrity-checked download when the program command, install command and install arguments match the defaults. Start arguments and the MCP setting do not affect this fallback. Saved commands use their configured installer. A failed lookup or install stops the launch. Cauldron checks the installed executable as the environment user.
+- Installation uses the configured command. The Claude Code preset runs Anthropic’s install script. If the image has no Bash or no curl of its own, it can use an integrity-checked download when the program command, install command and install arguments match the defaults. Start arguments and the MCP setting do not affect this fallback. Saved commands use their configured installer. A failed lookup or install stops the launch. Cauldron checks the installed executable as the environment user.
 - The Claude Code preset supports editor integration at `/opt/cauldron-agents/claude/<version>/claude` when the command is `claude` and MCP is enabled.
+- With MCP enabled, a preset’s MCP install command runs after the program is found or installed. `connectAgent` in [`launch.ts`](agents/launch.ts) notes a digest of the command in `~/.local/state/cauldron/mcp-<preset>` and repeats it only after a change. A failure shows a message, and the agent starts without the tools.
 
 ### Editor integration
 
@@ -88,7 +89,7 @@ When checkpoints are enabled, [`registration.ts`](src/agents/registration.ts) ru
 
 ### MCP tools and marks
 
-The [`cauldron` MCP server](../agents/src/cauldron.ts) uses `/mcp` on the same port. Cauldron supplies the address on the Claude Code command line and the token through an environment variable. A session name in the headers matches a terminal label. Long-running tools send a message every 15 seconds while a response is pending.
+The [`cauldron` MCP server](../agents/src/cauldron.ts) uses `/mcp` on the same port. Agents reach it through [`editor-mcp`](../../cli/tools/files/libexec/editor-mcp), a program for MCP over standard input and output that passes messages on to that port. It reads the port, token, session and agent name from the `CAULDRON_EDITOR_*` variables that Cauldron starts an agent with, so every agent has the same entry in its configuration. A session name in the headers matches a terminal label. Over HTTP, which the `claude` starter in terminals uses, long-running tools send a message every 15 seconds while a response is pending. `editor-mcp` waits without a limit. While the editor is away, it tries again for a few seconds and then answers with an error.
 
 - `look_at_editor`, `read_problems` and `show_marks` connect the session to the editor. [`marks.ts`](../agents/src/marks.ts) tracks the numbers, positions and lifetime of marks. [`src/agents/marks.ts`](src/agents/marks.ts) renders them in the editor and list. Marks expire with their terminal even if no window is open.
 - [`mark-box.ts`](../../editor/overlay/src/vs/code/browser/chromeExtension/mark-box.ts) displays the input below a mark. `Enter` sends the question, file and line to the originating session in the panel. Marks from other sessions remain in the list.

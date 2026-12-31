@@ -53,14 +53,22 @@ export function parsePorts(text: string): Record<string, PortBinding[]> {
   return bindings;
 }
 
-/** Splits a command into words as a shell does, with quotes and backslashes. */
-export function splitCommand(text: string): string[] {
+/** Splits a command into words as a shell does. Unlike there, the value of a variable always stays one word. */
+export function splitCommand(text: string, valueOf?: (name: string) => string): string[] {
   const words: string[] = [];
   // Undefined between two words, because '' is a word too.
   let word: string | undefined;
   let quote = '';
   for (let i = 0; i < text.length; i++) {
     const char = text[i]!;
+    if (valueOf && char === '$' && quote !== "'") {
+      const [all, inBraces, plain] = /^\$(?:\{([a-z_]\w*)\}|([a-z_]\w*))/i.exec(text.slice(i)) ?? [];
+      if (all) {
+        word = (word ?? '') + valueOf((inBraces ?? plain)!);
+        i += all.length - 1;
+        continue;
+      }
+    }
     if (quote) {
       // Between double quotes, a backslash only means something before these characters.
       if (quote === '"' && char === '\\' && /["\\$`]/.test(text[i + 1] ?? '')) word = (word ?? '') + text[++i];

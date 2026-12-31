@@ -13,13 +13,13 @@ import type {
 export const SAVE_FAILED_MESSAGE = 'Save failed.';
 const UNCONFIRMED = 'Save unconfirmed.';
 const MISSING = 'Saved command not found.';
-export const commandFields = ['installCommand', 'installArguments', 'command', 'arguments'] as const;
+export const commandFields = ['installCommand', 'installArguments', 'mcpInstallCommand', 'command', 'arguments'] as const;
 export type CommandField = typeof commandFields[number];
 type Fields = Record<CommandField, string>;
 type FormValues = Fields & { name: string };
 
-function values({ name, command, arguments: args, installCommand, installArguments }: FormValues): FormValues {
-  return { name, command, arguments: args, installCommand, installArguments };
+function values({ name, command, arguments: args, installCommand, installArguments, mcpInstallCommand }: FormValues): FormValues {
+  return { name, command, arguments: args, installCommand, installArguments, mcpInstallCommand };
 }
 
 export interface CommandRow extends SavedAgentCommandData {
@@ -39,6 +39,7 @@ export function commandRows(prefs: AgentPreferencesData, adapters: readonly Harn
       arguments: stored?.arguments ?? adapter.arguments,
       installCommand: stored?.installCommand ?? adapter.installCommand,
       installArguments: stored?.installArguments ?? adapter.installArguments,
+      ...(adapter.supportsMcp && { mcpInstallCommand: stored?.mcpInstallCommand ?? adapter.mcpInstallCommand }),
     };
   });
   return [...presets, ...prefs.commands];
@@ -111,6 +112,7 @@ export function openCommandForm(
     arguments: initial?.arguments ?? '',
     installCommand: initial?.installCommand ?? '',
     installArguments: initial?.installArguments ?? '',
+    mcpInstallCommand: initial?.mcpInstallCommand ?? '',
     submitting: false,
   };
 }
@@ -172,10 +174,11 @@ export function beginCommandFormSubmit(form: CommandFormDraft | undefined, lates
   }
 
   // Parse independently. A legacy command line may already include quoted arguments.
-  const fields: Fields = { command: '', arguments: '', installCommand: '', installArguments: '' };
+  const fields: Fields = { command: '', arguments: '', installCommand: '', installArguments: '', mcpInstallCommand: '' };
   for (const key of commandFields) {
-    if (key === 'installCommand' && !form[key].trim()) continue;
-    const checked = key === 'command' || key === 'installCommand'
+    const isLine = key === 'installCommand' || key === 'mcpInstallCommand';
+    if (isLine && !form[key].trim()) continue;
+    const checked = key === 'command' || isLine
       ? validateAgentCommandText(form[key])
       : validateHarnessArguments(form[key]);
     if (!checked.ok) {
@@ -193,6 +196,7 @@ export function beginCommandFormSubmit(form: CommandFormDraft | undefined, lates
     for (const key of commandFields) {
       // A trailing space can be escaped. Only the command parser can normalize it.
       const original = form.original?.[key];
+      if (key === 'mcpInstallCommand' && (!preset || !form.original)) continue;
       if (form[key] !== original && fields[key] !== original) patch[key] = fields[key];
     }
     mutation = preset

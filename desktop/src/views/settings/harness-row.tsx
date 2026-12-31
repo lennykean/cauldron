@@ -33,19 +33,6 @@ export function HarnessRow({ row, disabled, onChange }: HarnessRowProps) {
         />
         Enabled
       </label>
-      {row.enabled && row.connectMcp !== undefined && (
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={row.connectMcp}
-            disabled={disabled}
-            onChange={event => onChange({
-              kind: 'setHarness', id: row.id, patch: { connectMcp: event.target.checked },
-            })}
-          />
-          Cauldron MCP
-        </label>
-      )}
     </div>
   );
 }

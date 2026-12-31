@@ -14,6 +14,7 @@ import svgChevronUp from '@vscode/codicons/src/icons/chevron-up.svg?raw';
 import svgClearAll from '@vscode/codicons/src/icons/clear-all.svg?raw';
 import svgClockface from '@vscode/codicons/src/icons/clockface.svg?raw';
 import svgClose from '@vscode/codicons/src/icons/close.svg?raw';
+import svgQuestion from '@vscode/codicons/src/icons/question.svg?raw';
 import svgRepoClone from '@vscode/codicons/src/icons/repo-clone.svg?raw';
 import svgCloudDownload from '@vscode/codicons/src/icons/cloud-download.svg?raw';
 import svgCloudUpload from '@vscode/codicons/src/icons/cloud-upload.svg?raw';
@@ -74,6 +75,7 @@ import svgWarning from '@vscode/codicons/src/icons/warning.svg?raw';
 import svgWordWrap from '@vscode/codicons/src/icons/word-wrap.svg?raw';
 
 const icons = {
+  question: svgQuestion,
   start: svgPlay,
   stop: svgDebugStop,
   restart: svgDebugRestart,

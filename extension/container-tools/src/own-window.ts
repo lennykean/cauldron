@@ -67,6 +67,7 @@ export class OwnWindow implements vscode.Disposable, vscode.FileDecorationProvid
       vscode.workspace.onDidOpenTextDocument(tell),
       vscode.workspace.onDidCloseTextDocument(tell),
       vscode.workspace.onDidChangeTextDocument(({ document }) => this.#isGone(document.uri) && tell()),
+      vscode.commands.registerCommand('_cauldron.showFiles', (files: unknown) => this.#showFiles(String(files))),
       vscode.commands.registerCommand('cauldron.whoCanSee', (uri?: vscode.Uri | string | null) => this.#sayWhoCanSee(uri ?? this.#openFile())),
       vscode.commands.registerCommand('cauldron.copyMountOption', (uri?: vscode.Uri) => this.#copyMountOption(uri)),
       { dispose: store.subscribe(() => { this.#closeLostFiles(); tell(); }) },
@@ -94,9 +95,16 @@ export class OwnWindow implements vscode.Disposable, vscode.FileDecorationProvid
   async #begin(files: string | undefined): Promise<void> {
     try {
       await openHome();
-      if (!files) return;
-      const wish = wishIn(files);
-      if (!wish) return;
+    } catch (error) {
+      showError(messageOf(error));
+    }
+    if (files) await this.#showFiles(files);
+  }
+
+  async #showFiles(files: string): Promise<void> {
+    const wish = wishIn(files);
+    if (!wish) return;
+    try {
       // A folder of something that the list does not know yet would close at once.
       await Promise.all([this.#store.refresh('container'), this.#store.refresh('volume')]);
       await openWish(wish, (place) => this.nameOf(place));
