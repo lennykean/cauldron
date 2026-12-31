@@ -261,7 +261,8 @@ const BUFFER_SIZE = 256 * 1024;
 export function connectionOf(socket: net.Socket): Connection {
   const closed = Promise.withResolvers<void>();
   socket.on('close', () => closed.resolve());
-  const reset = () => void socket.resetAndDestroy();
+  // A reset fails after `end`, and then Node never exits: the handle stays open.
+  const reset = () => void (socket.writableEnded ? socket.destroy() : socket.resetAndDestroy());
   let isReading = true;
   const readable = new ReadableStream<Uint8Array>(
     {
