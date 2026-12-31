@@ -2,81 +2,105 @@
 
 [Documentation](README.md) / [Technical reference](reference/README.md)
 
-Gossamer connects programs inside Cauldron. [Gitea and nginx](how-it-works/network.md) illustrate the difference between a service address, a preview and a port on the computer. For editor steps, see [Networking, published ports and Preview](using/networking.md).
+Containers can reach each other on a private network inside Cauldron. To connect to an outside server over SSH or reach a container from a desktop app, use [cauldron-bridge](#cauldron-bridge). It runs on your computer and makes those connections for Cauldron. Supported tools can also download packages through Cauldron's [web proxy](#scry).
 
-- **Inside Chrome** — [Gossamer](#gossamer), [routing](#connection-routing), [name resolution](#name-resolution) and [project isolation](#network-isolation-between-projects)
-- **Into containers** — [Ports](#ports), [app previews](#app-previews) and [cross-project preview access](#cross-project-preview-access)
-- **Outside Chrome** — [Scry](#scry), [cauldron-bridge](#cauldron-bridge) and [local page server](#local-page-server)
+| What you want to do | How Cauldron makes the connection |
+| --- | --- |
+| Connect a web app to its database on the same network | [Gossamer](#gossamer), Cauldron's virtual network, connects services by name. |
+| Download a package from inside a container | Supported tools can ask the browser to fetch it through [Scry](#scry), Cauldron's web proxy. |
+| Use SSH or connect to an external database | The [bridge](#cauldron-bridge) opens a connection to the server on the container's behalf. |
+| Open the app from your computer | The bridge listens on a [published or forwarded port](#ports) on `localhost`. |
+| Open the app in the editor | [Preview](#app-previews) uses the bridge on the hosted site and in the browser extension. A full local build can reach the app directly inside Cauldron. |
+
+In the [networking example](using/networking.md#send-a-request-between-two-containers), you'll send an HTTP request from one container to another. The [architecture guide](how-it-works/network.md) follows a request from a web app to its database.
 
 ## Gossamer
 
-The [container engine](how-it-works/engine.md), wci, sets up container networks and assigns their addresses and aliases. Each Compose project gets its own network by default. `cauldron network create` adds a user-defined network.
+Gossamer is Cauldron's virtual network. In the [Gitea example](using/compose.md#run-gitea-with-postgresql), the Git server connects to PostgreSQL at `db:5432`. Here's how that works.
 
-[Baba Yaga](how-it-works/kernel.md) handles socket calls such as `connect` and `send`. For a connection between services on one network, the kernel joins the sockets through buffers in shared memory. A packet capture on the computer with a tool such as `tcpdump` cannot see these connections. Use **Live Network** to [inspect this traffic](using/networking.md#connect-services-and-inspect-traffic).
+1. Cauldron's [container engine](how-it-works/engine.md), wci, creates a network for the Compose project. It assigns each service an address and registers its name and aliases. PostgreSQL's service name is `db`.
+2. Gitea looks up the [service name](#name-resolution) `db` and asks to connect to port `5432` at that address.
+3. Cauldron's [Linux compatibility layer](how-it-works/kernel.md), Baba Yaga, handles Gitea's `connect` and `send` calls. It passes data between the two sockets through shared memory.
 
-By default each container has its own loopback address and its own ports. With `network_mode: service:db` or `--network container:NAME`, two containers share a network stack, including `localhost`. Development access stays specific to each container. See [project access boundaries](logins.md#project-access-boundaries) and the [kernel network interface](machine.md#gossamer-virtual-network).
+This traffic stays inside Cauldron. A packet capture on your computer with `tcpdump` won't show it. Use [Live Network](using/networking.md#connect-services-and-inspect-traffic) in the editor to see the connection.
+
+Each Compose project gets its own network by default. You can also create one with `cauldron network create`. Normally each container has its own `localhost` and ports. With `network_mode: service:db` or `--network container:NAME`, both containers share the same network stack, including `localhost`. Their [access permissions](logins.md#environment-access-boundaries) stay separate. See the [kernel network interface](machine.md#gossamer-virtual-network) for implementation details.
 
 ### Connection routing
 
-The kernel handles loopback and addresses on directly connected networks. [`Gateway`](../machine/src/outside.ts) handles traffic sent to the gateway, including connections to the computer and external services. The first applicable route determines where a TCP connection goes.
+The kernel handles connections to the container itself and to other containers on its networks. It hands other destinations to Cauldron's [gateway](../machine/src/outside.ts), which chooses how to reach them. For TCP, the first matching row wins.
 
 | Destination | Route |
 | --- | --- |
 | Container address on a shared network | Directly to its listening socket |
 | A server covered by [Git sign-in](logins.md#git-over-https) | The Git gateway handles configured requests and forwards them over HTTPS |
-| `scry` on port `80` | Scry, even when the bridge is connected |
-| A published or explicitly forwarded port at the host address | The destination container, subject to project access |
-| Another external address with a connected bridge | The bridge, subject to its destination rules |
+| `scry` on port `80` | [Scry](#scry), even when the bridge is connected |
+| A published or explicitly forwarded port at the host address | The container that owns the port, subject to [environment permissions](#network-isolation-between-environments) |
+| Another external address with a connected bridge | The bridge, subject to its [destination rules](../bridge/README.md#connection-and-destination-rules) |
 | Public HTTP on port `80` without a bridge | Scry |
 | Other external traffic without a bridge | The connection fails with `ENETUNREACH`. Cauldron reports the destination. |
 
-In Node, tests and command-line clients can use [host sockets](../machine/src/way-out-node.ts) with private address checks in place of the browser's bridge connection. The [gateway tests](../machine/test/outside.test.ts) cover routing with and without the bridge.
+Tests and command-line clients running outside the browser in Node.js can use the [computer's sockets](../machine/src/way-out-node.ts) directly. They still check private addresses. See the [gateway tests](../machine/test/outside.test.ts) for examples of each route.
 
-### Network isolation between projects
+### Network isolation between environments
 
-Keep a database with the project that uses it. In the [Gitea example](using/compose.md#run-gitea-with-postgresql), the Compose file defines both services. Gitea connects to `db:5432` on their shared network without publishing the database port or granting access to another project. A project can also define a service in its `.cauldron` file or start it from the project terminal.
+An environment groups an app's files, tools and services. It determines which other containers your app is allowed to reach. A network determines which services it can find by name.
 
-On the default network named `bridge`, the engine keeps each project separate by address, name and broadcast. Clients see one network with unique addresses. Standalone containers started outside a project share their own part. This virtual network is independent of the native `cauldron-bridge` program.
+In the [Gitea example](using/compose.md#run-gitea-with-postgresql), Compose puts Gitea and PostgreSQL on the same network, so Gitea can use `db:5432`. A plain `docker run` in the environment's terminal joins the default network instead. To use `db` from that container, join it to the Compose network.
 
-A project can reach its own published ports even from another of its networks. By default, another project gets a connection refusal whether it uses `host.docker.internal`, its gateway, a loopback alias or `localhost` forwarding. The check still applies with `--allow 127.0.0.1` and to automatically opened ports. Containers outside projects can reach published ports across projects.
+Two environments can both have a service called `db`. On the default network named `bridge`, the engine assigns unique addresses but keeps names, address visibility and broadcasts separate for each environment. Standalone containers share a separate part of that network. The network called `bridge` exists even if you've never installed the program `cauldron-bridge`.
 
-The [permissions](../core/crates/wci-core/src/access.rs) under **Access** > **Other projects** cover the other project's files, secrets, logins, containers and ports. **Everything in Cauldron** covers all containers, volumes and files. This broader permission also covers ports published by containers outside any project, such as a database started from the bundled terminal with the mapping `5432:5432`. These permissions apply beyond the database port.
+Publishing a port gives the service another address. Who can use that address from inside Cauldron?
 
-With **Asks first**, a connection can wait for a decision until the program gives up or the request times out. The [runtime](../machine/src/network.ts) asks the engine with `POST /cauldron/v1/access/port` and caches approval for the pair of containers for one second. Revoking access leaves existing connections open. Access does not merge the two parts of `bridge`. Direct connections between containers require a shared network. See [project isolation tests](../core/crates/wci-core/tests/projects.rs).
+- A container in the same environment can use the port, even from another network.
+- A container in another environment gets a refusal by default. This applies to `host.docker.internal`, the gateway address, loopback aliases, `localhost` forwarding and automatic forwards. The bridge option `--allow 127.0.0.1` leaves these checks in place.
+- A standalone container outside any environment can reach published ports across environments.
+
+Before granting access, check what else the permission covers. Under **Access** > **Other environments**, granting access to another environment also covers its files, secrets, logins and containers. **Everything in Cauldron** covers all containers, volumes and files. It includes ports published by standalone containers, such as a database started from the bundled terminal with `5432:5432`.
+
+With **Asks first**, the program waits for a decision and can time out. Revoking access leaves existing connections open. The environments still need a shared network for direct connections by container address.
+
+The [runtime](../machine/src/network.ts) checks a published port with `POST /cauldron/v1/access/port`. It caches approval for that pair of containers for one second. See the [permission checks](../core/crates/wci-core/src/access.rs) and [isolation tests](../core/crates/wci-core/tests/projects.rs).
 
 ### Name resolution
 
-The [name server](../machine/src/dns.ts) at `127.0.0.11` looks up service names and aliases on the container's networks first. It also knows `scry` and `host.docker.internal`. A container attached only to internal networks gets no external DNS answers and sends no queries outside.
+Cauldron's [name server](../machine/src/dns.ts) listens at `127.0.0.11`. It checks service names and aliases on the container's own networks first. It also knows the special names `scry` and `host.docker.internal`. If all of a container's networks are internal, it sends no DNS queries outside and gets no external answers.
 
-The gateway can look up external names over a connected bridge. External lookups return only IPv4 addresses. A browser alone does not expose the IP addresses it resolves. Without the bridge, Gossamer assigns eligible external names [placeholder addresses](../machine/src/placeholders.ts) from `198.18.0.0/15`. Each container can introduce up to 16,384 names. The address lets the gateway recover the hostname for Scry or a refusal message such as “This app tried to reach api.stripe.com. Turn on cauldron-bridge to allow it.” The runtime saves the mapping with its state and can resolve a cached placeholder after the bridge connects.
+For an external name, such as `registry.npmjs.org`, the result depends on how Cauldron can reach the internet.
 
-`host.docker.internal`, `gateway.docker.internal` and the Compose value `host-gateway` refer to `192.168.65.254`. The gateway of a container network also represents this computer. Cauldron routes [permitted published ports](#network-isolation-between-projects) internally without a bridge. Reaching a service listening on the computer's own loopback interface requires a bridge started with `--allow 127.0.0.1`.
+- **Bridge connected.** The gateway can ask the bridge to look up the name. The bridge returns IPv4 addresses.
+- **Bridge off.** A browser can fetch a URL without revealing the server's IP address to the page. For eligible names, Gossamer gives the program a [temporary address](../machine/src/placeholders.ts) from `198.18.0.0/15`. When the program connects, the gateway uses that address to recover the original name. It can then pass the name to Scry or tell you which site it couldn't reach.
+
+Each container can introduce up to 16,384 names. Cauldron saves the mapping so a program that cached a temporary address can still use it after the bridge connects.
+
+**Reaching the computer.** `host.docker.internal`, `gateway.docker.internal` and the Compose value `host-gateway` refer to `192.168.65.254`. A container's network gateway also represents your computer. If the port belongs to another container, Cauldron routes [permitted connections](#network-isolation-between-environments) internally. A service running on the computer's own loopback interface needs a bridge started with `--allow 127.0.0.1`. Read the [scope of this permission](using/networking.md#reach-the-internet-or-a-private-address) first.
 
 ## Scry
 
-[Scry](../scry/README.md) is an HTTP proxy available in the page and extension. The special hostname `scry` keeps the first request inside Chrome. The path names the upstream scheme and destination.
+[Scry](../scry/README.md) lets a program in a container ask the browser to make a web request for it. That's how `npm install` can download a package when the bridge is off.
 
-```
-http://scry/https/github.com/torvalds/linux.git
-```
+Suppose npm needs the package list from `https://registry.npmjs.org/`. Cauldron gives npm the address `http://scry/https/registry.npmjs.org/`. There are two requests.
 
-Chrome fetches `https://github.com/torvalds/linux.git` and checks the site's certificate. The explicit `scry` host matters because a plain request addressed to `http://github.com` could leave the computer unencrypted when the bridge is on.
+1. npm sends an HTTP request to Cauldron's web proxy at `scry`. This request stays inside Cauldron.
+2. Scry reads the destination from the path. The browser connects to `https://registry.npmjs.org/`, checks the certificate and returns the result. Scry rewrites the package download links so npm can use the same route.
+
+The explicit `scry` address still works when the bridge is on. A plain request to `http://registry.npmjs.org/` would have a different meaning. With the bridge on, that request could leave your computer unencrypted.
 
 ### HTTPS client configuration
 
-An ordinary HTTPS client encrypts its request before the kernel sees it. Scry has to receive readable HTTP to construct a browser request. [Tool settings](../machine/src/tool-settings.ts) supply defaults when the runtime starts a program. An image or user setting takes precedence over the corresponding Scry default.
+A program that handles HTTPS itself encrypts the request before Scry can read it. Such a program needs a direct connection through the [bridge](#cauldron-bridge). For supported tools, Cauldron supplies [settings](../machine/src/tool-settings.ts) at startup that let the browser handle HTTPS. Settings in the image or supplied by the user take precedence.
 
 | Tool | Handling |
 | --- | --- |
 | Cauldron's curl and Git in `/opt/cauldron` | A placeholder address selects Scry. For a real external address, the client encrypts the connection itself. Both preserve the site's original HTTPS URL for passwords and cookies. See [curl proxy support](../cli/tools/curl/README.md). |
-| Cauldron's wget | [BusyBox rewrites HTTPS URLs](../kernel/busybox/patches/0005-wget-through-scry.patch) through Scry with or without the bridge. |
-| Git for servers where [Cauldron signs in](logins.md#git-over-https) | In eligible containers a Git setting rewrites a URL such as `https://github.com/` to `http://github.com/`. The Git gateway intercepts that request inside Chrome and forwards it over HTTPS. The full local server supplies the Git proxy. |
-| Git supplied by the image | In the Chrome extension with the bridge off, the runtime adds the Git URL rewrite below. |
+| Cauldron's wget | Cauldron's [BusyBox patch](../kernel/busybox/patches/0005-wget-through-scry.patch) routes HTTPS requests through Scry with or without the bridge. |
+| Git with a [Cauldron login](logins.md#git-over-https) | In eligible containers a Git setting rewrites a URL such as `https://github.com/` to `http://github.com/`. Cauldron's Git gateway intercepts that request and forwards it over HTTPS. The full local server supplies the Git proxy. |
+| Git supplied by the image | In the browser extension with the bridge off, the runtime adds the Git URL rewrite below. |
 | npm, pip and uv | With the bridge off, their package indexes point to Scry. It rewrites download links in npm and PyPI indexes. On a web page the default also disables npm's audit request because the registry refuses it. |
 | Go | With the bridge off, `GOPROXY` and `GOSUMDB` use Scry. |
 | apt | HTTP repositories on port `80` need no client setting. The site must still accept the request. |
 
-The extension supplies this Git configuration when the image has no competing `GIT_CONFIG_COUNT`.
+For reference, these are the Git settings that the browser extension supplies with the bridge off. It leaves them out if the image already sets `GIT_CONFIG_COUNT`.
 
 ```sh
 GIT_CONFIG_COUNT=1
@@ -92,7 +116,7 @@ Scry rejects private addresses by default. For hostnames, it asks Chrome to rest
 
 ### Scry limitations
 
-- Scry has no general WebSocket transport. [Preview handles app WebSockets separately](../preview/README.md#request-routing-to-containers).
+- Scry has no general WebSocket transport. [Preview](../preview/README.md#request-routing-to-containers) handles app WebSockets separately.
 - The extension can recover headers and redirect details hidden by `fetch`. A web page relies on the browser to follow redirects and cannot read `Set-Cookie`.
 - Scry buffers an upload until complete, up to 256 MiB by default.
 - Plain `http://` stays HTTP. A secure page can block mixed-content requests.
@@ -106,30 +130,50 @@ The following results apply to the [Scry site checks](../scry/README.md#web-page
 
 ## cauldron-bridge
 
-The native Rust program runs on the computer with the browser and requires no administrator rights. A [WebSocket](../bridge/README.md#link-format-version-1) carries raw IPv4 packets in both directions. Both ends use smoltcp. The bridge opens ordinary host sockets for TCP and UDP, resolves names and handles ping. Containers do not get their own addresses on the physical network. For direct HTTPS connections the program inside the container controls TLS.
+[cauldron-bridge](installation/bridge.md) is a program you run on the same computer as your browser. It lets containers connect to external servers and desktop apps connect to containers. You can install and run it without administrator rights. A full local build normally starts it for you.
 
-| Capability | Scry | cauldron-bridge |
+**From your computer to a container.** Suppose nginx is running in Cauldron with `8080:80` published. When you open `http://localhost:8080/` on your computer, the bridge accepts the connection on port `8080`. Cauldron delivers the request to nginx on port `80` and sends the reply back the same way. Your computer owns the listening port. The container keeps its address on Cauldron's private network.
+
+**From a container to an external server.** Suppose a program in the container opens an SSH session. Cauldron asks the bridge to look up the server and connect to it from your computer. The bridge passes data in both directions. The program in the container still speaks SSH. For a direct HTTPS connection, that program also handles encryption and certificate checks.
+
+Image downloads follow a separate path. On the hosted site, Cauldron can use the bridge to contact an HTTPS registry. Cauldron's image downloader handles encryption and checks the registry certificate in the browser. The extension can reach registries directly, and the [full local build](#local-page-server) has a registry proxy.
+
+### When do you need the bridge?
+
+| Task | Without the bridge | With the bridge |
 | --- | --- | --- |
-| Availability | Always available in the browser | Normally started by the full local server. Optional separate installation for the extension and static site. |
-| curl, Git, apt, npm and pip | Subject to [tool configuration](#https-client-configuration) and browser access | Direct connections to permitted destinations |
-| A program's own TLS, SSH, external databases, ping | Unsupported | Supported over IPv4 |
-| Ports on the computer | None | Published and forwarded ports, when available |
+| Connect containers on the same network | [Gossamer](#gossamer) connects them | Same route |
+| Use curl, Git, apt, npm or pip | [Scry](#scry) can handle supported web requests, subject to [tool settings](#https-client-configuration) and browser restrictions | Tools can connect directly to permitted destinations. Some still use Scry. |
+| Use SSH, ping, an external database or a program's own HTTPS connection | Scry can't carry these connections | The bridge supports IPv4 destinations allowed by its [connection rules](../bridge/README.md#connection-and-destination-rules). |
+| Use a desktop client to reach a container | Publishing a port alone doesn't open it on your computer | The bridge opens available published and forwarded ports on your computer. |
 
 ### Connecting the bridge
 
-A standalone bridge requires the page or extension origin and a matching token. Cauldron can generate the launch command and token or accept the token printed at startup. Chrome may also ask a public web page for loopback permission. The extension does not need that prompt. The [local page server](#local-page-server) handles the token for its own bridge.
+Cauldron needs to know which bridge to use, and the bridge needs to know which site or extension you authorized. The [setup guide](installation/bridge.md#start-and-verify-the-connection) shows how to copy a command that includes both the editor's origin and a private token. You can also enter a token printed by a bridge you started yourself. A public page may prompt for local network access. The extension doesn't need that prompt. The [local page server](#local-page-server) manages its own token.
 
-The built-in listener is local and unencrypted. The [custom bridge settings](../desktop/src/views/settings/bridge-section.tsx) accept local `ws://` or secure `wss://` addresses. A remote endpoint requires a separate encrypted connection. Ports open on the computer running the bridge.
+Once connected, open the **cauldron-bridge** tab to see which ports opened and which destinations Cauldron refused. The bridge blocks private addresses by default. Check the [destination rules](../bridge/README.md#connection-and-destination-rules) before granting access.
 
-The [status bar](../extension/container-tools/src/bridge.ts), [bridge tab](../desktop/src/views/bridge/bridge-view.tsx) and `cauldron bridge-on` share the engine's [`/cauldron/v1/network` state](docker-api.md#bridge-status-and-port-forwarding). The engine remembers the connection across restarts. The tab shows published ports, setup commands and refused destinations. Private destinations are blocked by default. A prohibited packet gets ICMP type 3, code 13. See [bridge options and rules](../bridge/README.md#connection-and-destination-rules).
+The [status bar](../extension/container-tools/src/bridge.ts), [bridge tab](../desktop/src/views/bridge/bridge-view.tsx) and `cauldron bridge-on` use the same [engine connection state](docker-api.md#bridge-status-and-port-forwarding). The engine can remember the connection across restarts. The bridge program still has to be running.
 
 ### Reconnecting and retrying ports
 
-If the bridge stops, its connections break and host ports close. A container waiting for a port can finish starting. On reconnection the browser requests the ports again. Each TCP mapping stays inactive until the bridge confirms it. Cauldron reports and retries busy ports separately for TCP and UDP. A UDP conflict does not block a TCP preview on the same number. See [bridge connection tests](../machine/test/way-out-bridge.test.ts).
+If the bridge stops, connections through it break and the ports it opened on your computer close. The containers can keep running. When Cauldron reconnects, it asks the bridge to reopen the ports. A TCP mapping stays inactive until the bridge confirms it.
+
+If one port is busy, Cauldron retries it separately. TCP and UDP can use the same port number, so a UDP conflict won't prevent a TCP preview. See the [connection tests](../machine/test/way-out-bridge.test.ts).
+
+### Inside the bridge connection
+
+Cauldron's [bridge client](../bridge/README.md#browser-client) and the [Rust program on your computer](../bridge/README.md#bridge-server-implementation) share one WebSocket. They use it to agree on which ports to open and to carry traffic for all the containers. For each external connection, the Rust program opens a TCP or UDP socket on your computer. It also handles name lookups and ping.
+
+If you're implementing a client, see the [bridge protocol](../bridge/README.md#link-format-version-1) for the IPv4 packet format, the network library used at each end and the [error codes](../bridge/README.md#connection-and-dns-errors). A blocked packet returns ICMP type 3, code 13.
+
+The built-in WebSocket listener accepts only local connections and uses no transport encryption. [Custom bridge settings](../desktop/src/views/settings/bridge-section.tsx) accept local `ws://` or secure `wss://` addresses. A remote endpoint requires a separate encrypted connection. Published ports open on the computer running the bridge.
 
 ## Ports
 
-[OpenPorts](../machine/src/open-ports.ts) tracks the container, the port a program listens on and the outside number for each mapping. The [network API](docker-api.md#bridge-status-and-port-forwarding) reports the TCP mappings and whether each has opened on this computer.
+In `8080:80`, nginx listens on port `80` inside the container. Cauldron reserves `8080` as the number other clients can use to reach it. A reservation alone doesn't tell you whether nginx is ready or whether the bridge could open `8080` on your computer.
+
+[OpenPorts](../machine/src/open-ports.ts) tracks each mapping. The [network API](docker-api.md#bridge-status-and-port-forwarding) reports where a TCP mapping came from and whether it opened on this computer.
 
 | Source | Lifetime and behavior |
 | --- | --- |
@@ -143,13 +187,23 @@ A connected bridge can fail to open a fixed published port because another progr
 
 ### Localhost in a terminal
 
-For an ordinary container, `localhost` refers to its own network stack. In a development container, a local listener also takes precedence. If there is none, a TCP connection to `127.0.0.1` or `::1` can reach a published or explicitly requested port the project may use. Automatic forwards from other containers are excluded because they can include debugger ports. If the local program listens only on `127.0.0.1`, a connection to `::1` on that port is refused.
+In an ordinary container, `localhost` reaches only programs in that container's network stack. In a [development container](using/environments.md), Cauldron tries a local listener first. If none exists, a TCP connection to `127.0.0.1` or `::1` can reach a published or explicitly requested port that the environment may use.
 
-The bundled Cauldron terminal can reach published ports even with the bridge off. With the image available and port `8080` free, run `docker run -d -p 8080:80 nginx:alpine`. Once nginx is listening, `curl localhost:8080` in the same terminal returns the welcome page.
+Two restrictions prevent surprising connections. Automatic forwards from other containers can include debugger ports, so Cauldron excludes them. If a local program listens only on `127.0.0.1`, Cauldron refuses `::1` on that port.
+
+The [bundled terminal](quick-start.md#open-a-terminal) can also reach published ports inside Cauldron. You can compare its view of `localhost` with your computer's by making the same request from both places.
+
+1. With [`nginx:alpine`](using/containers.md#pull-and-run-an-image) available and port `8080` free, run `docker run -d -p 8080:80 nginx:alpine` in the bundled terminal. If you already have nginx running with that mapping, use it.
+2. Once nginx is listening, run `curl localhost:8080` in the same terminal. Cauldron routes the request to nginx and returns its welcome page, even with the bridge off.
+3. To reach nginx from your computer's terminal, connect the [bridge](installation/bridge.md) and check that it opened [port `8080`](using/networking.md#check-the-outside-port) for nginx. Run `curl http://localhost:8080/` there to see the same page.
+
+If you started nginx for this example, select **Stop** on its row in **Containers** when you're done.
 
 A server started directly in the bundled terminal gets no automatic forward to the computer or Preview. This keeps files in Cauldron Home private by default.
 
 ### Preview notices
+
+When a new port appears, the editor checks whether it serves a web page before offering to open Preview.
 
 The [editor](../extension/container-tools/src/open-ports.ts) probes new candidate ports with `HEAD /`. It can retry once after a refusal or a close without a response. On automatic forwards, it skips numbers from 32768 up on either side of the mapping. Known database, debugger and other non-web ports are excluded.
 
@@ -157,28 +211,34 @@ The [notification policy](../extension/container-tools/src/port-policy.ts) reads
 
 ## App previews
 
-- **Full local build** — Each port has its own origin, such as `http://8080.cauldron.localhost:2739/`. A [service worker](../preview/README.md) handles requests even with the bridge off and can reach a listener bound only to container loopback. The runtime checks [cross-project preview access](#cross-project-preview-access). Automatic forwards at `32768` and above get a hidden frame on demand, for example through a link or `env.asExternalUri`.
-- **Static site or Chrome extension** — Preview uses `localhost` on the computer. This includes a locally served Pages archive. The bridge must be connected and have the matching TCP port open for the selected container. A published port on this route requires a server listening on the container's network address. For **Port unavailable**, [check the port mapping](using/networking.md#check-a-failed-connection).
+Preview opens a container's web page in the editor. Its address field shows the app's address, such as `localhost:8080`. Your installation determines how Preview reaches that address.
 
-### Cross-project preview access
+- **Full local build.** Each port has its own origin, such as `http://8080.cauldron.localhost:2739/`. A [service worker](../preview/README.md) handles requests even with the bridge off and can reach a listener bound only to container loopback. The runtime checks [preview access between environments](#preview-access-between-environments). Automatic forwards at `32768` and above get a hidden frame on demand, for example through a link or `env.asExternalUri`.
+- **Static site or browser extension.** Preview uses `localhost` on the computer. This includes a locally served Pages archive. The bridge must be connected and have the matching TCP port open for the selected container. A published port on this route requires a server listening on the container's network address. For **Port unavailable**, check the [port mapping](using/networking.md#check-a-failed-connection).
 
-On the local page server, the [project access check](#network-isolation-between-projects) for a container also applies to its preview. **Access** changes the rules for both. A separate `localhost` port opened on the computer by the bridge is subject to the computer's and browser's own rules. Other local programs can use that port.
+To open the page in another tab, use [Preview's browser button](using/networking.md#how-preview-connects). For a desktop client, check the [outside port](using/networking.md#check-the-outside-port) the bridge opened. A working Preview alone doesn't tell you who owns `localhost:8080` on your computer.
+
+### Preview access between environments
+
+Suppose you have two environments open in a full local build. You can visit either app yourself. If a script in the first app tries to read the second app's data, Cauldron checks whether the first environment has [permission to reach the second](#network-isolation-between-environments). **Access** changes the rules for the container and its preview together.
+
+These rules apply to preview URLs on the local page server. A separate `localhost` port opened by the bridge follows your computer's and browser's own rules. Other local programs can use that port.
 
 | Request through a preview origin | Allowed access |
 |---|---|
 | `fetch`, scripts, pictures, workers and WebSockets | Ports accessible to the source container |
 | A frame embedded by another page or an extension view | Same as the source container |
 | Form submissions and scripted navigation to another port | Same as the source container |
-| Typing an address, clicking a link, back, forward or reload | All projects |
-| Return from another website, such as a sign-in page | All projects for top-level navigation only |
+| Typing an address, clicking a link, back, forward or reload | All environments |
+| Return from another website, such as a sign-in page | All environments for top-level navigation only |
 
-The browser supplies the source page. Each preview has its own origin, service worker and channel to the runtime. On first visit, installation of the service worker and the subsequent reload preserve the source. A page cannot wait on an unused port to inherit access when a different project publishes it. A page that hides its identity can only request ports without a project.
+The browser supplies the source page. Each preview has its own origin, service worker and channel to the runtime. On first visit, installation of the service worker and the subsequent reload preserve the source. A page cannot wait on an unused port to inherit access when a different environment publishes it. A page that hides its identity can only request ports without an environment.
 
-A [webview's origin](../editor/overlay/src/vs/code/browser/installedExtensions/views.ts) identifies the project of its window. With `Referrer-Policy: strict-origin`, a website a view loads from can see that stable, opaque identifier.
+A [webview's origin](../editor/overlay/src/vs/code/browser/installedExtensions/views.ts) identifies the environment of its window. With `Referrer-Policy: strict-origin`, a website a view loads from can see that stable, opaque identifier.
 
 The browser signals user activation with `Sec-Fetch-User`. A script can use a click for navigation, but cannot read the newly opened page. In the editor's embedded Preview, a page at the target origin first verifies that Cauldron owns the surrounding frame. The app receives nothing before that check.
 
-A refused navigation names the projects involved and points to **Access**. In a separate tab the user can still open the destination. Automatic requests fail with a single notice. See [preview access tests](../preview/test/projects.test.ts).
+A refused navigation names the environments involved and points to **Access**. In a separate tab the user can still open the destination. Automatic requests fail with a single notice. See [preview access tests](../preview/test/projects.test.ts).
 
 ## Local page server
 

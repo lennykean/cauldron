@@ -1,41 +1,39 @@
-# Running Linux programs in Chrome
+# Running Linux programs in the browser
 
 [Documentation](../README.md) / [How Cauldron works](README.md)
 
-A Linux executable contains machine instructions for a particular kind of processor, such as arm64 or x86-64. Chrome can run JavaScript and WebAssembly (Wasm) in a web page, but it has no way to start a Linux executable from a Docker image directly.
+Cauldron runs the Linux binaries already in a Docker image. It doesn't need the source code or a WebAssembly build of the application. Instead, it runs a CPU emulator in browser workers.
 
-Cauldron's **CPU emulator** runs those instructions in the browser. A shell, a database server and a Python interpreter all use the same mechanism. When a program needs to open a file or write to a terminal, it makes a Linux *system call*. The emulator passes the request to [Baba Yaga](kernel.md), Cauldron's kernel.
+For images that offer both architectures, Cauldron prefers arm64 over x86-64. Both can run regardless of which processor your computer uses. The difference is how much work the emulator can hand off to the browser.
 
 ## Starting a command
 
-Suppose the [container engine](engine.md) has started a project container from a Debian-based image. In the project's terminal, you type `cat message.txt`. The shell finds the `cat` executable in the image and asks the kernel to start it with `message.txt` as an argument.
+Consider a shell running `cat message.txt` in a Debian container. The shell finds Debian's `cat` in the container. When it starts the program, Cauldron's [runtime](../machine.md#runtime-components) assigns a worker to the new thread.
 
-This starts a **process**, a running copy of the program. It inherits the shell's working folder and terminal. Cauldron assigns a browser worker to run the program's instructions. Workers run code separately from the editor, so you can keep editing while a command runs.
+On that worker, the emulator's Linux loader maps the executable and its interpreter, if present, into the process's memory. It sets up the initial stack so the program can read its arguments and environment.
 
 ## Running the processor instructions
 
-The emulator keeps track of the instruction to run next and the values the processor is working with. It can follow the instructions one at a time, a technique called *interpretation*. This lets the program start without converting the whole executable.
+The emulator can begin interpreting instructions as soon as the loader finishes. It doesn't have to translate the whole executable before the first instruction runs.
 
-For **arm64**, the emulator also tracks which parts of the program run frequently. A loop that scans a large file for line breaks might run thousands of times. Translating the loop into Wasm lets Chrome run it again without interpreting each instruction. Translation takes time, so the emulator can leave rarely used code in the interpreter. The image stays unchanged.
+For arm64, the emulator also tracks which parts of the program run frequently. A loop that scans a large file for line breaks might run thousands of times. Translating the loop into WebAssembly (Wasm) lets the browser run it again without interpreting each instruction. Translation takes time, so the emulator can leave rarely used code in the interpreter. The image stays unchanged.
 
-For **x86-64**, the emulator currently uses the interpreter throughout. A program on either architecture can stop with an illegal instruction error if it requires an instruction the emulator doesn't support.
-
-<a id="opening-the-script"></a>
+For x86-64, the emulator currently uses the interpreter throughout. A program on either architecture can stop with an illegal instruction error if it requires an instruction the emulator doesn't support.
 
 ## Opening a file
 
-A program can compare characters in a filename using values already in memory. To open `message.txt`, `cat` needs the kernel's help. Baba Yaga looks up the name in the working folder, checks permissions and opens the file. The emulator resumes `cat` with the result.
+When `cat` makes a system call, the emulator hands control to Cauldron's Linux compatibility layer, [Baba Yaga](kernel.md). Most calls run right there on the same worker. Baba Yaga resolves `message.txt` against the container's mounts and returns the result to the emulator, which resumes the program.
 
-The command reads the file and copies its contents to the terminal. If you saved the word `Hello` on a line by itself, that's what appears above the next prompt.
-
-<a id="starting-node-in-the-project"></a>
+If the emulator encounters an unsupported instruction, the program can fail before it ever makes a system call. Conversely, a binary can use supported instructions throughout and still fail because it needs a [Linux call](../linux-calls.md) Baba Yaga doesn't implement.
 
 ## Running a script
 
-In the [`shop` example](README.md#running-node-sumjs), the `shop-dev` container uses the `node:lts-slim` image. When you type `node sum.js` in `/workspaces/shop`, the shell starts the image's `node` executable. Node.js reads `sum.js` as a file, runs the JavaScript and prints `The sum is 6`.
+In the [Node.js tutorial](../using/editor.md#running-a-file), the command `node sum.js` starts the Linux executable `node`. It reads `sum.js` and runs the JavaScript in that file.
 
-Changing the project image can change which version of Node runs in the terminal. The [VS Code extension host](workspace.md#vs-code-extension-host) uses a separate Node.js runtime in a browser worker.
+Changing the development image can change which version of Node runs in the terminal. The [VS Code extension host](workspace.md#vs-code-extension-host) uses a separate Node.js runtime in a browser worker.
 
-[Inspect a running container](../using/containers.md#inspect-or-change-a-container) or continue to [Baba Yaga](kernel.md) to follow the file read and the terminal output.
+---
+
+Inspect a [running container](../using/containers.md#inspect-or-change-a-container) or continue to [Baba Yaga](kernel.md) to follow the file read and the terminal output.
 
 The [CPU emulator reference](../machine.md#cpu-emulator) covers instruction support and translation. The [emulator source guide](../../cpu/README.md) covers builds and tests.

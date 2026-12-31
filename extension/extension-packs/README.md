@@ -1,8 +1,10 @@
 # VSIX archives and extension files
 
-When you [install a VS Code extension](../../docs/using/editor.md#installing-vs-code-extensions) from Open VSX or a VSIX file, the editor keeps the ZIP archive in the browser. It can read a manifest or icon without unpacking the rest. In one measurement, opening an archive with 10,000 files took 20 ms.
+When you install a [VS Code extension](../../docs/using/editor.md#installing-vs-code-extensions) from Open VSX or a VSIX file, the editor keeps the ZIP archive in the browser. It can read a manifest or icon without unpacking the rest. In one measurement, opening an archive with 10,000 files took 20 ms.
 
 The [extension host](../../docs/how-it-works/workspace.md#vs-code-extension-host) also needs a directory in the container so programs it starts can read the extension's files. [`host/packs.ts`](../../node/host/packs.ts) uses this package for both reading and extraction.
+
+This example reads a file and lists a directory straight from the archive, then extracts the extension into the container for programs that need a directory.
 
 ```ts
 const pack = new Pack(inBlob(archive), inflate); // `inflate` must not wait, such as Node's inflateRawSync

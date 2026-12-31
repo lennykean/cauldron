@@ -2,7 +2,7 @@
 
 These Windows tests measure worker activity after Chrome's last window closes and record events when Chrome exits. They use a test extension in a temporary Chrome profile. They do not start Cauldron containers or verify that a checkpoint completes during shutdown.
 
-For Cauldron's actual behavior, see [Editor and terminals](../../docs/how-it-works/workspace.md) and [engine ownership across tabs](../README.md#engine-ownership-across-tabs). On the web, closing the owning tab interrupts programs across connected tabs. Before closing that tab or quitting Chrome, save changes in every tab, choose [**Suspend**](../../docs/using/saving.md#suspending-and-resuming) and wait for **Suspended**. If the checkpoint fails, keep the tabs open.
+For Cauldron's actual behavior, see [Editor and terminals](../../docs/how-it-works/workspace.md) and [engine ownership across tabs](../README.md#engine-ownership-across-tabs). On the web, closing the owning tab interrupts programs across connected tabs. Before closing that tab or quitting Chrome, save changes in every tab, choose [Suspend](../../docs/using/saving.md#suspending-and-resuming) and wait for **Suspended**. If the checkpoint fails, keep the tabs open.
 
 ## Run the tests
 
@@ -14,9 +14,9 @@ Run these commands from `editor/`. The [PowerShell launcher](hidden-desktop.ps1)
 
 | Command | Check |
 |---|---|
-| `npm run test:background` | [Measure worker activity](run.mjs) with the window closed for 70 seconds. |
-| `npm run test:quit` | [Check whether a tab can delay Menu > Exit](guard.mjs). |
-| `npm run test:shared-memory` | [Share memory](../tests/shared-memory.test.mjs) between an extension page and a worker in an offscreen page. |
+| [`npm run test:background`](run.mjs) | Measures worker activity with the window closed for 70 seconds. |
+| [`npm run test:quit`](guard.mjs) | Checks whether a tab can delay Menu > Exit. |
+| [`npm run test:shared-memory`](../tests/shared-memory.test.mjs) | Shares memory between an extension page and a worker in an offscreen page. |
 
 ## Worker activity without a window
 

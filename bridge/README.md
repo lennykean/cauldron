@@ -1,26 +1,31 @@
 # cauldron-bridge
 
-cauldron-bridge is an optional native program that connects [Gossamer](../docs/how-it-works/network.md#gossamer), Cauldron's virtual network in Chrome, to sockets on the computer running the browser. It lets a container make an SSH connection or handle its own HTTPS encryption. In the other direction, it lets a desktop client reach a service running inside Chrome.
+Cauldron runs containers inside a browser. A web page can download a file, but it can't open an SSH connection or listen on your computer's port `8080`. cauldron-bridge is a program you run on that computer to do both on behalf of your containers.
 
-For example, when nginx publishes `8080:80`, the connected bridge automatically binds `localhost:8080` if available. A browser or desktop app on that computer can then reach nginx on port `80`. Connections between services on a Compose network stay inside Chrome. See [Preview and desktop access](../docs/how-it-works/network.md#preview) for how the two routes differ.
+- **Going out.** When a container connects to an SSH server, the bridge opens the connection from your computer. The SSH client in the container handles sign-in and encryption.
+- **Coming in.** When you publish an nginx container's port with `8080:80`, the bridge listens on `localhost:8080` if it's free. A desktop app can then reach nginx on port `80` inside the container.
+
+Two containers on a shared network already have a path to each other through [Gossamer](../docs/how-it-works/network.md#gossamer), Cauldron's private network. Some programs can also download packages through Cauldron’s [web proxy](../docs/how-it-works/network.md#scry) without a bridge.
 
 ## Install from Cauldron
 
-The [local page server](../server/README.md#cauldron-bridge-connection) normally starts its own bridge. For a static site or the Chrome extension, follow the [installation guide](../docs/installation/bridge.md). It lists [downloads and installed paths](../docs/installation/bridge.md#download-and-install) by platform. The bridge runs without administrator rights.
+On the hosted site or in the browser extension, install [cauldron-bridge](../docs/installation/bridge.md) and connect it to the editor. You can run it without administrator rights. A [full local build](../server/README.md#cauldron-bridge-connection) normally starts its own bridge.
 
-For a source checkout, see [building and testing](#build-and-test-the-bridge) and [installer packaging](#build-the-installers). The [link format](#link-format-version-1) defines the protocol shared by the [native server](#bridge-server-implementation) and [browser client](#browser-client).
+[Startup options](#run-cauldron-bridge) · [Bridge protocol](#link-format-version-1) · [Source build and tests](#build-and-test-the-bridge)
 
 ## Run cauldron-bridge
 
-For a manual launch, use the executable on `PATH` or its installed path. Replace `<id>` with the extension ID, or supply the origin of the Cauldron page.
+When you start the bridge yourself, you choose which copy of Cauldron may connect. For example, to use the browser extension, find its ID on your browser's extensions page. Replace `<id>` below with that ID and run the command in a terminal on your computer.
+
+Use the [installed path](../docs/installation/bridge.md#download-and-install) if the program isn't on `PATH`. For a web page, use the page's origin in place of `chrome-extension://<id>`.
 
 ```sh
 cauldron-bridge --origin chrome-extension://<id>
 ```
 
-Unless you supply a token, the bridge generates one and prints it for the page or extension to use. Keep it private. The local page server manages its own token.
+Leave the terminal open. Unless you supplied a token, the bridge prints a new one. Keep it private. In the editor, open **Cauldron Settings** > **Bridge** and connect using the [access token](../docs/installation/bridge.md#stop-or-reconnect).
 
-For a command with a token supplied by Cauldron, select **Turn On cauldron-bridge…** in the command palette. The [installed path](../docs/installation/bridge.md#download-and-install) works without changing `PATH`.
+To have the editor supply the token and fill in the origin for you, select **Turn On cauldron-bridge…** in the command palette and follow the [connection steps](../docs/installation/bridge.md#start-and-verify-the-connection). The local page server manages its own token.
 
 | Option | Meaning |
 |---|---|
@@ -29,27 +34,32 @@ For a command with a token supplied by Cauldron, select **Turn On cauldron-bridg
 | `--token-file <FILE>` | Reads the token from a file. Without it, the token comes from `CAULDRON_BRIDGE_TOKEN`, or the bridge makes a new one at each start |
 | `--allow <RANGE>` | Lets containers reach a private address or range, such as `192.168.1.0/24`. Can be used more than once |
 | `--allow-private` | Allows private, shared, link-local, loopback and reserved ranges listed in [policy.rs](src/policy.rs), including the computer’s own addresses |
-| `--closed <PORT>` | A port of this PC that stays out of reach, whatever is allowed. The bridge's own port always is one. Can be used more than once |
-| `--dns <ADDRESS>` | Uses this name server instead of the PC's own |
+| `--closed <PORT>` | Always blocks this port on your computer, even for an allowed address. You can repeat the option. The bridge always blocks its own port. |
+| `--dns <ADDRESS>` | Send name lookups to this server instead of the computer’s default resolver. |
 | `--mtu <BYTES>` | The largest packet on the link. The default is 65535 |
 | `--until-eof` | Stops when standard input closes, including when the parent process exits |
 | `--verbose` | Prints a line for each connection |
 
 ## Connection and destination rules
 
+There are two separate decisions. Which pages may use this bridge? Which destinations may their containers reach? The origin, host and token identify the client. The address rules limit outgoing connections.
+
 The WebSocket listener binds to `127.0.0.1`. Published ports also accept only local clients, even for a mapping such as `0.0.0.0:8080:80`. On macOS, publishing a TCP port below 1024 can require a listener on all interfaces. Other computers can see that port open, but [the listener](src/net.rs) resets their connections before passing any data.
 
-- **Origin** must match an allowed page or extension. A missing or `null` origin is refused.
-- **Host** must be `127.0.0.1` or `localhost`. A domain pointing at loopback fails this check.
-- **Token** authentication is required because local programs can set an arbitrary origin. Use at least 16 characters. A page sends the token to the process listening at the address, which could be another user's program if it started first. The page server supplies `Authorization: Bearer TOKEN` when forwarding the connection. In that case the bridge ignores the token in `hello`.
-- **Destinations** exclude private, shared (`100.64.0.0/10`), link-local, loopback and reserved addresses by default, including this computer's public addresses. Multicast and broadcast are always blocked. An `--allow` exception applies to every container using this bridge. It can allow more than one port.
-- **DNS** returns an empty address list for a blocked destination and hides its reverse name. The bridge checks the address again before connecting. A refusal identifies the blocked destination and, when possible, the option that allows it.
+- Origin must match an allowed page or extension. A missing or `null` origin is refused.
+- Host must be `127.0.0.1` or `localhost`. A domain pointing at loopback fails this check.
+- Token authentication is required because local programs can set an arbitrary origin. Use at least 16 characters. A page sends the token to the process listening at the address, which could be another user's program if it started first. The page server supplies `Authorization: Bearer TOKEN` when forwarding the connection. In that case the bridge ignores the token in `hello`.
+- Destinations exclude private, shared (`100.64.0.0/10`), link-local, loopback and reserved addresses by default, including this computer's public addresses. Multicast and broadcast are always blocked. An `--allow` exception applies to every container using this bridge. It can allow more than one port.
+- DNS returns an empty address list for a blocked destination and hides its reverse name. The bridge checks the address again before connecting. A refusal identifies the blocked destination and, when possible, the option that allows it.
 
 ## Link format, version 1
 
-The browser client opens a WebSocket to `ws://127.0.0.1:22853/` by default. JSON text messages manage the link. Binary messages carry raw IPv4 packets in both directions. Both ends use [smoltcp](https://github.com/smoltcp-rs/smoltcp). The native bridge translates between those packets and ordinary host sockets.
+Cauldron's [bridge client](#browser-client) and [bridge server](#bridge-server-implementation) share one connection for all the containers in an engine. The client opens a WebSocket to `ws://127.0.0.1:22853/` by default. The two sides use it for two different jobs.
 
-For a running nginx container, [the runtime](../machine/src/open-ports.ts) can request a new mapping on an existing link. The browser client assigns a unique `client_port` on the link and maps it to nginx's port `80`. The two numbers can differ because all containers on the link share one client address.
+- **Managing the connection.** JSON messages let the client identify itself, look up names and ask the bridge to open or close a port.
+- **Carrying traffic.** Each binary message carries one IPv4 packet. The client and server both use [smoltcp](https://github.com/smoltcp-rs/smoltcp), a Rust networking library, to send and receive these packets. The server relays the data over ordinary sockets on your computer.
+
+For example, two nginx containers might both listen on port `80`. The bridge needs to know which one should receive a request to `localhost:8080`. When [Cauldron](../machine/src/open-ports.ts) requests that mapping, the client assigns it a unique port number on the shared connection (`client_port`). The client remembers which container's port `80` that number represents.
 
 If port `8080` is busy, the bridge reports the error in `published` and leaves other mappings intact. When the port is free, the bridge can accept desktop connections as shown below.
 
@@ -58,7 +68,7 @@ If port `8080` is busy, the bridge reports the error in `published` and leaves o
 title: Publishing a port on an established bridge connection
 ---
 sequenceDiagram
-    participant Engine as Browser client
+    participant Engine as Cauldron bridge client
     participant Native as Native bridge
     participant App as Desktop app
     Engine->>Native: publish TCP port 8080
@@ -127,7 +137,7 @@ The link has only two ends. There is no subnet, and every client gets the same a
 |---|---|
 | The port is closed | A TCP reset, or ICMP 3/3 for UDP |
 | The address cannot be reached | ICMP 3/0 or 3/1 |
-| Nobody answers | Nothing. The client decides how long it waits, and ends the attempt with a TCP reset |
+| No reply from the remote server | The client chooses how long to wait, then sends a TCP reset to end the attempt. |
 | The bridge does not allow the address | ICMP 3/13 (administratively prohibited) |
 | A name leads to an address that is not allowed | An empty DNS answer. If the query used EDNS, it includes error 15 (blocked) and a text |
 | Somebody asks for the name of such an address | "No such name", with the same explanation |
@@ -178,15 +188,20 @@ Other clients should follow the same guidelines as the [browser client](#browser
 
 ## Build and test the bridge
 
-After [development setup](../docs/development/README.md), run the following in `bridge/` with Node and Docker installed.
+The integration tests route traffic from a Debian container through the bridge. That lets you test both outgoing requests and connections to a server in the container.
+
+After [development setup](../docs/development/README.md), run the commands for your platform in `bridge/`. You'll need Node.js and Docker.
+
+For Linux and Windows, build both programs and test the Linux build in Docker.
 
 ```sh
-node build.mjs             # builds the Linux and Windows programs into dist/
-node test/run.mjs          # tests the Linux build
-node test/run.mjs --windows   # tests the .exe on this PC
+node build.mjs
+node test/run.mjs
 ```
 
-The macOS build requires Rust on a Mac. Docker is needed for the tests.
+On Windows, you can also run `node test/run.mjs --windows` to test the executable on your PC.
+
+On macOS, install Rust on the Mac first. The build also produces the Linux programs the tests use.
 
 ```sh
 rustup target add aarch64-unknown-linux-musl   # x86_64-unknown-linux-musl on an Intel Mac
@@ -194,7 +209,7 @@ node build.mjs macos          # builds the macOS program, and the Linux programs
 node test/run.mjs --macos     # tests the macOS program on this Mac
 ```
 
-The tests use a Debian container that has no network, only a TUN device. A relay carries the packets between that device and the bridge. The suite exercises `curl`, `dig`, `ping`, `apt-get` and nginx on a published port. See [test/lab.mjs](test/lab.mjs).
+The test container's only network connection is a TUN device. A relay carries packets between that device and the bridge. The suite exercises `curl`, `dig`, `ping`, `apt-get` and nginx on a published port. See [test/lab.mjs](test/lab.mjs).
 
 ### Additional build and test commands
 
@@ -243,10 +258,10 @@ Measured on 2026-12-22 on a Ryzen 9 3950X with Wi-Fi. Other work was using the P
 | Opening a connection, Linux build in Docker | 0.17 ms | 0.80 ms |
 | Opening a connection, .exe on Windows | 0.31 ms | 0.72 ms |
 
-- **Downloads from the internet** show no clear difference. The Wi-Fi changed so much between runs that either side could win. The simulated server is the better comparison, because both variants lose exactly the same packets there.
-- **Pings** to 1.1.1.1 took 23.8 ms directly and 24.3 ms through the bridge in Docker (averages of 200). On Windows, they took 23.8 ms and 24.8 ms (averages of 90).
+- Downloads from the internet show no clear difference. The Wi-Fi changed so much between runs that either side could win. The simulated server is the better comparison, because both variants lose exactly the same packets there.
+- Pings to 1.1.1.1 took 23.8 ms directly and 24.3 ms through the bridge in Docker (averages of 200). On Windows, they took 23.8 ms and 24.8 ms (averages of 90).
 - See [browser client performance](#browser-client-performance) for the Chrome and Node measurements.
-- In the memory test, **1000 open connections** use 15 MB on Linux and 20 MB on Windows. Windows also sets 2 GB aside for them. That is not memory in use, but it counts towards the limit that Windows has for all programs together.
+- In the memory test, 1000 open connections use 15 MB on Linux and 20 MB on Windows. Windows also sets 2 GB aside for them. That is not memory in use, but it counts towards the limit that Windows has for all programs together.
 
 ## Chrome loopback permission
 
@@ -260,46 +275,51 @@ In the `node test/browser.mjs` check with Chrome 159, the browser applied its ow
 
 ## Bridge server implementation
 
+The server runs on your computer. Once it accepts a browser connection, it assigns a session to that client. The session reads each message and sends it to the code responsible for the requested operation.
+
 | File | Part |
 |---|---|
 | `server.rs` | Accepts WebSockets, and checks host, origin and token |
 | `session.rs` | One client. Sorts its packets, and starts a task for each new connection |
 | `tcp.rs` | Relays one TCP connection |
-| `udp.rs`, `ping.rs`, `dns.rs` | Relay everything else |
+| `udp.rs`, `ping.rs`, `dns.rs` | Send UDP datagrams and pings and look up hostnames |
 | `policy.rs` | Decides which addresses are allowed |
 | `packet.rs`, `protocol.rs` | Read and build packets and JSON messages |
-| `net.rs`, `system.rs` | Sockets, and finding the PC's name servers |
+| `net.rs`, `system.rs` | Open sockets and find the computer’s DNS servers. |
 
 Each TCP connection has its own small smoltcp interface with one socket. smoltcp searches all sockets of an interface for every packet, so one shared interface would get slower with each connection.
 
-All connections of a client share one queue to the WebSocket. When it is full, they take turns. A slow client therefore slows down the servers it talks to, and does not fill the PC's memory.
+All connections for a browser client share a queue to its WebSocket. If the client falls behind, the connections take turns waiting for space. This slows down the senders and limits the memory used by pending data.
 
-smoltcp 0.14 can throw away the end of a packet that it has allowed, and then ignores acknowledgements while its buffer is full. An echo of 50 MB hung after a few tries. So both ends of the link offer a little less than smoltcp thinks. `client/src/window.rs` explains it.
+In a 50 MB echo test, transfers sometimes stalled. With a full buffer, smoltcp 0.14 can discard the end of a packet it agreed to receive and then ignore acknowledgements. Both sides now advertise a smaller receive window. See [the window calculation](client/src/window.rs).
 
 ## Browser client
 
-The [client](client/) converts TCP connections, UDP datagrams and pings to and from IPv4 packets. The measured smoltcp build was 90 KB of Wasm. Two runtime modules connect it to Gossamer.
+Cauldron's [bridge client](client/) runs in the browser. To Gossamer it offers familiar operations such as opening a TCP connection, sending a UDP datagram or pinging a host. To the bridge it sends IPv4 packets. The client uses a WebAssembly build of smoltcp that measured 90 KB. Two modules connect it to the rest of Cauldron.
 
 | File | Part |
 |---|---|
 | [`machine/src/way-out-bridge.ts`](../machine/src/way-out-bridge.ts) | `BridgeWayOut` keeps the link up, looks up names and publishes ports |
 | [`machine/src/bridge-link.ts`](../machine/src/bridge-link.ts) | Carries packets between Wasm and the WebSocket, and turns connections into streams |
 
+For example, this is how the runtime asks the bridge for a TCP connection and gets streams for reading and writing data.
+
+
 ```ts
 const way = new BridgeWayOut({ token, onChange: ({ status, message }) => show(status, message) });
 const { readable, writable } = await way.connect({ address: '93.184.216.34', port: 80 });
 ```
 
-- **A program that does not read** holds up only its own connection. Its data stays in the Wasm buffer, and TCP makes the sender wait.
-- For **TCP buffers**, each of the first 64 connections can hold 1 MB that has arrived and 512 KB to send. Later ones get less, down to 64 KB in each direction. The system only provides what is really used. The bridge allows 2048 connections at once, and those can never use more than 456 MB.
+- A program that does not read holds up only its own connection. Its data stays in the Wasm buffer, and TCP makes the sender wait.
+- For TCP buffers, each of the first 64 connections can hold 1 MB that has arrived and 512 KB to send. Later ones get less, down to 64 KB in each direction. The system only provides what is really used. The bridge allows 2048 connections at once, and those can never use more than 456 MB.
 - An idle TCP connection needs no polling timer. The client schedules work when smoltcp has a deadline or the WebSocket buffer is full.
-- **When the bridge is gone,** all connections break. The page tries again after 0.25 seconds, and then less and less often, up to every 10 seconds. After a wrong token or version, it does not try again.
-- **On reconnect,** the machine asks for each port again. It reports busy ports and retries them every 10 seconds while connected.
-- **When it cannot connect,** a browser does not say why. The bridge may not run, may not allow the page, or Chrome may require [loopback permission](#chrome-loopback-permission).
+- When the bridge is gone, all connections break. The page tries again after 0.25 seconds, and then less and less often, up to every 10 seconds. After a wrong token or version, it does not try again.
+- On reconnect, the machine asks for each port again. It reports busy ports and retries them every 10 seconds while connected.
+- When it cannot connect, a browser does not say why. The bridge may not run, may not allow the page, or Chrome may require [loopback permission](#chrome-loopback-permission).
 
 ### Build and test the client
 
-Building the client requires Rust and `wasm-opt`. Without the Wasm binary or the bridge, the tests skip and say what is missing.
+To test the client, start in `bridge/` with Rust and `wasm-opt` installed. Build both sides first. If either binary is missing, the tests that need it skip and tell you why.
 
 ```sh
 client/build.sh                             # into client/build/
@@ -327,18 +347,18 @@ The worker was idle for 62% of a download and 72% of an upload. These measuremen
 
 - Client requests to publish a port must specify `127.0.0.1`. This excludes `::1`.
 - The client sees each visitor as `127.0.0.1` with a port assigned to distinguish connections. The visitor’s original port is unavailable.
-- The link supports IPv4. For ICMP, clients can send pings and receive the [errors listed above](#connection-and-dns-errors).
+- The link supports IPv4. For ICMP, clients can send pings and receive the [ICMP errors](#connection-and-dns-errors).
 
 ## Bridge limits and test coverage
 
 The original platform checks covered Linux, Windows and macOS. After the macOS changes the Windows binary was only compiled. [Each client session](src/session.rs) allows up to 2048 TCP connections, 1024 UDP flows, 256 pings and 256 DNS lookups at once.
 
-- **IPv4 only.** Sites that only have IPv6 cannot be reached.
-- For **DNS** on Windows, the bridge asks the name servers of the network adapter that leads to the internet. On macOS and Linux, it asks the ones in `/etc/resolv.conf`. It does not use the hosts file, or the extra rules that some VPNs add.
-- With **UDP**, a program only gets answers from the address it sent to. This is too strict for some peer-to-peer programs.
-- **traceroute** does not work, because the bridge does not pass on errors from routers along the way.
-- **macOS checks** (`node test/run.mjs --macos`) ran on macOS 27.3.1 with an M2 Max and Docker in Colima. The bridge started from a terminal. Other startup methods, Intel Macs, VPNs and the macOS firewall were not tested. These checks did not measure speed.
-- **Published ports on macOS** can only be below 1024 for TCP. Firewall prompts on those ports remain untested. macOS also lets only 128 new connections wait for a program. When 1000 arrived at once on a busy Mac, it sometimes reset a part of them. This also happened to a test program that did nothing but accept.
+- IPv4 only. Sites that only have IPv6 cannot be reached.
+- For DNS on Windows, the bridge asks the name servers of the network adapter that leads to the internet. On macOS and Linux, it asks the ones in `/etc/resolv.conf`. It does not use the hosts file, or the extra rules that some VPNs add.
+- With UDP, a program only gets answers from the address it sent to. This is too strict for some peer-to-peer programs.
+- traceroute does not work, because the bridge does not pass on errors from routers along the way.
+- macOS checks (`node test/run.mjs --macos`) ran on macOS 27.3.1 with an M2 Max and Docker in Colima. The bridge started from a terminal. Other startup methods, Intel Macs, VPNs and the macOS firewall were not tested. These checks did not measure speed.
+- Published ports on macOS can only be below 1024 for TCP. Firewall prompts on those ports remain untested. macOS also lets only 128 new connections wait for a program. When 1000 arrived at once on a busy Mac, it sometimes reset a part of them. This also happened to a test program that did nothing but accept.
 - The native WebSocket listener has no transport encryption and accepts only local connections. Run it on the computer with the browser.
 - Browser client coverage excludes other browsers, the complete extension and Windows. The [loopback permission check](#chrome-loopback-permission) exercises only the connection step.
-- Only the **Linux tests** cover `--allow` with a private web server and a public address belonging to the host. On Windows and macOS the host cannot reach the container address, and adding a public address requires administrator rights.
+- Only the Linux tests cover `--allow` with a private web server and a public address belonging to the host. On Windows and macOS the host cannot reach the container address, and adding a public address requires administrator rights.

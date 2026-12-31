@@ -1,8 +1,8 @@
 # WebAssembly loader tests
 
-This standalone loader rewrites compiled WebAssembly (Wasm) programs so a [test kernel](web/kernel.js) can interrupt a loop, run a signal handler or save a process. The [browser tests](web/tests.js) check that Lua and SQLite produce the same output after repeated saves and restores in new workers.
+This directory tests a way to interrupt and resume WebAssembly (Wasm) programs. The standalone loader rewrites the program's instructions so a [test kernel](web/kernel.js) can interrupt a loop, deliver a signal or save a process. The [browser tests](web/tests.js) check that Lua and SQLite produce the same output after repeated saves and restores in new workers.
 
-Cauldron uses a separate [runtime loader](../machine/src/wasm-program.ts). It prepares shared memory and defers the start function. It leaves the program's instructions unchanged. See [Baba Yaga and wosix](../docs/how-it-works/kernel.md#wosix) and [saving kernel state](../kernel/README.md#saving-kernel-state) for runtime behavior.
+Cauldron itself uses a [different loader](../machine/src/wasm-program.ts). It prepares shared memory and defers the start function while leaving the instructions unchanged. For the behavior of programs in containers see [Baba Yaga and wosix](../docs/how-it-works/kernel.md#wosix) and [saving kernel state](../kernel/README.md#saving-kernel-state).
 
 ## Build and benchmark the loader
 
@@ -68,13 +68,13 @@ if
 end
 ```
 
-- **Default placement** uses `entry=cycles,loops=all`. The loader places checks on recursive paths in the [call graph](src/plan.rs). Loops get their own checks.
-- **Default flag location** uses `flag=flags`. The test kernel assigns each process an offset in a separate shared memory.
-- **Comparison runs** use `flag=program:0`. This makes the program's memory shared. The loader rejects a flag that overlaps known program data. A program can clear a flag in its own memory, so this setting cannot reliably enforce a pause.
+- Default placement uses `entry=cycles,loops=all`. The loader places checks on recursive paths in the [call graph](src/plan.rs). Loops get their own checks.
+- Default flag location uses `flag=flags`. The test kernel assigns each process an offset in a separate shared memory.
+- Comparison runs use `flag=program:0`. This makes the program's memory shared. The loader rejects a flag that overlaps known program data. A program can clear a flag in its own memory, so this setting cannot reliably enforce a pause.
 
 ### Saving the stack
 
-The browser hides a Wasm program's call stack. To continue after `fork`, the child needs to recreate the calls in progress. The loader [emits two versions](src/emit.rs) of each affected function. The normal version saves its state on a Wasm exception. The second reads that state back and resumes at the saved call.
+The browser hides a Wasm program's call stack. To continue after `fork`, the child needs to recreate the calls in progress. The [loader](src/emit.rs) emits two versions of each affected function. The normal version saves its state on a Wasm exception. The second reads that state back and resumes at the saved call.
 
 The [stack saver](web/stack-saver.js) temporarily borrows up to 1 MiB at the end of program memory. It copies the saved stack and globals out and restores the original contents before execution continues. The test kernel keeps its state in a separate memory.
 

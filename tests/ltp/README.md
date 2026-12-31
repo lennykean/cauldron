@@ -1,27 +1,35 @@
 # Linux Test Project
 
-The [Linux Test Project](https://github.com/linux-test-project/ltp) (LTP) supplies system call and POSIX conformance tests. Cauldron runs the programs against the [Baba Yaga kernel](../../docs/how-it-works/kernel.md) and compares them with results from a default Docker container. See the [Linux call table](../../docs/linux-calls.md) for the status of individual calls.
+The [Linux Test Project](https://github.com/linux-test-project/ltp) (LTP) supplies system call and POSIX conformance tests. Cauldron runs the programs against [Baba Yaga](../../docs/how-it-works/kernel.md), Cauldron's Linux compatibility layer, and compares them with results from a default Docker container. See the [Linux call table](../../docs/linux-calls.md) for the status of individual calls.
 
 The comparison uses the arm64 image of release 20260930. On the arm64 Docker VM, an amd64 image would test QEMU's handling of calls too.
 
 ## Run a comparison
 
-Follow the [build setup](../../docs/development/README.md) and [test prerequisites](../README.md#run-tests). The runner selects the `colima-cauldron` Docker context even on Linux. The arm64 [LTP image](Dockerfile) needs the registry mirror at `127.0.0.1:5001` and downloads the LTP release from GitHub. Run commands from the repository root. Copy the left column only. Start with `ltp/fork/fork01`. Its [recorded result](expected.txt) is `pass` with two checks, so both must pass in Cauldron.
+Follow the [build setup](../../docs/development/README.md) and [test prerequisites](../README.md#run-tests). The runner selects the `colima-cauldron` Docker context even on Linux. The arm64 [LTP image](Dockerfile) needs the registry mirror at `127.0.0.1:5001` and downloads the LTP release from GitHub.
 
-```
+To check that Cauldron can create a child process, try the `fork01` test. Run it from the repository root after loading the toolchain.
+
+```sh
 . tools/env.sh
-node tests/run.ts ltp --quick                 the quick list in tests/ltp/quick.txt
-node tests/run.ts ltp/fork/fork01             a single test
-node tests/run.ts ltp/fork/ ltp/clone/        all tests about some calls
-node tests/run.ts ltp/Sockets                 the Sockets group from groups.ts
-node tests/run.ts "ltp/Pipes and events"      names with spaces need quotes
-node tests/run.ts ltp/posix/pthread_create    conformance tests
-node tests/run.ts ltp                         everything that passes in real Docker
-node tests/run.ts ltp/kcmp/ --all             also what fails in real Docker. It has to fail in the same way
-node tests/run.ts ltp/fork/fork01 --calls     the first system calls that are not as in real Docker
-node tests/run.ts ltp/fork/fork01 --show      how to run it by hand, with Docker
-node tests/run.ts ltp --quick --on docker     the same in real Docker, to check the list itself
+node tests/run.ts ltp/fork/fork01
 ```
+
+The [recorded result](expected.txt) is `pass` with two checks. Both must pass in Cauldron.
+
+| To do this | Run from the repository root |
+|---|---|
+| Run the quick selection | `node tests/run.ts ltp --quick` |
+| Repeat the single fork test | `node tests/run.ts ltp/fork/fork01` |
+| Test fork and clone | `node tests/run.ts ltp/fork/ ltp/clone/` |
+| Run the Sockets group from `groups.ts` | `node tests/run.ts ltp/Sockets` |
+| Run a group with spaces in its name | `node tests/run.ts "ltp/Pipes and events"` |
+| Test POSIX thread creation | `node tests/run.ts ltp/posix/pthread_create` |
+| Run all cases that pass in Docker | `node tests/run.ts ltp` |
+| Include Docker failures and compare how they fail | `node tests/run.ts ltp/kcmp/ --all` |
+| Find the first calls that differ from Docker | `node tests/run.ts ltp/fork/fork01 --calls` |
+| Print instructions to run the case in Docker | `node tests/run.ts ltp/fork/fork01 --show` |
+| Check the quick selection in Docker | `node tests/run.ts ltp --quick --on docker` |
 
 By default, the [suite](../src/ltp.ts) selects cases marked `pass` in `expected.txt`. Add `--quick` to restrict the selection to [the quick list](quick.txt). A passing result must include at least as many successful checks as the recording. With `--all`, a test that failed in Docker must end the same way with the same message after removing numbers. Programs can depend on the exact error. Cases marked `new`, `omitted` or `unknown` stay skipped.
 
@@ -37,25 +45,25 @@ By default, the [suite](../src/ltp.ts) selects cases marked `pass` in `expected.
 | [`expected.txt`](expected.txt) | Record the expected behavior in Docker. |
 | [`quick.txt`](quick.txt) | Select and order the tests for `--quick`. |
 | [`groups.ts`](groups.ts) | Group calls for filters and the [local test report](../README.md#run-tests). |
-| [`update-list.ts`](update-list.ts), [`record.ts`](record.ts) | [Update the test list and record results](#recording) after changing the image. |
+| [`update-list.ts`](update-list.ts), [`record.ts`](record.ts) | Update the test list and record [reference results](#recording) after changing the image. |
 
 ## What a test needs before its first check
 
 Check where a failing test stopped. Some tests depend on several other system calls before reaching the one in their name.
 
-**POSIX tests** run without the LTP library. They print a line and return 0 for passed, 1 for failed, 2 for unresolved, or 4 or 5 for “cannot say”.
+POSIX tests run without the LTP library. They print a line and return 0 for passed, 1 for failed, 2 for unresolved, or 4 or 5 for “cannot say”.
 
-**LTP's old library** (about 170 tests, including `rt_sigprocmask/rt_sigprocmask01`) runs in a single process. It writes lines like `NAME  1  TPASS  :  text` to standard output.
+LTP's old library (about 170 tests, including `rt_sigprocmask/rt_sigprocmask01`) runs in a single process. It writes lines like `NAME  1  TPASS  :  text` to standard output.
 
-**LTP's new library** (`lib/tst_test.c`, nearly all other tests) starts a separate test process. Missing support for shared memory or signals can cause TBROK before the first check. The library follows these steps.
+LTP's new library (`lib/tst_test.c`, nearly all other tests) starts a separate test process. Missing support for shared memory or signals can cause TBROK before the first check. The library follows these steps.
 
 1. **Shared memory.** `openat("/dev/shm/ltp_NAME_PID", O_RDWR|O_CREAT|O_EXCL, 0600)`, `fchmodat`, `ftruncate(4096)`, `mmap(4096, PROT_READ|PROT_WRITE, MAP_SHARED)`, `close`, and `unlinkat` while it is still mapped. The library uses the temporary folder if `/dev/shm` does not exist. Processes count results atomically in the same page, which must stay shared after `fork`.
 2. **Files in `/proc`.** `/proc/meminfo` with `MemAvailable` and `SwapFree`. `/proc/self/oom_score_adj` and `/proc/PID/oom_score_adj` may be missing. If they exist, writing `-1000` has to fail with EACCES, as in Docker, and `capget` has to work. Writing `0` has to work.
-3. **`uname`**, and `/opt/ltp/kernel-config` for tests that look at the kernel's options.
+3. `uname`, and `/opt/ltp/kernel-config` for tests that look at the kernel's options.
 4. **Signals and a timer.** `rt_sigaction` for SIGALRM, SIGUSR1, SIGINT and SIGTERM with SA_RESTART, and `setitimer(ITIMER_REAL)` let the library end tests that hang.
-5. **`clone(CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD)`**, which is `fork`, and `wait4(pid)` in the first process.
-6. The new process calls `setpgid(0, 0)`, `getppid` (1 means that the parent has ended, and the test stops), and **`kill(parent, SIGUSR1)`** before and after each function of the test.
-7. This signal interrupts `wait4` in the parent. Its handler calls `setitimer`, and after `rt_sigreturn` **`wait4` has to start again**, and still return how the child ended.
+5. `clone(CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD)`, which is `fork`, and `wait4(pid)` in the first process.
+6. The new process calls `setpgid(0, 0)`, `getppid` (1 means that the parent has ended, and the test stops), and `kill(parent, SIGUSR1)` before and after each function of the test.
+7. This signal interrupts `wait4` in the parent. Its handler calls `setitimer`, and after `rt_sigreturn` `wait4` has to start again, and still return how the child ended.
 8. At the end, `wait4(-1)` gives ECHILD in the test's process, `kill(-pid, SIGKILL)` ends what the test left behind, then `msync`, `munmap` and `exit_group`.
 
 ### Common dependencies
@@ -80,12 +88,12 @@ Check the exact arguments, mounted file systems and VM settings when investigati
 
 These commands update the reference data from Docker after an image change. Review the diff in `expected.txt`. Filters such as `ltp/pipe/` discard the selected earlier runs from the shared log and start over.
 
-```
-node tests/ltp/update-list.ts                 finds new tests, and forgets those that are gone
-node tests/ltp/record.ts --once               runs all that never ran
-node tests/ltp/record.ts                      repeats tests until they have three runs, or two that failed
-node tests/ltp/record.ts ltp/pipe/ ltp/splice/       runs these again, from the start
-```
+| To do this | Run from the repository root |
+|---|---|
+| Add newly discovered tests and drop missing ones | `node tests/ltp/update-list.ts` |
+| Run every case without a recording once | `node tests/ltp/record.ts --once` |
+| Repeat until each case has three runs or two failures | `node tests/ltp/record.ts` |
+| Discard previous results and record only the selected groups again | `node tests/ltp/record.ts ltp/pipe/ ltp/splice/` |
 
 The recorder runs up to 40 tests in sequence per container. The default uses one container at a time with one CPU, 64 CPU shares, 2 GB of memory and a 500-process limit. Use `--jobs` and `--cpus` to increase concurrency on an idle VM, or `--alone` for separate containers. Each run goes straight into `.cache/tests/ltp-runs.jsonl`, so you can interrupt recording.
 

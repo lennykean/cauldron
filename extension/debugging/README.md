@@ -1,6 +1,6 @@
 # Python debugging and automatic attachment
 
-This built-in [editor](../../docs/how-it-works/workspace.md) extension starts Python programs under a debugger and connects breakpoints to running project services. If a Python API already runs in a service container, you can stop at the line that handles a request there. For JavaScript and TypeScript, [VS Code's js-debug](../js-debug) handles the connection to Node.js.
+This built-in [editor](../../docs/how-it-works/workspace.md) extension starts Python programs under a debugger and connects breakpoints to running environment services. If a Python API already runs in a service container, you can stop at the line that handles a request there. For JavaScript and TypeScript, [VS Code's js-debug](../js-debug) handles the connection to Node.js.
 
 After [setup](../../docs/development/README.md), run these commands from `extension/`. Replace `<folder>` with the output directory. The tests use Cauldron’s engine and machine in Node.js, with a stand-in for VS Code.
 
@@ -13,7 +13,7 @@ npm run test:debugging             # requires the engine build (core/scripts/bui
 
 By default, Cauldron handles `launch.json` configurations with type `debugpy` or `python`. If an installed debugger provides one of these types, [`src/own-types.ts`](src/own-types.ts) leaves that type to it. [`src/extension.ts`](src/extension.ts) keeps the `cauldron-python` adapter for Cauldron's own sessions.
 
-[debugpy](https://github.com/microsoft/debugpy) runs inside the Python process. The page supplies the `python.tgz` archive (545 KB). On first use in each container, `src/python/tools.ts` extracts it under `/tmp`, including in services with their own Python installation.
+[debugpy](https://github.com/microsoft/debugpy) runs inside the Python process. Cauldron supplies the `python.tgz` archive (545 KB). On first use in each container, `src/python/tools.ts` extracts it under `/tmp`, including in services with their own Python installation.
 
 The editor can start the program and exchange Debug Adapter Protocol messages directly, so it handles the work of debugpy's usual adapter and launcher processes.
 
@@ -25,9 +25,9 @@ The editor can start the program and exchange Debug Adapter Protocol messages di
 
 ## Attach on breakpoint
 
-When you [set a breakpoint](../../docs/using/editor.md#inspecting-a-variable), [`src/running/connect.ts`](src/running/connect.ts) looks for a running Node.js or Python process whose package contains the file. `src/running/programs.ts` distinguishes applications from launchers.
+When you set a [breakpoint](../../docs/using/editor.md#inspecting-a-variable), [`src/running/connect.ts`](src/running/connect.ts) looks for a running Node.js or Python process whose package contains the file. `src/running/programs.ts` distinguishes applications from launchers.
 
-- `src/running/containers.ts` compares mounts to locate the file in each project container. `src/running/copies.ts` compares file contents for images with their own copy. The debugger skips services with an older copy. If it connects to another matching process, the editor can omit the warning about the old copy. Rebuild the affected service to use the edited file.
+- `src/running/containers.ts` compares mounts to locate the file in each environment container. `src/running/copies.ts` compares file contents for images with their own copy. The debugger skips services with an older copy. If it connects to another matching process, the editor can omit the warning about the old copy. Rebuild the affected service to use the edited file.
 - `src/running/newcomers.ts` checks programs that start later. After a manual disconnect, the watcher skips the same process. While **Run Without Debugging** is active, the watcher skips newly started programs. Adding or changing a breakpoint still triggers an attachment attempt.
 - For other languages, [`debuggers.ts`](../../editor/overlay/src/vs/code/browser/chromeExtension/debuggers.ts) reads the languages and attach settings from each installed debugger's manifest. `src/running/others.ts` checks the development container for executables with matching source paths in their debug information. This lookup misses programs built without paths and .NET programs whose code is separate from the executable.
 

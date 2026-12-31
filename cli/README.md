@@ -1,23 +1,23 @@
 # `cauldron` command line
 
-`cauldron` is the Docker-compatible client in [Cauldron's terminal](terminal). When you run `docker ps` there, the client asks the [container engine](../docs/how-it-works/engine.md), wci, for its running containers. The list includes the terminal itself. In a dev environment the same engine applies the [project's access limits](../docs/docker-api.md#project-access-limits).
+`cauldron` is the Docker-compatible client in [Cauldron's terminal](terminal). When you run `docker ps` there, the client asks the [container engine](../docs/how-it-works/engine.md), wci, for its running containers. The list includes the terminal itself. In a dev environment the same engine applies the [environment's access limits](../docs/docker-api.md#environment-access-limits).
 
 The Rust client runs as a Wasm program using [wosix](../docs/how-it-works/kernel.md) in Cauldron and as a native program on macOS or Linux. It also works with Docker engines over the Docker API. See the [command line guide](../docs/automation/cli.md) to choose a terminal, check the engine and use the output in scripts.
 
 ## Cauldron commands
 
-Run these from Cauldron's own terminal. They use [Cauldron's extensions to the Docker API](../docs/docker-api.md#cauldron-api-extensions). The bundled `docker` accepts the hyphenated commands. For a project shell use `cauldron open`. The client reports `docker open` as an unknown command.
+Run these commands in the [bundled terminal](terminal/README.md). They use [Cauldron's additions to the Docker API](../docs/docker-api.md#cauldron-api-extensions). Commands with `project-` in their names manage environments. The bundled `docker` recognizes the hyphenated commands. To open an environment shell use `cauldron open`. The client reports `docker open` as an unknown command.
 
 | Command | Purpose |
 |---|---|
-| `open` | [Start a shell or run a command](../docs/automation/cli.md#run-a-command-in-a-project) as soon as the dev container is available. An image or repository can create a new project, as in `cauldron open acme/shop`. For an empty project, use a name and a template such as `cauldron open --name shop python+node`. |
-| `project-ls`, `project-start`, `project-stop` | List, start or stop projects. `project-start` waits for the startup operation to finish. |
-| `project-rebuild`, `project-rm` | Rebuilding or removing a container discards its writable layer, including files saved only there. Copy important files to a volume you will keep. `project-rm --volumes` also deletes project files and data volumes, including any databases stored there. [Download a backup](../docs/using/saving.md#downloading-a-backup) first. |
+| [`open`](../docs/automation/cli.md#run-a-command-in-an-environment) | Start a shell or run a command as soon as the dev container is available. An image or repository can create a new environment, as in `cauldron open acme/shop`. For an empty environment, use a name and a template such as `cauldron open --name shop python+node`. |
+| `project-ls`, `project-start`, `project-stop` | List, start or stop environments. `project-start` waits for the startup operation to finish. |
+| `project-rebuild`, `project-rm` | Rebuilding or removing a container discards its writable layer, including files saved only there. Copy important files to a volume you will keep. `project-rm --volumes` also deletes environment files and data volumes, including any databases stored there. Download a [backup](../docs/using/saving.md#downloading-a-backup) first. |
 | `bridge-on`, `bridge-off`, `bridge-status` | Connect to or disconnect from [cauldron-bridge](../docs/installation/bridge.md), or check its status and failed connections. |
 | `live-view` | Show running programs, CPU and memory use, and connections between containers. |
-| `login-ls` | List logins, keys, variables, files and the projects allowed to use them. Secret values are omitted. |
+| `login-ls` | List logins, keys, variables, files and the environments allowed to use them. Secret values are omitted. |
 
-The client recognizes `moment-*` commands such as `moment-save` and `moment-restore`. The [browser engine does not support them](../docs/docker-api.md#saved-states-and-recovery). Use [Suspend or a backup](../docs/using/saving.md) to keep your work.
+The client recognizes `moment-*` commands such as `moment-save` and `moment-restore`. Cauldron's web app and browser extension don’t support these [runtime snapshots](../docs/docker-api.md#saved-states-and-recovery). Use [Suspend or a backup](../docs/using/saving.md) to keep your work.
 
 ## Docker CLI compatibility
 
@@ -30,9 +30,9 @@ Supported commands follow Docker's flags, tables, messages and exit codes. The [
 - `build` leaves out the line with the name of the builder. `--ssh`, `--attest`, `--annotation`, `--ulimit` and more than one `--platform` fail with a message.
 - In Cauldron's terminal, `-v ./src:/app` and `--mount` resolve source paths in that terminal. To share a folder with another container, keep it in a volume or a bind mount such as Cauldron Home. The [client](src/mounts.rs) rejects folders that exist only in the container's writable layer.
 - Engine connections use `unix://` or plain `tcp://`. TLS and SSH transports are unsupported.
-- When you run `docker login` in a project, Cauldron's engine normally saves the [external registry login](../docs/logins.md#registries) and lets that project use it across the registry. By default, the client writes the username and the marker `kept-by-cauldron` to `~/.docker/config.json`. Use `--config` or `DOCKER_CONFIG` to select another directory for `config.json`.
-- For a registry on `localhost`, the client stores credentials in that file. This can also happen if the engine already holds 20 registry logins created by the project.
-- `docker logout` removes only the client's entry. To withdraw a project's permission to use a saved login, open **Logins and Secrets**, select the login and choose **Revoke** beside the project.
+- When you run `docker login` in an environment, Cauldron's engine normally saves the [external registry login](../docs/logins.md#registries) and lets that environment use it across the registry. By default, the client writes the username and the marker `kept-by-cauldron` to `~/.docker/config.json`. Use `--config` or `DOCKER_CONFIG` to select another directory for `config.json`.
+- For a registry on `localhost`, the client stores credentials in that file. This can also happen if the engine already holds 20 registry logins created by the environment.
+- `docker logout` removes only the client's entry. To withdraw an environment's permission to use a saved login, open **Logins and Secrets**, select the login and choose **Revoke** beside the environment.
 - The client does not call credential helpers. Docker Hub login requires a username and a password or access token.
 - If another program on the computer already uses a [published port](../docs/networking.md#ports), Docker refuses to start the container. Cauldron starts it. With cauldron-bridge connected, `run`, `start`, `restart` and `compose up` warn about the conflict. `ps` shows this warning only when standard error goes to a terminal and `--quiet` is off.
 - `images` leaves out `CONTENT SIZE` if the engine does not know which parts of an image are there.
@@ -71,8 +71,8 @@ DOCKER_HOST=tcp://127.0.0.1:2375 target/debug/cauldron run --rm -it alpine
 | [src/sys.rs](src/sys.rs) | Unsafe operations on terminals, signals and `poll` |
 
 - **One thread.** Whatever waits, waits in `sys::wait` for all files at once. wosix has no threads for Rust programs yet.
-- **`--format` sees what Go sees.** `docker inspect --format` works on Go's structures, not on the JSON of the engine. `scripts/go-types.ts` reads their fields from Docker's sources into [src/go/types.txt](src/go/types.txt).
-- **Output** goes through [src/output.rs](src/output.rs) and never through `println!`, which panics if nobody reads any more.
+- `--format` sees what Go sees. `docker inspect --format` works on Go's structures, not on the JSON of the engine. `scripts/go-types.ts` reads their fields from Docker's sources into [src/go/types.txt](src/go/types.txt).
+- Output goes through [src/output.rs](src/output.rs) so the client can handle a closed pipe. `println!` can panic when the reader exits early.
 
 ## Command and output tests
 
@@ -99,7 +99,7 @@ tests/on-wosix.sh images     # one file, or all of them in about 20 minutes
 
 ### Record or compare against a live engine
 
-**Use only a disposable test engine.** Both `CAULDRON_RECORD` and `CAULDRON_LIVE` [delete containers, volumes, networks and images](tests/docker/run.rs) on the target engine before and after the test run. To record the image commands again, substitute your disposable engine's address below.
+**Use only a disposable test engine.** With either `CAULDRON_RECORD` or `CAULDRON_LIVE`, the [test runner](tests/docker/run.rs) deletes containers, volumes, networks and images on the target engine before and after the test run. To record the image commands again, substitute your disposable engine's address below.
 
 ```sh
 CAULDRON_RECORD=tcp://127.0.0.1:2375 cargo test --test docker images -- --nocapture

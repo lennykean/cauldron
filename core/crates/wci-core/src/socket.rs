@@ -5,7 +5,7 @@
 //!   sits in front of it. An agent runs as the same user as the terminal of the person: it can write
 //!   to their shell's memory and to its settings, and it often runs in their terminal itself. So a
 //!   rule that lets the person's terminal through would let every agent through that wants to. See
-//!   `docs/docker-api.md#project-access-limits`.
+//!   `docs/docker-api.md#environment-access-limits`.
 //! - **Every request on the socket comes through here,** before anything else happens. New ones ask,
 //!   until somebody has put them on the list of those that change nothing.
 //! - **The page is not a program.** What people do there, and the tools that agents have from it, have

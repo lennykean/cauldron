@@ -1,6 +1,6 @@
 # Container views for VS Code
 
-The [Cauldron editor](../docs/how-it-works/workspace.md) uses this package to show containers, projects, images, volumes, networks, Preview and cauldron-bridge alongside your code. Each view runs in a webview, a page inside VS Code. The built-in [container tools](../extension/README.md#container-view-host) open the views and connect them to the same engine as the terminal.
+The [Cauldron editor](../docs/how-it-works/workspace.md) uses this package to show containers, environments, images, volumes, networks, Preview and cauldron-bridge alongside your code. Each view runs in a webview, a page inside VS Code. The built-in [container tools](../extension/README.md#container-view-host) open the views and connect them to the same engine as the terminal.
 
 For example, select **Logs** on a running container in **Containers**. The [row](src/views/containers/container-row.tsx) asks the editor to open that container's log tab. The tab reads output from the engine. **Terminal** on the same row asks the editor to open a shell in that container.
 
@@ -8,9 +8,9 @@ To inspect the connections between services, use [Live Network](#live-network-ma
 
 ## Development commands
 
-The standalone workbench runs these views without VS Code for testing and screenshots. Its default [simulation](#machine-simulation) uses fresh data on each load. It can also simulate a history for **Rewind**, which is hidden when the engine lacks the [saved state API](../docs/docker-api.md#saved-states-and-recovery).
+The standalone workbench runs these views without VS Code for testing and screenshots. Its default [simulation](#machine-simulation) uses fresh data on each load. It can also simulate a history for Rewind, which is hidden when the engine lacks the [saved state API](../docs/docker-api.md#saved-states-and-recovery).
 
-Check the [build requirements](../docs/development/README.md#build-requirements). For the simulation, build the engine with `node scripts/build.ts web` in `core/`. To run containers, follow [Run the container engine in Node.js](#run-the-container-engine-in-nodejs). Run the commands in the table from `desktop/`.
+Check the [build requirements](../docs/development/README.md#build-requirements). For the simulation, build the engine with `node scripts/build.ts web` in `core/`. To run containers, start the [container engine](#run-the-container-engine-in-nodejs) in Node.js on your computer. Run these commands from `desktop/`.
 
 | Command | What it does |
 |---|---|
@@ -73,10 +73,10 @@ Symbols also indicate container state. A disc means running, a ring means stoppe
 
 The map shows processes and their connections over [Gossamer](../docs/how-it-works/network.md#gossamer), Cauldron's virtual network. The [recorder](src/model/machine.ts) opens a stream with `GET /cauldron/v1/machine`. It requests four updates a second while the map is visible.
 
-- **Containers** appear as pots. Each bubble represents a process. Size indicates memory use and color indicates CPU time. The bubble bursts when the process ends.
-- **Networks** appear as overlapping sheets beneath their containers. A container on two networks sits on both sheets.
-- **Connections** appear as threads that light up as data moves. Transfers can take less than a millisecond. The animation slows them down while preserving their order.
-- **Failed connections** have a loose thread and a reason below the destination name.
+- Containers appear as pots. Each bubble represents a process. Size indicates memory use and color indicates CPU time. The bubble bursts when the process ends.
+- Networks appear as overlapping sheets beneath their containers. A container on two networks sits on both sheets.
+- Connections appear as threads that light up as data moves. Transfers can take less than a millisecond. The animation slows them down while preserving their order.
+- Failed connections have a loose thread and a reason below the destination name.
 
 [`map/scene.ts`](src/views/map/scene.ts) controls the visible objects and their motion. [`map/layout.ts`](src/views/map/layout.ts) positions them. [`map/renderer.ts`](src/views/map/renderer.ts) redraws the map with WebGL only when something changes.
 
@@ -84,7 +84,7 @@ The map shows processes and their connections over [Gossamer](../docs/how-it-wor
 
 A browser page cannot listen on a TCP port on your computer. The optional [cauldron-bridge](../bridge) opens available published ports on the computer and forwards connections to the containers. It also carries outbound connections. Services on a shared container network can communicate directly.
 
-The bridge view shows the startup command and any connection errors. Once connected, the view lists open ports on the PC and destinations that containers still cannot reach. The map shows an unconnected thread until the bridge answers. The view uses [`through`](../docs/docker-api.md#runtime-statistics) to show only traffic carried by the bridge.
+The [bridge](../docs/installation/bridge.md) view helps you connect containers to servers outside Cauldron and open ports on your computer. It shows the startup command and any errors. The line on the map stays disconnected until the bridge answers. After that, the view lists open ports and unreachable destinations. It uses the [`through` field](../docs/docker-api.md#runtime-statistics) to show only traffic carried by the bridge.
 
 ## Machine simulation
 

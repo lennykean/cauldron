@@ -1,21 +1,21 @@
 # Python and Go language servers
 
-The [editor](../../docs/how-it-works/workspace.md) uses a language server to find definitions, complete names, show references and hover information, rename symbols and report errors. Cauldron supplies a static Linux executable for each language. It runs in the container with the project's tools and packages, which can be a service such as `api`. VS Code talks to it over standard input and output.
+The [editor](../../docs/how-it-works/workspace.md) uses a language server to find definitions, complete names, show references and hover information, rename symbols and report errors. Cauldron supplies a static Linux executable for each language. It runs in the container with the environment's tools and packages, which can be a service such as `api`. VS Code talks to it over standard input and output.
 
-The table lists the bundled versions and example response times from earlier runs.
+Cauldron loads each server the first time you open a file in that language (typically taking a few seconds on first answer and tens of milliseconds afterward). Versions are pinned in [`servers.ts`](servers.ts) and [`programs.ts`](../container-tools/ready/programs.ts):
 
-| Language | Server | Packed | First answer | Later |
-|---|---|---|---|---|
-| Python | [ty](https://github.com/astral-sh/ty) 1.5.0, MIT | 15 MB | 2 to 3 s, with FastAPI | 10 to 40 ms |
-| Go | [gopls](https://go.dev/gopls) 0.25.0, BSD | 11 MB | 8 s, with `net/http` | 30 ms |
+| Language | Server |
+|---|---|
+| Python | [ty](https://github.com/astral-sh/ty) (MIT) |
+| Go | [gopls](https://go.dev/gopls) (BSD) |
 
-Opening a language file loads its server on demand. To avoid builds during extension startup, [container-tools](../container-tools/ready/programs.ts) also supplies `gopls` and the Go debugger `dlv` (1.28.0, MIT, 6 MB packed) when preparing a Go environment for installed extensions. The [TypeScript server](../typescript) runs in a browser worker.
+To avoid builds during extension startup, [container-tools](../container-tools/ready/programs.ts) also supplies `gopls` and the Go debugger `dlv` (MIT) when preparing a Go environment for installed extensions. The [TypeScript server](../typescript) runs in a browser worker.
 
 ## Select a container for each file
 
 [`src/place.ts`](src/place.ts) checks for a usable runtime in this order.
 
-1. For Python, try the development container first if the project has a `.venv` there.
+1. For Python, try the development container first if the environment has a `.venv` there.
 2. Check running services that mount the file, then services with a copy in their image.
 3. Try the development container.
 

@@ -1,6 +1,8 @@
 # Blink benchmarks in Chrome
 
-This suite compares Linux programs running under the [Blink x86-64 interpreter](https://github.com/jart/blink) in Chrome with the same programs running in Docker. Emscripten compiles Blink to WebAssembly (Wasm). Cauldron runs [Linux programs](../../docs/how-it-works/programs.md) with [its own emulator](../README.md). To measure that emulator, use [Cauldron's run time tests](../../tests/README.md#compare-run-times).
+These benchmarks measure how fast the [Blink x86-64 interpreter](https://github.com/jart/blink) runs Linux programs in Chrome compared with Docker. Cauldron uses [its own emulator](../README.md) for [Linux programs](../../docs/how-it-works/programs.md). For measurements of Cauldron itself, use the [runtime tests](../../tests/README.md#compare-run-times).
+
+The suite uses Emscripten to compile Blink to WebAssembly (Wasm).
 
 ## Reproduce the benchmarks
 
@@ -29,7 +31,7 @@ node scripts/bench.mjs compute startup --reference
 
 Check the log for nonzero program exits before using the timings. The runner can include failed browser runs in the results. The table reports median times and divides the browser median by the Docker median. Startup tests time the whole process. Compute and loop tests time the work inside it.
 
-Each [browser run](web/run.js) gets a new worker. Wasm compilation, worker startup, instantiation and file system setup are separate from program execution. **Memory MB** measures the Wasm heap. A browser also needs space for the image archive and workers.
+Each [browser run](web/run.js) gets a new worker. Wasm compilation, worker startup, instantiation and file system setup are separate from program execution. “Memory MB” measures the Wasm heap. A browser also needs space for the image archive and workers.
 
 ## Wasm builds and limits
 
@@ -42,7 +44,7 @@ All [browser builds](scripts/build.sh) disable Blink's native JIT, sockets, back
 | `stats` | Single-threaded build with instruction counters |
 | `threads` | Emscripten pthreads with eight workers |
 | `proxied` | Runs `main` on a pthread so the main worker can handle calls while the program blocks. The `node` workloads select this build. |
-| `fork` | The `fork` workload selects this build. It [copies memory](src/fork.js), runs the child to completion and restores the parent in the same worker. Parent and child cannot run concurrently. |
+| `fork` | The `fork` workload selects this build. The [fork implementation](src/fork.js) copies memory, runs the child to completion and restores the parent in the same worker. Parent and child cannot run concurrently. |
 | `direct` | Maps guest addresses directly into Wasm memory. The [mapping](patches/0013-direct-memory-experiment.patch) cannot enforce page protection. |
 
 ## Interpreter tests and demo

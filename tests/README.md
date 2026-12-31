@@ -2,13 +2,15 @@
 
 [Development](../docs/development/README.md) / [Source guide](../docs/development/components.md)
 
-Use the [Linux compatibility suites](#linux-compatibility-suites) to check a program's output or system calls against results recorded in Docker. For a failure that depends on a user action, run a [browser story](#browser-stories) through the editor in Chrome. [Terminal sessions](#terminal-sessions) compare whole screens. [Data loss tests](#data-loss-tests) check saved work after interruptions.
+If a command gives a different result in Cauldron than it does in Docker, the [Linux compatibility suites](#linux-compatibility-suites) compare program output and system calls. If the problem involves the editor, a [browser story](#browser-stories) repeats the user’s actions in Chrome.
+
+The compatibility tests can run Cauldron's runtime in Chromium or host it outside the browser under Node.js on your computer. In both cases the Linux program comes from the image.
 
 ## Run tests
 
 Start in the repository root with the [development toolchain](../docs/development/README.md#build-requirements). For Node.js and Chromium, follow the [runtime build instructions](../machine/README.md) for `npm ci` in `machine/` and the kernel and emulator builds. The runner warns if either binary is older than its sources.
 
-The compatibility suites use the project's arm64 Docker VM. On an arm64 Mac, [`tools/vm.sh`](../tools/vm.sh) starts the VM and registry mirror. On Linux, the `cauldron` context used for building is insufficient. Check these **test prerequisites** before the first comparison.
+The compatibility suites use the project's arm64 Docker VM. On an arm64 Mac, [`tools/vm.sh`](../tools/vm.sh) starts the VM and registry mirror. On Linux, the `cauldron` context used for building is insufficient. Check these test prerequisites before the first comparison.
 
 - The [image loader](src/images.ts) sets `DOCKER_CONTEXT=colima-cauldron` on every platform. Check `docker --context colima-cauldron version` for both client and server versions.
 - The [guest compiler](src/guest-programs.ts) runs Linux arm64 containers even for amd64 targets. Docker must be able to run those containers and bind mount the test sources and output directory.
@@ -16,26 +18,27 @@ The compatibility suites use the project's arm64 Docker VM. On an arm64 Mac, [`t
 
 For a first comparison, run `node tests/run.ts guest/arm64-static/signals/nested` after sourcing `tools/env.sh`. This selects the [nested signal test](guest/signals.c). Check its verdict and the path to the results file. Add `--chromium` to repeat it in a Chromium page. This exercises the [runtime](../docs/how-it-works/programs.md) independently of the editor.
 
-By default, `node tests/run.ts` covers arm64 guest programs, image commands and the quick subset of the Linux Test Project (LTP). Use `node tests/run.ts ltp` for the full passing LTP set. Add `--list` to check a selection before running it. Copy only the left column below.
+By default, `node tests/run.ts` covers arm64 guest programs, image commands and the quick subset of the Linux Test Project (LTP). Use `node tests/run.ts ltp` for the full passing LTP set. Add `--list` to check a selection before running it.
 
-```
-. tools/env.sh
-node tests/run.ts                            everything for arm64, on our machine in Node
-node tests/run.ts signals                    every test with "signals" in its name
-node tests/run.ts guest/arm64-static         all guest programs, linked statically
-node tests/run.ts guest/arm64-static/signals/nested     a single test
-node tests/run.ts --quick                    the few that need the least
-node tests/run.ts first-answers --chromium   how long each image takes until it does something useful
-node tests/run.ts images/ --first 2          the two simplest commands in each image
-node tests/run.ts signals --chromium         in a page of Chromium
-node tests/run.ts files --on disk            with the files on a disk, as in the product, and not in memory
-node tests/run.ts signals --on docker        in real Docker, to check the tests themselves
-node tests/run.ts signals --on mock          only the emulator, on a small kernel in JavaScript
-node tests/run.ts signals --rewind 1         the machine is saved and goes back while each test runs
-node tests/run.ts resting --asleep           every process gives up its memory whenever it waits
-node tests/run.ts --compare last-1 last      what broke and what got fixed between two runs
-node tests/run.ts --try -- alpine sh -c 'ls -l /proc/self/fd'     any command, on both sides
-```
+Load the toolchain with `. tools/env.sh` before running tests. The default runtime runs under Node.js on your computer. The test programs run inside Cauldron containers.
+
+| To do this | Run from the repository root |
+|---|---|
+| Run the default arm64 selection | `node tests/run.ts` |
+| Select cases containing `signals` | `node tests/run.ts signals` |
+| Run statically linked arm64 guest programs | `node tests/run.ts guest/arm64-static` |
+| Run one test | `node tests/run.ts guest/arm64-static/signals/nested` |
+| Run the quick selection | `node tests/run.ts --quick` |
+| Time the first useful response in Chromium | `node tests/run.ts first-answers --chromium` |
+| Run the two simplest commands in each image | `node tests/run.ts images/ --first 2` |
+| Test signals in Chromium | `node tests/run.ts signals --chromium` |
+| Use disk-backed files for file tests | `node tests/run.ts files --on disk` |
+| Check signal tests in Docker | `node tests/run.ts signals --on docker` |
+| Test the emulator with a small JavaScript kernel | `node tests/run.ts signals --on mock` |
+| Save and restore the runtime during each signal test | `node tests/run.ts signals --rewind 1` |
+| Release process memory whenever a process waits | `node tests/run.ts resting --asleep` |
+| Compare the two most recent runs | `node tests/run.ts --compare last-1 last` |
+| Try the same command in Docker and Cauldron | `node tests/run.ts --try -- alpine sh -c 'ls -l /proc/self/fd'` |
 
 Each comparison writes a JSON file to `.work/results` in the main worktree as it runs. A zero exit code allows skipped cases, so check how many ran.
 
@@ -57,7 +60,7 @@ On `node`, `disk` and `chromium`, the runner normally reuses a runtime across co
 
 ## Commands in Docker images
 
-`images/IMAGE.ts` lists commands in order of increasing complexity.
+Each file under `images/` describes commands to run inside an image and compare with Docker, from simple to complex. This example shows how to define Python checks in `images/IMAGE.ts`.
 
 ```ts
 commands(['python', 'python-debian'], {
@@ -73,29 +76,30 @@ commands(['python', 'python-debian'], {
 }),
 ```
 
-[src/commands.ts](src/commands.ts) explains all fields. `images/expected/IMAGE.txt` has what the commands do on real Docker.
+[src/commands.ts](src/commands.ts) explains the fields. The expected Docker output lives in `images/expected/IMAGE.txt`.
 
-```
-node tests/run.ts images/python/ --record        after a change, and look at the diff
-node tests/run.ts images/python/json --show      how to run it by hand, with Docker
-```
+To see how the runner would execute the JSON example in Docker, run `node tests/run.ts images/python/json --show` from the repository root.
+
+Update expected results only after changing the test. Check the selection with `node tests/run.ts images/python/ --list`. To replace the expected Python results with a fresh Docker recording, run `node tests/run.ts images/python/ --record` and review the diff.
 
 - **Recording.** `--record` updates the expected files. The [recorder](src/image-commands.ts) compares three runs for a new arm64 case, retrying without the timing wrapper if needed. It limits one run to 30% of a single CPU, or 60% if the first run took at least 5 seconds. A difference rejects the recording. Leave out variable details such as process numbers.
 - **Changed commands.** The runner skips a case if the hash of its command, files or input no longer matches the recording. Record the new baseline and review the diff.
 - **Wait for a result.** Use `until COMMAND; do sleep 0.05; done` to poll for readiness. A fixed `sleep 1` can fail on slower hosts. The default timeout is 20 seconds plus a minute per second measured in Docker, capped at five minutes. A case can set its own `limit`.
-- **Timing.** Compare speed [in Chromium on an idle host](#compare-run-times). Check the reported CPU time as well as elapsed time in Node.
+- **Timing.** Compare [run times](#compare-run-times) in Chromium on an idle host. Check the reported CPU time as well as elapsed time in Node.
 - **Recorded times.** The timing wrapper excludes container startup. The recorder keeps the shortest time for matching output. To reset that minimum, remove only the case being measured from the expected file before recording it again.
 - **Custom images.** Add `images/NAME.Dockerfile` and use `NAME` as the image. Keep folders it copies under `images/`. The command must run without internet access.
 - **amd64.** The corresponding `images-amd64/IMAGE/WHAT` case uses the arm64 result and timing by default. In the arm64 VM, QEMU emulates amd64. Record genuine differences such as `uname -m` and check `images/expected/IMAGE-amd64.txt` for QEMU errors.
 
 ### Compare run times
 
-```
-node tests/run.ts --speed images/                 everything that measures something
-node tests/run.ts --speed first-answers           only from the start of a container to its first useful answer
-```
+With `--speed`, the [runner](src/speed.ts) alternates between Docker and Chromium for four rounds per case. The first Chromium run uses a new browser.
 
-With `--speed`, the [runner](src/speed.ts) alternates between Docker and Chromium for four rounds per case. The first Chromium run uses a new browser. The runner prints times but skips storage when the one-minute load average exceeds half the available parallelism. Otherwise it records the measurements in `speed.json` for the local report. Times in the expected files may come from different days.
+| To do this | Run from the repository root |
+|---|---|
+| Time all image benchmarks | `node tests/run.ts --speed images/` |
+| Time startup to the first useful response | `node tests/run.ts --speed first-answers` |
+
+The runner prints times but skips storage when the one-minute load average exceeds half the available parallelism. Otherwise it records the measurements in `speed.json` for the local report. Times in the expected files may come from different days.
 
 What a case measures is its `benchmark` text. `firstAnswers` in `images/index.ts` names the case that comes closest to the first useful answer of each image.
 
@@ -158,12 +162,14 @@ An idle process can release its memory after a minute when its threads have retu
 
 Run `npm ci` in `tests/` for the headless terminal dependency. From the repository root, `node tests/screens.ts` types into shells, editors, pagers, `tmux` and language prompts. It resizes the terminal and compares each screen, including colors and cursor position, with a Docker recording.
 
-```
-node tests/screens.ts                     all sessions, on our machine
-node tests/screens.ts vim less            only these
-node tests/screens.ts tmux --play         only plays it on our machine, and prints every screen
-node tests/screens.ts tmux --record       plays it in real Docker, and stores the screens
-```
+**`--record` replaces the reference screens with a new Docker recording.**
+
+| To do this | Run from the repository root |
+|---|---|
+| Compare all sessions | `node tests/screens.ts` |
+| Compare only Vim and less | `node tests/screens.ts vim less` |
+| Print each tmux screen in Cauldron without comparing | `node tests/screens.ts tmux --play` |
+| Replace the tmux reference screens with a Docker recording | `node tests/screens.ts tmux --record` |
 
 Use `--on=disk` for files on disk in Node.js and `--on=chromium` for a page. `--show` prints all screens. `--limit=20` sets a 20-second limit per screen.
 
@@ -183,52 +189,27 @@ Use `--on=disk` for files on disk in Node.js and `--on=chromium` for a page. `--
 
 ## Browser stories
 
-Build the page with `tools/build.sh` from the repository root. The [story runner](story/run.ts) opens a test browser and drives the editor. Run `node tests/story/run.ts community` to follow the [Gitea and PostgreSQL workflow](../docs/using/compose.md#run-gitea-with-postgresql) with the repository's [pinned Compose file](../examples/gitea-postgres/compose.yaml). Pulling missing images requires registry access.
+The [story runner](story/run.ts) drives the editor in a test browser. To run one story, first build the page with `tools/build.sh` from the repository root. Then run `node tests/story/run.ts community` from the same directory. Pulling missing images requires registry access.
 
-### Projects and services
+The [community story](story/community.ts) opens the [Gitea example](../examples/gitea-postgres/compose.yaml) for development. It starts a development container alongside Gitea and PostgreSQL, opens the setup form and checks database access separately. For installation, sign-in and creating a repository, follow the [hands-on walkthrough](../docs/using/compose.md#run-gitea-with-postgresql).
+
+### Environments and services
 
 | Command | Checks |
 |---|---|
-| `node tests/story/run.ts` | The [working day story](story/day.ts) clones a local test repository made from the [web app template](../templates/web-app), saves a change, checks Preview, stops at a breakpoint, runs tests, builds an image, commits, pushes to test Git and registry services and reopens the project. |
+| `node tests/story/run.ts` | The [working day story](story/day.ts) clones a local test repository made from the [web app template](../templates/web-app), saves a change, checks Preview, stops at a breakpoint, runs tests, builds an image, commits, pushes to test Git and registry services and reopens the environment. |
 | `node tests/story/run.ts community` | Checks the Gitea setup form without submitting it. The database container fetches `gitea:3000`. Running `check.sql` prints `42`. After reload, the story verifies the preview, file and stored row. |
 | `node tests/story/run.ts typing` | Measures keyboard delays while Go compiles its standard library. Compare steps within a run because host load affects the result. |
 
-[`node tests/story/gallery.ts`](story/gallery.ts) checks the live **Containers** > **Examples** list and requires GitHub access. It opens a fresh browser for each project, checks the **Source** links, selects **Review** and verifies the repository, branch, folder and service images before **Run**. Pass `gitea`, `wordpress` or `pgadmin` to select projects and `--out FOLDER` to choose where screenshots go.
+[`node tests/story/gallery.ts`](story/gallery.ts) checks the live **Containers** > **Examples** list and requires GitHub access. It opens a fresh browser for each environment, checks the **Source** links, selects **Review** and verifies the repository, branch, folder and service images before **Run**. Pass `gitea`, `wordpress` or `pgadmin` to select environments and `--out FOLDER` to choose where screenshots go.
 
 ### Agent integration
 
-The Claude Code stories use a [stand-in model](agents/model.ts). Prepare the test image with [registry.sh](story/agent/registry.sh) using the program from `@anthropic-ai/claude-code-linux-arm64` or its `-musl` variant for Alpine. The script prints the command to use that image. The `socket` story uses a simulated agent instead.
+The Claude Code stories (`agent`, `long`, `panel`, `editing`, `marks`, `socket`, `containers` via `node tests/story/run.ts <name>`) exercise offline tool calls, persistent sessions, inline edits/marks and Docker socket permissions. Prepare the test image with [registry.sh](story/agent/registry.sh) using `@anthropic-ai/claude-code-linux-arm64` (or `-musl` for Alpine) and the [stand-in model](agents/model.ts); `socket` uses a simulated agent and needs no image.
 
-| Command | Checks |
-|---|---|
-| `node tests/story/run.ts agent` | Claude Code in an offline container reads a file, asks before editing or running a command and starts a second time. |
-| `node tests/story/run.ts long` | A terminal session makes 200 tool calls in a 60-file project. A second session repeats the work alongside it. |
-| `node tests/story/run.ts panel` | A session continues while its panel is closed and after a reload. A second project downloads the program from a local test registry. |
-| `node tests/story/run.ts editing` | Shares a selection and checks accepting and rejecting edits from the editor or terminal. |
-| `node tests/story/run.ts marks` | Navigates marks on lines of code, edits the file and clears the marks. |
-| `node tests/story/run.ts socket` | Checks project Docker socket access for the terminal, simulated agent and Compose under different approval settings. |
-| `node tests/story/run.ts containers` | Starts, uses and stops a container with approvals, denial and a remembered choice. |
+### Standalone story scripts
 
-### Storage, resources and project setup
-
-The following scripts run independently of `run.ts`. They create their own test data.
-
-| Command | Checks |
-|---|---|
-| `node tests/story/damage.ts` | Recovery after eight types of damage to a volume, writable layer, image or engine list. Pass `database`, `code`, `middle`, `several`, `data`, `container`, `image` or `list` to select one. |
-| `node tests/story/space.ts` | Compares **Space**, `docker system df` and browser storage as the disk fills, the limit changes and selected data is removed. |
-| `node tests/story/cache.ts` | A Go build cache survives a rebuild. Clearing it in **Space** and rebuilding without cache both remove it. |
-| `node tests/story/search.ts` | Suggestions after a missing image, a Docker Hub search, then bulk stop and removal. Requires internet access. |
-| `node tests/story/ending.ts` | Stops a dev environment with a program, 200 MB of data in memory and unsaved work. Checks saving, terminal and worker cleanup, memory release and that only **Start** brings the environment back after reopening. |
-| `node tests/story/remove.ts` | Removal from the list, editor and **Space**. Checks warnings for changed files, consent to delete volume data, reuse by a matching project or by approval, and `docker compose up` in the terminal. |
-| `node tests/story/anonymous.ts` | A note dated 2000 shares a container with a named volume. Checks the choices in the list, editor and **Space**, then reads the stored bytes after removal. |
-| `node tests/story/wishes.ts` | A `devcontainer.json` requests a test token and folder. Checks approval after startup, mount and variable placement and that settings, labels and listed engine responses omit the token. |
-| `node tests/story/password.ts` | PostgreSQL reuses its generated password when a project or standalone container is recreated with the original data. Checks volume selection and creation from a repository address. |
-| `node tests/story/devcontainer.ts` | Checks configuration omissions, the user from the Microsoft image label, `docker run` options and whether an open window follows a changed workspace folder. Also checks Compose service replacement, database access via `localhost`, service names and disclosure of sources before two registry features and one local feature run. |
-| `node tests/story/import-folder.ts --out FOLDER` | A dropped folder changes during import. Checks the single prompt, retry with new contents and the record of skipped files. |
-| `node tests/story/own-files.ts` | Imports and edits a folder in Cauldron Home, grants and revokes project access and removes it. Also checks volumes and container files open during removal. |
-| `node tests/story/room.ts` | Deletes a large `node_modules` in a volume and a container, checks reclaimed space and verifies remaining files after restart. |
-| `node tests/story/memory-limit.ts` | Fills a deliberately limited Chromium page on Linux and checks that the tab and running containers survive refused allocations. |
+Individual scripts under `tests/story/` run independently of `run.ts` with their own disposable test data, covering storage recovery (`damage.ts`, `everything.ts`, `space.ts`, `room.ts`, `cache.ts`), environment lifecycle (`ending.ts`, `remove.ts`, `anonymous.ts`, `import-folder.ts`, `own-files.ts`), devcontainer/credential setup (`devcontainer.ts`, `wishes.ts`, `password.ts`), search (`search.ts`) and browser memory limits (`memory-limit.ts`). See each script's top comment for arguments.
 
 ### Read story results
 

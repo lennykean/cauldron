@@ -1,6 +1,6 @@
 # Dev environment tools
 
-In a [project terminal](../../docs/how-it-works/workspace.md), `git status` can work even when the project image has no Git. The [container engine](../../docs/how-it-works/engine.md) mounts the bundled `cauldron/tools` image read-only at `/opt/cauldron` in each dev environment. All environments share that copy. [Cauldron's terminal](../terminal/README.md) includes the same layer in its own image.
+Cauldron supplies a basic set of tools in every development container. That's why `git status` can work in an [environment terminal](../../docs/how-it-works/workspace.md) even if the image has no Git. The [container engine](../../docs/how-it-works/engine.md) mounts the bundled `cauldron/tools` image read-only at `/opt/cauldron`.
 
 The engine appends `/opt/cauldron/bin` to the image's `PATH`, so the image's own `git` takes precedence. Use `command -v git` to check the path or `/opt/cauldron/bin/git status` to run the bundled version. The [mount and path setup](../../core/crates/environments/src/create.rs) leaves the original image unchanged.
 
@@ -20,21 +20,23 @@ The [CPU emulator](../../docs/how-it-works/programs.md) runs Linux executables s
 | `libexec/askpass` | Asks the editor for a password, for `GIT_ASKPASS` and `SSH_ASKPASS` |
 | `libexec/tell-editor` | Sends anything else to the editor, for the hooks of agents and for scripts |
 | `libexec/editor-link` | Carries commands, program output and connections between the container and the editor |
-| `starters/` | The editor puts this directory first on `PATH` in project terminals. It includes `xdg-open` and the `claude` launcher, which locates the agent and connects it to the editor |
+| `starters/` | The editor puts this directory first on `PATH` in environment terminals. It includes `xdg-open` and the `claude` launcher, which locates the agent and connects it to the editor |
 | `debug/` | A Node.js script and Python's debugpy for [debuggers](../../debugger) |
 | `libexec/calls`, `libexec/node` | Make Linux calls for the Node that runs in a worker of the page, see the [Node.js runtime for extensions](../../node/README.md). `node` is what extensions find as `process.execPath` |
 | `libexec/init` | The first process of an environment whose image has nothing to run. It waits until the container is stopped, and ends with 0 |
 | `agents/` | Empty in the image. The [agent installer](../../extension/container-tools/agents/install.ts) unpacks downloaded programs separately under `/opt/cauldron-agents` |
 
-Programs in `libexec` use full paths. Project terminals start the shell without `-l`, as `docker exec` does, because a login script such as Debian's `/etc/profile` can reset `PATH`.
+Programs in `libexec` use full paths. Environment terminals start the shell without `-l`, as `docker exec` does, because a login script such as Debian's `/etc/profile` can reset `PATH`.
 
 For extensions, tasks and agents, the editor can query the login shell separately and merge its paths with the container's. See [login.ts](../../extension/container-tools/login.ts).
 
 ## Editor link protocol
 
-In a project terminal, `code --wait sum.js` opens `sum.js` in the editor and waits for its tab to close. The `code` program finds its editor through the socket named by `CAULDRON_EDITOR`. Without that socket the command fails. The [editor command tests](../../editor/tests/code-command.test.mjs) cover both paths.
+In an environment terminal, `code --wait sum.js` opens `sum.js` in the editor and waits for its tab to close. The `code` program finds its editor through the socket named by `CAULDRON_EDITOR`. Without that socket the command fails. The [editor command tests](../../editor/tests/code-command.test.mjs) cover both paths.
 
 The editor starts [`editor-link`](programs/src/link.rs) in the container and talks to it through standard input and output. This lets the workbench start programs and handle requests from the shell without a VS Code server. The editor uses [editor-link.ts](editor-link.ts), which has no imports.
+
+For example, this is how the editor connects to the helper process and uses the connection to handle requests from the shell.
 
 ```ts
 // An exec with Cmd ['/opt/cauldron/libexec/editor-link', '/tmp/cauldron-7.sock'], without a terminal.
@@ -49,28 +51,30 @@ link.handle('askpass', async ({ arguments: [question], output }) => {
 });
 ```
 
-- **Set `CAULDRON_EDITOR`** to the socket path when starting a terminal, task or agent that needs the editor. Related settings include `GIT_ASKPASS=/opt/cauldron/libexec/askpass`, `GIT_EDITOR='code --wait'` and `BROWSER=/opt/cauldron/bin/xdg-open`.
-- **`run`** starts a program with one message there and usually one back. An exec needs three requests. If the program cannot start, it throws a `LinkError` with a `code` such as `ENOENT` and the `path` that is the reason, which can also be the folder.
-- **Every program has a process group of its own.** Signals reach everything that it has started.
-- **`start`** is for programs that are used while they run. Its output waits for whoever reads it, and that does not stop the others.
-- **`connect`** reaches a Unix socket or a TCP port inside the container. For TCP it tries `127.0.0.1` first, then `::1`. The port can stay unpublished.
-- **`listen`** opens a port on `127.0.0.1` inside the container and forwards incoming connections to the editor.
-- **A command that nobody handles** ends with 127 and a message. If somebody presses Ctrl-C, its `signal` is aborted.
-- **The link ends when its input ends,** and ends the programs that it has started. If the container has an old socket at the same path, it takes its place.
-- **After a container restarts**, an editor that stayed open registers again and starts a new link. Suspend waits for the replacement and fails if the connection cannot be restored.
-- **Before a checkpoint**, `closeIfIdle()` asks the link to exit only if no command, program or connection needs it. A busy link keeps serving. The editor reopens an idle link on the same socket after the checkpoint. When run as `editor-link SOCKET RUNTIME_SOCKET`, it keeps the name that terminals know as a symlink to a private socket in memory, so that a restart leaves the saved disk unchanged.
+- Set `CAULDRON_EDITOR` to the socket path when starting a terminal, task or agent that needs the editor. Related settings include `GIT_ASKPASS=/opt/cauldron/libexec/askpass`, `GIT_EDITOR='code --wait'` and `BROWSER=/opt/cauldron/bin/xdg-open`.
+- `run` starts a command with one request and usually one reply. A Docker exec needs three requests. If startup fails, `LinkError` gives the error code (such as `ENOENT`) and the path that caused it, which can be the working directory.
+- Signals reach the whole process group, including child processes.
+- `start` lets the editor interact with a running program. A slow reader can hold up that program's output without delaying the others.
+- `connect` reaches a Unix socket or a TCP port inside the container. For TCP it tries `127.0.0.1` first, then `::1`. The port can stay unpublished.
+- `listen` opens a port on `127.0.0.1` inside the container and forwards incoming connections to the editor.
+- Unhandled commands exit with code 127 and a message. Pressing Ctrl+C aborts the command’s `signal`.
+- Closing the input stream ends the connection and stops programs the helper started. A new helper replaces a stale socket at the same path.
+- After a container restarts, an editor that stayed open registers again and starts a new link. Suspend waits for the replacement and fails if the connection cannot be restored.
+- Before a checkpoint, `closeIfIdle()` asks the link to exit only if no command, program or connection needs it. A busy link keeps serving. The editor reopens an idle link on the same socket after the checkpoint. When run as `editor-link SOCKET RUNTIME_SOCKET`, it keeps the name that terminals know as a symlink to a private socket in memory, so that a restart leaves the saved disk unchanged.
 
 ### Editor commands
 
-`code`, `xdg-open`, `askpass` and `tell-editor NAME` send what they were called with, and show the answer. What a command means is up to the editor. Hence there is nothing to change here for a new option of `code`.
+When you type `code --wait a.ts` in a container, the editor decides how to open the file and when to return control to the shell. The `code`, `xdg-open`, `askpass` and `tell-editor` helpers pass their arguments to the editor and display its reply. A new `code` option only needs support in the editor.
+
+To send a named command directly, use `tell-editor`.
 
 ```
 tell-editor [--quiet] [--input] COMMAND [ARGUMENT...]
 ```
 
-With `--input`, the command gets the standard input, as `code -` does. With `--quiet`, nothing happens if there is no editor, and it succeeds. Hooks of agents need that.
+Use `--input` to forward standard input, as `code -` does. Agent hooks can use `--quiet` to exit successfully when no editor is connected.
 
-A command sends one line of JSON followed by any input.
+The helper sends one line of JSON followed by any input. For example, here is the request for `code --wait a.ts` from the `shop` environment.
 
 ```json
 {"command":"code","arguments":["--wait","a.ts"],"folder":"/workspaces/shop","environment":{"CAULDRON_SESSION":"7"},"input":false}
@@ -107,10 +111,10 @@ The editor opens odd-numbered channels and the container opens even-numbered one
 | `{"from":"socket"}` | A command in the container has connected |
 | `{"from":"port","listener":5}` | A connection in the container to the port on channel 5 |
 
-- **`close` from the container** is `{"exit":0}`, `{"signal":"SIGKILL"}` or `{"error":"ENOENT","path":"git"}`. For connections it is `{}`.
-- **`close` from the editor** ends a connection or a listener. A program receives the specified signal, for example `{"signal":"SIGINT"}`, or SIGTERM by default.
-- **Each side may send 1 MiB per channel** before the other side consumes any of it. `data` and `errors` count together.
-- **Small answers arrive in one piece.** The link holds the output of a program back for up to a millisecond, because most programs end right after it.
+- `close` from the container is `{"exit":0}`, `{"signal":"SIGKILL"}` or `{"error":"ENOENT","path":"git"}`. For connections it is `{}`.
+- `close` from the editor ends a connection or a listener. A program receives the specified signal, for example `{"signal":"SIGINT"}`, or SIGTERM by default.
+- Each side may send 1 MiB per channel before the other side consumes any of it. `data` and `errors` count together.
+- Small answers arrive in one piece. The link holds the output of a program back for up to a millisecond, because most programs end right after it.
 
 ## Add a tool to the image
 
@@ -131,4 +135,4 @@ The build writes the image's config, its only layer, and both as `dist/image.tar
 
 BusyBox uses the kernel's pinned [sources and options](../../kernel/busybox). On Linux it builds with GCC, the system Linux headers and a private copy of musl. On macOS it builds in the same Alpine image as the other Linux programs. Worktrees share the result through `tools/reuse.ts`.
 
-OpenSSH, sqlite3 and Vim build in a container with Alpine. That needs Docker and takes about ten minutes. Everybody else on the same PC gets the result from `.cache/linux-programs`.
+The first build of OpenSSH, sqlite3 and Vim takes about ten minutes and needs Docker to run Alpine. Later builds on the same computer reuse `.cache/linux-programs`.

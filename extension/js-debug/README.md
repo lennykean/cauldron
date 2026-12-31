@@ -1,6 +1,8 @@
 # JavaScript and TypeScript debugging with js-debug
 
-When you [stop at a breakpoint in `sum.js`](../../docs/using/editor.md#inspecting-a-variable), the [editor](../../docs/how-it-works/workspace.md) displays the local variables while the [Node.js process in the project](../../docs/how-it-works/programs.md) waits. VS Code's [js-debug](https://github.com/microsoft/vscode-js-debug) runs in the browser and reads those values through the process's inspector.
+When you pause a program at a breakpoint, the [editor](../../docs/how-it-works/workspace.md) shows the variables from the running program. For example, in the [debugging guide](../../docs/using/editor.md#inspecting-a-variable), you can inspect the current number each time a loop adds it to a sum.
+
+The [Node.js process](../../docs/how-it-works/programs.md) pauses inside the development container. VS Code's [js-debug](https://github.com/microsoft/vscode-js-debug) runs in the browser and reads the values through the process's inspector.
 
 [`build.ts`](build.ts) bundles the original js-debug 1.151.0 code with Cauldron's [Node.js modules](../node-api). The first build downloads the release and checks its checksum. After [setup](../../docs/development/README.md), run these commands from `extension/`. Replace `<folder>` with the output directory. The tests use Cauldron’s engine and machine in Node.js, with a stand-in for VS Code.
 
@@ -11,14 +13,14 @@ npm run test:js-debug             # requires the engine build (core/scripts/buil
 
 ## Connection to the Node.js inspector
 
-On a desktop, js-debug loads a startup script through `NODE_OPTIONS=--require …` and starts a second Node.js process to relay messages over a Unix socket. In Cauldron the startup script announces the inspector's address through a named pipe. The browser can then connect through the engine.
+On a desktop, js-debug loads a startup script through `NODE_OPTIONS=--require …` and starts a second Node.js process to relay messages over a Unix socket. In Cauldron the startup script announces the inspector's address through a named pipe. The debugger then connects to the inspector through Cauldron's container engine.
 
 ```mermaid
 sequenceDiagram
     title Debugging a Node.js program in a container
     participant D as js-debug in Chrome
     participant E as Container engine
-    participant N as Project Node.js
+    participant N as Node.js in the container
     D->>E: Launch with bootloader.js
     E->>N: Start the program
     Note over N: Open the inspector
@@ -45,4 +47,4 @@ Unsupported targets include desktop browsers (`chrome`, `msedge`), another VS Co
 
 Set `"request": "attach"` and an inspector port in `launch.json` to connect directly. For [automatic attachment on a breakpoint](../debugging/README.md#attach-on-breakpoint), `cauldron.js-debug.attach` uses [`src/attach.ts`](src/attach.ts) to signal a running Node.js process with `SIGUSR1` and load `bootloader.js`. This route needs no launch configuration.
 
-A hidden debug terminal lets js-debug track processes that restart under a watcher such as `node --watch`. If the program runs in a different project container, `localRoot` and `remoteRoot` map the editor's paths to the program's paths.
+A hidden debug terminal lets js-debug track processes that restart under a watcher such as `node --watch`. If the program runs in a different environment container, `localRoot` and `remoteRoot` map the editor's paths to the program's paths.

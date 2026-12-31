@@ -1,6 +1,10 @@
 # File system interface
 
-When Node opens `/workspaces/shop/sum.js`, [Baba Yaga](how-it-works/kernel.md) walks the path in the calling container. The root file system supplies the Node executable. The mount at `/workspaces/shop` directs the read of `sum.js` to the project volume. Both file systems implement the same [`FileSystem` trait](../images/crates/file-system/src/lib.rs).
+[Documentation](README.md) / [Technical reference](reference/README.md)
+
+A single path in a container can cross several file systems. For example, the [editor walkthrough](using/editor.md#running-a-file) runs `node sum.js` in `shop-dev`. The executable comes from the image. The script at `/workspaces/shop/sum.js` lives on the environment's volume, so you can keep editing it after a rebuild.
+
+Cauldron's Linux compatibility layer, [Baba Yaga](how-it-works/kernel.md) (called the kernel in internal code and paths below), resolves each path in the calling container. When it reaches the mount at `/workspaces/shop`, it switches from the root file system to the volume. Both implement the same [`FileSystem` interface](../images/crates/file-system/src/lib.rs).
 
 For the effect of a rebuild on these files, see [Files and running state](how-it-works/files.md). The kernel contract covers [mounts](#mounts), [operations](#filesystem-operations), [guarantees](#file-system-guarantees) and [write durability](#page-cache-and-disk-worker).
 
@@ -15,7 +19,7 @@ For the effect of a rebuild on these files, see [Files and running state](how-it
 | `/proc`, `/sys` | Process and system information | Kernel |
 | `/etc/hosts`, `/etc/hostname`, `/etc/resolv.conf` | Files supplied by the engine at startup | Separate mounts in kernel memory |
 
-The kernel [prepares the container root](../kernel/babayaga/src/storage.rs) with mount points, `/.dockerenv` and the `/etc/mtab` link to `/proc/mounts`. Unchanged entries from this step stay out of `docker diff` and new image layers. The engine's mounted files cover the paths beneath them.
+The kernel prepares the [container root](../kernel/babayaga/src/storage.rs) with mount points, `/.dockerenv` and the `/etc/mtab` link to `/proc/mounts`. Unchanged entries from this step stay out of `docker diff` and new image layers. The engine's mounted files cover the paths beneath them.
 
 ### Root file system layers
 
@@ -27,11 +31,11 @@ The [image store](../images/README.md#unpack-and-merge-image-layers) merges the 
 
 ## Mounts
 
-Each container has a [mount table](../kernel/babayaga/src/mounts.rs). A `Mount` exposes a whole file system (`Instance`), a subdirectory or one file. The runtime [applies mounts](../machine/src/files.ts) on each start, parents before children. An inner mount can therefore redirect `/workspaces/shop/node_modules` to a different volume from the rest of `shop`.
+Each container has a [mount table](../kernel/babayaga/src/mounts.rs). A `Mount` exposes a whole file system (`Instance`), a subdirectory or one file. The [runtime](../machine/src/files.ts) applies mounts on each start, parents before children. An inner mount can therefore redirect `/workspaces/shop/node_modules` to a different volume from the rest of `shop`.
 
 - **Shared volumes.** Mount the same `Instance` in every container using a volume. Its number is `st_dev`. The kernel uses this number and the node to identify `flock` and record locks across containers.
 - **Path resolution.** A `Location` pairs a node with its mount. This lets `..` leave a mount and keeps the correct restrictions in effect. Read-only, `nosuid`, `nodev` and `noexec` apply per mount. A volume can be writable in one container and read-only in another. Calls to `mount` and `umount2` fail with `EPERM`.
-- **Initial contents.** When copying is enabled, the runtime [fills an empty volume](../images/crates/wci-files/src/fill.rs) from the directory at the target before mounting it. An existing nonempty volume keeps its contents. Removing the container removes the mount. The volume has its own lifetime.
+- **Initial contents.** When copying is enabled, the runtime fills an [empty volume](../images/crates/wci-files/src/fill.rs) from the directory at the target before mounting it. An existing nonempty volume keeps its contents. Removing the container removes the mount. The volume has its own lifetime.
 
 ### Single-file mounts
 
@@ -43,7 +47,7 @@ A [rename across the mount](../kernel/babayaga/src/names.rs) can involve two fil
 
 ### Ownership on shared mounts
 
-With `FAKE_OWNER` each caller sees its own user and group as the owner. Containers with different users can share project files, and `ssh` sees a key as belonging to its user. Creation and `chown` still record actual ownership for exports and older versions. Missing parent directories inherit the owner of the directory containing them, so `node` can create other files beside `/home/node/.config/gh`.
+With `FAKE_OWNER` each caller sees its own user and group as the owner. Containers with different users can share environment files, and `ssh` sees a key as belonging to its user. Creation and `chown` still record actual ownership for exports and older versions. Missing parent directories inherit the owner of the directory containing them, so `node` can create other files beside `/home/node/.config/gh`.
 
 **Owner-only permissions cannot separate users on this mount.** Any user who can reach the file gets the owner's permissions.
 
@@ -66,7 +70,7 @@ A read-only implementation needs the first eight methods through `retain`. The t
 | `release(node)` | End one use of a node. |
 | `retain(node)` | Begin another use. Pair it with another `release`. |
 | `is_from_image(node)` | Check whether the data still comes from an image. Shared mappings depend on this. |
-| `origin(node)` | Return the layer digest and offset of unchanged image data for [reusing translated code](machine.md#reusing-translated-code). |
+| `origin(node)` | Return the layer digest and offset of unchanged image data to reuse [translated code](machine.md#reusing-translated-code). |
 | `set_attributes(node, changes)` | Change mode, owner, size or times. |
 | `write(node, position, data)` | Return the range written, including a partial write. An error means zero bytes written. |
 | `replace(node, data)` | Replace contents in one step where supported. |
@@ -108,8 +112,12 @@ Development servers can use [`inotify`](machine.md#file-events-with-inotify) to 
 
 A journal keeps the index consistent with the data after interruption. The kernel normally writes changes to the browser after about 50 ms and schedules a flush after 5 seconds for power loss. A successful `fsync` or editor save on a stored file waits for the flush.
 
-Before [reporting a program exit](../machine/src/containers.ts), the runtime waits up to two seconds for a write to browser storage. It still reports the exit if the write fails or times out. A power cut soon after the first visit can lose even flushed files. See [File storage and write durability](machine.md#file-storage-and-write-durability) for failure cases and [mount tests](../machine/test/mounts.test.ts) for examples of live changes.
+Before reporting a program exit, the [runtime](../machine/src/containers.ts) waits up to two seconds for a write to browser storage. It still reports the exit if the write fails or times out. A power cut soon after the first visit can lose even flushed files. See [File storage and write durability](machine.md#file-storage-and-write-durability) for failure cases and [mount tests](../machine/test/mounts.test.ts) for examples of live changes.
 
 ## File state during a pause
 
 Open files and pending writes are part of kernel memory. A runtime moment captures that memory and tracks subsequent disk changes. **Suspend** also flushes the stores and saves a checkpoint that can survive the end of the session. See [Saving and restoring state](saving.md) for what each can restore.
+
+---
+
+[Technical reference](reference/README.md) | [Documentation](README.md) | [Cauldron overview](../README.md)

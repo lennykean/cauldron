@@ -1,8 +1,8 @@
-# Node.js runtime for VS Code extensions
+# How installed VS Code extensions use Node.js APIs
 
-The [VS Code extension host](../docs/how-it-works/workspace.md#vs-code-extension-host) runs installed extensions in a browser worker. Chrome executes their JavaScript using this runtime. The project container supplies files, child processes and network connections. An extension can read a project file even if the image has no Node.js installation.
+A VS Code extension can read files and start programs in your container even when the image has no Node.js installation. The [extension host](../docs/how-it-works/workspace.md#vs-code-extension-host) runs the extension's JavaScript in a browser worker. This package implements the Node.js APIs it uses and passes file, process and network requests to the container.
 
-In the `shop-dev` terminal, [`node sum.js`](../docs/how-it-works/programs.md) runs the Linux executable from the project image. Changing that image can change the project's Node.js version. The editor supplies the worker runtime separately in both the web page and the Chrome extension. Some built-in tools, such as [TypeScript](../extension/typescript/README.md), use [a smaller set of Node.js modules](../extension/node-api/README.md).
+A terminal command such as [`node sum.js`](../docs/how-it-works/programs.md) runs the Linux executable from your image. Changing the image can change that version of Node.js. The editor supplies the extension worker independently. Some built-in tools, such as [TypeScript](../extension/typescript/README.md), use [a smaller set of APIs](../extension/node-api/README.md).
 
 See [Desktop extension host](../editor/README.md#desktop-extension-host) for installation and startup, [Linux system calls](#linux-system-calls) for file access and [compatibility limits](#nodejs-compatibility-limits) for unsupported APIs.
 
@@ -39,7 +39,7 @@ Node.js normally uses C++ bindings to V8. Compiling that layer to WebAssembly wo
 
 ### Linux system calls
 
-When an extension reads a project file, the worker sends a request to `/opt/cauldron/libexec/calls`. This process holds the open files and child processes for the worker. It asks [Baba Yaga](../docs/how-it-works/kernel.md), the container's kernel, to carry out the Linux call.
+When an extension reads an environment file, the worker sends a request to `/opt/cauldron/libexec/calls`. This process holds the open files and child processes for the worker. It asks [Baba Yaga](../docs/how-it-works/kernel.md), Cauldron's Linux compatibility layer, to carry out the Linux call.
 
 ```mermaid
 sequenceDiagram
@@ -66,7 +66,7 @@ For synchronous calls, the Node.js worker sleeps in `Atomics.wait` while a secon
 
 ### Child Node.js processes
 
-Extensions often start a language server using `process.execPath`. The host sets that path to `/opt/cauldron/libexec/node`, so the child can use the same runtime even when the project has an older version of Node.js or none at all.
+Extensions often start a language server using `process.execPath`. The host sets that path to `/opt/cauldron/libexec/node`, so the child can use the same runtime even when the environment has an older version of Node.js or none at all.
 
 ```mermaid
 sequenceDiagram
@@ -108,7 +108,7 @@ Earlier measurements put startup at about 0.4 seconds per thread and idle memory
 
 ### Node.js in windows without a container
 
-The editor waits for a project before activating installed extensions. The runtime itself can start without a container if it receives no `doors`. [`src/nowhere.ts`](src/nowhere.ts) answers basic startup calls such as reading the clock. Timers, messages, `crypto`, `zlib` and WebAssembly still work. File operations report `ENXIO: there is no container in this window` and spawning a process fails with `ENXIO`. Network access also fails. The test for `fetch` expects the name lookup error `getaddrinfo EAI_AGAIN example.com`.
+The editor waits for an environment before activating installed extensions. The runtime itself can start without a container if it receives no `doors`. [`src/nowhere.ts`](src/nowhere.ts) answers basic startup calls such as reading the clock. Timers, messages, `crypto`, `zlib` and WebAssembly still work. File operations report `ENXIO: there is no container in this window` and spawning a process fails with `ENXIO`. Network access also fails. The test for `fetch` expects the name lookup error `getaddrinfo EAI_AGAIN example.com`.
 
 ### Validation of container responses
 
@@ -127,7 +127,7 @@ With `cauldron-bridge` off, [`src/detour.ts`](src/detour.ts) hands external HTTP
 
 - `getPeerCertificate()` returns an empty object, which also reaches a custom `checkServerIdentity`. A check requiring a specific certificate fails.
 - `rejectUnauthorized: false` cannot override the browser's certificate checks.
-- Client certificates, custom trust lists, certificate revocation lists, shared keys, WebSockets, HTTP/2 and non-HTTP protocols require the bridge for external access. HTTP/2 remains [unsupported by the runtime](#nodejs-compatibility-limits) even with the bridge.
+- Client certificates, custom trust lists, certificate revocation lists, shared keys, WebSockets, HTTP/2 and non-HTTP protocols require the bridge for external access. The [runtime](#nodejs-compatibility-limits) does not support HTTP/2 even with the bridge.
 - An unreachable site produces an HTTP 502 response with `X-Scry-Error`.
 
 [`tests/tls.cjs`](tests/tls.cjs) compares results with Node.js for certificate name mismatches, expiration, unknown issuers and other cases.
@@ -142,12 +142,12 @@ With `cauldron-bridge` off, [`src/detour.ts`](src/detour.ts) hands external HTTP
 
 ## Extension isolation
 
-An extension can read and change everything in its worker, including the runtime's JavaScript. The frame sandbox, the rules in `editor/overlay/src/vs/code/browser/installedExtensions` and the door restrict access outside the worker. The container limits what `calls` can do.
+An extension can change everything inside its worker, including this package’s JavaScript. Outside the worker, the editor limits requests through the sandboxed frame, the rules in `editor/overlay/src/vs/code/browser/installedExtensions` and the [relay to the container](#linux-system-calls). The process that handles requests (`calls`) runs with the permissions of that container.
 
 ## Node.js compatibility limits
 
 - `crypto` lacks Argon2, KMAC and other `Mac` implementations, cSHAKE, TurboSHAKE, KangarooTwelve, ML-KEM, ML-DSA, SLH-DSA, SPKAC, key loading from PKCS#12 files or OpenSSL stores, and RSA keys with more than two primes.
-- HTTP/2, SQLite, UDP, Zstandard, native add-ons and the Node.js inspector are unsupported in this runtime. [Debugging project code](../extension/js-debug/README.md) uses the inspector in the image's Node.js executable.
+- HTTP/2, SQLite, UDP, Zstandard, native add-ons and the Node.js inspector are unsupported in this runtime. The [JavaScript debugger](../extension/js-debug/README.md) uses the inspector in the image's Node.js executable.
 - `enableTrace` on a TLS connection produces no output. Servers cannot accept ticket keys through a callback.
 - `vm` contexts share built-in objects such as `Array`. Even strict code can assign to an undeclared name.
 - Unhandled promise rejections are reported one event loop turn later. `util.inspect` and `console.log` display nearly all promises as `<pending>`, including resolved promises.

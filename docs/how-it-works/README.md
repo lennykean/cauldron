@@ -2,64 +2,55 @@
 
 [Documentation](../README.md)
 
-Cauldron runs Linux containers from unmodified Docker images inside Chrome. When you open a terminal or start a database, the [VS Code workbench](workspace.md) sends your request to Cauldron's [container engine](engine.md), **wci**, in the same browser.
+Cauldron puts the container engine and the programs it runs inside your browser. The VS Code editor is one client of that engine. The `docker` command in Cauldron's terminal is another. Both can start containers, inspect them and run commands in them, even on a computer that has no Docker daemon.
 
-An **image** supplies a program, its libraries and other files. The engine creates a **container** from that image and starts programs inside it. Each container has its own view of files, processes and network connections.
+On the web, one tab runs the engine for all the tabs connected to that site. The browser extension runs a separate engine in the background. Each keeps its own images, containers and volumes in browser storage. That's why opening the extension can show an empty list while your containers are still running on the website.
 
-## Running a Linux program
+Containers can talk to each other inside Cauldron. The optional [cauldron-bridge](network.md) program on your computer lets them reach outside servers and lets desktop apps connect to published ports.
 
-The shell in the `cauldron/terminal` image and the PostgreSQL server in `postgres:alpine` are both Linux executables. A web page can't run the processor instructions in either executable directly.
+## How Cauldron starts nginx
 
-Cauldron's [CPU emulator](programs.md) interprets these instructions one at a time, regardless of the programming language. It also translates frequently used arm64 code into WebAssembly (Wasm), which Chrome runs directly. For x86-64 programs it uses the interpreter throughout.
+In the [nginx example](../using/containers.md#pull-and-run-an-image), you choose an image and publish a port. When you select **Run**, four parts of Cauldron work together to start the server.
 
-When the shell reads a command or PostgreSQL accepts a connection, the program asks the operating system for help through a **system call**. Chrome doesn't provide Linux system calls to web pages. The emulator passes requests like these to [Baba Yaga](kernel.md), Cauldron's kernel. One kernel serves all the containers in the engine.
+1. **The editor asks for a container.** It sends the image name `nginx:alpine` and the port mapping to Cauldron's container engine, [wci](engine.md). The engine supports a [subset of the Docker API](../docker-api.md) that both the editor and the bundled command line use.
+2. **The engine prepares the container.** It finds the image in browser storage or arranges to pull it. It combines the image defaults with your settings and asks the [runtime](../machine.md#runtime-components) to start the container.
+3. **The runtime starts the image's entrypoint.** It sets up the mounts and network and assigns a browser worker to run the program. The image contains ordinary Linux executables. The browser can't run those directly, so Cauldron's [CPU emulator](programs.md) executes their arm64 or x86-64 instructions.
+4. **The server opens a socket.** When nginx asks Linux to listen on port `80`, the emulator passes that system call to [Baba Yaga](kernel.md), Cauldron's Linux compatibility layer. It connects the socket to [Gossamer](network.md#gossamer), Cauldron's virtual network.
 
 ```mermaid
----
-title: Running a Linux program in Chrome
----
-flowchart TB
-    engine["Container engine"] -->|Starts| program["Linux program in a container"]
-    program -->|Processor instructions| cpu["CPU emulator"]
-    cpu -->|System calls| kernel["Baba Yaga kernel"]
-    kernel -->|Input and output| terminal["Terminal"]
-    kernel -->|File access| files[("Mounted files")]
-    kernel -->|Connections| network["Virtual network"]
+flowchart TD
+    editor["VS Code editor"] -->|Docker API| engine["wci · container engine"]
+    cli["Bundled docker command"] -->|Docker API| engine
+    engine -->|Start container| runtime["Cauldron runtime"]
+    runtime -->|Run Linux binary| cpu["CPU emulator"]
+    cpu -->|System calls| kernel["Baba Yaga · Linux compatibility layer"]
+    kernel -->|Files| disk["Browser storage"]
+    kernel -->|Sockets| net["Gossamer · virtual network"]
 ```
 
-A program can fail if it needs an instruction or a Linux system call that Cauldron doesn't support.
+At this point other containers on the same network can reach nginx. For a desktop app, the [bridge](network.md#cauldron-bridge) listens on the published port on your computer and forwards the request to nginx.
 
 ## Development environments and services
 
-A **development environment** pairs a container for your tools with a **volume** for your project files. The engine **mounts** the volume, making its files available in a folder inside the container. Cauldron keeps the volume in [browser storage](files.md), separate from the container. You can replace the tools and keep your code.
+Cauldron groups an application's files, tools and services into an environment. For a Compose stack, the environment can run just the services described in the Compose file.
 
-A **Compose project** groups services with their networks and volumes. Services can run on their own or alongside a development container. You can restart a database while your development shell stays open.
+When you choose **Open in Editor**, Cauldron adds a development container alongside those services. The editor opens the environment's files there, and new terminals start there by default. Restarting a service leaves your development shell running.
 
-To try the `shop` and Gitea examples, use a [full local build](../installation/README.md#from-a-source-checkout) or [open the editor from the Chrome extension](../installation/extension.md#open-the-editor). Both can pull missing images from Docker Hub. The static site lacks the proxies for these downloads and for fetching the Gitea project from GitHub.
+## How the editor and shell share a file
 
-## Running `node sum.js`
+Take an environment named `shop` with a Debian development container. Cauldron calls the container `shop-dev` and mounts the [environment volume](files.md) at `/workspaces/shop`.
 
-Suppose you create `shop` from the **Node.js** template. It starts with one development container, `shop-dev`, and an empty project folder. The editor and shell share the project volume mounted at `/workspaces/shop`.
+Saving `message.txt` in the editor writes to that volume. When the environment shell runs `cat message.txt`, the emulator runs Debian's `cat` binary. Baba Yaga resolves the filename in `/workspaces/shop` and returns the bytes the editor saved. The terminal displays the result.
 
-Saving the script [`sum.js`](../using/editor.md#running-a-file) in the editor writes it to that volume. When you type `node sum.js` in the terminal, the shell starts the `node` executable from the `node:lts-slim` image.
-
-Baba Yaga handles Node's requests to open and read `sum.js` from the volume. Node runs the JavaScript to add 1, 2 and 3, then writes the result. The kernel passes the output back to the terminal, where `The sum is 6` appears above the next shell prompt.
+When you rebuild, Cauldron replaces `shop-dev` and mounts the existing volume in its replacement. You can change the tools in the image and keep the source files.
 
 ## Connecting Gitea to PostgreSQL
 
-The [pinned copy of the Gitea Compose file](../../examples/gitea-postgres/compose.yaml) describes a separate project with two services, the Git server `gitea` and the PostgreSQL database `db`.
+In the [Gitea Compose example](../../examples/gitea-postgres/compose.yaml), the engine puts the Git server and PostgreSQL on a shared network. It registers the database under its Compose service name, `db`.
 
-With `shop` open, select **Show All Containers** in the **Containers** sidebar. Above the list, choose **More** > **Examples**. Selecting **Review** beside Gitea fetches the current file from Docker Awesome Compose on GitHub. Check the images, ports and **Access**. If **Earlier data** appears, choose **Start empty** to keep the old volumes separate. Note the new project name before selecting **Run**.
+When Gitea connects to `db:5432`, Gossamer resolves `db` on that network. The connection stays inside Cauldron. Only the web interface needs a published port for you to reach it from outside the environment.
 
-The two services appear under that name. **Show All Containers** leaves your shell in `shop-dev`, where the engine limits `docker ps` to containers in `shop` by default.
-
-To see both projects, use the arrow beside **+** in the terminal panel and choose **Cauldron**. In this [bundled terminal](workspace.md#terminal-locations), `docker ps` shows full container names. With the default project name `gitea-postgres`, the `db` container is `gitea-postgres-db-1`.
-
-A full local build can route Preview requests inside Chrome. In the Chrome extension and on the static site, [`cauldron-bridge`](../installation/bridge.md) must open the published port on your computer first. Once Gitea is listening, select the linked port on the `gitea` row, normally `3000`, to open the setup page in **Preview**.
-
-The PostgreSQL host in setup is `db:5432`. Compose uses the service name `db` as a network alias for the database container. [Gossamer](network.md#gossamer), Cauldron's virtual network, resolves that name within the project. Gitea can reach PostgreSQL without publishing port `5432` or using the bridge.
-
-[Create the Node.js project](../using/environments.md#creating-a-nodejs-project) or [run Gitea with PostgreSQL](../using/compose.md#run-gitea-with-postgresql).
+Try the [Gitea example](../using/compose.md#run-gitea-with-postgresql) or see how [Preview](network.md#preview) reaches a published port.
 
 ---
 

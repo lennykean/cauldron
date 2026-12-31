@@ -1,8 +1,8 @@
 # Container tools API for VS Code extensions
 
-The [editor](../../docs/how-it-works/workspace.md) uses the container tools to open files, run commands and connect to services without a VS Code server in the container. Built-in extensions such as [Git](../git) and [js-debug](../js-debug) use this API. [Installed extensions](../../docs/how-it-works/workspace.md#vs-code-extension-host) reach the container through their own Node.js runtime.
+Cauldron's built-in container tools connect VS Code to the files and programs in a container. When you choose **Source Control**, for example, the built-in [Git extension](../git) can run `git status` in the same directory as the terminal and read the results while the command runs.
 
-[`api.ts`](api.ts) defines the interfaces. For example, a built-in extension can run `git status` in the same folder as the project terminal and read both output streams while the command runs.
+The [editor](../../docs/how-it-works/workspace.md) does this without a VS Code server in the container. [`api.ts`](api.ts) defines the operations available to built-in extensions such as Git and [js-debug](../js-debug). [Installed extensions](../../docs/how-it-works/workspace.md#vs-code-extension-host) use a separate [implementation of Node.js APIs](../../node/README.md).
 
 ```ts
 import type { ContainerTools } from '../container-tools/api.ts';
@@ -19,7 +19,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
 ## Active container for a window
 
-A window has one active container for project files, search and the default terminal. The address can identify a development environment (`?project=shop`) or a container (`?container=web`).
+A window has one active container for environment files, search and the default terminal. The address can identify a development environment (`?project=shop`) or a container (`?container=web`).
 
 - `activate()` returns without waiting for container startup. `tools.environment` resolves when the container runs, or to `undefined` in a window with no container. A startup failure appears in the window and the promise stays pending until startup succeeds.
 - An extension keeps the same environment while running. A rebuild replaces the container and VS Code restarts its extensions.
@@ -27,14 +27,16 @@ A window has one active container for project files, search and the default term
 
 ## Container file access
 
-Before the editor assigns a container to a project, `file:` paths under the project folder resolve to its volume. Other `file:` paths normally fail with `FileNotFound`. Once the container is assigned, `file:` paths refer to the container, including `file:///etc/hosts` and `file:///tmp`. For `file:///workspaces/shop/server.js`, `uri.fsPath` matches the path in debugger and language server output.
+Explorer can show an environment's files while its development container is still starting. The editor changes how it resolves file paths when the container becomes available.
+
+Before the editor assigns a container to an environment, `file:` paths under the environment folder resolve to its volume. Other `file:` paths normally fail with `FileNotFound`. Once the container is assigned, `file:` paths refer to the container, including `file:///etc/hosts` and `file:///tmp`. For `file:///workspaces/shop/server.js`, `uri.fsPath` matches the path in debugger and language server output.
 
 - For `stat` and `readFile`, the editor first checks for [bundled TypeScript files](src/editor-files.ts) under `/vscode/extensions/node_modules/typescript`. These read-only files are available even before the container is assigned.
 - Paths, labels and terminals follow Linux conventions on every computer. Use case-sensitive paths with `/` separators. The browser's platform determines keys and fonts, so avoid using `navigator` for path handling.
-- `vscode.workspace.fs`, `createFileSystemWatcher`, `findFiles` and search can access project files before the container runs.
-- Other containers use `container://ID/path` and volumes use `volume:/NAME/path`. Cauldron Home (`cauldron-home:/root`) can contain private files. It opens in the Cauldron workspace, where installed extensions and project agents are absent. See [choosing a folder in Explorer](../../docs/using/environments.md#choosing-a-folder-in-explorer).
-- In a project window, `openWish` in [`src/folders.ts`](src/folders.ts) opens files from the project volume before assignment and from the active container afterwards. It reveals a directory in Explorer only if it belongs to the active container and lies within the workspace.
-- All other requests open a separate Cauldron tab using `?files=ADDRESS`. This includes volume directories before assignment and explicit `volume:` addresses for the mounted project afterwards.
+- `vscode.workspace.fs`, `createFileSystemWatcher`, `findFiles` and search can access environment files before the container runs.
+- Other containers use `container://ID/path` and volumes use `volume:/NAME/path`. Cauldron Home (`cauldron-home:/root`) can contain private files. It opens in the Cauldron workspace, where installed extensions and environment agents are absent. See [folders in Explorer](../../docs/using/environments.md#choosing-a-folder-in-explorer).
+- In an environment window, `openWish` in [`src/folders.ts`](src/folders.ts) opens files from the environment volume before assignment and from the active container afterwards. It reveals a directory in Explorer only if it belongs to the active container and lies within the workspace.
+- All other requests open a separate Cauldron tab using `?files=ADDRESS`. This includes volume directories before assignment and explicit `volume:` addresses for the mounted environment afterwards.
 
 ## Start and connect to programs
 
@@ -53,9 +55,9 @@ Before the editor assigns a container to a project, `file:` paths under the proj
 
 ## Terminals
 
-`environment.openTerminal({ name, command, args })` opens a terminal in the container. Omitting `command` starts a shell in the project folder. Set `isQuiet` to keep the current terminal in front. The keyboard shortcut, plus button, tasks and `createTerminal({ name, shellPath, shellArgs, cwd, env })` use the same default container.
+`environment.openTerminal({ name, command, args })` opens a terminal in the container. Omitting `command` starts a shell in the environment folder. Set `isQuiet` to keep the current terminal in front. The keyboard shortcut, plus button, tasks and `createTerminal({ name, shellPath, shellArgs, cwd, env })` use the same default container.
 
-[`src/run.ts`](src/run.ts) opens a terminal for each `run` command in [`.cauldron`](../../docs/cauldron-file.md), such as `npm run dev`. One window starts these commands once per project startup. After `Ctrl+C`, the terminal provides a shell.
+[`src/run.ts`](src/run.ts) opens a terminal for each `run` command in [`.cauldron`](../../docs/cauldron-file.md), such as `npm run dev`. One window starts these commands once per environment startup. After `Ctrl+C`, the terminal provides a shell.
 
 The page owns [terminals](terminals/), so they survive an extension restart. [VS Code's terminal backend](../../editor/overlay/src/vs/code/browser/chromeExtension/terminals.ts) exposes `terminal.processId` as the machine process number. `CAULDRON_TERMINAL` identifies the terminal. Set `shellPath` with `shellOf(ID)` from [`terminals/addresses.ts`](terminals/addresses.ts) to use another container.
 
@@ -63,7 +65,7 @@ The page owns [terminals](terminals/), so they survive an extension restart. [VS
 
 The [coding agent panel](../../docs/automation/agents.md) shows sessions, activity and a terminal. The panel requires Cauldron's engine and is unavailable with a Docker Engine backend.
 
-A session uses an [engine terminal](../../docs/docker-api.md#terminals) through `client.terminals`. Closing the panel or reopening a project can leave its session running while the engine and container stay up. [Reloading the web tab that owns the engine](../../editor/README.md#engine-ownership-across-tabs) interrupts programs in connected tabs.
+A session uses an [engine terminal](../../docs/docker-api.md#terminals) through `client.terminals`. Closing the panel or reopening an environment can leave its session running while the engine and container stay up. Reloading the [web tab that owns the engine](../../editor/README.md#engine-ownership-across-tabs) interrupts programs in connected tabs.
 
 `workOf` in [`agents/index.ts`](agents/index.ts) translates terminal status, including OSC 7501 messages from the program, into activity in the session row. Keystrokes entered during startup wait for the prompt to avoid answering initial questions.
 
@@ -71,7 +73,7 @@ A session uses an [engine terminal](../../docs/docker-api.md#terminals) through 
 
 - **Terminal** opens the environment’s shell. Configured commands use the environment’s user and `PATH`. Lookup skips dangling links and link loops. An unreadable or non-executable file blocks installation if no usable copy is on `PATH`.
 - For a preset’s original program, Cauldron checks previous installations under `/opt/cauldron-agents/<preset>/<version>/<program>` after `PATH` and before installation.
-- **Installation** uses the configured command. If npm is absent, the Claude Code preset can use an integrity-checked download when the program command, install command and install arguments match the defaults. Start arguments and the MCP setting do not affect this fallback. Saved commands use their configured installer. A failed lookup or install stops the launch. Cauldron checks the installed executable as the environment user.
+- Installation uses the configured command. If npm is absent, the Claude Code preset can use an integrity-checked download when the program command, install command and install arguments match the defaults. Start arguments and the MCP setting do not affect this fallback. Saved commands use their configured installer. A failed lookup or install stops the launch. Cauldron checks the installed executable as the environment user.
 - The Claude Code preset supports editor integration at `/opt/cauldron-agents/claude/<version>/claude` when the command is `claude` and MCP is enabled.
 
 ### Editor integration
@@ -80,17 +82,17 @@ A session uses an [engine terminal](../../docs/docker-api.md#terminals) through 
 
 The agent can see the last editor selection, including a selection made before startup or before a terminal came to the front. A proposed change opens beside the file without moving keyboard focus. The first answer in the editor or terminal accepts or rejects the change.
 
-The project stores the port and token for reconnection. Claude Code reads them from `~/.claude/ide/PORT.lock` in the container. The process listed in that file must stay alive.
+The environment stores the port and token for reconnection. Claude Code reads them from `~/.claude/ide/PORT.lock` in the container. The process listed in that file must stay alive.
 
 When checkpoints are enabled, [`registration.ts`](src/agents/registration.ts) runs BusyBox `nc` over a private loopback connection. After a one-time greeting, the editor closes the listener and the process's input. The registration survives command socket restarts and ends when the private connection closes, including on a cold Resume. This connection carries no token. An agent can also run without editor integration.
 
 ### MCP tools and marks
 
-The [`cauldron` MCP server](../agents/src/cauldron.ts) uses `/mcp` on the same port. The page supplies the address on the Claude Code command line and the token through an environment variable. A session name in the headers matches a terminal label. Long-running tools send a message every 15 seconds while a response is pending.
+The [`cauldron` MCP server](../agents/src/cauldron.ts) uses `/mcp` on the same port. Cauldron supplies the address on the Claude Code command line and the token through an environment variable. A session name in the headers matches a terminal label. Long-running tools send a message every 15 seconds while a response is pending.
 
 - `look_at_editor`, `read_problems` and `show_marks` connect the session to the editor. [`marks.ts`](../agents/src/marks.ts) tracks the numbers, positions and lifetime of marks. [`src/agents/marks.ts`](src/agents/marks.ts) renders them in the editor and list. Marks expire with their terminal even if no window is open.
 - [`mark-box.ts`](../../editor/overlay/src/vs/code/browser/chromeExtension/mark-box.ts) displays the input below a mark. `Enter` sends the question, file and line to the originating session in the panel. Marks from other sessions remain in the list.
-- [Container tools](../agents/src/containers.ts) include `list_containers`, `read_logs`, `run_in_container`, `change_container` and `make_container`. [`src/agents/containers.ts`](src/agents/containers.ts) applies the project's limits through `X-Cauldron-As`. The last three request approval through `POST access/ask`. These tools require a project.
+- [Container tools](../agents/src/containers.ts) include `list_containers`, `read_logs`, `run_in_container`, `change_container` and `make_container`. [`src/agents/containers.ts`](src/agents/containers.ts) applies the environment's limits through `X-Cauldron-As`. The last three request approval through `POST access/ask`. These tools require an environment.
 
 ## Test the container tools
 

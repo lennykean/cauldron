@@ -2,34 +2,45 @@
 
 [Documentation](../README.md)
 
-On the first visit, the **Containers** tab shows **Get started**. Use the **Development** section to work on code and the **Containers** section to run services. From a project, select **Show All Containers** in the **Containers** sidebar to open the full list.
+You can use Cauldron to work on an application or just run containers. When your code needs tools or services, Cauldron groups them with your source files in an environment.
 
-The static site runs the bundled terminal in the [quick start](../quick-start.md) and the [volume example](containers.md#run-a-container-and-keep-a-file). It omits the registry and Git proxies. To pull missing images from Docker Hub or fetch the Gitea example from GitHub, [open the Chrome extension's editor](../installation/extension.md#open-the-editor) or use a [full local build](../installation/README.md#from-a-source-checkout).
+Open the **Containers** tab. On the **Get started** screen, choose where to begin.
 
-## Working on a project
+- Under **Development**, create an environment or open existing code. Cauldron mounts your files in a development container with your tools. New terminals open there, and services such as a database can run alongside it.
+- Under **Containers**, run a standalone container or start a Compose stack. A stack gets its own environment. You can add a development container later.
 
-A [development environment](environments.md) gives the editor and new terminals the same project folder. A service such as a database can restart while you keep working.
+If you're already in an environment, choose **Show All Containers** in the **Containers** sidebar. This changes the view and leaves your shell where it was. Once the full list appears, look above it for the same actions.
 
-- To [create `shop`](environments.md#creating-a-nodejs-project), choose **Node.js** under **Development** or **Create Environment** > **Node.js** above the list. Then [edit, run and debug `sum.js`](editor.md).
-- To [open existing code](environments.md#opening-existing-code), choose **Open Folder** or **Clone Repository** under **Development**. Above the list, use **More** > **Open Folder…** or paste a Git URL in the field. Cauldron copies an imported folder into a project volume. Edits apply to that copy.
-- [Install VS Code extensions](editor.md#installing-vs-code-extensions) or [reopen a project](environments.md#returning-to-a-project).
+On the hosted site, [Linux (built in)](environments.md#start-with-built-in-linux) needs no image download. For Docker Hub images, Preview and Git cloning by installation, see [Choose an installation](../installation/README.md#choose-an-installation).
+
+## Working on an environment
+
+The editor and new terminals share the environment's working directory. You can try that with a small script or bring your own application.
+
+- For the [Node.js example](environments.md#creating-a-nodejs-environment), choose **Create Environment** > **Node.js** and name the environment `shop`. Then write and debug a [JavaScript file](editor.md) in it.
+- To import a [local folder](environments.md#import-a-folder), choose **Open Folder** under **Development** or **More** > **Open Folder…** above the list. Cauldron copies the folder into an environment volume. Edits apply to that copy.
+- In the extension or a full local build, you can also clone a [Git repository](environments.md#clone-a-repository). Choose **Clone Repository** under **Development** or paste the Git URL above the list.
+- Install [VS Code extensions](editor.md#installing-vs-code-extensions) or reopen a [saved environment](environments.md#returning-to-an-environment).
 
 ## Running containers
 
-| Task | Under **Containers** on first visit | Above the list |
+| Task | Under Containers on Get started | Above the container list |
 | --- | --- | --- |
-| [Run nginx](containers.md#pull-and-run-an-image) | **Run Container from Image** | **Run…** |
-| [Search for an image](containers.md#pull-and-run-an-image) | **Browse Images** | **More** > **Pull Image…** |
-| [Run Gitea with PostgreSQL](compose.md#run-gitea-with-postgresql) | **Examples** | **More** > **Examples** |
-| [Run your own Compose file](compose.md#run-your-own-file) | **Run Compose File** | **More** > **Open Compose File…** |
+| Run [nginx](containers.md#run-an-image-by-name) | **Run Container from Image** | **Run…** |
+| Search for an [image](containers.md#pull-and-run-an-image) | **Browse Images** | **More** > **Pull Image…** |
+| Run [Gitea with PostgreSQL](compose.md#run-gitea-with-postgresql) | **Paste…** beside **Run Compose File** | **More** > **Paste Compose File…** |
+| Browse [examples from GitHub](compose.md#using-the-examples-gallery) in the extension or full local build | **Examples** | **More** > **Examples** |
+| Run your own [Compose file](compose.md#run-your-own-file) | **Run Compose File** | **More** > **Open Compose File…** |
 
-On the static site and in the Chrome extension, [connect the bridge](../installation/bridge.md) before opening Preview. A full local build can preview an app through the page server. Select a linked port to [open Preview](networking.md#open-preview).
+Select a linked port number to open the web app in [Preview](networking.md#open-preview), the editor's built-in web view (see [Preview requirements](../installation/README.md#choose-an-installation)).
 
 Use the [Containers sidebar](containers.md) to inspect logs, images, volumes and networks. See [Ports and networking](networking.md) to connect services or reach a container from your computer.
 
+In the [networking example](networking.md#send-a-request-between-two-containers), you'll start a web server and send it a request from another container by name. Both containers use the bundled terminal image.
+
 ## Settings and saved work
 
-[Cauldron Settings](settings.md) controls variables, file mounts, project access and resource limits. [Saving and restoring work](saving.md) covers suspension, backups and recovery. If a project is missing, [check its original location](../troubleshooting.md#projects-are-missing) before restoring a backup.
+[Cauldron Settings](settings.md) controls variables, file mounts, environment access and resource limits. [Saving and restoring work](saving.md) covers suspension, backups and recovery. If an environment is missing, check its [original location](../troubleshooting.md#environments-are-missing) before restoring a backup.
 
 See [Automation](../automation/README.md) for shell commands and coding agents, or [Troubleshooting](../troubleshooting.md) for startup and connection problems.
 

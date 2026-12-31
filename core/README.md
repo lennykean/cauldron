@@ -2,9 +2,9 @@
 
 [Documentation](../docs/README.md) / [Source guide](../docs/development/components.md)
 
-[wci](../docs/how-it-works/engine.md) (Wasm Container Interface) manages Cauldron's images, containers, volumes, networks and Compose projects. The editor and the bundled `docker` command use the same [Docker API](../docs/docker-api.md). When the editor starts a container, a terminal in the same project can see it with `docker ps`.
+Cauldron's container engine, [wci](../docs/how-it-works/engine.md) (Wasm Container Interface), keeps track of your images, containers, volumes, networks and Compose projects. The editor and the bundled `docker` command use the same [API](../docs/docker-api.md). Start a container in the editor and it shows up in `docker ps` in the bundled terminal.
 
-The engine decides which container a client may use and when it should run. The [image store](../images/README.md) supplies the layers containing programs and libraries. The engine passes the selected command to the [runtime](../machine/README.md), which manages the container's files and runs supported Linux binaries through the CPU emulator. Rust traits separate the engine from both, so tests can supply a controlled clock, storage and processes.
+When a client starts a container, the engine checks access and decides what to run. The [image store](../images/README.md) supplies the layers containing programs and libraries. The [runtime](../machine/README.md) mounts the files and runs the selected command. Rust traits separate those responsibilities so tests can substitute a controlled clock, storage and processes.
 
 ## Following an exec request
 
@@ -12,24 +12,37 @@ The engine is written in Rust (`#![forbid(unsafe_code)]`). A browser or Node.js 
 
 `docker exec` asks wci to run another program in an existing container. In the [`docker exec shop-dev node sum.js` example](../docs/docker-api.md#running-a-command-in-a-container), `node` is the Linux executable from the container image.
 
-1. [`router.rs`](crates/wci-core/src/router.rs) checks the caller's [project access](../docs/docker-api.md#project-access-limits) and routes the request. [`exec.rs`](crates/wci-core/src/exec.rs) checks that the container is running, stores the options and returns a command ID.
-2. The start request supplies the ID. `launch_exec` combines the command options with the container's environment, user and working directory. [The web adapter](crates/web/src/runtime.rs) calls `RuntimeHost.exec` to [start the program](../docs/machine.md#runtime-components).
+1. [`router.rs`](crates/wci-core/src/router.rs) checks the caller's [environment access](../docs/docker-api.md#environment-access-limits) and routes the request. [`exec.rs`](crates/wci-core/src/exec.rs) checks that the container is running, stores the options and returns a command ID.
+2. The start request supplies the ID. `launch_exec` combines the command options with the container's environment, user and working directory. [The web adapter](crates/web/src/runtime.rs) calls [`RuntimeHost.exec`](../docs/machine.md#runtime-components) to start the program.
 3. The engine forwards the requested output streams. `finish_exec` records the exit code before emitting `exec_die`. [`output.rs`](crates/wci-core/tests/output.rs) tests the streams, launch failures and exit status with stand-ins.
 
 ## Run the engine
 
-Follow the [development setup](../docs/development/README.md) and [runtime build instructions](../machine/README.md#build-and-run-the-cli) for the kernel, emulator and image store. To try the API without them, add `--stand-ins` to the daemon command. That mode supplies a small simulated shell and no kernel.
+To test the engine without the editor, you can start it in Node.js and point Docker's CLI at it. In the example below, the CLI asks Cauldron to run `echo hi` in an Alpine container.
 
-Choose a free socket path. The daemon removes any existing file at that path before listening. Run the first three lines in `core/`. When the daemon prints its address, run the last line in a second shell with `DOCKER_CONTEXT` unset so the Docker client uses `DOCKER_HOST`. A successful run prints `hi`.
+Follow the [development setup](../docs/development/README.md) and [runtime build instructions](../machine/README.md#build-and-run-the-cli) for the kernel, emulator and image store. To try the API without building those components, add `--stand-ins` to the daemon command. That mode simulates a small shell.
+
+Start the daemon in `core/`. **Choose an unused socket path.** The daemon removes any existing file at that path before listening. If you change the path, use it in both terminals.
 
 ```sh
 npm ci
 npm run build
 node web/daemon.ts --socket /tmp/cauldron.sock
+```
+
+When the daemon prints its address, open a second terminal. With `DOCKER_CONTEXT` unset, use `DOCKER_HOST` to send this one command to Cauldron.
+
+```sh
 DOCKER_HOST=unix:///tmp/cauldron.sock docker run --rm alpine echo hi
 ```
 
-To connect from a page or Node, import `DockerClient`, `MessageConnection` and `messagePortChannel` from the [TypeScript client](../extension/api-client/src/index.ts). Only one engine at a time can open the same storage folder.
+You should see `hi`. Stop the daemon with Ctrl+C when you're finished.
+
+### Connect from TypeScript
+
+A page or Node.js program can open the engine directly. In this example, `Cauldron.open` uses the folder `my-containers` for storage and the client sends requests over a message port. Only one engine at a time can open the same folder.
+
+The snippet assumes you have imported `DockerClient`, `MessageConnection` and `messagePortChannel` from the [TypeScript client](../extension/api-client/src/index.ts).
 
 ```ts
 import { Cauldron } from './web/cauldron.ts';
@@ -45,7 +58,7 @@ const docker = new DockerClient(new MessageConnection(messagePortChannel(port)))
 |---|---|
 | `crates/api` | Rust request and response types for Docker and Cauldron, shared with the `cauldron` command |
 | `crates/wci-core` | HTTP, request routing, container lifecycle, logs, `attach`, `exec`, events, restart policies, health checks, networks, volumes and images |
-| `crates/compose` | Compose project validation (`load`), types (`project`), output for `docker compose config` (`config`), execution on a Docker engine (`run`) and routes under `/cauldron/v1/projects` (`api`). `examples/compose` runs the same code against local Docker. |
+| `crates/compose` | Compose environment validation (`load`), types (`project`), output for `docker compose config` (`config`), execution on a Docker engine (`run`) and routes under `/cauldron/v1/projects` (`api`). `examples/compose` runs the same code against local Docker. |
 | `crates/environments` | Development environment creation, label lookup and routes under `/cauldron/v1/environments`. It uses the operations and images from `compose`. |
 | `crates/logins` | Rules for login and secret access, prompts and Git helper interactions. `wci-core/src/logins` handles I/O. |
 | `crates/dockerfile` | Dockerfile parsing (`Dockerfile`), build planning (`Planner`) and BuildKit diagnostics. `wci-core/src/build` executes the plan. |
@@ -58,7 +71,7 @@ const docker = new DockerClient(new MessageConnection(messagePortChannel(port)))
 | `web/daemon.ts` | Docker host in Node, listening on a Unix socket or TCP port |
 | `web/platform*.ts` | Browser and Node platform adapters |
 
-Clients get a `MessagePort` for [Docker API messages](../docs/docker-api.md#messages). Each side holds a Web Lock so [`presence.ts`](web/presence.ts) can detect when a page or worker disappears. A client can disconnect while the [engine keeps running](../docs/how-it-works/workspace.md#web-tabs).
+Clients get a `MessagePort` for [Docker API messages](../docs/docker-api.md#messages). Each side holds a Web Lock so [`presence.ts`](web/presence.ts) can detect when a page or worker disappears. A client can disconnect while the [engine](../docs/how-it-works/workspace.md#web-tabs) keeps running.
 
 ## Host traits
 
@@ -82,7 +95,7 @@ If the host omits an optional method, requests that require it return status 501
 - **One thread.** Futures are not `Send`. State is in `RefCell`s, and no borrow is held across an `.await`.
 - **Changes.** Update state, write the journal, then notify waiting requests and emit events. A client receiving an event can read the changed state in lists and details. `Engine::complete` finishes the operation even if the client disconnects.
 - **Storage.** The [journal](crates/wci-core/src/journal.rs) alternates between two files and checksums each line. It records container, network and volume definitions. Each container has a separate log.
-- **Startup.** On a fresh start, [`State::restore`](crates/wci-core/src/container.rs) records exit code 255 for previously running or paused containers and evaluates [restart policies](../docs/docker-api.md#restarts-after-a-reload). [Resuming a checkpoint](crates/wci-core/src/suspend.rs) restores running state on a separate path. See [restart tests](crates/wci-core/tests/restarts.rs) and [checkpoint tests](crates/wci-core/tests/suspend.rs).
+- **Startup.** On a fresh start, [`State::restore`](crates/wci-core/src/container.rs) records exit code 255 for previously running or paused containers and evaluates [restart policies](../docs/docker-api.md#restarts-after-a-reload). Resuming a [checkpoint](crates/wci-core/src/suspend.rs) restores running state on a separate path. See [restart tests](crates/wci-core/tests/restarts.rs) and [checkpoint tests](crates/wci-core/tests/suspend.rs).
 - **Options.** [`options.rs`](crates/wci-core/src/options.rs) classifies options as supported, refused with a reason, or accepted with a warning. Unknown options are refused. For a new typed field in `crates/api`, add a matching entry to `options.rs` and remove its placeholder from `HOST_CONFIG` in [`describe.rs`](crates/wci-core/src/describe.rs).
 
 ## Build and test
