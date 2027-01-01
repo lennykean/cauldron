@@ -12,7 +12,7 @@ import { claudeServer, lockFile, TOKEN_HEADER } from '../../../agents/src/claude
 import { AGENT_HEADER, cauldronServer, MCP_PATH, SESSION_HEADER } from '../../../agents/src/cauldron.ts';
 import type { Containers } from '../../../agents/src/containers.ts';
 import type { McpServer } from '../../../agents/src/mcp.ts';
-import type { EditorAddress } from '../../agents/kinds.ts';
+import type { EditorAddress } from '../../agents/editor-access.ts';
 import type { Environment } from '../../api.ts';
 import { openCode } from '../code-command.ts';
 import { openPage } from '../open-page.ts';
@@ -272,10 +272,6 @@ async function prepare(cauldron: CauldronClient, environment: Environment, memor
   function handle(link: EditorLink) {
     link.handle('xdg-open', openPage);
     link.handle('code', openCode);
-    link.handle('agent-prompt', async ({ arguments: [session] }) => {
-      if (session) await changes.snapshot(session, 2000);
-      return 0;
-    });
   }
   handle(current.link);
   const file = `${environment.home}/.claude/ide/${port}.lock`;

@@ -188,30 +188,6 @@ export const socket: Step[] = [
     },
   },
   {
-    name: 'typed',
-    title: 'They type `claude` in a normal terminal',
-    needs: ['offer'],
-    seconds: 120,
-    async play({ editor, engine }) {
-      const { page } = editor!;
-      // The one in the panel for agents does not count.
-      const shell = () => page.$$eval('.part.panel .terminal-wrapper.active .xterm-rows > div', (rows) => rows.map((one) => one.textContent!.replaceAll('\u00a0', ' ').trimEnd()).join('\n').trimEnd());
-      await editor!.command('workbench.action.terminal.new');
-      await until('a prompt', async () => /^[^\n]*[#$] *$/.test(await shell()), 60_000);
-      await page.keyboard.type('claude');
-      await editor!.press('Enter');
-      await until('the agent', async () => /ready/.test(await shell()), 30_000);
-      await page.keyboard.type('look');
-      await editor!.press('Enter');
-      const seen = await until('what it sees', async () => /(\w+ is in front|No file is in front)/.exec(await shell())?.[0], 20_000);
-      await page.keyboard.down('Control');
-      await page.keyboard.press('KeyC');
-      await page.keyboard.up('Control');
-      if (!/^\/usr\/local\/bin/.test(await run(engine!, CONTAINER, 'command -v claude'))) throw new Error('Other programs of the container find something else');
-      return `It asks the editor: "${seen}"`;
-    },
-  },
-  {
     name: 'around',
     title: 'An agent tries to stop the database without them',
     needs: ['asks'],

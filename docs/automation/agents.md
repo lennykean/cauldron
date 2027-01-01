@@ -16,9 +16,9 @@ To use an agent that connects directly to sign-in or API servers over HTTPS, con
 
 The panel includes presets that can install an agent if it's missing. Check what your agent needs in the development container.
 
-- Claude Code uses Bash and curl to run its official install script. The script’s servers don’t allow requests from ordinary web pages, so on the website you need the bridge to install it this way. If the image lacks Bash or its own curl, Cauldron can download and verify the Linux package in the browser and install it for the container.
+- Claude Code uses Bash and curl to run its official install script. Check them with `bash --version` and `curl --version`. On the website, connect the bridge first. Claude Code can't run in Linux (built in). Use an environment from an image with glibc or musl, with Bash and curl, such as a Debian or Ubuntu image.
 - Codex and OpenCode use `npm` in the container. For example, create a [Node.js environment](../using/environments.md#creating-a-nodejs-environment) and run `npm --version` in its terminal to check.
-- Antigravity uses Bash and curl. Check them with `bash --version` and `curl --version`.
+- Antigravity also uses Bash and curl to run its install script. Use an image with Bash and curl, and check them with `bash --version` and `curl --version`. On the website, connect the bridge first.
 
 Open **Agent** at the top right. If a session is open, select **New Session** (+). Choose your agent and follow any sign-in instructions in the terminal.
 
@@ -78,9 +78,13 @@ Use **Next Mark** and **Previous Mark** to visit marked lines. In the same envir
 
 ## Cauldron MCP
 
-In **Cauldron Settings**, **Use Cauldron MCP** enables editor tools through the Model Context Protocol. By default it is on for Claude Code and off for the other presets. Keep the preset's original **Start Command** and put options in **Arguments**. With **See and point** allowed under **Access…**, a connected agent can read your selection, check problems and mark lines.
+In **Cauldron Settings**, **Use Cauldron MCP** enables editor tools through the Model Context Protocol. By default it is on for Claude Code and off for the other presets. It works only for the built-in presets, started from the Agent panel with their original **Start Command**, and with the program in a usual folder such as `/usr/local/bin` or `~/.local/bin`. Put options in **Arguments**. With **See and point** allowed under **Access…**, a connected agent can read your selection, check problems and mark lines.
 
-**MCP Install Command** registers Cauldron's MCP server in the agent's own configuration. Cauldron runs it after the agent is installed, once in each container and again if you change the command. If it fails, the agent still starts and Cauldron shows the reason. Claude Code refuses a name that it already has, so run `claude mcp remove --scope user cauldron` before the changed command can take effect. The server is `/opt/cauldron/libexec/editor-mcp`, a program that comes with Cauldron and finds the editor through variables that Cauldron sets when it starts the agent. The presets start Codex with `--no-daemon` and OpenCode with `--standalone`, so that each session has its own connection to the editor. If your version doesn't know that argument, remove it from **Arguments**. Clearing **Use Cauldron MCP** leaves the entry in place, but the server can't reach the editor without those variables, and the agent may report that it failed.
+**MCP Install Command** registers Cauldron's MCP server in the agent's own configuration. Cauldron runs it after finding or installing the agent, once in each container and again if you change the command. If it fails, the agent still starts and Cauldron shows the reason. Claude Code refuses a name that it already has, so run `claude mcp remove --scope user cauldron` before the changed command can take effect.
+
+The server is `/opt/cauldron/libexec/editor-mcp`, a program that comes with Cauldron. It finds the editor through variables that Cauldron sets when it starts the agent from the Agent panel. Clearing **Use Cauldron MCP** leaves the entry in place, and an agent started in a terminal also lacks those variables. Without them, the server can't reach the editor and the agent may report that it failed.
+
+The presets start Codex with `--no-daemon` and OpenCode with `--standalone`, so that each session has its own connection to the editor. If your version doesn't know that argument, remove it from **Arguments**.
 
 ---
 

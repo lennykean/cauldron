@@ -44,6 +44,13 @@ export interface HarnessAdapterMetadata extends AgentCommandFields {
   supportsArguments: boolean;
   supportsMcp: boolean;
   defaultConnectMcp?: boolean;
+  icon?: 'claude';
+  /** What it calls itself in the Program Status Protocol, if it speaks that. */
+  statusName?: string;
+  /** Environments can share its login: see core/crates/logins/src/programs.rs. */
+  sharesLogin?: boolean;
+  /** Set when it starts, unless the container has them itself. */
+  variables?: Readonly<Record<string, string>>;
 }
 
 export interface VersionedAgentPreferences {
@@ -75,7 +82,13 @@ export const DEFAULT_HARNESS_ADAPTERS: readonly HarnessAdapterMetadata[] = Objec
     id: 'claude',
     name: 'Claude Code',
     command: 'claude',
-    arguments: '',
+    icon: 'claude',
+    statusName: 'claude-code',
+    sharesLogin: true,
+    // Cauldron itself asks the person before its tools do something, where that is necessary.
+    arguments: '--ide --allowedTools=mcp__cauldron',
+    // As root, it refuses `--dangerously-skip-permissions` outside a sandbox, and a container is one.
+    variables: Object.freeze({ IS_SANDBOX: '1' }),
     installCommand: 'bash',
     installArguments: "-c 'set -eo pipefail; curl -fsSL https://claude.ai/install.sh | bash'",
     mcpInstallCommand: 'claude mcp add --scope user cauldron -- /opt/cauldron/libexec/editor-mcp',

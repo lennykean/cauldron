@@ -1,15 +1,11 @@
 // Somebody lets Claude Code work in a project, in its own panel: they choose it, answer its
 // questions, close the panel while it works, and find it again. The model is the stand-in in tests/agents/model.ts,
 // in the same container, as in agent.ts.
-//
-// The second project does not have Claude Code. The page downloads it, from a small npm on this PC.
 import { readFileSync } from 'node:fs';
 import type { ElementHandle } from '../../editor/node_modules/puppeteer-core/lib/types.js';
-import { PROJECT_SHELL } from '../../extension/container-tools/terminals/addresses.ts';
 import { sleep, until } from '../../editor/tests/harness.mjs';
 import * as agents from './agents-panel.ts';
 import { begin, engineOf, finished, run } from './containers.ts';
-import { useOwnNpm } from './npm.ts';
 import { note, since, type Editor, type Step, type Story } from './story.ts';
 
 const PROJECT = 'greeter';
@@ -119,51 +115,6 @@ export const panel: Step[] = [
       await until('the panel', async () => (await isOpen()) || (await page.click('.agent-button'), false), 30_000);
       await screenWith(/I changed one line/, 30);
       return `The same session is there: "${await row()}"`;
-    },
-  },
-  {
-    name: 'first',
-    title: 'They start it in a project that does not have it, and type at once',
-    needs: ['reload'],
-    seconds: 240,
-    async play(story) {
-      const engine = story.engine!;
-      const { page } = project;
-      // The other one needs memory, too.
-      await page.hover('.cauldron-agents .session.shown');
-      await page.click('.cauldron-agents .session.shown .end');
-      const { Id } = await engine.docker.containers.inspect(CONTAINER);
-      await until('only the project shell to remain', async () => {
-        const [shell, ...others] = await engine.cauldron.terminals.list();
-        return !others.length && shell?.container === Id && shell.state === 'running' && !!shell.labels[PROJECT_SHELL] && !shell.labels['cauldron.agent'];
-      });
-      await finished(engine.cauldron.environments.create({ from: { image: IMAGE }, name: 'fresh' }) as never);
-      await begin(engine, 'fresh-dev', 'exec node /opt/model.ts');
-      await run(engine, 'fresh-dev', 'rm -r /usr/local/bin/claude /root/.claude.json');
-      const fresh = await project.openWindow('?project=fresh');
-      const asked = await useOwnNpm(fresh.page);
-      story.editor = project = fresh;
-      await until('the button of the agent', () => fresh.page.$('.agent-button'), 60_000);
-      const clicked = performance.now();
-      await fresh.page.click('.agent-button');
-      const choice = await fresh.page.waitForSelector('.cauldron-agents button.kind[data-kind=claude]', { visible: true });
-      await choice!.click();
-      await until('it to say what it does', () => fresh.page.$('.cauldron-agents .message.there'));
-      await fresh.page.keyboard.type('Please change the greeting');
-      await screenWith(/Choose the text style/, 100);
-      const seen = [`its first screen is there after ${since(clicked)}, with ${asked.length} requests to npm`];
-      const answer = async (question: RegExp, ...keys: string[]) => {
-        await screenWith(question, 30);
-        await sleep(500);
-        for (const key of keys) await fresh.press(key);
-      };
-      await answer(/Choose the text style/, 'Enter');
-      await answer(/Security notes/, 'Enter');
-      await answer(/Trust this folder/, 'ArrowDown');
-      await answer(/❯ Yes, I trust/, 'Enter');
-      await screenWith(/❯\s*Please change the greeting/, 30);
-      seen.push('and what they had typed is in the prompt');
-      return seen.join(', ');
     },
   },
 ];

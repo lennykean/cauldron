@@ -21,11 +21,10 @@ The [CPU emulator](../../docs/how-it-works/programs.md) runs Linux executables s
 | `libexec/editor-mcp` | The MCP server that [coding agents](../../docs/automation/agents.md#cauldron-mcp) start. It passes messages to the editor, which it finds in the variables of the agent |
 | `libexec/tell-editor` | Sends anything else to the editor, for the hooks of agents and for scripts |
 | `libexec/editor-link` | Carries commands, program output and connections between the container and the editor |
-| `starters/` | The editor puts this directory first on `PATH` in environment terminals. It includes `xdg-open` and the `claude` launcher, which locates the agent and connects it to the editor |
+| `starters/` | The editor puts this directory first on `PATH` in environment terminals. It has `xdg-open` |
 | `debug/` | A Node.js script and Python's debugpy for [debuggers](../../debugger) |
 | `libexec/calls`, `libexec/node` | Make Linux calls for the Node that runs in a worker of the page, see the [Node.js runtime for extensions](../../node/README.md). `node` is what extensions find as `process.execPath` |
 | `libexec/init` | The first process of an environment whose image has nothing to run. It waits until the container is stopped, and ends with 0 |
-| `agents/` | Empty in the image. The [agent installer](../../extension/container-tools/agents/install.ts) unpacks downloaded programs separately under `/opt/cauldron-agents` |
 
 Programs in `libexec` use full paths. Environment terminals start the shell without `-l`, as `docker exec` does, because a login script such as Debian's `/etc/profile` can reset `PATH`.
 

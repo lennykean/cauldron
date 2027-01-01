@@ -1,4 +1,4 @@
-// End-to-end browser test for the agent change line, Review multi-diff, hook & Tab navigation,
+// End-to-end browser test for the agent change line, Review multi-diff, Tab navigation,
 // two-session tooltip, agent-commit vs person-commit vs revert, and byte-for-byte untouched .git.
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -9,30 +9,14 @@ import { screenWith, state } from '../../tests/story/agents-panel.ts';
 
 const AGENT = `#!/usr/local/bin/node
 const fs = require('node:fs');
-const { execFileSync, execSync } = require('node:child_process');
+const { execFileSync } = require('node:child_process');
 const say = (s) => process.stdout.write('\\x1b]7501;state=' + s + ':app=claude-code\\x1b\\\\');
-
-// Parse --settings to run the exact UserPromptSubmit hook configured by Cauldron.
-let promptHook = null;
-const idx = process.argv.indexOf('--settings');
-if (idx >= 0 && process.argv[idx + 1]) {
-  try {
-    const settings = JSON.parse(process.argv[idx + 1]);
-    promptHook = settings?.hooks?.UserPromptSubmit?.[0]?.hooks?.[0]?.command ?? null;
-  } catch {}
-}
-
-function runPromptHook() {
-  if (!promptHook) return;
-  execSync(promptHook, { stdio: 'ignore' });
-}
 
 say('idle');
 console.log('Stand-in agent ready');
 (async () => {
   for await (const line of require('node:readline').createInterface({ input: process.stdin, output: process.stdout })) {
     const cmd = line.trim();
-    runPromptHook();
     say('working');
     if (cmd === 'edit3') {
       const cart = fs.readFileSync('cart.js', 'utf8').split('\\n');
@@ -137,7 +121,7 @@ test('agent change line shows +A -R, opens Review by click or Tab, updates toolt
 		}
 		assert.equal((await barState())?.there, false, 'change line is hidden before any edits');
 
-		// 1. Prompt triggers UserPromptSubmit hook -> agent edits 3 files (+15 -3) + ignored file.
+		// 1. Agent edits 3 files (+15 -3) + ignored file.
 		await send('edit3');
 		await until('change line shows 3 files +15 −3', async () => {
 			const s = await barState();

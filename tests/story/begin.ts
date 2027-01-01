@@ -155,9 +155,9 @@ async function comesBack(): Promise<void> {
   const window = await inFront(page);
   const signs = await window.view.$$eval('.panel .codicon-warning', (all: Element[]) => all.length);
   if (signs > 0) throw new Error('The terminal has a warning sign');
-  const listed = await typed('docker compose ps --format "{{.Service}}"; command -v git; command -v claude');
-  for (const word of ['api', 'db', '/opt/cauldron/bin/git', '/opt/cauldron/starters/claude']) if (!listed.split('\n').includes(word)) throw new Error(`The terminal does not know ${word}:\n${listed}`);
-  say('its terminal has no warning sign, and knows docker, git and claude');
+  const listed = await typed('docker compose ps --format "{{.Service}}"; command -v git');
+  for (const word of ['api', 'db', '/opt/cauldron/bin/git']) if (!listed.split('\n').includes(word)) throw new Error(`The terminal does not know ${word}:\n${listed}`);
+  say('its terminal has no warning sign, and knows docker and git');
   const engine = await engineOf(page);
   await run(engine, 'reading-list-dev', 'docker stop -t 1 reading-list-api-1 reading-list-db-1');
   await until('both to be off', async () => !/running/.test((await row(rows, 'api')) + (await row(rows, 'db'))), 30_000);

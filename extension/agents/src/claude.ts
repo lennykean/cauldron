@@ -1,7 +1,7 @@
 // The way of Claude Code to its editor: MCP over a WebSocket, and the editor is the server. Nobody has described it,
 // so this is what version 2.1.358 does with it.
 //
-// It finds the port in `CLAUDE_CODE_SSE_PORT`, and the token in the file `~/.claude/ide/PORT.lock`. It needs both.
+// With `--ide` or `/ide`, it finds the port and the token through the file `~/.claude/ide/PORT.lock`.
 
 import { fileUrl, pathOf } from './addresses.ts';
 import type { Editor, Problem } from './editor.ts';

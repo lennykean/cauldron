@@ -19,7 +19,7 @@ import type { TerminalPrograms } from '../../editor/overlay/src/vs/code/browser/
 import type { DiskRoom } from '../../server/free-space.ts';
 import { Agents } from './agents/index.ts';
 import type { AgentChanges } from '../../editor/overlay/src/vs/code/browser/chromeExtension/agent-programs.ts';
-import type { EditorAddress } from './agents/kinds.ts';
+import type { EditorAddress } from './agents/editor-access.ts';
 import { openDoors, type Doors } from './door/page.ts';
 import { FROM_DESKTOP } from '../from-desktop/names.ts';
 import type { Clients, Place, Surroundings, Wanted } from './place.ts';

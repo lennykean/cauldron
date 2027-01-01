@@ -1,11 +1,9 @@
 // A launch uses the same container, user, directory and search path for lookup, installation and the terminal.
 import type { AgentKind } from '../../../editor/overlay/src/vs/code/browser/chromeExtension/agent-programs.ts';
-import { DEFAULT_HARNESS_ADAPTERS, resolveHarnessPreference, validateAgentCommandText, type AgentPreferences, type HarnessAdapterMetadata, type HarnessPreference } from '../../../editor/web/agent-preferences-model.ts';
+import { DEFAULT_HARNESS_ADAPTERS, resolveHarnessPreference, validateAgentCommandText, type AgentPreferences, type HarnessPreference } from '../../../editor/web/agent-preferences-model.ts';
 import { splitCommand } from '../../shared/src/run.ts';
-import { STARTERS, type Clients, type Surroundings } from '../place.ts';
+import type { Clients, Surroundings } from '../place.ts';
 import { variables } from '../src/programs.ts';
-import { installInTurn, installPackage, previousPrograms } from './install.ts';
-import { AGENTS } from './kinds.ts';
 
 export interface Choice {
   kind: AgentKind;
@@ -19,7 +17,7 @@ export function choices(preferences?: AgentPreferences): Choice[] {
     const stored = preferences?.harnesses[id];
     const settings = resolveHarnessPreference(adapter, stored);
     if (!settings.enabled || settings.removed) continue;
-    result.push({ kind: { id, name, icon: id === 'claude' ? 'claude' : 'terminal' }, settings: { ...settings, command: settings.command ?? id } });
+    result.push({ kind: { id, name, icon: adapter.icon ?? 'terminal' }, settings: { ...settings, command: settings.command ?? id } });
   }
   for (const saved of preferences?.commands ?? []) {
     if (!saved.enabled) continue;
@@ -47,8 +45,8 @@ export function words(command = '', args = '', env?: Record<string, string>): st
 
 export function launchEnvironment({ env, home }: Surroundings, shell = false): Record<string, string> {
   const path = env.PATH?.split(':') ?? [];
-  // Keep the shell's search order intact. Agent lookups must find the program behind the starter.
-  const folders = shell ? path : [...new Set(path.filter((dir) => dir && dir.replace(/\/+$/, '') !== STARTERS))];
+  // Keep the shell's search order intact.
+  const folders = shell ? path : [...new Set(path.filter(Boolean))];
   for (const dir of ['.local/bin', 'bin', '.npm-global/bin', '.opencode/bin', '.bun/bin', '.cargo/bin']) {
     const folder = home.replace(/\/$/, '') + '/' + dir;
     if (!folders.includes(folder)) folders.push(folder);
@@ -56,7 +54,6 @@ export function launchEnvironment({ env, home }: Surroundings, shell = false): R
   const result: Record<string, string> = { HOME: home, ...env, PATH: folders.join(':') };
   // Never inherit an editor integration from a login shell.
   delete result.CAULDRON_EDITOR_TOKEN;
-  delete result.CLAUDE_CODE_SSE_PORT;
   delete result.CAULDRON_EDITOR_PORT;
   delete result.CAULDRON_EDITOR_SESSION;
   delete result.CAULDRON_EDITOR_AGENT;
@@ -86,17 +83,6 @@ function npmInstall(installer: string[], env: Record<string, string>, home: stri
     env = { ...env, NPM_CONFIG_PREFIX: prefix };
   }
   return { env, bin: prefix && prefix.replace(/\/+$/, '') + '/bin' };
-}
-
-/** The image must have them. Without the bridge, Cauldron's own curl cannot reach the servers of the installers. */
-const INSTALLER_NEEDS = ['bash', 'curl'];
-
-// Only an unchanged preset can have an equivalent package in the managed installer.
-function managedPackage(preset: HarnessAdapterMetadata, settings: HarnessPreference) {
-  if (!settings.enabled || settings.removed || settings.command !== preset.command ||
-      settings.installCommand !== preset.installCommand ||
-      settings.installArguments !== preset.installArguments) return;
-  return AGENTS.find((agent) => agent.id === preset.id && agent.command === preset.command);
 }
 
 // Only positional parameters contain external data. Ignore broken links on PATH, but keep
@@ -140,6 +126,20 @@ fi
 mkdir -p "\${note%/*}" && printf '%s\\n' "$0" >"$note"
 exit 0`;
 
+function reasonIn(text: string, errors: string): string {
+  const line = (errors.trim() || text.trim()).split('\n').at(-1)!.slice(0, 200);
+  return line && ': ' + line;
+}
+
+function inTurn<T>(key: string, signal: AbortSignal | undefined, onProgress: (text: string) => void, run: () => Promise<T>): Promise<T> {
+  return navigator.locks.request(key, { ifAvailable: true }, (lock) => {
+    signal?.throwIfAborted();
+    if (lock) return run();
+    onProgress('Installation queued');
+    return navigator.locks.request(key, { signal }, run);
+  });
+}
+
 async function execute({ docker: { exec }, gone: signal }: Clients, container: string, user: string | undefined, folder: string, Cmd: string[], env: Record<string, string>) {
   const { Id } = await exec.create(container, { Cmd, User: user, WorkingDir: folder, Env: variables(env), AttachStdout: true, AttachStderr: true, signal });
   const { output } = await exec.start(Id, { signal });
@@ -160,11 +160,10 @@ export async function connectAgent(clients: Clients, { container, runAs }: Surro
   // Without the path of the program, because an update can change it.
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(line))));
   if (line[0] === id) line[0] = program;
-  await installInTurn(`connect ${id} in ${container}`, clients.gone, () => {}, async () => {
+  await inTurn(`connect ${id} in ${container}`, clients.gone, () => {}, async () => {
     const { code, text, errors } = await execute(clients, container, runAs, folder, ['/opt/cauldron/bin/sh', '-c', CONNECT, digest.toHex(), id, ...line], env);
     if (code === 0) return;
-    const reason = (errors.trim() || text.trim()).split('\n').at(-1)!.slice(0, 200);
-    throw new Error(`MCP install command failed (exit code ${code})${reason && `: ${reason}`}`);
+    throw new Error(`MCP install command failed (exit code ${code})${reasonIn(text, errors)}`);
   });
 }
 
@@ -172,7 +171,7 @@ export async function prepareCommand(
   clients: Clients, { container, runAs, env, home }: Surroundings, folder: string,
   program: string, { kind, settings }: Choice, check: () => void, onProgress: (text: string) => void,
 ): Promise<string> {
-  const { cauldron, gone: signal } = clients;
+  const { gone: signal } = clients;
   const { installCommand, installArguments } = settings;
   let installer: string[] | undefined;
   let problem: unknown;
@@ -183,11 +182,10 @@ export async function prepareCommand(
   }
   const npm = installer && npmInstall(installer, env, home);
   const run = (Cmd: string[], environment = env) => execute(clients, container, runAs, folder, Cmd, environment);
-  const folders = env.PATH!.split(':');
-  const lookup = async (target: string | string[] = program, among = folders) => {
-    const search = typeof target === 'string' && !target.includes('/');
-    const paths = search ? among.map((dir) => dir + '/' + target) : [target].flat();
-    if (search && target === program && npm?.bin) {
+  const lookup = async () => {
+    const search = !program.includes('/');
+    const paths = search ? env.PATH!.split(':').map((dir) => dir + '/' + program) : [program];
+    if (search && npm?.bin) {
       const candidate = npm.bin + '/' + program;
       if (!paths.includes(candidate)) paths.push(candidate);
     }
@@ -200,30 +198,14 @@ export async function prepareCommand(
     check();
     const found = await lookup();
     if (found) return found;
-    const preset = DEFAULT_HARNESS_ADAPTERS.find((adapter) => adapter.id === kind.id && adapter.command === program);
-    if (preset) {
-      const paths = await previousPrograms(cauldron, container, preset.id, program, signal);
-      const previous = paths.length ? await lookup(paths) : undefined;
-      if (previous) return previous;
-    }
     if (!installer) throw problem ?? new Error('Command not found.');
-    const managed = preset && managedPackage(preset, settings);
-    let canInstall = true;
-    for (const need of managed ? INSTALLER_NEEDS : []) canInstall &&= !!await lookup(need, folders.filter((dir) => !dir.startsWith('/opt/cauldron/')));
-    check();
-    let installed: string | undefined;
-    if (managed && !canInstall) {
-      const path = await installPackage(clients, container, managed, onProgress, check);
-      installed = await lookup([path]);
-    } else {
-      onProgress(`Installing ${kind.name}`);
-      const { code } = await run(installer, npm?.env);
-      if (code !== 0) throw new Error(`Installation failed (exit code ${code}).`);
-      installed = await lookup();
-    }
+    onProgress(`Installing ${kind.name}`);
+    const { code, text, errors } = await run(installer, npm?.env);
+    if (code !== 0) throw new Error(`Installation failed (exit code ${code})${reasonIn(text, errors)}`);
+    const installed = await lookup();
     if (!installed) throw new Error('Command not found after installation.');
     return installed;
   };
   // A second window checks again after the first has finished.
-  return installer ? installInTurn(`install ${program} in ${container}`, signal, onProgress, prepare) : prepare();
+  return installer ? inTurn(`install ${program} in ${container}`, signal, onProgress, prepare) : prepare();
 }

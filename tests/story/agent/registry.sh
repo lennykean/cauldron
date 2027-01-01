@@ -18,8 +18,6 @@ mkdir -p "$context"
 cp "$1" "$context/claude"
 cp "$here/../../agents/model.ts" "$here/Dockerfile" "$context/"
 chmod 755 "$context/claude"
-# As npm has it, for the story in which the page downloads it.
-tar -cf - -C "$(dirname "$(dirname "$1")")" package/claude package/package.json | gzip -1 > "$context/claude.tgz"
 local_image=cauldron-story-agent:latest
 printf "*\n!claude\n!model.ts\n" > "$context/.dockerignore"
 built=$(docker build --quiet --build-arg BASE="$CAULDRON_MIRROR/library/$base" --tag "$local_image" "$context")

@@ -16,8 +16,6 @@ use wci_logins::programs::{self, PROGRAMS, Program};
 /// Only the person can read it.
 const FILE: u32 = 0o600;
 const FOLDER: u32 = 0o700;
-/// See `cli/tools/files/starters`.
-const STARTERS: &str = "/opt/cauldron/starters/";
 
 fn want(program: &Program) -> Want {
     let path = format!("{HOME}/{}", program.file);
@@ -84,8 +82,6 @@ impl<H: Host> Engine<H> {
                     who.asker.project = Some(super::project(&self.project_of(&project)));
                     who.asker.container = container.name();
                     who.asker.command = program.name.into();
-                    // Somebody has typed `claude`, and this is what it leads to.
-                    who.asker.started_by.take_if(|line| line.contains(STARTERS));
                     match self.ask_for(&who, &want, false).await {
                         Ok(_) => {}
                         // Then somebody signs in for this project alone.

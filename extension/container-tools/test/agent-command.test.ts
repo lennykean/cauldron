@@ -1,20 +1,15 @@
 // No package, model, status protocol or editor is required for a dedicated terminal.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { getEventListeners, once } from 'node:events';
 import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test, type TestContext } from 'node:test';
-import { gzipSync } from 'node:zlib';
+import { test } from 'node:test';
 import { ApiError, type ExecOptions, type NewTerminal, type Terminal } from '@cauldron/api-client';
-import { archiveOf } from '../../../desktop/src/model/folder/archive.ts';
-import type { AgentPreferences, HarnessPreference } from '../../../editor/web/agent-preferences-model.ts';
-import { DOWNLOADS } from '../agents/downloads.ts';
+import type { AgentPreferences } from '../../../editor/web/agent-preferences-model.ts';
 import { Agents, type AgentsOptions } from '../agents/index.ts';
-import { AGENT, AGENT_NAME, PROMPT_HOOK, SESSION } from '../agents/labels.ts';
-import { words } from '../agents/launch.ts';
+import { AGENT, AGENT_NAME, SESSION } from '../agents/labels.ts';
 import { STARTERS, type Clients, type Place } from '../place.ts';
 
 const place = { name: 'orchard', isEnvironment: true, folder: '/workspaces/orchard', container: 'dev' } as Place;
@@ -391,21 +386,20 @@ const originalPath = `${STARTERS}:/usr/bin:/opt/cauldron/bin`;
 const userPath = ['.local/bin', 'bin', '.npm-global/bin', '.opencode/bin', '.bun/bin', '.cargo/bin'].map((dir) => '/home/worker/' + dir).join(':');
 const withStarters = async () => ({
   ...await enter(),
-  env: { PATH: originalPath, CAULDRON_EDITOR_TOKEN: 'stale', CLAUDE_CODE_SSE_PORT: '1' },
+  env: { PATH: originalPath, CAULDRON_EDITOR_TOKEN: 'stale' },
 });
 
-test('the bare terminal retains starters and user binaries without probing, installing or adding hooks', async () => {
+test('the bare terminal retains starters and user binaries without probing or installing', async () => {
   const f = panel();
   const agents = f.open({ enter: withStarters });
   agents.offerEditor({ port: 123, token: 'inert-test-marker', socket: 'local' });
   await agents.start('terminal', undefined, () => {});
   assert.deepEqual(f.executions, []);
   assert.deepEqual(f.logins, []);
-  const { exec, labels } = f.requests[0]!;
+  const { exec } = f.requests[0]!;
   assert.deepEqual(exec.Cmd, ['/bin/ash']);
   assert.deepEqual(exec.Env!.filter((v) => v.startsWith('PATH=')), [`PATH=${originalPath}:${userPath}`]);
-  assert(!exec.Env!.some((v) => /^(CAULDRON_EDITOR_TOKEN|CLAUDE_CODE_SSE_PORT|npm_config_prefix)=/i.test(v)));
-  assert.equal(labels?.[PROMPT_HOOK], undefined);
+  assert(!exec.Env!.some((v) => /^(CAULDRON_EDITOR_TOKEN|npm_config_prefix)=/i.test(v)));
 });
 
 for (const installed of [true, false]) {
@@ -422,189 +416,30 @@ for (const installed of [true, false]) {
       agents.offerEditor();
       assert.deepEqual(agents.kinds.slice(1, -1).map((k) => [k.id, k.name]), presets.map(([id, name]) => [id, name]));
       const path = '/home/worker/' + (installed && id === 'codex' ? 'bin/' : '.local/bin/') + id;
-      const probes = !installed && id === 'claude' ? ['/usr/bin/bash', '/usr/bin/curl'] : [];
       if (!installed) {
         f.replies.push(missing);
-        for (const text of probes) f.replies.push({ code: 0, text });
         f.replies.push({ code: 0 });
       }
       f.replies.push({ code: 0, text: path });
       await agents.start(id, undefined, () => {});
-      assert.equal(f.executions.length, installed ? 1 : 3 + probes.length);
+      assert.equal(f.executions.length, installed ? 1 : 3);
       if (!installed) {
-        assert.deepEqual(f.executions.slice(1, -2).map(({ Cmd }) => Cmd[4]), probes);
         assert.deepEqual(f.executions.at(-2)!.Cmd, installer);
         assert.deepEqual(f.executions.at(-1)!.Cmd, f.executions[0]!.Cmd);
       }
       const { exec, labels } = f.requests[0]!;
       assert.equal(labels?.[AGENT_NAME], name);
-      const alone = { codex: ['--no-daemon'], opencode: ['--standalone'] }[id as string] ?? [];
-      assert.deepEqual(exec.Cmd, [path, ...alone]);
+      const defaults = { claude: ['--ide', '--allowedTools=mcp__cauldron'], codex: ['--no-daemon'], opencode: ['--standalone'], agy: [] }[id];
+      assert.deepEqual(exec.Cmd, [path, ...defaults]);
       for (const request of [...f.executions, exec]) {
         assert.equal(request.User, '123');
-        assert.deepEqual(request.Env!.filter((v) => v.startsWith('PATH=')), [`PATH=/usr/bin:/opt/cauldron/bin:${userPath}`]);
+        assert.deepEqual(request.Env!.filter((v) => v.startsWith('PATH=')), [`PATH=${originalPath}:${userPath}`]);
         const npm = request === f.executions.at(-2) && installer[0] === 'npm';
         assert.deepEqual(request.Env!.filter((v) => /^npm_config_prefix=/i.test(v)), npm ? ['NPM_CONFIG_PREFIX=/home/worker/.local'] : []);
       }
     }
   });
 }
-
-const packageLock = DOWNLOADS.Name + ' @anthropic-ai/claude-code-linux-arm64-musl';
-
-async function managedPanel(t: TestContext, settings?: HarnessPreference) {
-  const root = '/opt/cauldron-agents/claude';
-  const program = root + '/1.0/claude';
-  let installed = false;
-  const f = panel(async (_, path) => {
-    if (path === '/lib') return [{ name: 'ld-musl-aarch64.so.1' }];
-    assert.equal(path, root);
-    return installed ? [{ name: '1.0' }] : [];
-  });
-  const file = new File(['inert'], 'claude');
-  const tar = archiveOf([{ file, path: 'package/claude', isProgram: true }]);
-  const archive = gzipSync(new Uint8Array(await new Response(tar as ReadableStream<Uint8Array<ArrayBuffer>>).arrayBuffer()));
-  const integrity = 'sha512-' + createHash('sha512').update(archive).digest('base64');
-  const registry = t.mock.method(globalThis, 'fetch', async () => Response.json({ version: '1.0', dist: { integrity } }));
-  const clients = f.clients();
-  Object.assign(clients.docker, {
-    images: { inspect: async () => ({ Architecture: 'arm64' }) },
-    volumes: { inspect: async () => DOWNLOADS },
-  });
-  const writes: string[] = [];
-  Object.assign(clients.cauldron.files, {
-    stat: async () => ({ type: 'file' }),
-    stream: async () => new Blob([new Uint8Array(archive)]).stream(),
-    createFolder: async (_: unknown, path: string) => { writes.push(path); },
-    write: async (_: unknown, path: string, data: ReadableStream<Uint8Array<ArrayBuffer>>) => {
-      writes.push(path);
-      assert.equal(path, program + '.part');
-      assert.equal(await new Response(data).text(), 'inert');
-    },
-    move: async (_: unknown, from: string, to: string) => {
-      writes.push(to);
-      assert.deepEqual([from, to], [program + '.part', program]);
-      installed = true;
-    },
-  });
-  const agentPreferences = new Preferences();
-  if (settings) agentPreferences.set({ harnesses: { claude: settings }, commands: [] });
-  const agents = f.open({ clients: () => ({ ...clients, gone: f.clients().gone }), agentPreferences });
-  agents.offerEditor({ port: 123, token: 'inert-test-marker', socket: 'local' });
-  const progress: string[] = [];
-  const start = () => agents.start('claude', undefined, text => progress.push(text));
-  return { f, program, registry, start, progress, writes, agentPreferences, uninstall() { installed = false; } };
-}
-
-for (const edit of [{ enabled: false }, { enabled: true, arguments: '--new' }]) {
-  test('a preset ' + (edit.enabled ? 'edited' : 'disabled') + ' in the package queue cannot download or install', async t => {
-    const { f, start, progress, registry, writes, agentPreferences } = await managedPanel(t);
-    f.replies.push(missing, missing);
-    let launch!: Promise<number>;
-    await navigator.locks.request(packageLock, async () => {
-      launch = start();
-      await new Promise<void>(resolve => setImmediate(resolve));
-      assert.equal(progress.at(-1), 'Installation queued');
-      assert.ok((await navigator.locks.query()).pending?.some(one => one.name === packageLock));
-      agentPreferences.set({ harnesses: { claude: edit }, commands: [] });
-    });
-    await assert.rejects(launch, /Command settings changed/);
-    assert.deepEqual({ requests: registry.mock.callCount(), writes }, { requests: 0, writes: [] });
-    assert.equal(f.executions.length, 2);
-    assert.equal(f.requests.length, 0);
-  });
-}
-
-for (const stage of ['container', 'download']) {
-  test('losing the engine cancels a launch queued for the ' + stage + ' lock', async (t) => {
-    const { f, registry, start, progress } = await managedPanel(t);
-    const lock = stage === 'container' ? 'install claude in dev' : packageLock;
-    f.replies.push(missing, missing);
-    const held = Promise.withResolvers<void>();
-    const release = Promise.withResolvers<void>();
-    const holder = navigator.locks.request(lock, () => {
-      held.resolve();
-      return release.promise;
-    });
-    await held.promise;
-    const launch = start().catch((error: unknown) => error);
-    const nextTurn = () => new Promise<void>(resolve => setImmediate(resolve));
-    try {
-      await nextTurn();
-      assert.ok((await navigator.locks.query()).pending?.some(one => one.name === lock));
-      f.replace();
-      const result = await Promise.race([launch, nextTurn()]);
-      assert.ok(result instanceof Error && result.name === 'AbortError');
-    } finally {
-      release.resolve();
-      await holder;
-      await launch;
-    }
-    assert.equal(progress.at(-1), 'Installation queued');
-    assert.equal(f.executions.length, stage === 'container' ? 0 : 2);
-    assert.equal(registry.mock.callCount(), 0);
-    assert.equal(f.requests.length, 0);
-  });
-}
-
-test('the picker receives progress from the managed installer', async t => {
-  const { f, program, start, progress } = await managedPanel(t);
-  f.replies.push(missing, missing, { code: 0, text: program });
-  await start();
-  assert.deepEqual(progress, ['Starting Claude Code', 'Finding Claude Code', 'Checking Claude Code', 'Installing Claude Code', 'Connecting Claude Code']);
-});
-
-test('without bash the default uses a verified package once and checks the result as the user', { timeout: 3000 }, async (t) => {
-  const { f, program, registry, start, uninstall } = await managedPanel(t);
-  // A waiting launch finds the previous installation before looking for bash.
-  f.replies.push(missing, missing, { code: 0, text: program }, missing, { code: 0, text: program });
-  await Promise.all([start(), start()]);
-  assert.equal(registry.mock.callCount(), 1);
-  assert.equal(registry.mock.calls[0]!.arguments[0], 'https://registry.npmjs.org/@anthropic-ai/claude-code-linux-arm64-musl/latest');
-  assert.deepEqual(f.executions.map(({ Cmd }) => Cmd[4]), ['/usr/bin/claude', '/usr/bin/bash', program, '/usr/bin/claude', program]);
-  assert.equal(f.requests.length, 2);
-  for (const { exec, labels } of f.requests) {
-    assert.deepEqual(exec.Cmd.slice(0, 3), [program, '--allowedTools', 'mcp__cauldron']);
-    assert(exec.Env!.includes('CAULDRON_EDITOR_TOKEN=inert-test-marker'));
-    assert(!exec.Cmd.join(' ').includes('inert-test-marker'));
-    assert.equal(labels?.[PROMPT_HOOK], '1');
-  }
-  for (const request of [...f.executions, ...f.requests.map(({ exec }) => exec)]) {
-    assert.equal(request.User, '123');
-    assert.equal(request.WorkingDir, place.folder);
-  }
-  uninstall();
-  f.replies.push(missing, missing, { code: 126 });
-  await assert.rejects(start(), /not executable/);
-  assert.equal(f.requests.length, 2);
-});
-
-test('start arguments preserve the managed fallback and MCP without bash', async (t) => {
-  const { f, program, start } = await managedPanel(t, { enabled: true, arguments: '--flag "two words"' });
-  f.replies.push(missing, missing, { code: 0, text: program });
-  await start();
-  const { exec } = f.requests[0]!;
-  assert.deepEqual(exec.Cmd.slice(0, 2), [program, '--allowedTools']);
-  assert.deepEqual(exec.Cmd.slice(-2), ['--flag', 'two words']);
-});
-
-test('without curl the default uses the managed package', async (t) => {
-  const { f, program, start } = await managedPanel(t);
-  f.replies.push(missing, { code: 0, text: '/usr/bin/bash' }, missing, { code: 0, text: program });
-  await start();
-  assert.deepEqual(f.executions.map(({ Cmd }) => Cmd[4]), ['/usr/bin/claude', '/usr/bin/bash', '/usr/bin/curl', program]);
-  assert.equal(f.requests[0]!.exec.Cmd[0], program);
-});
-
-test('disabling MCP preserves the managed fallback without bash', async (t) => {
-  const { f, program, start } = await managedPanel(t, { enabled: true, connectMcp: false });
-  f.replies.push(missing, missing, { code: 0, text: program });
-  await start();
-  const { exec, labels } = f.requests[0]!;
-  assert.deepEqual(exec.Cmd, [program]);
-  assert(!exec.Env!.some((v) => /^(CAULDRON_EDITOR_\w+|CLAUDE_CODE_SSE_PORT)=/.test(v)));
-  assert.equal(labels?.[PROMPT_HOOK], undefined);
-});
 
 test('every preset registers the same MCP server, which finds the editor in the variables of the agent', async () => {
   for (const [id, name] of [['claude', 'Claude Code'], ['codex', 'Codex'], ['opencode', 'OpenCode'], ['agy', 'Antigravity']] as const) {
@@ -648,6 +483,78 @@ test('a failed MCP install command says why, and the agent starts without the to
   assert.equal(f.requests.length, 1);
 });
 
+test('the variables of a preset reach its agent, unless the container sets them itself', async () => {
+  for (const [id, own, expected] of [['claude', undefined, ['IS_SANDBOX=1']], ['claude', '0', ['IS_SANDBOX=0']], ['codex', undefined, []]] as const) {
+    const f = panel();
+    const around = await enter();
+    if (own) Object.assign(around.env, { IS_SANDBOX: own });
+    const agents = f.open({ enter: async () => around });
+    f.replies.push({ code: 0, text: '/usr/bin/' + id });
+    await agents.start(id, undefined, () => {});
+    assert.deepEqual(f.requests[0]!.exec.Env!.filter((v) => v.startsWith('IS_SANDBOX=')), expected);
+  }
+});
+
+/** Starts Codex while another window is installing it. */
+async function queued(f: ReturnType<typeof panel>, agentPreferences: Preferences, meanwhile: () => void) {
+  const progress: string[] = [];
+  const release = Promise.withResolvers<void>();
+  const held = Promise.withResolvers<void>();
+  const holder = navigator.locks.request('install codex in dev', () => {
+    held.resolve();
+    return release.promise;
+  });
+  await held.promise;
+  const isQueued = Promise.withResolvers<void>();
+  const launch = f.open({ agentPreferences }).start('codex', undefined, (text) => {
+    progress.push(text);
+    if (text === 'Installation queued') isQueued.resolve();
+  }).catch((error: unknown) => error);
+  await Promise.race([isQueued.promise, launch]);
+  assert.equal(progress.at(-1), 'Installation queued');
+  meanwhile();
+  return { launch, release: () => { release.resolve(); return holder; } };
+}
+
+for (const edit of [{ enabled: false }, { enabled: true, arguments: '--new' }]) {
+  test(`a preset ${edit.enabled ? 'edited' : 'disabled'} in the queue is not installed`, async () => {
+    const f = panel();
+    const agentPreferences = new Preferences();
+    const { launch, release } = await queued(f, agentPreferences, () => agentPreferences.set({ harnesses: { codex: edit }, commands: [] }));
+    await release();
+    assert.match(String(await launch), /Command settings changed/);
+    assert.equal(f.executions.length, 0);
+    assert.equal(f.requests.length, 0);
+  });
+}
+
+test('losing the engine cancels a launch in the queue', { timeout: 3000 }, async () => {
+  const f = panel();
+  const { launch, release } = await queued(f, new Preferences(), () => f.replace());
+  const error = await launch;
+  await release();
+  assert.ok(error instanceof Error && error.name === 'AbortError');
+  assert.equal(f.executions.length, 0);
+  assert.equal(f.requests.length, 0);
+});
+
+test('two windows that start the same agent install it once', async () => {
+  const f = panel();
+  const path = '/home/worker/.local/bin/codex';
+  f.replies.push(missing, { code: 0 }, { code: 0, text: path }, { code: 0, text: path });
+  await Promise.all([f.open(), f.open()].map((agents) => agents.start('codex', undefined, () => {})));
+  assert.equal(f.executions.filter(({ Cmd }) => Cmd[0] === 'npm').length, 1);
+  assert.deepEqual(f.requests.map(({ exec }) => exec.Cmd[0]), [path, path]);
+});
+
+test('a failed installation says why, and nothing starts', async () => {
+  const f = panel();
+  f.replies.push(missing, { code: 7, text: 'first\nno space left\n' });
+  await assert.rejects(f.open().start('codex', undefined, () => {}), { message: 'Installation failed (exit code 7): no space left' });
+  assert.equal(f.executions.length, 2);
+  assert.equal(f.requests.length, 0);
+});
+
 test('an MCP install command never sees the token', async () => {
   const f = panel();
   const agentPreferences = new Preferences();
@@ -674,15 +581,7 @@ test('an agent at another path is not registered again', async () => {
   assert.notEqual(first!.Cmd[5], second!.Cmd[5]);
 });
 
-test('the curl of Cauldron does not count for an official installer, and its variables only matter for an installation', async () => {
-  const f = panel();
-  const agents = f.open({ enter: withStarters, agentPreferences: new Preferences() });
-  f.replies.push(missing, { code: 0, text: '/usr/bin/bash' }, { code: 0, text: '/usr/bin/curl' }, { code: 7 });
-  agents.offerEditor();
-  await assert.rejects(agents.start('claude', undefined, () => {}), /Installation failed/);
-  assert(f.executions[0]!.Cmd.includes('/opt/cauldron/bin/claude'));
-  for (const { Cmd } of f.executions.slice(1, 3)) assert(!Cmd.some((word) => word.startsWith('/opt/cauldron/bin/') && word !== '/opt/cauldron/bin/sh'));
-
+test('a missing variable in an installer only matters if there is something to install', async () => {
   const agentPreferences = new Preferences();
   agentPreferences.set({ harnesses: {}, commands: [{ ...saved, installArguments: '$NOBODY' }] });
   const other = panel();
@@ -690,37 +589,6 @@ test('the curl of Cauldron does not count for an official installer, and its var
   assert.equal(other.requests.length, 1);
   other.replies.push(missing);
   await assert.rejects(other.open({ agentPreferences }).start('saved:fruit', undefined, () => {}), /\$NOBODY is not set/);
-});
-
-test('an uncertain lookup or a failed install never switches installers', async () => {
-  for (const probe of [{ code: 126 }, { code: 44, text: '' }, { code: 0, text: '/usr/bin/bash' }]) {
-    const f = panel();
-    f.replies.push(missing, probe, { code: 0, text: '/usr/bin/curl' }, { code: 7 });
-    await assert.rejects(f.open().start('claude', undefined, () => {}),
-      probe.code === 0 ? /Installation failed .*7/ : probe.code === 126 ? /not executable/ : /lookup failed/);
-    assert.equal(f.executions[1]!.Cmd[4], '/usr/bin/bash');
-    assert.equal(f.executions.length, probe.code === 0 ? 4 : 2);
-    assert.equal(f.requests.length, 0);
-  }
-});
-
-test('changed commands, changed installers and saved copies cannot use the managed fallback', async () => {
-  const defaults = { enabled: true, command: 'claude', installCommand: 'bash', installArguments: "-c 'set -eo pipefail; curl -fsSL https://claude.ai/install.sh | bash'" };
-  const edits: Partial<HarnessPreference>[] = [
-    { command: 'other' }, { command: 'claude --flag' },
-    { installCommand: '/bin/bash' }, { installArguments: '-c true' }, { installCommand: 'npm', installArguments: 'install -g @anthropic-ai/claude-code' }, { installCommand: '' }, { removed: true },
-  ];
-  for (const patch of [...edits, undefined]) {
-    const f = panel();
-    const agentPreferences = new Preferences();
-    const settings = { ...defaults, ...patch };
-    agentPreferences.set({ harnesses: { claude: settings }, commands: [{ ...defaults, id: 'copy' }] });
-    f.replies.push(missing, { code: 7 });
-    await assert.rejects(f.open({ agentPreferences }).start(patch ? 'claude' : 'saved:copy', undefined, () => {}),
-      settings.removed ? /unavailable/ : settings.installCommand ? /Installation failed/ : /Command not found/);
-    assert.equal(f.executions.length, settings.removed ? 0 : settings.installCommand ? 2 : 1);
-    if (f.executions.length === 2) assert.deepEqual(f.executions[1]!.Cmd, words(settings.installCommand, settings.installArguments));
-  }
 });
 
 test('PATH skips broken links and loops but blocks unreadable or non-executable files', async (t) => {
@@ -765,72 +633,6 @@ const saved = {
   id: 'fruit', name: 'Fruit', enabled: true, command: 'fruit --old "green pear"', arguments: '"" "$HOME" ";"',
   installCommand: 'manager add', installArguments: '"two words" "$()"',
 };
-
-test('a preset checks previous installations as the environment user before installing', async () => {
-  const root = '/opt/cauldron-agents/codex';
-  const f = panel(async ({ container }, path) => {
-    assert.equal(container, 'dev');
-    assert.equal(path, root);
-    return ['1.9', '1.10', '2/other', 'latest'].map((name) => ({ name }));
-  });
-  const agents = f.open();
-  f.replies.push(missing, { code: 0, text: root + '/1.9/codex' });
-  await agents.start('codex', undefined, () => {});
-  assert.deepEqual(f.executions[1]!.Cmd.slice(4), [root + '/1.10/codex', root + '/1.9/codex']);
-  assert.deepEqual(f.requests[0]!.exec.Cmd, [root + '/1.9/codex', '--no-daemon']);
-  assert.equal(f.executions[1]!.User, '123');
-  assert.deepEqual(f.executions[1]!.Env, f.executions[0]!.Env);
-  assert.equal(f.executions.length, 2);
-
-  f.replies.push(missing, { code: 126 });
-  await assert.rejects(agents.start('codex', undefined, () => {}), /not executable/);
-  assert.equal(f.executions.length, 4);
-  assert.equal(f.requests.length, 1);
-});
-
-test('PATH takes priority over previous installations and both preserve configured arguments and prefix', async () => {
-  let listings = 0;
-  const f = panel(async () => { listings++; return [{ name: '1.0' }]; });
-  const agentPreferences = new Preferences();
-  agentPreferences.set({ harnesses: { codex: { enabled: true, arguments: '--mode "two words" ""' } }, commands: [saved] });
-  const before = structuredClone(agentPreferences.current);
-  const around = await withStarters();
-  const env = { ...around.env, npm_config_prefix: '/other' };
-  const agents = f.open({ agentPreferences, enter: async () => ({ ...around, env }) });
-  const previous = '/opt/cauldron-agents/codex/1.0/codex';
-  f.replies.push({ code: 0, text: '/home/worker/bin/codex' }, missing, { code: 0, text: previous });
-  for (const [index, path] of ['/home/worker/bin/codex', previous].entries()) {
-    await agents.start('codex', undefined, () => {});
-    assert.equal(listings, index);
-    assert.deepEqual(f.requests[index]!.exec.Cmd, [path, '--mode', 'two words', '']);
-  }
-  assert.equal(f.executions.length, 3);
-  for (const request of [...f.executions, ...f.requests.map(({ exec }) => exec)]) {
-    assert.equal(request.Cmd[0] === 'npm', false);
-    assert.ok(request.Env!.includes(`PATH=/usr/bin:/opt/cauldron/bin:${userPath}`));
-    assert.ok(request.Env!.includes('npm_config_prefix=/other'));
-  }
-  assert.deepEqual(agentPreferences.current, before);
-});
-
-test('only an unchanged preset reaches the version folder and a denied listing stops installation', async () => {
-  const denied = new ApiError(403, 'Permission denied.');
-  const f = panel(async () => { throw denied; });
-  const agentPreferences = new Preferences();
-  agentPreferences.set({
-    harnesses: { opencode: { enabled: true, command: 'codex', installCommand: '' } },
-    commands: [{ ...saved, command: 'codex', installCommand: '' }],
-  });
-  const agents = f.open({ agentPreferences });
-  const start = (id: string) => agents.start(id, undefined, () => {});
-  f.replies.push(missing, missing, { code: 126 }, missing);
-  await assert.rejects(start('saved:fruit'), /Command not found/);
-  await assert.rejects(start('opencode'), /Command not found/);
-  await assert.rejects(start('codex'), /not executable/);
-  await assert.rejects(start('codex'), (error) => error === denied);
-  assert.equal(f.executions.length, 4);
-  assert.equal(f.requests.length, 0);
-});
 
 test('only the selected environment changes choices and removed entries cannot launch', async () => {
   const f = panel();
@@ -945,7 +747,7 @@ test('MCP is scoped to canonical presets, opt-in for Codex and absent from argv 
   assert(f.requests.every(({ exec }) => !exec.Cmd.join(' ').includes('inert-test-marker')));
   assert.equal(f.connects.length, 2);
   assert.deepEqual(f.requests[1]!.exec.Cmd, ['/usr/bin/codex', '--no-daemon']);
-  assert.deepEqual(f.requests[2]!.exec.Cmd, ['/tmp/claude']);
+  assert.deepEqual(f.requests[2]!.exec.Cmd, ['/tmp/claude', '--ide', '--allowedTools=mcp__cauldron']);
   assert.deepEqual(f.requests[3]!.exec.Cmd, ['/usr/bin/codex', '--flag', 'two words']);
 });
 

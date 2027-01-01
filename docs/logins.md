@@ -135,7 +135,7 @@ Cauldron can add or withdraw an approved file mount while the container runs. A 
 
 ### Agent logins
 
-The integrated [Claude Code launcher](automation/agents.md#start-a-session) and the bundled `claude` starter request a shared login. The [login API](docker-api.md#logins) also supports Codex and OpenCode. The panel can launch both, but their launchers currently skip this shared-login request.
+Only the [Agent panel](automation/agents.md#start-a-session) asks for a shared login when it starts Claude Code. Claude Code started in a terminal uses the login that is already in that container. The [login API](docker-api.md#logins) also supports Codex and OpenCode. The panel can launch both, but their launchers currently skip this shared-login request.
 
 Cauldron stores the first shared login in your personal files, where it survives replacement of the container and uses [local credential protection](#local-credential-protection). For Claude Code only `~/.claude/.credentials.json` is shared. Sharing the entire `~/.claude` folder would also share settings that can run commands. If `~/.claude.json` is missing when reusing a login, Cauldron creates it with `hasCompletedOnboarding` so Claude Code can skip its initial setup.
 

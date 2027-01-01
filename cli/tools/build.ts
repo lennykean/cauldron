@@ -93,8 +93,6 @@ export function toolFiles({ cauldron, tools }: Programs, parts: string[][] = [])
   add('libexec/cauldron-tools', { content: tools });
   for (const [path, link] of Object.entries(PROGRAMS)) add(path, { link });
 
-  // Agents have a volume of their own, which is mounted here.
-  files.add(`${FOLDER}/agents`);
   files.addFolder(`${here}/files`, FOLDER);
   for (const part of parts) files.addFolder(resolve(root, run(part)), FOLDER);
   return files;

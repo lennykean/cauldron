@@ -7,7 +7,7 @@ import type { AgentChanges, AgentDocker, AgentKind, AgentPrograms, AgentSession 
 import type { TerminalProgram } from '../../../editor/overlay/src/vs/code/browser/chromeExtension/terminal-programs.ts';
 import { isPlainEnter } from '../../agents/src/changes.ts';
 import type { OpenQuestion, OpenQuestions } from '../../logins/src/open-questions.ts';
-import { validateAgentCommandText, type AgentPreferenceSource } from '../../../editor/web/agent-preferences-model.ts';
+import { DEFAULT_HARNESS_ADAPTERS, validateAgentCommandText, type AgentPreferenceSource } from '../../../editor/web/agent-preferences-model.ts';
 import { ENVIRONMENT, FOLDER, OPENER, STARTERS, type Clients, type Place, type Surroundings, type Wanted } from '../place.ts';
 import { variables } from '../src/programs.ts';
 import { randomText } from '../src/random.ts';
@@ -15,8 +15,8 @@ import { PROJECT_SHELL } from '../terminals/addresses.ts';
 import { TERMINAL } from '../terminals/programs.ts';
 import { TerminalSession, type Program } from '../terminals/session.ts';
 import { choices, connectAgent, executableName, launchEnvironment, prepareCommand, words } from './launch.ts';
-import { AGENTS, editorVariables, integrated, type EditorAddress } from './kinds.ts';
-import { AGENT, AGENT_NAME, PROMPT_HOOK, SESSION } from './labels.ts';
+import { editorVariables, mayUseEditor, type EditorAddress } from './editor-access.ts';
+import { AGENT, AGENT_NAME, SESSION } from './labels.ts';
 
 const SHELL: AgentKind = { id: 'terminal', name: 'Terminal', icon: 'terminal' };
 const CUSTOM: AgentKind = { id: 'custom', name: 'Another Command…', icon: 'terminal', askForCommand: true };
@@ -47,7 +47,7 @@ export interface AgentsOptions {
   /** What Cauldron asks right now. */
   questions?: OpenQuestions;
   onWarning?(message: string): void;
-  /** Called before sending Enter for agents that do not report prompts via hooks. */
+  /** Called before Enter goes to an agent. */
   onPrompt?(session: string, timeoutMs: number): Promise<unknown> | undefined;
   /** Called when an agent session in this project changes state. */
   onState?(session: string, state: AgentSession['state']): Promise<unknown> | undefined;
@@ -148,10 +148,10 @@ export class Agents extends EventTarget implements AgentPrograms {
     const target = clients();
     const { cauldron, gone } = target;
     const session = randomText();
-    const env = launchEnvironment(surroundings, id === SHELL.id);
+    const preset = DEFAULT_HARNESS_ADAPTERS.find((adapter) => adapter.id === id);
+    const env = { ...preset?.variables, ...launchEnvironment(surroundings, id === SHELL.id) };
     cmd = id === SHELL.id ? [shell] : words(...line, env);
-    let promptHook = false;
-    let claude = false;
+    let reportsStatus = false;
     if (choice) {
       const { settings } = choice;
       const program = cmd[0]!;
@@ -163,24 +163,16 @@ export class Agents extends EventTarget implements AgentPrograms {
       check();
       cmd[0] = await prepareCommand(target, { ...surroundings, env }, folder, program, choice, check, onProgress);
       check();
-      if (integrated(id, settings.command ?? '', cmd[0], surroundings.home)) {
-        claude = id === 'claude';
+      if (mayUseEditor(id, settings.command ?? '', cmd[0], surroundings.home)) {
+        reportsStatus = !!preset?.statusName;
         // The program can still prompt for its own login.
-        if (claude) await cauldron.logins.prepareProgram(id, container).catch(() => console.warn('Login unavailable.'));
+        if (preset?.sharesLogin) await cauldron.logins.prepareProgram(id, container).catch(() => console.warn('Login unavailable.'));
         if (settings.connectMcp && !this.#editorReady) await Promise.race([this.#editor.promise, sleep(EDITOR_PATIENCE)]);
         check();
         const editor = settings.connectMcp ? this.#currentEditor : undefined;
         // Every program can read arguments, so the MCP install command must not get the token.
         const envWithoutToken = { ...env };
         if (editor) Object.assign(env, editorVariables(editor, session, name));
-        if (claude) {
-          const agent = AGENTS.find((one) => one.id === id)!;
-          Object.assign(env, agent.variables(surroundings, editor));
-          if (editor) {
-            cmd.splice(1, 0, ...agent.arguments(session));
-            promptHook = true;
-          }
-        }
         if (editor && settings.mcpInstallCommand) {
           onProgress(`Connecting ${name}`);
           try {
@@ -208,14 +200,13 @@ export class Agents extends EventTarget implements AgentPrograms {
         User: runAs,
         ConsoleSize: [size.rows, size.columns],
       },
-      labels: { [AGENT]: id, [AGENT_NAME]: name, [SESSION]: session, ...(promptHook && { [PROMPT_HOOK]: '1' }) },
+      labels: { [AGENT]: id, [AGENT_NAME]: name, [SESSION]: session },
     });
     gone?.throwIfAborted();
     const subscription = this.#subscription;
     const number = this.#numberOf(terminal, session, gone);
     this.#started = number;
-    // Only integrated agents promise a prompt event. Other commands use normal terminal readiness.
-    if (claude) this.#fresh.add(number);
+    if (reportsStatus) this.#fresh.add(number);
     await this.#when(() => {
       if (this.sessions.some((one) => one.id === number)) return true;
       // A fresh subscription started after creation receives the complete list.
@@ -540,7 +531,7 @@ export class Agents extends EventTarget implements AgentPrograms {
     const work = workOf(terminal, agent, folder);
     const session = terminal.labels[SESSION];
     const isShell = terminal.labels[AGENT] === SHELL.id;
-    const untracked = !terminal.labels[PROMPT_HOOK] && !rootOf(terminal);
+    const untracked = !rootOf(terminal);
     const { place } = this.#options;
     const isHere = environment ? place.isEnvironment && place.name === environment : !place.isEnvironment && place.container === terminal.container;
     const rawChanges = !isShell && isHere && session ? this.#changes.get(session) : undefined;
@@ -569,7 +560,7 @@ export function shouldSnapshotOnEnter(
   session: Pick<AgentSession, 'isHere' | 'session' | 'state'> | undefined,
   bytes: Uint8Array,
 ): boolean {
-  if (!terminal || terminal.labels[AGENT] === SHELL.id || terminal.labels[PROMPT_HOOK] === '1') return false;
+  if (!terminal || terminal.labels[AGENT] === SHELL.id) return false;
   if (!isPlainEnter(bytes)) return false;
   return !!session?.isHere && !!session.session && session.state !== 'asks' && session.state !== 'ended';
 }
@@ -578,9 +569,9 @@ function agentOf(terminal: Terminal): string | undefined {
   if (PROJECT_SHELL in terminal.labels) return undefined;
   // A dedicated terminal stays in the panel even if this page has no integration for its program.
   const id = terminal.labels[AGENT];
-  if (id) return terminal.labels[AGENT_NAME] || AGENTS.find((agent) => agent.id === id)?.name || id;
+  if (id) return terminal.labels[AGENT_NAME] || DEFAULT_HARNESS_ADAPTERS.find((preset) => preset.id === id)?.name || id;
   const app = rootOf(terminal)?.app;
-  return AGENTS.find((agent) => agent.app === app)?.name;
+  return app ? DEFAULT_HARNESS_ADAPTERS.find((preset) => preset.statusName === app)?.name : undefined;
 }
 
 /** Whether this agent waits for the answer. What it does with Docker's socket does not say in which session it is. */

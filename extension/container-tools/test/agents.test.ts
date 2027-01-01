@@ -9,9 +9,10 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { ProgramStatus, Terminal } from '@cauldron/api-client';
 import { Agents, isFrom, shouldSnapshotOnEnter, workOf } from '../agents/index.ts';
-import { AGENTS, integrated } from '../agents/kinds.ts';
-import { AGENT, AGENT_NAME, PROMPT_HOOK, SESSION } from '../agents/labels.ts';
+import { mayUseEditor } from '../agents/editor-access.ts';
+import { AGENT, AGENT_NAME, SESSION } from '../agents/labels.ts';
 import { readTar } from '../agents/tar.ts';
+import { DEFAULT_HARNESS_ADAPTERS } from '../../../editor/web/agent-preferences-model.ts';
 import type { Clients, Place } from '../place.ts';
 
 const status = (state: ProgramStatus['state'], more: Partial<ProgramStatus> = {}): ProgramStatus[] => [
@@ -20,12 +21,12 @@ const status = (state: ProgramStatus['state'], more: Partial<ProgramStatus> = {}
 const running = { state: 'running', exitCode: null, title: 'Claude Code' } as const;
 const look = (terminal: Parameters<typeof workOf>[0]) => workOf(terminal, 'Claude Code', '/workspaces/shop');
 
-test('every agent that the editor can start has a name in login questions', () => {
+test('every agent that shares its login has a name in login questions', () => {
   const source = readFileSync(new URL('../../../core/crates/logins/src/asker.rs', import.meta.url), 'utf8');
   const table = /^const AGENTS:[^=]+=\s*\[([\s\S]*?)\];/m.exec(source)?.[1];
   assert.ok(table, 'asker.rs has no AGENTS table');
   const pairs = [...table.matchAll(/^\s*\(\s*"([^"]+)",\s*"([^"]+)"\s*\)/gm)];
-  for (const { command, name } of AGENTS) assert.equal(pairs.find(([, program]) => program === command)?.[2], name, command);
+  for (const { command, name } of DEFAULT_HARNESS_ADAPTERS.filter((preset) => preset.sharesLogin)) assert.equal(pairs.find(([, program]) => program === command)?.[2], name, command);
 });
 
 test('a session says what the program does, from its first prompt to its end', () => {
@@ -46,7 +47,7 @@ test('terminal states use the exit code or a single pending label', () => {
 
 test('a live agent error permits another turn and only a terminal exit ends the session', async () => {
   const errors = status('error', { message: 'Limit reached' });
-  const record = { ...running, id: '1', container: 'dev', labels: { [AGENT]: 'claude', [SESSION]: 'one', [PROMPT_HOOK]: '1' }, status: errors };
+  const record = { ...running, id: '1', container: 'dev', labels: { [AGENT]: 'claude', [SESSION]: 'one' }, status: errors };
   const feed = new TransformStream();
   const writer = feed.writable.getWriter();
   const states: string[] = [];
@@ -101,15 +102,13 @@ test('its own name is no title', () => {
   assert.equal(look({ ...running, title: 'A greeting', status: status('working', { title: null }) }).title, 'A greeting');
 });
 
-test('Enter fallback snapshots only non-hook sessions in this project when not answering a question', () => {
+test('Enter snapshots only sessions in this project when not answering a question', () => {
   const enter = new TextEncoder().encode('\r');
   const shiftEnter = new TextEncoder().encode('\x1b[13;2u');
-  const hooked = { labels: { [PROMPT_HOOK]: '1' } };
   const plain = { labels: {} };
   const active = { isHere: true, session: 's1', state: 'new' as const };
   assert.equal(shouldSnapshotOnEnter(plain, active, enter), true);
   assert.equal(shouldSnapshotOnEnter(plain, { ...active, state: 'done' }, enter), true);
-  assert.equal(shouldSnapshotOnEnter(hooked, active, enter), false, 'hook-reporting sessions skip Enter interception');
   assert.equal(shouldSnapshotOnEnter(plain, active, shiftEnter), false, 'Shift+Enter is not a submit');
   assert.equal(shouldSnapshotOnEnter(plain, { ...active, state: 'asks' }, enter), false, 'answering a permission prompt must not reset the snapshot');
   assert.equal(shouldSnapshotOnEnter(plain, { ...active, state: 'ended' }, enter), false);
@@ -182,19 +181,11 @@ test('session destinations retain standalone IDs, project names and the local pr
   assert.deepEqual(apart, [{ container: buildbox }, { environment: 'blog' }]);
 });
 
-test('only the stock Claude command integrates with a previous managed Claude installation', () => {
-  const root = '/opt/cauldron-agents/claude';
-  const path = root + '/2.1.0-rc_1+build/claude';
-  assert.equal(integrated('claude', 'claude', path, '/home/user'), true);
-  for (const version of ['', 'latest', '1/extra', '1 beta', '..']) {
-    assert.equal(integrated('claude', 'claude', `${root}/${version}/claude`, '/home/user'), false, version);
-  }
-  for (const other of [path + '.part', '/tmp' + path, path.replace('/claude/', '/other/')]) {
-    assert.equal(integrated('claude', 'claude', other, '/home/user'), false, other);
-  }
-  assert.equal(integrated('saved:claude', 'claude', path, '/home/user'), false);
-  assert.equal(integrated('claude', path, path, '/home/user'), false);
-  assert.equal(integrated('codex', 'codex', path, '/home/user'), false);
+test('only an unchanged preset in a usual folder may use the editor', () => {
+  for (const id of ['claude', 'codex', 'opencode', 'agy']) assert.equal(mayUseEditor(id, id, '/home/user/.local/bin/' + id, '/home/user'), true, id);
+  assert.equal(mayUseEditor('claude', 'claude', '/tmp/claude', '/home/user'), false);
+  assert.equal(mayUseEditor('claude', '/usr/bin/claude', '/usr/bin/claude', '/home/user'), false);
+  assert.equal(mayUseEditor('saved:claude', 'claude', '/usr/bin/claude', '/home/user'), false);
 });
 
 test('reads the files of an archive, however it is cut', async () => {

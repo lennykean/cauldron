@@ -1,6 +1,6 @@
 // Claude Code looks at the editor and points at lines, and they walk through its marks and clear them. It begins as
 // editing.ts.
-import { sleep, until } from '../../editor/tests/harness.mjs';
+import { until } from '../../editor/tests/harness.mjs';
 import * as agents from './agents-panel.ts';
 import { run } from './containers.ts';
 import { ask, CONTAINER, editing, FILE, isInPanel, select, toAgent } from './editing.ts';
@@ -124,43 +124,6 @@ export const marks: Step[] = [
       for (let i = 0; i < 2; i++) await editor!.press('Control', 'd');
       await until('the marks to go', async () => (await shown(editor!)).length === 0, 20_000);
       return `First ${seen}, then none`;
-    },
-  },
-  {
-    name: 'typed',
-    title: 'They type `claude` in a normal terminal, and it points there, too',
-    needs: ['end'],
-    seconds: 240,
-    async play({ editor, engine }) {
-      const { page } = editor!;
-      const shell = () => page.$$eval('.part.panel .terminal-wrapper.active .xterm-rows > div', (rows) => rows.map((one) => one.textContent!.replaceAll('\u00a0', ' ').trimEnd()).join('\n').trimEnd());
-      const shellWith = async (text: RegExp, seconds: number) => {
-        await until(`${text} in the terminal`, async () => text.test(await shell()), seconds * 1000).catch(async (error: Error) => {
-          throw new Error(`${error.message}\n${await shell()}`);
-        });
-      };
-      await editor!.command('workbench.action.closeAuxiliaryBar');
-      await editor!.command('workbench.action.terminal.new');
-      await shellWith(/[#$]$/, 60);
-      // Its own commands still work, although there are more arguments in front of them.
-      await page.keyboard.type('clear; claude --version; claude mcp list; echo "ended with $?"\r');
-      await shellWith(/ended with 0/, 150);
-      const own = (await shell()).split('\n').slice(0, -1).join(' | ');
-      await page.keyboard.type('clear; claude\r');
-      await shellWith(/^\s*❯/m, 150);
-      // It gets the tools of its servers up to half a second after that, and nobody types a prompt as fast as this.
-      await sleep(1000);
-      await page.keyboard.type('Please point at what matters here');
-      await shellWith(/what matters here/, 20);
-      await editor!.press('Enter');
-      await until('its numbers', async () => (await shown(editor!)).length > 0, 90_000).catch(async (error: Error) => {
-        const tools = await run(engine!, CONTAINER, `node -e "const r=JSON.parse(require('fs').readFileSync('/tmp/request.json'));console.log((r.tools||[]).map(t=>t.name).join(' '))"; tr '\\\\0' '\\\\n' < /proc/$(pidof claude | cut -d' ' -f1)/cmdline`).catch(String);
-        throw new Error(`${error.message}\n${await shell()}\n${tools}`);
-      });
-      const seen = (await shown(editor!)).join(', ');
-      await shellWith(/mark 2 is where/, 30);
-      if (/Do you want to/.test(await shell())) throw new Error('It has asked for permission');
-      return `${seen}. Before that: ${own}`;
     },
   },
 ];

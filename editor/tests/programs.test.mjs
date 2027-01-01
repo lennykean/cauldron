@@ -35,8 +35,13 @@ const test = (name, body) => nodeTest(name, { timeout: PATIENCE }, async () => {
 	}
 });
 const engine = (body, ...args) => editor.page.evaluate(body, ...args);
-/** Like in a terminal of the project: our own `claude` comes first. As the user of the container. */
-const inside = async (container, script) => (await editor.exec(container, `export PATH=/opt/cauldron/starters:$PATH:/opt/cauldron/bin; exec 2>&1; ${script}\necho "ended $?"`)).trim();
+/** As the user of the container. */
+const inside = async (container, script) => (await editor.exec(container, `export PATH=$PATH:/opt/cauldron/bin; exec 2>&1; ${script}\necho "ended $?"`)).trim();
+/** The Agent panel also asks for the shared login before the program starts. */
+const launch = async (container, script) => {
+	await engine(container => globalThis.testEngine.cauldron.logins.prepareProgram('claude', container), container);
+	return inside(container, script);
+};
 const question = title => until(`the question "${title}"`, async () => (await editor.text(`${DIALOG} h2`)).includes(title), 60_000);
 const press = async label => { await sleep(700); await editor.clickInDialog(label); };
 const running = name => until(`${name} to run`, () => engine(async name => {
@@ -63,40 +68,41 @@ after(() => editor?.close());
 
 test('somebody signs in in the first project, and nobody asks them anything', async () => {
 	assert.match(await inside('shop-dev', 'docker ps'), /shop-dev[^]*ended 0$/);
-	assert.equal(await inside('shop-dev', 'id -un; claude'), 'node\nsigned in as nobody\nended 0');
-	assert.equal(await inside('shop-dev', 'claude login token-1; ls -A ~/.claude; stat -c "%U %a" ~/.claude'), `signed in as token-1\n.credentials.json\nnode 700\nended 0`);
-	assert.equal(await inside('shop-dev', 'claude'), 'signed in as token-1\nended 0');
+	assert.equal(await launch('shop-dev', 'id -un; claude'), 'node\nsigned in as nobody\nended 0');
+	assert.equal(await launch('shop-dev', 'claude login token-1; ls -A ~/.claude; stat -c "%U %a" ~/.claude'), `signed in as token-1\n.credentials.json\nnode 700\nended 0`);
+	assert.equal(await launch('shop-dev', 'claude'), 'signed in as token-1\nended 0');
 	assert.equal(await editor.page.$(DIALOG), null);
 });
 
 test('the next project gets it after one question, also for another user', async () => {
-	const started = inside('blog-dev', 'claude');
+	const started = launch('blog-dev', 'claude');
 	await question('Use your login for Claude Code in blog, too?');
 	assert.match(await editor.text(DIALOG), /Claude Code in blog-dev asks\.Signed in from shop\./);
 	assert.doesNotMatch(await editor.text(DIALOG), /Allow Once/);
 	await shot('program-login');
 	await press('Allow for blog');
 	assert.equal(await started, 'signed in as token-1\nended 0');
-	assert.equal(await inside('blog-dev', 'claude; cat ~/.claude.json'), 'signed in as token-1\n{"hasCompletedOnboarding":true}\nended 0');
+	assert.equal(await launch('blog-dev', 'claude; cat ~/.claude.json'), 'signed in as token-1\n{"hasCompletedOnboarding":true}\nended 0');
 	// It renews its login there, and the first project has the new one.
-	await inside('blog-dev', 'claude login token-2');
-	assert.equal(await inside('shop-dev', 'claude'), 'signed in as token-2\nended 0');
+	await launch('blog-dev', 'claude login token-2');
+	assert.equal(await launch('shop-dev', 'claude'), 'signed in as token-2\nended 0');
 });
 
 test('after a no, somebody signs in for this project alone', async () => {
-	const started = inside('docs-dev', 'claude');
+	const started = launch('docs-dev', 'claude');
 	await question('Use your login for Claude Code in docs, too?');
 	assert.doesNotMatch(await inside('docs-dev', `cat ~/${LOGIN}`), /token/);
 	await press('No');
 	assert.equal(await started, 'signed in as nobody\nended 0');
-	assert.equal(await inside('docs-dev', '/usr/local/bin/claude login token-3; claude'), 'signed in as token-3\nsigned in as token-3\nended 0');
-	assert.equal(await inside('shop-dev', 'claude'), 'signed in as token-2\nended 0');
+	assert.equal(await inside('docs-dev', 'claude login token-3'), 'signed in as token-3\nended 0');
+	assert.equal(await launch('docs-dev', 'claude'), 'signed in as token-3\nended 0');
+	assert.equal(await launch('shop-dev', 'claude'), 'signed in as token-2\nended 0');
 });
 
 test('the login is in no image, and still there after a new start', async () => {
 	await engine(() => globalThis.testEngine.docker.containers.restart('shop-dev'));
 	await running('shop-dev');
-	assert.equal(await inside('shop-dev', 'claude'), 'signed in as token-2\nended 0');
+	assert.equal(await launch('shop-dev', 'claude'), 'signed in as token-2\nended 0');
 	const other = `docker commit shop-dev copy > /dev/null && docker run --rm --entrypoint sh copy -c 'ls -A /home/node/.claude; cat /home/node/${LOGIN}'`;
 	assert.doesNotMatch(await inside('shop-dev', other), /token/);
 	assert.doesNotMatch(await inside('shop-dev', 'docker inspect shop-dev'), /token-/);

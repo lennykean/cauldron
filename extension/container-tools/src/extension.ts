@@ -14,7 +14,7 @@ import { enterPlace, findPlace, withLogin, type Clients, type Place, type Surrou
 import { bringHome } from '../terminals/home.ts';
 import { isOwnTerminal } from '../terminals/own.ts';
 import { perform } from './actions.ts';
-import type { EditorAddress } from '../agents/kinds.ts';
+import type { EditorAddress } from '../agents/editor-access.ts';
 import { followAgents } from './agents/index.ts';
 import { checkSight, ProjectContainers } from './agents/containers.ts';
 import { MarksInEditor } from './agents/marks.ts';

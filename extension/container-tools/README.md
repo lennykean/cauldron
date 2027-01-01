@@ -49,7 +49,7 @@ Before the editor assigns a container to an environment, `file:` paths under the
 
 ### Environment variables
 
-`env` overrides `environment.env`. A value of `undefined` omits a variable. In a development environment, `PATH` starts with `/opt/cauldron/starters` for agent launchers. The container and login shell paths precede `/opt/cauldron/bin` and finally `/run/cauldron/bin` for [tools supplied on demand](ready/programs.ts).
+`env` overrides `environment.env`. A value of `undefined` omits a variable. In a development environment, `PATH` starts with `/opt/cauldron/starters` for `xdg-open`. The container and login shell paths precede `/opt/cauldron/bin` and finally `/run/cauldron/bin` for [tools supplied on demand](ready/programs.ts).
 
 [`login.ts`](login.ts) probes the shell once per window for changes such as additions to `PATH` in `.profile` or `.bashrc`. `userEnvProbe` in `devcontainer.json` controls which startup files the shell reads. Extensions, tasks and agents wait for the result. A terminal opened directly uses it only if available. After 10 seconds the probe reports a timeout and programs use the container's environment. The next time the window loads, the probe picks up changes to shell startup files.
 
@@ -72,24 +72,24 @@ A session uses an [engine terminal](../../docs/docker-api.md#terminals) through 
 ### Command lookup and installation
 
 - **Terminal** opens the environment’s shell. Configured commands use the environment’s user and `PATH`. Lookup skips dangling links and link loops. An unreadable or non-executable file blocks installation if no usable copy is on `PATH`.
-- For a preset’s original program, Cauldron checks previous installations under `/opt/cauldron-agents/<preset>/<version>/<program>` after `PATH` and before installation.
-- Installation uses the configured command. The Claude Code preset runs Anthropic’s install script. If the image has no Bash or no curl of its own, it can use an integrity-checked download when the program command, install command and install arguments match the defaults. Start arguments and the MCP setting do not affect this fallback. Saved commands use their configured installer. A failed lookup or install stops the launch. Cauldron checks the installed executable as the environment user.
-- The Claude Code preset supports editor integration at `/opt/cauldron-agents/claude/<version>/claude` when the command is `claude` and MCP is enabled.
+- Installation runs the configured command and nothing else. What belongs to one agent, such as its arguments, default environment variables and the name in its status, is in `DEFAULT_HARNESS_ADAPTERS` in [`agent-preferences-model.ts`](../../editor/web/agent-preferences-model.ts). A failed lookup or install stops the launch. Cauldron checks the installed executable as the environment user.
 - With MCP enabled, a preset’s MCP install command runs after the program is found or installed. `connectAgent` in [`launch.ts`](agents/launch.ts) notes a digest of the command in `~/.local/state/cauldron/mcp-<preset>` and repeats it only after a change. A failure shows a message, and the agent starts without the tools.
 
 ### Editor integration
 
-[`src/agents/index.ts`](src/agents/index.ts) uses the engine's [`listen`](../../docs/docker-api.md#programs-in-containers) to open a loopback port at `127.0.0.1` in the container. [`claude.ts`](../agents/src/claude.ts) handles Claude Code's Model Context Protocol (MCP) over WebSocket. The engine identifies the calling container, so another container sharing `localhost` through `network_mode: service:dev` cannot use the port.
+This is the connection that Claude Code makes with `--ide` or `/ide`. The Claude Code preset includes `--ide`, so Claude Code connects by itself when it starts if it finds exactly one editor. `/ide` connects by hand, for example when Claude Code is started in a terminal.
 
 The agent can see the last editor selection, including a selection made before startup or before a terminal came to the front. A proposed change opens beside the file without moving keyboard focus. The first answer in the editor or terminal accepts or rejects the change.
 
-The environment stores the port and token for reconnection. Claude Code reads them from `~/.claude/ide/PORT.lock` in the container. The process listed in that file must stay alive.
+[`src/agents/index.ts`](src/agents/index.ts) uses the engine's [`listen`](../../docs/docker-api.md#programs-in-containers) to open a loopback port at `127.0.0.1` in the container. [`claude.ts`](../agents/src/claude.ts) handles Claude Code's Model Context Protocol (MCP) over WebSocket. The engine identifies the calling container, so another container sharing `localhost` through `network_mode: service:dev` cannot use the port.
+
+The environment stores the port and token for reconnection. Claude Code reads them from `~/.claude/ide/PORT.lock` in the container when it connects with `--ide` or `/ide`. The process listed in that file must stay alive.
 
 When checkpoints are enabled, [`registration.ts`](src/agents/registration.ts) runs BusyBox `nc` over a private loopback connection. After a one-time greeting, the editor closes the listener and the process's input. The registration survives command socket restarts and ends when the private connection closes, including on a cold Resume. This connection carries no token. An agent can also run without editor integration.
 
 ### MCP tools and marks
 
-The [`cauldron` MCP server](../agents/src/cauldron.ts) uses `/mcp` on the same port. Agents reach it through [`editor-mcp`](../../cli/tools/files/libexec/editor-mcp), a program for MCP over standard input and output that passes messages on to that port. It reads the port, token, session and agent name from the `CAULDRON_EDITOR_*` variables that Cauldron starts an agent with, so every agent has the same entry in its configuration. A session name in the headers matches a terminal label. Over HTTP, which the `claude` starter in terminals uses, long-running tools send a message every 15 seconds while a response is pending. `editor-mcp` waits without a limit. While the editor is away, it tries again for a few seconds and then answers with an error.
+The [`cauldron` MCP server](../agents/src/cauldron.ts) uses `/mcp` on the same port. Agents reach it through [`editor-mcp`](../../cli/tools/files/libexec/editor-mcp), a program for MCP over standard input and output that passes messages on to that port. It reads the port, token, session and agent name from the `CAULDRON_EDITOR_*` variables that Cauldron starts an agent with, so every agent has the same entry in its configuration. A session name in the headers matches a terminal label. When a client accepts `text/event-stream`, long-running tools send a message every 15 seconds while a response is pending. `editor-mcp` asks for `application/json` over HTTP and waits without a limit. While the editor is away, it tries again for a few seconds and then answers with an error.
 
 - `look_at_editor`, `read_problems` and `show_marks` connect the session to the editor. [`marks.ts`](../agents/src/marks.ts) tracks the numbers, positions and lifetime of marks. [`src/agents/marks.ts`](src/agents/marks.ts) renders them in the editor and list. Marks expire with their terminal even if no window is open.
 - [`mark-box.ts`](../../editor/overlay/src/vs/code/browser/chromeExtension/mark-box.ts) displays the input below a mark. `Enter` sends the question, file and line to the originating session in the panel. Marks from other sessions remain in the list.
